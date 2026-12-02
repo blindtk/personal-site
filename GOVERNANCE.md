@@ -58,24 +58,26 @@ integration with write access to the repository.
 ## Continuity
 
 If the maintainer is unavailable for an extended period or permanently,
-the project must be able to continue — or, at minimum, be archived or
-handed over cleanly — without anyone having to break into accounts:
+the project should be able to continue — or, at minimum, be archived or
+handed over cleanly — without anyone having to break into accounts.
+
+In place today:
 
 - **Code and history** are public and mirrored by every clone; anyone can
   fork and continue the MIT-licensed code.
-- **The repository** has a designated **account successor** in the
-  maintainer's GitHub settings (Settings → Account → Successor), who can
-  archive the repository or transfer it.
-- **Infrastructure credentials** (Cloudflare account, domain, recovery
-  codes) are kept in a password manager with **emergency access** granted
-  to a trusted person, who can renew the domain and keep the site online
-  or take it down safely.
 - **How everything is wired** is documented here and in `docs/`
   (`cloudflare-deploy.md`, `secrets.md`, `releases.md`), so a successor
-  does not depend on unwritten knowledge.
+  would not depend on unwritten knowledge.
+
+**Not yet in place:** no one else can currently act on the repository,
+the Cloudflare account or the domain. The plan is to designate a GitHub
+**account successor** (Settings → Account → Successor) and give a
+trusted person **emergency access** to the infrastructure credentials
+through a password manager; this section will be updated when that is
+done.
 
 The project's bus factor is **1**: there is one person who can review
-and merge. The measures above make that survivable; they do not raise it.
+and merge.
 
 ## Review of changes
 
