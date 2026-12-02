@@ -1,13 +1,12 @@
-# Confirma de fora, uma vez por mês, o que o Qualys SSL Labs já reporta
-# (protocolos, cifras, certificado, vulnerabilidades conhecidas) — sem
-# depender de um serviço terceiro individual estar no ar nem esperar pelo
-# cache dele. Mensal, não semanal: a superfície TLS (cifras, protocolo,
-# certificado) muda raramente — mais cadência não detetava nada mais cedo.
-# O scan corre via a imagem Docker oficial
-# do testssl.sh, pinada por digest — a mesma disciplina de pin exato do
-# resto do repo (actions por SHA), aplicada aqui a uma imagem em vez de uma
-# action, porque testssl.sh não é distribuído como GitHub Action nem como
-# pacote apt.
+# Confirms from outside, once a month, what Qualys SSL Labs already reports
+# (protocols, ciphers, certificate, known vulnerabilities) — without
+# depending on any single third-party service being up or waiting for its
+# cache. Monthly, not weekly: the TLS surface (ciphers, protocol,
+# certificate) rarely changes — a higher cadence wouldn't catch anything
+# sooner. The scan runs through testssl.sh's official Docker image, pinned
+# by digest — the same exact-pin discipline as the rest of the repo
+# (actions by SHA), applied here to an image instead of an action, because
+# testssl.sh isn't distributed as a GitHub Action or an apt package.
 name: verify-tls
 
 on:
@@ -16,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: 'URL a verificar (por omissão: a do expected-headers.json)'
+        description: 'URL to check (default: the one in expected-headers.json)'
         required: false
         type: string
 
@@ -33,34 +32,33 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Determinar alvo
+      - name: Determine the target
         id: target
         env:
-          # valor externo entra por env e nunca interpolado no run: — evita
-          # injeção de template (auditado pelo zizmor)
+          # the outside value comes in through env, never interpolated into
+          # run: — avoids template injection (audited by zizmor)
           TARGET_URL: ${{ inputs.url }}
         run: |
           set -e
-          # O alvo por omissão é a constante PROD_URL de target.mjs, como em
-          # check-headers/check-invariants/check-observatory — não o `url` do
-          # JSON, para que o ficheiro de dados não decida para onde vai o scan.
-          # O JSON só serve de interruptor "produção já é verificável".
+          # The default target is target.mjs's PROD_URL constant, as in
+          # check-headers/check-invariants/check-observatory — not the JSON's
+          # `url`, so the data file doesn't decide where the scan goes. The
+          # JSON only serves as the "production is checkable" switch.
           cfg_url="$(node -e "console.log(JSON.parse(require('node:fs').readFileSync('.github/expected-headers.json','utf8')).url)")"
           if [ -z "$TARGET_URL" ] && [[ "$cfg_url" == SET-ME* ]]; then
-            echo "::warning::tls-check: URL de produção por definir em .github/expected-headers.json — verificação IGNORADA (nada foi verificado nesta execução)."
+            echo "::warning::tls-check: production URL not set in .github/expected-headers.json — check SKIPPED (nothing was verified in this run)."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          url="$(node --input-type=module -e "import { resolveTarget } from './.github/scripts/lib/target.mjs'; const u = resolveTarget(process.argv[1]); if (!u) { console.error('::error::tls-check: o alvo não é um URL válido.'); process.exit(1); } console.log(u.href)" "$TARGET_URL")"
+          url="$(node --input-type=module -e "import { resolveTarget } from './.github/scripts/lib/target.mjs'; const u = resolveTarget(process.argv[1]); if (!u) { console.error('::error::tls-check: the target is not a valid URL.'); process.exit(1); } console.log(u.href)" "$TARGET_URL")"
           host="$(node -e "console.log(new URL(process.argv[1]).host)" "$url")"
-          # $HOST é o último argumento posicional do testssl.sh: um host a
-          # começar por "-" seria lido como opção.
-          case "$host" in -*) echo "::error::tls-check: host inválido."; exit 1 ;; esac
-          # O CI_WAF_TOKEN só vai para a origem de produção — a mesma regra
-          # de check-headers/check-invariants (isProductionTarget em
-          # .github/scripts/lib/target.mjs). Antes ia para qualquer host
-          # passado no input do workflow_dispatch (auditoria de segurança
-          # 2026-09-25).
+          # $HOST is testssl.sh's last positional argument: a host starting
+          # with "-" would be read as an option.
+          case "$host" in -*) echo "::error::tls-check: invalid host."; exit 1 ;; esac
+          # CI_WAF_TOKEN only goes to the production origin — the same rule as
+          # check-headers/check-invariants (isProductionTarget in
+          # .github/scripts/lib/target.mjs). It used to go to any host given
+          # in the workflow_dispatch input (security audit 2026-09-25).
           waf="$(node --input-type=module -e "import { isProductionTarget } from './.github/scripts/lib/target.mjs'; console.log(isProductionTarget(new URL(process.argv[1])))" "$url")"
           {
             echo "host=$host"
@@ -68,47 +66,47 @@ jobs:
             echo "skip=false"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Correr testssl.sh
+      - name: Run testssl.sh
         if: steps.target.outputs.skip == 'false'
         env:
-          # Segredo do bypass da regra WAF "CI headers check" (docs/
-          # cloudflare-deploy.md §5, regra 2) — as checagens de
-          # protocolo/cifra/vulnerabilidades do testssl.sh correm ao nível
-          # TLS, ANTES de qualquer regra WAF (a Cloudflare completa o
-          # handshake para qualquer cliente, incluindo os que a política de
-          # país bloqueia, para poder avaliar o pedido HTTP a seguir) — só
-          # os testes que fazem pedidos HTTP reais (--headers, HSTS) passam
-          # pelo WAF. --reqheader replica nesses pedidos o mesmo header
-          # x-ci-waf-token já usado por check-headers.mjs/
-          # check-invariants.mjs, para não caírem na política de país
-          # vindos de um runner do GitHub (normalmente fora de PT).
+          # Secret for the "CI headers check" WAF rule bypass (docs/
+          # cloudflare-deploy.md §5, rule 2) — testssl.sh's
+          # protocol/cipher/vulnerability checks run at the TLS level, BEFORE
+          # any WAF rule (Cloudflare completes the handshake for any client,
+          # including those the country policy blocks, so it can evaluate the
+          # HTTP request that follows) — only the tests that make real HTTP
+          # requests (--headers, HSTS) go through the WAF. --reqheader adds
+          # to those requests the same x-ci-waf-token header already used by
+          # check-headers.mjs/check-invariants.mjs, so they don't fall into
+          # the country policy coming from a GitHub runner (usually outside
+          # PT).
           CI_WAF_TOKEN: ${{ secrets.CI_WAF_TOKEN }}
           HOST: ${{ steps.target.outputs.host }}
           WAF_OK: ${{ steps.target.outputs.waf }}
         run: |
           set -e
           mkdir -p tls-report
-          # Array em vez de expansão inline: o CodeRabbit assinalou a linha
-          # anterior (${CI_WAF_TOKEN:+--reqheader "..."} sem aspas) como
-          # word-splitting quebrado — verificado que, em bash, as aspas
-          # literais dentro do :+ já são respeitadas na análise sintática
-          # (não reproduz o bug descrito), mas o array evita depender dessa
-          # subtileza e é mais fácil de auditar.
+          # An array instead of inline expansion: CodeRabbit flagged the
+          # previous line (${CI_WAF_TOKEN:+--reqheader "..."} unquoted) as
+          # broken word splitting — checked that in bash the literal quotes
+          # inside :+ are already honoured when parsing (the described bug
+          # doesn't reproduce), but the array avoids relying on that subtlety
+          # and is easier to audit.
           args=(--quiet --jsonfile /data/testssl.json)
           if [ -n "$CI_WAF_TOKEN" ] && [ "$WAF_OK" = "true" ]; then
             args+=(--reqheader "x-ci-waf-token: ${CI_WAF_TOKEN}")
           fi
-          # Imagem: drwetter/testssl.sh:3.2, pinada por digest (não há tag
-          # nem SHA de commit aqui — testssl.sh não é uma GitHub Action).
-          # Tag + digest na mesma linha: é o que o customManager do
-          # renovate.json5 lê para manter ambos atualizados (docker run
-          # dentro de um `run:` não tem manager nativo).
-          # -u "$(id -u):$(id -g)": a imagem corre como um utilizador
-          # próprio, diferente do dono (runner) do diretório montado — sem
-          # isto, o scan corria (viu-se a nota A+ no log) mas a escrita de
-          # /data/testssl.json falhava com "Permission denied", silenciosa
-          # até o check-tls.mjs a seguir rebentar com ENOENT (achado numa
-          # primeira execução real contra produção, 2026-08-02).
+          # Image: drwetter/testssl.sh:3.2, pinned by digest (no tag-only or
+          # commit SHA here — testssl.sh is not a GitHub Action). Tag +
+          # digest on the same line: that is what renovate.json5's
+          # customManager reads to keep both current (a docker run inside a
+          # `run:` has no native manager).
+          # -u "$(id -u):$(id -g)": the image runs as its own user, different
+          # from the owner (runner) of the mounted directory — without this
+          # the scan ran (the A+ grade showed in the log) but writing
+          # /data/testssl.json failed with "Permission denied", silently
+          # until check-tls.mjs blew up next with ENOENT (found on a first
+          # real run against production, 2026-08-02).
           docker run --rm \
             -u "$(id -u):$(id -g)" \
             -v "$PWD/tls-report:/data" \
@@ -116,16 +114,16 @@ jobs:
             "${args[@]}" \
             "$HOST"
 
-      - name: Avaliar achados
+      - name: Evaluate findings
         if: steps.target.outputs.skip == 'false'
         run: node .github/scripts/check-tls.mjs tls-report/testssl.json
 
-      # O artefacto fica público 90 dias e o scan leva o CI_WAF_TOKEN em
-      # --reqheader. O formato "flat" do --jsonfile não deve incluir a linha de
-      # comando, mas isso não é verificável daqui: se o relatório contiver o
-      # nome do header ou o valor do segredo, apaga-o e falha em vez de o
-      # publicar.
-      - name: Garantir que o relatório não contém o segredo
+      # The artifact stays public for 90 days and the scan carries
+      # CI_WAF_TOKEN in --reqheader. The --jsonfile "flat" format shouldn't
+      # include the command line, but that can't be verified from here: if
+      # the report contains the header name or the secret's value, delete it
+      # and fail instead of publishing it.
+      - name: Make sure the report does not contain the secret
         if: always() && steps.target.outputs.skip == 'false'
         env:
           CI_WAF_TOKEN: ${{ secrets.CI_WAF_TOKEN }}
@@ -134,7 +132,7 @@ jobs:
           if grep -qiF -e 'x-ci-waf-token' tls-report/testssl.json \
             || { [ -n "$CI_WAF_TOKEN" ] && grep -qF -e "$CI_WAF_TOKEN" tls-report/testssl.json; }; then
             rm -f tls-report/testssl.json
-            echo "::error::tls-check: o relatório do testssl.sh continha o header/segredo do bypass WAF — apagado, não foi publicado."
+            echo "::error::tls-check: the testssl.sh report contained the WAF bypass header/secret — deleted, not published."
             exit 1
           fi
 

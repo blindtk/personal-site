@@ -1,5 +1,5 @@
-# Build do site. Actions pinadas por commit SHA (o Renovate atualiza os
-# digests); as verificações de segurança vivem em security.yml.
+# Site build. Actions pinned by commit SHA (Renovate updates the digests);
+# the security checks live in security.yml.
 name: ci
 
 on:
@@ -8,13 +8,14 @@ on:
   pull_request:
     branches: [main]
 
-# Nada por omissão — cada job declara o que precisa. Evita herdar o default
-# do repo (que pode ser read-write) se o GITHUB_TOKEN for usado por engano.
+# Nothing by default — each job declares what it needs. Avoids inheriting
+# the repo default (which may be read-write) if GITHUB_TOKEN is used by
+# mistake.
 permissions: {}
 
-# Um push novo num PR cancela a execução anterior desse PR (o resultado já
-# não interessa). Fora de PRs o grupo é o próprio run (run_id): pushes para
-# main e crons nunca se cancelam nem ficam à espera uns dos outros.
+# A new push to a PR cancels that PR's previous run (its result no longer
+# matters). Outside PRs the group is the run itself (run_id): pushes to main
+# and crons never cancel or wait for each other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -31,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # o token não fica gravado em .git/config depois do checkout
+          # the token isn't written to .git/config after checkout
           persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -40,54 +41,53 @@ jobs:
           cache: 'npm'
           cache-dependency-path: static/package-lock.json
 
-      # --ignore-scripts: nenhuma dependência (nem transitiva) corre código
-      # arbitrário no `npm ci` — o vetor mais comum de compromisso de pacotes
-      # npm (postinstall malicioso). Verificado (revisão de segurança
-      # 2026-07-29): nem o build/check/test do Astro nem `npm test` +
-      # `wrangler deploy --dry-run` do Worker precisam de scripts de
-      # instalação — só `wrangler dev`/`deploy` reais precisam (para obter o
-      # binário do workerd), e esses correm fora daqui (o deploy real é do
-      # Workers Builds da Cloudflare, ADR 0011). Se uma dependência futura passar a
-      # exigir um postinstall real para o build/test funcionar, este passo
-      # falha alto e explicitamente — nunca corre silenciosamente sem o
-      # `--ignore-scripts` "por engano".
+      # --ignore-scripts: no dependency (not even a transitive one) runs
+      # arbitrary code during `npm ci` — the most common way npm packages get
+      # compromised (a malicious postinstall). Checked (security review
+      # 2026-07-29): neither Astro's build/check/test nor the Worker's
+      # `npm test` + `wrangler deploy --dry-run` need install scripts — only
+      # real `wrangler dev`/`deploy` do (to fetch the workerd binary), and
+      # those run elsewhere (the real deploy is Cloudflare's Workers Builds,
+      # ADR 0011). If a future dependency ever needs a real postinstall for
+      # build/test to work, this step fails loudly and explicitly — it never
+      # silently runs without `--ignore-scripts` "by accident".
       - run: npm ci --ignore-scripts
 
-      # Cabeçalho SPDX (copyright + licença MIT) em cada ficheiro de código
-      # do repo — corre a partir da raiz, não de static/.
+      # SPDX header (copyright + MIT license) on every source file in the
+      # repo — runs from the root, not from static/.
       - run: node .github/scripts/check-spdx.mjs
         working-directory: .
 
-      # Norma de código (CONTRIBUTING.md, "Coding standards"): regras
-      # recomendadas do ESLint para a lógica pura e os testes; os .astro
-      # ficam para o `npm run check` (tsconfig strict) abaixo.
+      # Coding standard (CONTRIBUTING.md, "Coding standards"): ESLint's
+      # recommended rules for the pure logic and the tests; .astro files are
+      # covered by `npm run check` (tsconfig strict) below.
       - run: npm run lint
 
       - run: npm run build
 
-      # Verificação de tipos (Astro + TypeScript) — `npm run build` transpila
-      # mas não falha em erros de tipo (é build rápido vs. type-check, opt-in
-      # de propósito no Astro, tal como tsc build vs. tsc --noEmit). Ninguém
-      # corria isto: apanhou 37 erros reais na primeira vez que se ligou —
-      # incluindo strings de i18n em falta que ficavam "undefined" no HTML de
-      # produção (ToolPage.astro) e chaves i18n corretas mas
-      # referenciadas do objeto errado (dict.security em vez de dict.evidence).
+      # Type check (Astro + TypeScript) — `npm run build` transpiles but
+      # doesn't fail on type errors (fast build vs. type-check, opt-in on
+      # purpose in Astro, like tsc build vs. tsc --noEmit). Nobody ran this:
+      # it caught 37 real errors the first time it was turned on — including
+      # missing i18n strings that rendered as "undefined" in the production
+      # HTML (ToolPage.astro) and correct i18n keys referenced from the wrong
+      # object (dict.security instead of dict.evidence).
       - run: npm run check
 
-      # `npm run test` também mede a cobertura (node --test
-      # --experimental-test-coverage) e falha abaixo de 90% das linhas ou
-      # 80% dos ramos dos módulos que os testes carregam.
-      # Lógica pura (SubnetCalc, EXIF, MD5, encoding, password, …) já
-      # tinha testes escritos (node --test) que nenhum workflow corria — só
-      # o pull_request_template.md pedia ao humano que confirmasse à mão.
-      # Descoberto numa revisão de segurança (2026-07): um controlo que
-      # depende de disciplina não é um controlo.
-      # test:ci = o mesmo `npm test` (mesmos limiares de cobertura) com um
-      # relatório lcov extra para o Codecov. Os caminhos passam a ser
-      # relativos à raiz do repo (static/src/…), para não colidirem com os
-      # do Worker (src/…) nem dependerem do path-fixing do Codecov.
+      # `npm run test` also measures coverage (node --test
+      # --experimental-test-coverage) and fails below 90% of lines or 80% of
+      # branches of the modules the tests load.
+      # The pure logic (SubnetCalc, EXIF, MD5, encoding, password, …) already
+      # had tests (node --test) that no workflow ran — only
+      # pull_request_template.md asked a human to confirm by hand. Found in
+      # a security review (2026-07): a control that depends on discipline is
+      # not a control.
+      # test:ci = the same `npm test` (same coverage thresholds) plus an lcov
+      # report for Codecov. Paths are made relative to the repo root
+      # (static/src/…), so they don't collide with the Worker's (src/…) or
+      # depend on Codecov's path fixing.
       - run: npm run test:ci
-      - name: Caminhos do lcov relativos à raiz
+      - name: Make lcov paths relative to the repo root
         run: sed -i -E 's#^SF:#SF:static/#; s#^SF:static/\.\./#SF:#' coverage/lcov.info
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -96,15 +96,15 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # Sem `npm audit` aqui: as advisories dos lockfiles são o
-      # osv-scanner (security.yml) — a mesma base (GHSA + OpenSSF
-      # malicious-packages), mais estrito (qualquer severidade) e com um só
-      # ficheiro de exceções (osv-scanner.toml). ADR 0024.
+      # No `npm audit` here: lockfile advisories are osv-scanner's job
+      # (security.yml) — the same database (GHSA + OpenSSF
+      # malicious-packages), stricter (any severity) and with a single
+      # exceptions file (osv-scanner.toml). ADR 0024.
 
   worker:
-    # Job próprio: package.json/lockfile e runtime (Cloudflare Workers)
-    # separados do static — mesma lógica do osv-scanner (2 lockfiles) e do
-    # labeler (área "dynamic" própria).
+    # A job of its own: package.json/lockfile and runtime (Cloudflare
+    # Workers) separate from static — same reasoning as osv-scanner (2
+    # lockfiles) and the labeler (its own "dynamic" area).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -123,20 +123,20 @@ jobs:
           cache: 'npm'
           cache-dependency-path: dynamic/worker/package-lock.json
 
-      # --ignore-scripts: mesma proteção do job `build` (bloqueia postinstall
-      # arbitrário). `npm test` e `wrangler deploy --dry-run` (abaixo) não
-      # precisam de scripts de instalação — só `wrangler dev`/`deploy` reais
-      # precisam (o binário do workerd), e esses correm fora do CI.
+      # --ignore-scripts: same protection as the `build` job (blocks
+      # arbitrary postinstall). `npm test` and `wrangler deploy --dry-run`
+      # (below) don't need install scripts — only real `wrangler dev`/
+      # `deploy` do (the workerd binary), and those run outside CI.
       - run: npm ci --ignore-scripts
 
-      # Mesma norma de código do job `build` (eslint.config.mjs próprio).
+      # Same coding standard as the `build` job (its own eslint.config.mjs).
       - run: npm run lint
 
-      # Lógica pura do Worker (sanitize, ratelimit, kvcap, firewall, …) e
-      # os testes de integração do fetch() sem rede — mesma lacuna do job
-      # `build`, mesma correção.
+      # The Worker's pure logic (sanitize, ratelimit, kvcap, firewall, …) and
+      # the network-free fetch() integration tests — same gap as the `build`
+      # job, same fix.
       - run: npm run test:ci
-      - name: Caminhos do lcov relativos à raiz
+      - name: Make lcov paths relative to the repo root
         run: sed -i -E 's#^SF:#SF:dynamic/worker/#' coverage/lcov.info
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -145,26 +145,26 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # Gate sem segredos: valida que o Worker compila, o wrangler.toml é
-      # válido (nenhum binding em falta, nenhuma chave TOML engolida por
-      # engano — já aconteceu neste ficheiro) e o bundle fica dentro do
-      # limite de tamanho, SEM precisar do token da Cloudflare no CI. Não
-      # substitui o deploy real (Workers Builds, no push para main — ADR
-      # 0011) — é só o gate de "isto pelo menos monta-se" antes de lá chegar.
+      # A gate with no secrets: checks that the Worker compiles, that
+      # wrangler.toml is valid (no missing binding, no TOML key swallowed by
+      # mistake — it has happened in this file) and that the bundle stays
+      # within the size limit, WITHOUT needing the Cloudflare token in CI. It
+      # doesn't replace the real deploy (Workers Builds, on push to main —
+      # ADR 0011) — it's only the "at least it assembles" gate before that.
       - run: npx wrangler deploy --dry-run
 
-  # Envia a cobertura (lcov) dos jobs `build` e `worker` para o Codecov —
-  # badge no README e comentário de cobertura nos PRs. O gate continua a
-  # ser o `npm test` (falha abaixo de 90% linhas / 80% ramos); o Codecov é
-  # só relatório (codecov.yml: informational).
+  # Uploads the coverage (lcov) of the `build` and `worker` jobs to Codecov —
+  # README badge and a coverage comment on PRs. The gate is still
+  # `npm test` (fails below 90% lines / 80% branches); Codecov is only a
+  # report (codecov.yml: informational).
   #
-  # Isolado de propósito (o incidente de 2021: o uploader do Codecov
-  # comprometido exfiltrava as variáveis de ambiente dos CIs): job próprio,
-  # sem secrets, sem token guardado (OIDC: id-token: write é a única
-  # permissão), recebe só os dois lcov como artefactos e corre depois de
-  # todos os testes. Mesmo que o uploader fosse comprometido, aqui não há
-  # nada para roubar nem nada para escrever no repo.
-  # Não corre em PRs de forks (o GitHub não lhes dá token OIDC).
+  # Isolated on purpose (the 2021 incident: a compromised Codecov uploader
+  # exfiltrated CI environment variables): its own job, no secrets, no
+  # stored token (OIDC: id-token: write is the only permission), it only
+  # receives the two lcov files as artifacts and runs after all the tests.
+  # Even if the uploader were compromised, there would be nothing to steal
+  # here and nothing to write to the repo.
+  # Doesn't run on fork PRs (GitHub gives them no OIDC token).
   coverage:
     needs: [build, worker]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -173,7 +173,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      # checkout só para o CLI do Codecov ler o commit e a lista de ficheiros
+      # checkout only so the Codecov CLI can read the commit and file list
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -186,5 +186,5 @@ jobs:
           use_oidc: true
           disable_search: true
           files: coverage/coverage-static/lcov.info,coverage/coverage-worker/lcov.info
-          # um Codecov em baixo não pode partir o CI — o gate é o npm test
+          # a Codecov outage must not break CI — the gate is npm test
           fail_ci_if_error: false

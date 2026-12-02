@@ -1,12 +1,11 @@
-# Automatiza o Mozilla HTTP Observatory contra produção — decisão tomada em
-# conjunto com o dono do repo (2026-08-01), depois de confirmar que, ao
-# contrário do Qualys SSL Labs (redundante com verify-tls.yml) e do
-# Security Headers (API descontinuada em abril de 2026), o Observatory tem
-# API grátis, sem chave, feita de propósito para CI/CD. Semanal: mais
-# barato que o TLS check (uma chamada HTTP, sem Docker) mas não precisa da
-# cadência diária do Headers — o Observatory testa uma rubrica própria
-# (cookies, redirects, isolamento cross-origin), que não muda com a
-# frequência de um deploy individual.
+# Automates the Mozilla HTTP Observatory against production — a decision
+# taken with the repo owner (2026-08-01), after confirming that, unlike
+# Qualys SSL Labs (redundant with verify-tls.yml) and Security Headers (API
+# discontinued in April 2026), the Observatory has a free, keyless API built
+# for CI/CD. Weekly: cheaper than the TLS check (one HTTP call, no Docker)
+# but it doesn't need the Headers check's daily cadence — the Observatory
+# tests its own rubric (cookies, redirects, cross-origin isolation), which
+# doesn't change as often as an individual deploy.
 name: verify-observatory
 
 on:
@@ -15,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: 'URL a verificar (por omissão: a do expected-headers.json)'
+        description: 'URL to check (default: the one in expected-headers.json)'
         required: false
         type: string
 
@@ -31,9 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verificar grade do Mozilla Observatory
+      - name: Check the Mozilla Observatory grade
         env:
-          # valor externo entra por env e nunca interpolado no run: — evita
-          # injeção de template (auditado pelo zizmor)
+          # the outside value comes in through env, never interpolated into
+          # run: — avoids template injection (audited by zizmor)
           TARGET_URL: ${{ inputs.url }}
         run: node .github/scripts/check-observatory.mjs

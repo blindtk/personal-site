@@ -1,61 +1,59 @@
-# Fecha o loop deteção → alerta (discutido numa revisão de segurança,
-# 2026-07-29): os dashboards de threat-intel/CT/CF-stats/vitals são só
-# PULL — só mostram algo a quem abrir a página de propósito. Este workflow
-# é o PUSH que faltava: verifica os endpoints de leitura do Worker
-# (.github/scripts/check-invariants.mjs) e, se algo estiver genuinamente
-# partido, abre (ou atualiza) uma Issue — que chega ao dono do repo por
-# email/notificação do GitHub sem ele ter de ir espreitar o dashboard.
-# Quando a verificação volta a passar, a Issue fecha-se sozinha.
+# Closes the detection → alert loop (discussed in a security review,
+# 2026-07-29): the threat-intel/CT/CF-stats/vitals dashboards are PULL only
+# — they only show something to whoever opens the page on purpose. This
+# workflow is the missing PUSH: it checks the Worker's read endpoints
+# (.github/scripts/check-invariants.mjs) and, if something is genuinely
+# broken, opens (or updates) an Issue — which reaches the repo owner by
+# GitHub email/notification without them having to check the dashboard.
+# When the check passes again, the Issue closes itself.
 #
-# Corre também logo depois de cada deploy do Worker para a main (check run
-# "Workers Builds…" da Cloudflare concluído com sucesso) — antes disso, um
-# deploy partido só era apanhado no cron do dia seguinte. Mesmo padrão do
-# verify-headers.yml com o check "Cloudflare Pages".
+# It also runs right after every Worker deploy to main (Cloudflare's
+# "Workers Builds…" check run completing successfully) — before that, a
+# broken deploy was only caught by the next day's cron. Same pattern as
+# verify-headers.yml with the "Cloudflare Pages" check.
 name: verify-worker
 
 on:
   check_run:
     types: [completed]
   schedule:
-    # Uma vez por dia, num horário diferente do verify-headers (17 6) e do
-    # security-supply-chain (0 6 * * 1) — não há razão para colidir.
+    # Once a day, at a different time from verify-headers (17 6) and
+    # security-supply-chain (0 6 * * 1) — no reason for them to collide.
     - cron: '43 7 * * *'
   workflow_dispatch:
     inputs:
       url:
-        description: 'URL a verificar (por omissão: a do expected-headers.json)'
+        description: 'URL to check (default: the one in expected-headers.json)'
         required: false
         type: string
 
 permissions: {}
 
-# Título da Issue de alerta. A Issue é encontrada (para comentar ou fechar)
-# pela label `automated-alert`, não pelo título. Os textos públicos da
-# Issue estão em inglês, como o resto do repositório público.
+# The alert Issue's title. The Issue is found (to comment on or close) by
+# its `automated-alert` label, not by its title.
 env:
   ALERT_TITLE: "🔴 Production invariants failed (Worker health check)"
 
 jobs:
   check:
-    # check_run dispara para TODOS os check runs concluídos que não venham
-    # do próprio Actions — só o deploy do Worker na main interessa. Prefixo
-    # e não nome exato: os PRs não têm este check (só a main faz deploy do
-    # Worker), por isso o nome completo ainda não foi visto aqui, e a
-    # Cloudflare pode acrescentar-lhe o nome do Worker ("Workers Builds: …").
-    # O nome completo, visto nos commits da main, é "Workers Builds:
-    # personal-site-worker". Só a app Cloudflare Workers and Pages (id 85455,
-    # slug cloudflare-workers-and-pages — a mesma do check "Cloudflare Pages")
-    # pode disparar esta execução: o nome e o branch são texto que qualquer app
-    # instalada com checks:write consegue produzir.
+    # check_run fires for EVERY completed check run not coming from Actions
+    # itself — only the Worker deploy on main matters. A prefix, not the
+    # exact name: PRs don't have this check (only main deploys the Worker),
+    # and Cloudflare may append the Worker's name ("Workers Builds: …"). The
+    # full name, as seen on main's commits, is "Workers Builds:
+    # personal-site-worker". Only the Cloudflare Workers and Pages app (id
+    # 85455, slug cloudflare-workers-and-pages — the same as the "Cloudflare
+    # Pages" check) can trigger this run: the name and branch are text any
+    # installed app with checks:write can produce.
     if: >-
       github.event_name != 'check_run' ||
       (github.event.check_run.app.id == 85455 &&
        startsWith(github.event.check_run.name, 'Workers Builds') &&
        github.event.check_run.conclusion == 'success' &&
        github.event.check_run.check_suite.head_branch == 'main')
-    # Ao nível do job (não do workflow), para os check_run ignorados não
-    # entrarem no grupo: duas execuções reais em simultâneo (cron + deploy)
-    # podiam ambas não encontrar a Issue aberta e criar duas.
+    # At job level (not workflow level), so skipped check_run events don't
+    # join the group: two real runs at once (cron + deploy) could both miss
+    # the open Issue and create two.
     concurrency:
       group: verify-worker-alert-issue
       cancel-in-progress: false
@@ -69,32 +67,33 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Verificar invariantes de produção
+      - name: Check production invariants
         id: check
         continue-on-error: true
         env:
-          # valores externos entram por env e nunca interpolados no run: —
-          # evita injeção de template (auditado pelo zizmor)
+          # outside values come in through env, never interpolated into
+          # run: — avoids template injection (audited by zizmor)
           TARGET_URL: ${{ inputs.url }}
-          # Opcionais — ver check-headers.mjs para a mesma convenção.
+          # Optional — see check-headers.mjs for the same convention.
           ACCESS_CLIENT_ID: ${{ secrets.ACCESS_CLIENT_ID }}
           ACCESS_CLIENT_SECRET: ${{ secrets.ACCESS_CLIENT_SECRET }}
-          # Mesmo segredo do bypass WAF usado em verify-headers.yml — ver
+          # The same WAF bypass secret used in verify-headers.yml — see
           # check-headers.mjs.
           CI_WAF_TOKEN: ${{ secrets.CI_WAF_TOKEN }}
         run: node .github/scripts/check-invariants.mjs
 
-      # Falhou: abre uma Issue nova, ou comenta na que já estiver aberta
-      # (mesmo título) em vez de duplicar. `gh` já vem instalado no runner
-      # — evita acrescentar mais uma action de terceiros só para isto.
-      - name: Abrir/atualizar issue de alerta
+      # Failed: open a new Issue, or comment on the one already open (found
+      # by its `automated-alert` label) instead of duplicating it. `gh` is
+      # preinstalled on the runner — no extra third-party action just for
+      # this.
+      - name: Open/update the alert issue
         if: steps.check.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -e
-          # idempotente: cria a label na 1.ª vez, atualiza-a (sem erro) nas seguintes
+          # idempotent: creates the label the 1st time, updates it (no error) after that
           gh label create "automated-alert" --color "B60205" \
             --description "Automated production invariant alerts (verify-worker.yml)" --force
           existing=$(gh issue list --state open --label "automated-alert" --json number --jq '.[0].number // empty')
@@ -109,9 +108,9 @@ jobs:
             gh issue create --title "$ALERT_TITLE" --label "automated-alert" --body "$body"
           fi
 
-      # Passou: se havia uma issue de alerta aberta de uma falha anterior,
-      # fecha-a com uma nota — o loop deteção→alerta→resolução completo.
-      - name: Fechar issue de alerta (recuperado)
+      # Passed: if an alert issue from an earlier failure is open, close it
+      # with a note — the full detection→alert→resolution loop.
+      - name: Close the alert issue (recovered)
         if: steps.check.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -124,6 +123,6 @@ jobs:
             gh issue close "$existing" --reason completed
           fi
 
-      - name: Falhar o job se a verificação falhou
+      - name: Fail the job if the check failed
         if: steps.check.outcome == 'failure'
         run: exit 1

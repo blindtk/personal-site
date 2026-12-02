@@ -1,20 +1,20 @@
 {
-  "$comment": "Fonte de verdade da higiene DNS do domínio — o que o workflow DNS (.github/workflows/verify-dns.yml, .github/scripts/check-dns.mjs) verifica contra produção. Espelha o que já está documentado (e, no caso do CAA, ainda por fazer) em docs/dns-tls.md — este ficheiro não inventa política nova, só a torna verificável por máquina.",
+  "$comment": "Source of truth for the domain's DNS hygiene — what the DNS workflow (.github/workflows/verify-dns.yml, .github/scripts/check-dns.mjs) checks against production. It mirrors what is already documented (and, for CAA, at the time still to be done) in docs/dns-tls.md — this file invents no new policy, it only makes it machine-checkable.",
   "domain": "danielmala.co",
   "dnssec": {
-    "$comment": "docs/dns-tls.md §4: DNSKEY tem de vir com a flag `ad` (Authenticated Data) de dois resolvedores validadores independentes — confirma a cadeia de confiança até à zona pai `.co`, não só que existem registos DNSKEY.",
+    "$comment": "docs/dns-tls.md §4: DNSKEY must come back with the `ad` (Authenticated Data) flag from two independent validating resolvers — this confirms the chain of trust up to the parent `.co` zone, not just that DNSKEY records exist.",
     "resolvers": ["1.1.1.1", "8.8.8.8"]
   },
   "spf": {
-    "$comment": "docs/dns-tls.md nota de 2026-07-29: SPF já confirmado com `-all` (falha estrita — nenhum servidor além dos listados pode enviar como este domínio). `+all`/`~all`/`?all` ou ausência de SPF são regressões de um estado já correto, não uma lacuna conhecida.",
+    "$comment": "docs/dns-tls.md note of 2026-07-29: SPF already confirmed with `-all` (hard fail — no server other than those listed may send as this domain). `+all`/`~all`/`?all` or a missing SPF are regressions from an already-correct state, not a known gap.",
     "requireHardFail": true
   },
   "dmarc": {
-    "$comment": "Mesma nota: DMARC já confirmado com `p=reject`. `p=quarantine` mantém-se aceite (ainda protege, é o passo anterior a `reject` em qualquer rollout); `p=none` ou ausência são regressão.",
+    "$comment": "Same note: DMARC already confirmed with `p=reject`. `p=quarantine` is still accepted (it still protects, and is the step before `reject` in any rollout); `p=none` or a missing record is a regression.",
     "allowedPolicies": ["reject", "quarantine"]
   },
   "caa": {
-    "$comment": "docs/dns-tls.md §1: lista de CAs autorizadas a emitir para o domínio (Universal SSL da Cloudflare) + o iodef de notificação. Confirmados a existir em produção (2026-08-02) — 'nenhum registo CAA' já não é o TODO antigo, é uma regressão total, tal como 'falta algum destes 7'. A comparação a 'expected' é por SUBCONJUNTO: a Cloudflare injeta CAs próprias (comodoca.com, digicert.com) na resposta autoritativa por baixo desta lista, como diversificação do Universal SSL — não estão na lista de registos editável no dashboard, ninguém os adicionou. Só os extras listados em 'allowedExtra' (os 4 confirmados) ficam como aviso; qualquer outro extra é uma CA não reconhecida (fora do dashboard E fora desta allowlist) e falha o job — o CAA existe para restringir quem pode emitir, um extra não verificado não pode passar em silêncio.",
+    "$comment": "docs/dns-tls.md §1: the CAs allowed to issue for the domain (Cloudflare Universal SSL) + the iodef notification address. Confirmed present in production (2026-08-02) — 'no CAA record' is no longer the old TODO, it is a full regression, just like 'one of these 7 is missing'. The comparison against 'expected' is by SUBSET: Cloudflare injects CAs of its own (comodoca.com, digicert.com) into the authoritative answer beneath this list, as Universal SSL diversification — they are not in the dashboard's editable record list, nobody added them. Only the extras listed in 'allowedExtra' (the 4 confirmed ones) are a warning; any other extra is an unrecognised CA (outside the dashboard AND outside this allowlist) and fails the job — CAA exists to restrict who may issue, an unverified extra cannot pass silently.",
     "expected": [
       "0 issue \"letsencrypt.org\"",
       "0 issue \"pki.goog; cansignhttpexchanges=yes\"",

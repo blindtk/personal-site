@@ -1,20 +1,21 @@
-# OpenSSF Scorecard: mede postura de supply-chain (pins por SHA, permissions
-# mínimas, branch protection, workflows perigosos como pull_request_target,
-# …) — não encontra bugs de código, mede práticas. Aqui é sobretudo trabalho
-# já feito à mão (ver security.yml, zizmor); o valor do Scorecard é impedir
-# regressão e publicar um badge verificável, não descobrir algo novo.
+# OpenSSF Scorecard: measures supply-chain posture (SHA pins, minimal
+# permissions, branch protection, dangerous workflows such as
+# pull_request_target, …) — it finds no code bugs, it measures practices.
+# Here it is mostly work already done by hand (see security.yml, zizmor);
+# Scorecard's value is preventing regressions and publishing a verifiable
+# badge, not discovering something new.
 #
-# Resultado em Security → Code scanning (SARIF) e no dashboard público
-# securityscorecards.dev (publish_results). Ambos só possíveis com o
-# repositório público — ver a revisão de segurança de 2026-07-29 (não publicada), §4
-# "OpenSSF Scorecard".
+# Results go to Security → Code scanning (SARIF) and to the public
+# securityscorecards.dev dashboard (publish_results). Both only possible
+# with the repository public — see the 2026-07-29 security review (not
+# published), §4 "OpenSSF Scorecard".
 name: security-scorecard
 
 on:
   schedule:
-    # Sábado de madrugada — fora da janela de PRs da semana, sem colidir
-    # com verify-headers (17 6 diário), verify-worker (43 7 diário),
-    # security-supply-chain (0 6 * * 1) ou security-codeql (30 5 * * 1).
+    # Early Saturday morning — outside the week's PR window, not clashing
+    # with verify-headers (17 6 daily), verify-worker (43 7 daily),
+    # security-supply-chain (0 6 * * 1) or security-codeql (30 5 * * 1).
     - cron: '30 5 * * 6'
   workflow_dispatch: {}
 
@@ -27,29 +28,29 @@ jobs:
     permissions:
       contents: read
       security-events: write
-      # obrigatório para assinar e publicar os resultados (Sigstore) no
-      # dashboard público do OpenSSF.
+      # required to sign and publish the results (Sigstore) to OpenSSF's
+      # public dashboard.
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Correr análise Scorecard
+      - name: Run Scorecard analysis
         uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
           publish_results: true
 
-      - name: Guardar SARIF como artefacto
+      - name: Store SARIF as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: scorecard-sarif
           path: results.sarif
           retention-days: 5
 
-      - name: Publicar em Security → Code scanning
+      - name: Publish to Security → Code scanning
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif
