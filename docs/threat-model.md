@@ -26,16 +26,19 @@ Origin: initial analysis in
 ## Trust boundaries
 
 Internet → Cloudflare edge (WAF/Access) → Worker → upstream KV/APIs.
-Developer laptop → GitHub → Cloudflare Workers Builds (automatic deploy,
-no verifiable provenance nor reviewer gate — *real gap, see H3*) →
-production (see `docs/architecture.md`). npm registry → lockfile → build →
+Developer laptop → GitHub (pull request + required checks; the only
+human reviewer is the author — see `GOVERNANCE.md`) → Cloudflare Workers
+Builds / Pages (automatic deploy, no verifiable provenance between CI and
+production — *real gap, see H3*) → production (see `docs/architecture.md`).
+Tagged releases are a separate path: built and signed in GitHub Actions
+(Sigstore provenance, reproducible, `docs/releases.md`), never deployed. npm registry → lockfile → build →
 deployed artifact. Upstream APIs (crt.sh, HIBP, Cloudflare GraphQL) →
 Worker → browser DOM. Browser → POST endpoint → KV.
 
 ## Attack surfaces
 
-7 GET endpoints (most with no input); 1 unauthenticated POST endpoint
-(`/api/vitals`); the static site; the
+10 GET endpoints (most with no visitor input; `dynamic/worker/README.md`
+lists them); 1 unauthenticated POST endpoint (`/api/vitals`); the static site; the
 client-side tools (all local except `pwned`, `mirror`); the
 GitHub Actions supply chain; the npm dependency tree; the Cloudflare
 dashboard/API credentials.
@@ -75,6 +78,15 @@ signatures, on lockfile PRs and weekly),
 risk: a compromised package with only scripts *required* to function (no
 known case in this repo today).
 
+### A5 — Predictable rate-limit salt if `RATE_SALT` is missing
+**Status: open, tracked in [issue #279](https://github.com/blindtk/personal-site/issues/279).**
+If the `RATE_SALT` secret were ever unset (a misconfigured redeploy), the
+Worker logs `rate_salt_missing` and falls back to the public string
+`'rotate-me'`: rate limiting keeps working, but anyone can compute the
+per-client keys and target someone else's bucket. Low likelihood (the
+secret is set and checked in the deploy runbook); the fix is to fail
+closed on the rate-limited routes.
+
 ## Highest-impact attacks
 
 ### B1 — Cloudflare account compromise
@@ -84,11 +96,18 @@ interception. **Controls to confirm outside the code:** hardware-key MFA
 on the Cloudflare account, minimally-scoped and rotated API tokens,
 account audit log review. This is the highest-impact risk and the least
 discussed in the repository — deserves explicit confirmation, not
-assumption.
+assumption. **Since 2026-12-02** the account credentials are also held in
+an escrow vault for continuity (`GOVERNANCE.md`, "Continuity"): that vault
+is now part of this asset's attack surface and needs the same strong MFA.
 
 ### B2 — GitHub account/Actions compromise
-Well mitigated for the *pipeline* (SHA pins, `permissions: {}`,
-`persist-credentials: false`, zizmor). Residual risk: account-level MFA.
+Well mitigated for the *pipeline* (SHA pins, an Actions allowlist,
+`permissions: {}`, `persist-credentials: false`, zizmor + actionlint,
+DCO, required checks). Third-party code in CI is kept away from secrets:
+the Codecov upload runs in its own job with no secrets and an OIDC token
+only. Residual risks: account-level MFA, and a single human reviewer —
+the ruleset lets the admin merge their own PR without a second approval
+(direct pushes to `main` are blocked).
 Production deploy runs through Workers Builds, entirely outside GitHub
 Actions (see B3, [ADR 0011](adr/0011-sem-token-cloudflare-no-github-actions.md))
 — finding H3 is the missing provenance and reviewer gate on that path,
@@ -118,19 +137,23 @@ path.
 
 Semgrep's `p/*` packages aren't pinnable (documented, mitigated by local
 rules + retry). npm lifecycle scripts (mitigated: `--ignore-scripts` in
-CI). **No provenance between CI and production on the Worker** — the
+CI). New dependencies must also pass a license allowlist (Dependency
+Review); every exception is recorded in `docs/vulnerability-policy.md`. **No provenance between CI and production on the Worker** — the
 largest gap (finding H3).
 
 ## GitHub risks
 
 The repository is public (since 2026-07-31, see `docs/cloudflare-deploy.md`
-§6) — native secret scanning and push protection are available on the Free
-plan for public repos, but whether they're turned on lives in GitHub's
-settings and is **not yet recorded as confirmed** (open item in
-`docs/cloudflare-deploy.md` §7). Until it is, treat gitleaks as the only
-*verified* secret control. Actions quota pressure — a real constraint while the repo was
+§6). Secret scanning and push protection are **on** (confirmed through
+the repository API on 2026-12-02), in addition to gitleaks; private
+vulnerability reporting is on too. Still open in
+`docs/cloudflare-deploy.md` §7: moving the CI secrets into a `main`-only
+Environment. Actions quota pressure — a real constraint while the repo was
 private — no longer applies (public repos get unlimited Actions minutes).
-Branch protection: `main` is behind a ruleset (PR + Code Owners review, required checks — see `docs/catalog-sync.md`).
+Branch protection: `main` is behind a ruleset (PR, squash only, Code
+Owners review, signed commits, no deletion or force-push, required checks
+incl. `dco` — see `docs/ci-cd.md`); the admin can bypass the approval on a
+pull request only, never push directly.
 
 ## Cloudflare risks
 
@@ -151,7 +174,7 @@ failure — accepted deliberately, the right call for a personal site.
 
 ## Review log
 
-Next scheduled review: **2026-10-29** (quarterly).
+Next scheduled review: **2027-03-02** (quarterly).
 
 | Date | Change |
 | --- | --- |
@@ -161,3 +184,4 @@ Next scheduled review: **2026-10-29** (quarterly).
 | 2026-08-06 | Self-scan (`/api/scan`) removed — Cloudflare's challenge page was being graded instead of the site. Later the same day CSP violation reporting (`/api/csp-report`, `/api/csp-violations`) removed too, for a suspected false-signal problem of the same kind; the CSP itself is still enforced. A3 lost its CSP half. |
 | 2026-10-02 | Internal honeypot retired ([ADR 0022](adr/0022-retire-internal-honeypot.md)): no decoy routes, IP list, `/api/honeypot`/`/api/map`/`/api/ticker`; 7 GET endpoints; NVD/CISA KEV no longer upstream; A2 retired. |
 | 2026-10-06 | GitHub risks: branch protection recorded (ruleset on `main`); remaining settings checks tracked in `docs/cloudflare-deploy.md` §7. |
+| 2026-12-02 | Quarterly review (late; due 2026-10-29). Endpoint count corrected (10 GET + 1 POST). Secret scanning and push protection confirmed on. New A5 (`RATE_SALT` fallback, issue #279). B1: the continuity escrow vault added to the attack surface. B2/trust boundaries: single human reviewer recorded, ruleset bypass limited to pull requests, Codecov job isolation, Actions allowlist. Supply chain: license allowlist, signed and reproducible releases (which do not close H3: releases are not what is deployed). |

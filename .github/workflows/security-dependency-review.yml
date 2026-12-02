@@ -45,6 +45,7 @@ jobs:
             BlueOak-1.0.0, CC0-1.0, CC-BY-4.0, Python-2.0, Unlicense,
             MPL-2.0, LGPL-3.0-or-later
           # Exceções registadas, uma a uma, na política:
-          # - gsap: "GSAP Standard 'no charge' license" (não OSI), animação
-          #   do caminho do pedido em /este-site/ (request-path-anim.ts).
+          # - gsap: "GSAP Standard 'no charge' license" (não OSI), só no
+          #   media-src/ (renderizador offline dos vídeos, ADR 0026) — o que
+          #   chega ao site é o MP4, nunca o gsap. O site deixou de o usar.
           allow-dependencies-licenses: pkg:npm/gsap

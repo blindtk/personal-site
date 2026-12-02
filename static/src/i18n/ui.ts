@@ -304,7 +304,7 @@ export const ui = {
       notes: {
         topology: 'mapa do hero: SVG + CSS, 0 KB de JS',
         proof: 'prova ao vivo: 2 pedidos ao Worker, números validados antes de mostrar',
-        requestPath: 'diagrama do pedido: GSAP, carregado só em desktop',
+        requestPath: 'diagrama do pedido: animação SVG, carregada só em desktop',
         siteMap: 'mapa 3D: three.js, carregado quando a secção se aproxima',
         headerProof: 'curl -sI: um HEAD à própria página, sem biblioteca',
         breakIt: 'tenta partir isto: ataques reais contra esta página, travados pelo browser',
@@ -1633,7 +1633,7 @@ export const ui = {
       notes: {
         topology: 'hero map: SVG + CSS, 0 KB of JS',
         proof: 'live evidence: 2 Worker requests, numbers validated before showing',
-        requestPath: 'request diagram: GSAP, loaded on desktop only',
+        requestPath: 'request diagram: SVG animation, loaded on desktop only',
         siteMap: '3D map: three.js, loaded as the section approaches',
         headerProof: 'curl -sI: a HEAD to this page, no library',
         breakIt: 'try to break this: real attacks against this page, stopped by the browser',

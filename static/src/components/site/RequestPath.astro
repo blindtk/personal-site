@@ -8,7 +8,7 @@
  * O conteúdo é a lista de etapas, em HTML, legível sem JS. O JS preenche os
  * valores deste pedido (Navigation Timing, um HEAD à mesma página, o
  * /api/mirror) e marca a etapa em que estás. O diagrama (só em ecrãs largos)
- * é aria-hidden e repete o que a lista diz; a animação dele (GSAP,
+ * é aria-hidden e repete o que a lista diz; a animação dele (tweens SVG,
  * request-path-anim.ts) só se descarrega em desktop, sem reduced-motion e
  * quando a secção se aproxima. A lógica pura está em
  * src/scripts/request-path.js.
@@ -417,7 +417,7 @@ const jsStrings = {
   .rp-beams [data-beam='5'] {
     stroke: var(--accent-2);
   }
-  /* Sem animação montada (sem JS, reduced-motion, ecrã estreito, GSAP que
+  /* Sem animação montada (sem JS, reduced-motion, ecrã estreito, módulo que
      falhou) os nós estão todos acesos: o diagrama completo, não vazio. */
   .rp-node {
     fill: var(--accent);

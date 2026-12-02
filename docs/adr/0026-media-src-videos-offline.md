@@ -22,7 +22,10 @@ Tools considered (the analysis is kept outside this public repository):
 
 - **HyperFrames (Apache-2.0).** Compositions are plain HTML and CSS, so they
   reuse the site's own colour tokens, and the animations are GSAP, like the
-  site's (ADR 0025). Chosen.
+  site's (ADR 0025). Chosen. (Later note: the site itself dropped GSAP for
+  a small requestAnimationFrame tween module, to avoid shipping a non-OSI
+  licence; GSAP stays only here, in the offline renderer, whose output is
+  MP4 — see `docs/vulnerability-policy.md`.)
 - **Remotion.** React compositions, and a licence that is free only for
   individuals and small companies.
 - **anything2explainer and onetake.** PolyForm Noncommercial, which is a

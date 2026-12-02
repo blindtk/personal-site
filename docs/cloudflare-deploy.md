@@ -207,9 +207,10 @@ decisions confirmed as deliberate, not forgotten (section 5);
 
 **Left to do:**
 
-- [ ] Confirm in GitHub's settings, and record the date here: secret
-  scanning + push protection on, approval required for fork-PR workflows
-  (section 6).
+- [x] Secret scanning + push protection on — confirmed 2026-12-02
+  through the repository API (section 6).
+- [ ] Confirm in GitHub's settings, and record the date here: approval
+  required for fork-PR workflows (section 6).
 - [ ] Move `CI_WAF_TOKEN`, `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET`
   into a `main`-only Environment, and keep Pages from building fork PRs
   (section 6).

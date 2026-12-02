@@ -69,7 +69,7 @@ The Saltzer and Schroeder principles, as applied here:
 | SSRF / open proxy (CWE-918) | The Worker only calls a fixed set of upstream hosts; no user-supplied URL is fetched | `dynamic/worker/src/`, `dynamic/PLAN.md` principles |
 | Vulnerable or malicious dependencies (CWE-1395) | OSV-Scanner (any severity) + Dependency Review + `npm audit signatures` | [`vulnerability-policy.md`](vulnerability-policy.md) |
 | Hard-coded credentials (CWE-798) | Push protection + gitleaks on full history | [`secrets.md`](secrets.md) |
-| Clickjacking, MIME sniffing, downgrade | `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff`, HSTS preload | [`security-headers.md`](security-headers.md), `verify-headers.yml` daily against production |
+| Clickjacking, MIME sniffing, downgrade | `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff`, HSTS (2 years, `includeSubDomains`; preload deliberately deferred, `security-headers.md`) | [`security-headers.md`](security-headers.md), `verify-headers.yml` daily against production |
 | Weak TLS | Cloudflare-terminated TLS, graded monthly | `verify-tls.yml` (testssl.sh) |
 | Tampered releases | Sigstore provenance, reproducible tarballs | [`releases.md`](releases.md) |
 
