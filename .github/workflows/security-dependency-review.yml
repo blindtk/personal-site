@@ -32,7 +32,19 @@ jobs:
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
-          # só vulnerabilidades — sem gate de licença: o repo é MIT e não
-          # distribui nada, uma licença "problemática" numa devDependency
-          # não é um risco real aqui (mesmo raciocínio do osv-scanner.toml).
           fail-on-severity: moderate
+          # Gate de licenças (docs/vulnerability-policy.md, "Licenses"): uma
+          # dependência nova ou atualizada no PR tem de ter uma licença desta
+          # lista — permissivas OSI, mais as copyleft fracas (MPL-2.0,
+          # LGPL-3.0) que hoje só entram como ferramentas de build
+          # (lightningcss, libvips do sharp) e nunca são distribuídas no site.
+          # Lista de permitidas, não de proibidas: uma licença nova ou
+          # desconhecida falha e obriga a uma decisão, em vez de passar.
+          allow-licenses: >-
+            MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD,
+            BlueOak-1.0.0, CC0-1.0, CC-BY-4.0, Python-2.0, Unlicense,
+            MPL-2.0, LGPL-3.0-or-later
+          # Exceções registadas, uma a uma, na política:
+          # - gsap: "GSAP Standard 'no charge' license" (não OSI), animação
+          #   do caminho do pedido em /este-site/ (request-path-anim.ts).
+          allow-dependencies-licenses: pkg:npm/gsap
