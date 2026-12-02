@@ -1,61 +1,65 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Estado da zona Cloudflare (ao vivo) — painel da página Provas com métricas
-// reais desta zona e deste Worker, via GraphQL Analytics API da Cloudflare
+// Live Cloudflare zone status — the Evidence page panel with real metrics
+// for this zone and this Worker, through Cloudflare's GraphQL Analytics API
 // (api.cloudflare.com/client/v4/graphql).
 //
-// Isto NÃO é o Cloudflare Radar: o Radar é agregado global e anónimo de
-// todos os clientes Cloudflare — não sabe nada sobre este domínio em
-// particular. A GraphQL Analytics API, pelo contrário, só devolve dados da
-// própria zona/conta autenticada com CF_API_TOKEN — é a mesma API que
-// alimenta o dashboard da Cloudflare quando lá entras. Só agregados diários
-// (pedidos, bytes, ameaças, invocações do Worker); nunca IPs nem dados de
-// visitantes individuais.
+// This is NOT Cloudflare Radar: Radar is a global, anonymous aggregate over
+// all Cloudflare customers — it knows nothing about this domain in
+// particular. The GraphQL Analytics API, by contrast, only returns data for
+// the zone/account authenticated with CF_API_TOKEN — the same API that feeds
+// the Cloudflare dashboard when you log in. Daily aggregates only (requests,
+// bytes, threats, Worker invocations); never IPs or individual visitor data.
 //
-// NOTA sobre o "detalhe por tipo de ameaça" (importante — houve confusão aqui):
-// há DOIS datasets de eventos de firewall e no Free só um está acessível.
-//   · firewallEventsAdaptive**Groups** (agregado) → Pro+; no Free responde
-//     "does not have access to the path".
-//   · firewallEventsAdaptive (CRU, eventos individuais) → **acessível no Free**
-//     (retenção 24h), com o token a ter as permissões de Firewall/Logs Read.
-// Por isso o painel usa o CRU e agrega por action/source aqui no Worker (ver
-// CF_FIREWALL_QUERY + firewallBreakdown), best-effort. Duas fontes complementares:
-//   · blockedByStatus — código HTTP das respostas do edge (responseStatusMap,
-//     7d, do httpRequests1dGroups): o que o edge devolveu (403, 429…).
-//   · firewallByAction/Source — eventos de regra de firewall (24h): managed_
-//     challenge, block… de firewallCustom, ratelimit… Para 7d seria preciso
-//     coletar/acumular (fase 2). Ver dynamic/PLAN.md para o historial.
+// NOTE on the "detail per threat type" (important — there was confusion
+// here): there are TWO firewall event datasets and only one is available on
+// Free.
+//   · firewallEventsAdaptive**Groups** (aggregated) → Pro+; on Free it
+//     answers "does not have access to the path".
+//   · firewallEventsAdaptive (RAW, individual events) → **available on
+//     Free** (24 h retention), with the token holding Firewall/Logs Read.
+// So the panel uses the RAW one and aggregates by action/source here in the
+// Worker (see CF_FIREWALL_QUERY + firewallBreakdown), best-effort. Two
+// complementary sources:
+//   · blockedByStatus — HTTP status of the edge's responses
+//     (responseStatusMap, 7 d, from httpRequests1dGroups): what the edge
+//     returned (403, 429…).
+//   · firewallByAction/Source — firewall rule events (24 h):
+//     managed_challenge, block… from firewallCustom, ratelimit… 7 d would
+//     need collecting/accumulating (phase 2). See dynamic/PLAN.md for the
+//     history.
 //
-// CORREÇÃO (2026-07): o dataset CRU já dá detalhe por URL, user-agent e ASN
-// de todo o tráfego — não é preciso Pro+ para isso, ao contrário do que uma
-// versão anterior do texto do painel dizia. Só o AGREGADO
-// (firewallEventsAdaptiveGroups) é Pro+; o campo `clientIP` também está
-// disponível no cru, mas o site nunca o pede nem mostra (zero-PII, ver
-// CF_FIREWALL_DETAIL_QUERY abaixo — de propósito sem clientIP). Pedido
-// SEPARADO de CF_FIREWALL_QUERY (não junta os campos na mesma query) para
-// isolar o risco: se um nome de campo desviar do schema, só esta tabela
-// best-effort fica vazia, nunca o painel de ação/origem/país que já
-// funciona em produção.
+// CORRECTION (2026-07): the RAW dataset already gives detail per URL,
+// user-agent and ASN for all traffic — Pro+ isn't needed for that, contrary
+// to what an earlier version of the panel text said. Only the AGGREGATE
+// (firewallEventsAdaptiveGroups) is Pro+; the `clientIP` field is also
+// available in the raw one, but the site never requests or shows it
+// (zero-PII, see CF_FIREWALL_DETAIL_QUERY below — deliberately without
+// clientIP). A request SEPARATE from CF_FIREWALL_QUERY (the fields aren't
+// merged into the same query) to isolate the risk: if a field name drifts
+// from the schema, only this best-effort table goes empty, never the
+// action/source/country panel that already works in production.
 //
-// Como em ct.js: parse (puro, testável) separado de fetch (rede).
+// As in ct.js: parse (pure, testable) separate from fetch (network).
 
 import { normalizeCountry, normalizeAsn, sanitizeText } from './sanitize.js';
 
 const DAY_MS = 86400_000;
 export const CF_STATS_WINDOW_DAYS = 7;
 export const CF_STATS_TOP_COUNTRIES = 10;
-// Quantas linhas de código de estado mostrar no painel (na prática são poucas;
-// este teto só evita uma lista infinita).
+// How many status-code rows to show in the panel (in practice there are few;
+// this ceiling only prevents an endless list).
 export const CF_STATS_TOP_STATUSES = 10;
 
-// NOTA: os nomes de campos abaixo (httpRequests1dGroups, workersInvocationsAdaptive,
-// etc.) seguem o schema documentado da GraphQL Analytics API da Cloudflare
-// no momento em que isto foi escrito. Convém confirmar contra o GraphQL
-// schema explorer (developers.cloudflare.com/analytics/graphql-api/) ao
-// ligar o CF_API_TOKEN pela primeira vez — parseCfStats degrada para 0 em
-// qualquer campo em falta, por isso uma pequena deriva de schema não
-// rebenta o painel, só mostra números a zero até se corrigir a query.
+// NOTE: the field names below (httpRequests1dGroups,
+// workersInvocationsAdaptive, etc.) follow the documented schema of
+// Cloudflare's GraphQL Analytics API at the time of writing. Worth checking
+// against the GraphQL schema explorer
+// (developers.cloudflare.com/analytics/graphql-api/) when turning on
+// CF_API_TOKEN for the first time — parseCfStats degrades to 0 for any
+// missing field, so a small schema drift doesn't break the panel, it just
+// shows zeros until the query is fixed.
 const CF_STATS_QUERY = `
   query CfStats($zoneTag: String!, $accountTag: String!, $scriptName: String!, $since: Date!, $until: Date!, $sinceDt: Time!, $untilDt: Time!) {
     viewer {
@@ -79,16 +83,16 @@ const CF_STATS_QUERY = `
   }
 `;
 
-// Eventos de firewall (últimas 24h) — pedido SEPARADO e best-effort. Usa o
-// dataset CRU `firewallEventsAdaptive` (eventos individuais), NÃO o
-// `firewallEventsAdaptiveGroups` (agregado), porque no plano Free só o cru
-// está acessível — o agregado é Pro+ ("does not have access to the path"). Por
-// isso a agregação por ação/origem faz-se aqui no Worker, não na API. Retenção
-// no Free: 24h; para 7d seria preciso coletar/acumular (fase 2). Pedem-se
-// `action` + `source` + `clientCountryName` (país, não IP — o mesmo nível de
-// detalhe já usado no `countryMap` de CF_STATS_QUERY) para poder cruzar país
-// com o tipo de ação que a Cloudflare tomou — NUNCA o IP nem dados de
-// visitante individual.
+// Firewall events (last 24 h) — a SEPARATE, best-effort request. Uses the
+// RAW `firewallEventsAdaptive` dataset (individual events), NOT
+// `firewallEventsAdaptiveGroups` (aggregated), because on the Free plan only
+// the raw one is available — the aggregate is Pro+ ("does not have access to
+// the path"). So the aggregation by action/source happens here in the Worker,
+// not in the API. Retention on Free: 24 h; 7 d would need
+// collecting/accumulating (phase 2). It asks for `action` + `source` +
+// `clientCountryName` (country, not IP — the same level of detail already
+// used by CF_STATS_QUERY's `countryMap`) to cross country with the kind of
+// action Cloudflare took — NEVER the IP or individual visitor data.
 const CF_FIREWALL_QUERY = `
   query CfFirewall($zoneTag: String!, $since24hDt: Time!, $untilDt: Time!) {
     viewer {
@@ -101,12 +105,12 @@ const CF_FIREWALL_QUERY = `
   }
 `;
 
-// Detalhe por URL, user-agent e ASN de todo o tráfego visto pelo firewall
-// (últimas 24h) — pedido SEPARADO do CF_FIREWALL_QUERY (ver nota no topo do
-// ficheiro: isola o risco de deriva de schema). Mesmo dataset CRU
-// `firewallEventsAdaptive`, campos diferentes. `clientIP` está disponível
-// neste dataset mas NUNCA se pede — zero-PII é uma escolha do site, não uma
-// limitação do plano Free.
+// Detail per URL, user-agent and ASN of all traffic seen by the firewall
+// (last 24 h) — a request SEPARATE from CF_FIREWALL_QUERY (see the note at
+// the top of the file: it isolates the schema-drift risk). The same RAW
+// `firewallEventsAdaptive` dataset, different fields. `clientIP` is available
+// in this dataset but is NEVER requested — zero-PII is the site's choice, not
+// a Free plan limitation.
 const CF_FIREWALL_DETAIL_QUERY = `
   query CfFirewallDetail($zoneTag: String!, $since24hDt: Time!, $untilDt: Time!) {
     viewer {
@@ -119,9 +123,9 @@ const CF_FIREWALL_DETAIL_QUERY = `
   }
 `;
 
-// Nomes das ASNs vistas pelo firewall (últimas 24h) — pedido ISOLADO: se o
-// campo de descrição não existir no schema da conta, só se perdem os nomes e
-// o painel continua a mostrar "AS<número>".
+// Names of the ASNs seen by the firewall (last 24 h) — an ISOLATED request:
+// if the description field doesn't exist in the account's schema, only the
+// names are lost and the panel keeps showing "AS<number>".
 const CF_FIREWALL_ASN_NAME_QUERY = `
   query CfFirewallAsnNames($zoneTag: String!, $since24hDt: Time!, $untilDt: Time!) {
     viewer {
@@ -137,9 +141,10 @@ const CF_FIREWALL_ASN_NAME_QUERY = `
 const CF_ASN_NAME_MAXLEN = 60;
 
 /**
- * Mapa `AS<número>` → descrição da ASN (ex. "AS16509" → "AMAZON-02"), a partir
- * do pedido CF_FIREWALL_ASN_NAME_QUERY. Descrição vazia ou ASN inválida é
- * ignorada; o texto passa por sanitizeText. Pura e defensiva: nunca lança.
+ * Map `AS<number>` → ASN description (e.g. "AS16509" → "AMAZON-02"), from the
+ * CF_FIREWALL_ASN_NAME_QUERY request. An empty description or invalid ASN is
+ * ignored; the text goes through sanitizeText. Pure and defensive: never
+ * throws.
  */
 export function asnNames(raw) {
   const zones = raw?.data?.viewer?.zones;
@@ -153,7 +158,7 @@ export function asnNames(raw) {
   return names;
 }
 
-/** Junta o nome (quando conhecido) a cada entrada de `firewallByAsn`. */
+/** Attaches the name (when known) to each `firewallByAsn` entry. */
 export function withAsnNames(entries, names) {
   return (Array.isArray(entries) ? entries : []).map((e) =>
     names.has(e.key) ? { ...e, name: names.get(e.key) } : e,
@@ -164,18 +169,18 @@ function isoDate(ms) {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
-/** Soma um campo de `sum` através de várias linhas diárias. Falta → 0. */
+/** Sums a `sum` field across several daily rows. Missing → 0. */
 function sumField(groups, field) {
   if (!Array.isArray(groups)) return 0;
   return groups.reduce((acc, g) => acc + (Number(g?.sum?.[field]) || 0), 0);
 }
 
 /**
- * Soma as ameaças bloqueadas por país através de várias linhas diárias
- * (cada dia traz o seu próprio `countryMap`) e devolve os `limit` países
- * com mais ameaças, do maior para o menor. País inválido (não ISO-3166-1
- * alpha-2) vira 'XX' via normalizeCountry — mas 'XX' e países sem nenhuma
- * ameaça ficam de fora do ranking (não interessa ao painel).
+ * Sums blocked threats per country across several daily rows (each day
+ * carries its own `countryMap`) and returns the `limit` countries with the
+ * most threats, largest first. An invalid country (not ISO-3166-1 alpha-2)
+ * becomes 'XX' via normalizeCountry — but 'XX' and countries with no threats
+ * at all stay out of the ranking (not of interest to the panel).
  */
 function topCountriesByThreats(groups, limit = CF_STATS_TOP_COUNTRIES) {
   const byCountry = new Map();
@@ -193,18 +198,19 @@ function topCountriesByThreats(groups, limit = CF_STATS_TOP_COUNTRIES) {
     .slice(0, limit);
 }
 
-// Abaixo deste nº de pedidos, a taxa de ameaça de um país é ruído estatístico
-// (1 ameaça em 3 pedidos = 33% não diz nada). Já não exclui o país do Risk
-// Score (2026-07: pedido do dono do repo para ver mais países, não menos) —
-// só marca `lowSample: true`, para o painel mostrar a amostra bruta a par da
-// percentagem em vez de esconder o país por inteiro.
+// Below this number of requests, a country's threat rate is statistical
+// noise (1 threat in 3 requests = 33% says nothing). It no longer excludes
+// the country from the Risk Score (2026-07: the repo owner asked to see more
+// countries, not fewer) — it only sets `lowSample: true`, so the panel shows
+// the raw sample next to the percentage instead of hiding the country
+// entirely.
 export const CF_STATS_RISK_MIN_REQUESTS = 100;
 
 /**
- * Série temporal por dia (para as timelines Requests/Threats/Visitors e a
- * tendência semanal). Cada `httpRequests1dGroups` já traz um dia
- * (`dimensions.date`); ordena-se do mais antigo para o mais recente. Dia sem
- * data cai fora (não dá para posicionar na timeline).
+ * Time series per day (for the Requests/Threats/Visitors timelines and the
+ * weekly trend). Each `httpRequests1dGroups` already carries one day
+ * (`dimensions.date`); it's sorted oldest to newest. A day without a date is
+ * dropped (it can't be placed on the timeline).
  */
 function dailySeries(groups) {
   return (Array.isArray(groups) ? groups : [])
@@ -219,17 +225,16 @@ function dailySeries(groups) {
 }
 
 /**
- * "Risk Score" por país — métrica PRÓPRIA que a Cloudflare não mostra: a
- * fração de pedidos de cada país que são ameaça (threats/requests). Mostra
- * TODOS os países com pelo menos 1 ameaça — nenhum é escondido. Os que não
- * atingem `minRequests` pedidos na janela vêm marcados com `lowSample: true`
- * (o rácio é pouco fiável com amostra pequena: 1 ameaça em 1 pedido dava
- * "100%" sem dizer nada) e ficam ordenados DEPOIS dos de amostra suficiente
- * — para um fluke de amostra pequena não saltar à frente de um país com
- * volume real só por sorte. Dentro de cada grupo, ordenado por taxa
- * decrescente. O chamador decide como mostrar `lowSample` (ex.: tom mais
- * discreto, contagem bruta ao lado da percentagem). Devolve rate ∈ [0,1] +
- * os brutos.
+ * Per-country "Risk Score" — the project's OWN metric that Cloudflare doesn't
+ * show: the fraction of each country's requests that are threats
+ * (threats/requests). Shows EVERY country with at least 1 threat — none is
+ * hidden. Those below `minRequests` requests in the window are flagged
+ * `lowSample: true` (the ratio is unreliable with a small sample: 1 threat in
+ * 1 request gave "100%" while saying nothing) and sorted AFTER those with
+ * enough sample — so a small-sample fluke doesn't jump ahead of a country
+ * with real volume by luck. Within each group, sorted by descending rate.
+ * The caller decides how to show `lowSample` (e.g. a quieter tone, the raw
+ * count next to the percentage). Returns rate ∈ [0,1] + the raw numbers.
  */
 function riskByCountry(groups, limit = CF_STATS_TOP_COUNTRIES, minRequests = CF_STATS_RISK_MIN_REQUESTS) {
   const acc = new Map(); // country -> { requests, threats }
@@ -257,12 +262,12 @@ function riskByCountry(groups, limit = CF_STATS_TOP_COUNTRIES, minRequests = CF_
 }
 
 /**
- * Soma os pedidos por código HTTP das respostas do edge (`responseStatusMap`),
- * ficando só com os de REJEIÇÃO/ERRO (>= 400) através das várias linhas
- * diárias. É o sinal de "proteção/erros em ação" que o Free dá com números a
- * sério (ex.: 403 = bloqueado, 429 = rate limit) — os eventos de firewall com
- * action/source são Pro+ (ver nota no topo). Devolve os `limit` códigos com
- * mais pedidos, do maior para o menor; a chave é o código como string.
+ * Sums requests per HTTP status of the edge's responses (`responseStatusMap`),
+ * keeping only REJECTIONS/ERRORS (>= 400) across the daily rows. It is the
+ * "protection/errors in action" signal Free gives with real numbers (e.g.
+ * 403 = blocked, 429 = rate limited) — firewall events with action/source
+ * are Pro+ (see the note at the top). Returns the `limit` codes with the most
+ * requests, largest first; the key is the code as a string.
  */
 function blockedByStatus(groups, limit = CF_STATS_TOP_STATUSES) {
   const byStatus = new Map();
@@ -281,8 +286,8 @@ function blockedByStatus(groups, limit = CF_STATS_TOP_STATUSES) {
 }
 
 /**
- * Ordena um Map<chave,contagem> em [{key,count}] decrescente, top `limit`.
- * `minCount` descarta as entradas com contagem abaixo do limiar.
+ * Sorts a Map<key,count> into descending [{key,count}], top `limit`.
+ * `minCount` drops entries whose count is below the threshold.
  */
 function topEntries(map, limit, minCount = 0) {
   return [...map.entries()]
@@ -293,10 +298,10 @@ function topEntries(map, limit, minCount = 0) {
 }
 
 /**
- * Ordena um mapa aninhado país→(ação→contagem) numa lista [{country, action,
- * count}] — o `action` de cada país é o mais frequente nesse país (a "ameaça
- * específica" que domina a esse país), `count` é o peso desse par. Ordenado
- * pelo total do país (soma de todas as ações), do maior para o menor.
+ * Sorts a nested country→(action→count) map into a [{country, action,
+ * count}] list — each country's `action` is the most frequent one in that
+ * country (the "specific threat" dominating it), `count` is that pair's
+ * weight. Sorted by the country's total (sum of all actions), largest first.
  */
 function topCountryAction(byCountryAction, limit) {
   return [...byCountryAction.entries()]
@@ -315,25 +320,28 @@ function topCountryAction(byCountryAction, limit) {
     .map(({ country, action, count }) => ({ country, action, count }));
 }
 
-// `action` e `source` são enums da Cloudflare, mas passam pelo mesmo
-// sanitizeText que o resto do que vem de fora (nada externo chega ao cliente
-// sem isso) — o teto é largo para o maior valor real.
+// `action` and `source` are Cloudflare enums, but they go through the same
+// sanitizeText as everything else from outside (nothing external reaches the
+// client without it) — the ceiling is generous for the largest real value.
 const CF_FIREWALL_ENUM_MAXLEN = 40;
 
 /**
- * Agrega os eventos crus do `firewallEventsAdaptive` (CF_FIREWALL_QUERY) por
- * **ação** (o que a Cloudflare fez: managed_challenge, block, js_challenge…),
- * por **origem** (que sistema disparou: firewallCustom, ratelimit, bic…) e por
- * **país × ação** (qual é a ação mais comum vinda de cada país — a resposta a
- * "que ameaça específica vem de cada país", que `topCountries` sozinho não dá).
+ * Aggregates the raw `firewallEventsAdaptive` events (CF_FIREWALL_QUERY) by
+ * **action** (what Cloudflare did: managed_challenge, block, js_challenge…),
+ * by **source** (which system fired: firewallCustom, ratelimit, bic…) and by
+ * **country × action** (the most common action coming from each country —
+ * the answer to "which specific threat comes from each country", which
+ * `topCountries` alone doesn't give).
  *
- * IMPORTANTE — amostragem: o dataset é AMOSTRADO ("Sampled logs" no dashboard).
- * Cada evento traz um `sampleInterval` = quantos eventos reais aquela linha
- * representa. Somamos esse peso (não 1 por linha), para os totais aproximarem
- * os do dashboard (ex.: 143 linhas × ~5 ≈ 758 eventos reais). Falta/zero → 1.
+ * IMPORTANT — sampling: the dataset is SAMPLED ("Sampled logs" in the
+ * dashboard). Each event carries a `sampleInterval` = how many real events
+ * that row represents. We add up that weight (not 1 per row), so the totals
+ * approximate the dashboard's (e.g. 143 rows × ~5 ≈ 758 real events).
+ * Missing/zero → 1.
  *
- * Função pura e defensiva: shape inesperado, `errors` ou campo em falta viram
- * listas vazias, nunca lança. Devolve o bloco que se cola em `stats.zone`.
+ * Pure and defensive: an unexpected shape, `errors` or a missing field become
+ * empty lists, never a throw. Returns the block that is pasted into
+ * `stats.zone`.
  */
 export function firewallBreakdown(raw, limit = CF_STATS_TOP_STATUSES) {
   const zones = raw?.data?.viewer?.zones;
@@ -361,31 +369,31 @@ export function firewallBreakdown(raw, limit = CF_STATS_TOP_STATUSES) {
   };
 }
 
-// Quanto do path/user-agent cru se guarda por linha antes de agregar — só
-// para conter entradas absurdas (paths gigantes, UAs forjados); não é PII,
-// mas mesmo assim passa por sanitizeText (remove controlo/tags, trunca).
+// How much of the raw path/user-agent is kept per row before aggregating —
+// only to contain absurd entries (huge paths, forged UAs); it isn't PII, but
+// it still goes through sanitizeText (removes controls/tags, truncates).
 const CF_FIREWALL_PATH_MAXLEN = 120;
 const CF_FIREWALL_UA_MAXLEN = 140;
 
-// Limiar k das tabelas de URL e user-agent: uma entrada vista menos vezes do
-// que isto não é publicada. Um path ou UA raro pode identificar um único
-// visitante (um UA com versão exata, um URL com um token no caminho), e o
-// painel é público — com k = 5 cada linha mostrada descreve, no mínimo,
-// 5 eventos (pesados por sampleInterval). Só path/UA: ação, origem, país e
-// ASN são agregados grossos, sem este risco. O corte é inclusivo: uma
-// entrada com peso exatamente k aparece.
+// k threshold for the URL and user-agent tables: an entry seen fewer times
+// than this isn't published. A rare path or UA can identify a single visitor
+// (a UA with an exact version, a URL with a token in the path), and the panel
+// is public — with k = 5, every row shown describes at least 5 events
+// (weighted by sampleInterval). Only path/UA: action, source, country and ASN
+// are coarse aggregates without this risk. The cut is inclusive: an entry
+// with weight exactly k appears.
 export const CF_FIREWALL_MIN_COUNT = 5;
 
 /**
- * Agrega os eventos crus do `firewallEventsAdaptive` (CF_FIREWALL_DETAIL_QUERY)
- * por **URL** (`clientRequestPath`), **user-agent** e **ASN** (`clientAsn`) —
- * o detalhe que o texto do painel dizia (incorretamente) exigir Pro+; vem do
- * mesmo dataset CRU já usado por `firewallBreakdown`, só que com campos
- * diferentes. Mesma amostragem por peso (`sampleInterval`) que `firewallBreakdown`.
- * `clientIP` não é pedido nem processado aqui — decisão de produto (zero-PII),
- * não limitação da API. URL e user-agent só saem com pelo menos
- * CF_FIREWALL_MIN_COUNT eventos (limiar k, ver acima). Função pura e
- * defensiva: nunca lança.
+ * Aggregates the raw `firewallEventsAdaptive` events
+ * (CF_FIREWALL_DETAIL_QUERY) by **URL** (`clientRequestPath`), **user-agent**
+ * and **ASN** (`clientAsn`) — the detail the panel text (wrongly) said needed
+ * Pro+; it comes from the same RAW dataset `firewallBreakdown` already uses,
+ * only with different fields. Same weighted sampling (`sampleInterval`) as
+ * `firewallBreakdown`. `clientIP` is neither requested nor processed here — a
+ * product decision (zero-PII), not an API limitation. URL and user-agent only
+ * come out with at least CF_FIREWALL_MIN_COUNT events (the k threshold, see
+ * above). Pure and defensive: never throws.
  */
 export function firewallDetailBreakdown(raw, limit = CF_STATS_TOP_STATUSES) {
   const zones = raw?.data?.viewer?.zones;
@@ -413,11 +421,11 @@ export function firewallDetailBreakdown(raw, limit = CF_STATS_TOP_STATUSES) {
 }
 
 /**
- * Normaliza a resposta bruta da GraphQL Analytics API num resumo estável
- * para o painel. Qualquer coisa que não bata com o shape esperado vira 0 —
- * nunca lança, para o Worker poder responder mesmo que a Cloudflare mude o
- * schema entretanto (o mesmo princípio de "degradar em silêncio" do resto
- * do projeto).
+ * Normalises the raw GraphQL Analytics API response into a stable summary for
+ * the panel. Anything that doesn't match the expected shape becomes 0 — it
+ * never throws, so the Worker can answer even if Cloudflare changes the
+ * schema in the meantime (the same "degrade silently" principle as the rest
+ * of the project).
  */
 export function parseCfStats(raw, { now = Date.now(), windowDays = CF_STATS_WINDOW_DAYS } = {}) {
   const zones = raw?.data?.viewer?.zones;
@@ -429,9 +437,9 @@ export function parseCfStats(raw, { now = Date.now(), windowDays = CF_STATS_WIND
   const cachedRequests = sumField(zoneGroups, 'cachedRequests');
   const bytes = sumField(zoneGroups, 'bytes');
   const threats = sumField(zoneGroups, 'threats');
-  // Visitantes únicos (estimativa da Cloudflare): soma os únicos diários. Como
-  // o dashboard oficial, é uma soma por-dia (um visitante em 2 dias conta 2) —
-  // é o que o `uniq.uniques` do 1dGroups dá no Free.
+  // Unique visitors (Cloudflare's estimate): sums the daily uniques. Like the
+  // official dashboard, it's a per-day sum (a visitor on 2 days counts 2) —
+  // it's what 1dGroups' `uniq.uniques` gives on Free.
   const visitors = (Array.isArray(zoneGroups) ? zoneGroups : []).reduce(
     (acc, g) => acc + (Number(g?.uniq?.uniques) || 0), 0,
   );
@@ -450,14 +458,14 @@ export function parseCfStats(raw, { now = Date.now(), windowDays = CF_STATS_WIND
       topCountries: topCountriesByThreats(zoneGroups),
       riskByCountry: riskByCountry(zoneGroups),
       blockedByStatus: blockedByStatus(zoneGroups),
-      // Série por dia para as timelines (Requests/Threats/Visitors) e tendência.
+      // Per-day series for the timelines (Requests/Threats/Visitors) and the trend.
       series: dailySeries(zoneGroups),
-      // Preenchidos à parte por fetchCfStats (CF_FIREWALL_QUERY, best-effort).
+      // Filled in separately by fetchCfStats (CF_FIREWALL_QUERY, best-effort).
       firewallByAction: [],
       firewallBySource: [],
       firewallByCountry: [],
-      // Preenchidos à parte por fetchCfStats (CF_FIREWALL_DETAIL_QUERY,
-      // best-effort, pedido separado — ver nota no topo do ficheiro).
+      // Filled in separately by fetchCfStats (CF_FIREWALL_DETAIL_QUERY,
+      // best-effort, a separate request — see the note at the top of the file).
       firewallByPath: [],
       firewallByUserAgent: [],
       firewallByAsn: [],
@@ -472,12 +480,13 @@ export function parseCfStats(raw, { now = Date.now(), windowDays = CF_STATS_WIND
 }
 
 /**
- * Busca as métricas dos últimos `windowDays` dias: pedidos/cache/ameaças da
- * zona (+ repartição por país e por código HTTP) e invocações/erros deste
- * Worker. Precisa de CF_API_TOKEN (secret, scope Analytics:Read na zona e na
- * conta) e CF_ZONE_TAG / CF_ACCOUNT_ID / CF_WORKER_SCRIPT (vars, ver
- * wrangler.toml). Sem qualquer um destes, lança — a rota devolve 502 e o
- * painel mostra o fallback, tal como o vigia CT sem SCAN_TARGET configurado.
+ * Fetches the metrics for the last `windowDays` days: the zone's
+ * requests/cache/threats (+ breakdown by country and HTTP status) and this
+ * Worker's invocations/errors. Needs CF_API_TOKEN (secret, Analytics:Read
+ * scope on the zone and the account) and CF_ZONE_TAG / CF_ACCOUNT_ID /
+ * CF_WORKER_SCRIPT (vars, see wrangler.toml). Without any of these it throws
+ * — the route returns 502 and the panel shows the fallback, just like the CT
+ * watch without SCAN_TARGET configured.
  */
 export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), windowDays = CF_STATS_WINDOW_DAYS } = {}) {
   if (!env.CF_API_TOKEN || !env.CF_ZONE_TAG || !env.CF_ACCOUNT_ID || !env.CF_WORKER_SCRIPT) {
@@ -493,7 +502,7 @@ export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), wi
     until: isoDate(until),
     sinceDt: new Date(since).toISOString(),
     untilDt: new Date(until).toISOString(),
-    // Janela de 23h (adaptativos no Free limitam-se a 24h).
+    // 23 h window (adaptive datasets are limited to 24 h on Free).
     since24hDt: new Date(now - 23 * 3600_000).toISOString(),
   };
 
@@ -513,18 +522,19 @@ export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), wi
   if (Array.isArray(raw?.errors) && raw.errors.length > 0) throw new Error('cf_graphql_error');
   const stats = parseCfStats(raw, { now, windowDays });
 
-  // Eventos de firewall das últimas 24h (por ação/origem) — best-effort e
-  // isolado do núcleo: se o dataset falhar (permissão de firewall em falta,
-  // deriva de schema), engole-se o erro e as tabelas ficam vazias, mas o
-  // painel-núcleo (pedidos/cache/ameaças/código HTTP) mantém-se sempre.
+  // Firewall events for the last 24 h (by action/source) — best-effort and
+  // isolated from the core: if the dataset fails (missing firewall
+  // permission, schema drift), the error is swallowed and the tables stay
+  // empty, but the core panel (requests/cache/threats/HTTP status) is always
+  // kept.
   try {
     const fwRes = await post(CF_FIREWALL_QUERY);
     if (fwRes.ok) {
       const fwRaw = await fwRes.json();
       if (Array.isArray(fwRaw?.errors) && fwRaw.errors.length > 0) {
-        // "Best-effort" não pode querer dizer "invisível": uma tabela vazia
-        // no painel era indistinguível de "não houve eventos". Com o
-        // [observability] do wrangler.toml, isto fica retido e diz porquê.
+        // "Best-effort" can't mean "invisible": an empty table in the panel
+        // was indistinguishable from "there were no events". With wrangler.toml's
+        // [observability], this is retained and says why.
         console.error('cf_firewall_query_errors', JSON.stringify(fwRaw.errors).slice(0, 300));
       } else {
         Object.assign(stats.zone, firewallBreakdown(fwRaw));
@@ -536,9 +546,9 @@ export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), wi
     console.error('cf_firewall_query_failed', err?.message ?? String(err));
   }
 
-  // Detalhe por URL/user-agent/ASN das últimas 24h — pedido SEPARADO do de
-  // cima (mesmo princípio: um desvio de schema aqui nunca deve apagar as
-  // tabelas de ação/origem/país que já funcionam). Também best-effort.
+  // Detail per URL/user-agent/ASN for the last 24 h — a request SEPARATE from
+  // the one above (same principle: a schema drift here must never wipe the
+  // action/source/country tables that already work). Also best-effort.
   try {
     const fwDetailRes = await post(CF_FIREWALL_DETAIL_QUERY);
     if (fwDetailRes.ok) {
@@ -555,7 +565,7 @@ export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), wi
     console.error('cf_firewall_detail_query_failed', err?.message ?? String(err));
   }
 
-  // Nomes das ASNs — best-effort e isolado (ver CF_FIREWALL_ASN_NAME_QUERY).
+  // ASN names — best-effort and isolated (see CF_FIREWALL_ASN_NAME_QUERY).
   if (Array.isArray(stats.zone.firewallByAsn) && stats.zone.firewallByAsn.length > 0) {
     try {
       const nameRes = await post(CF_FIREWALL_ASN_NAME_QUERY);

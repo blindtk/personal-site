@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Testes da lógica pura do Worker (node --test, sem rede nem Cloudflare).
+// Tests for the Worker's pure logic (node --test, no network and no Cloudflare).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -31,41 +31,41 @@ import {
   VitalsCounter, VITALS_MAX_SAMPLES_PER_DAY, vitalsDayKey,
 } from '../src/lib/vitals-counter.js';
 
-test('escapeHtml cobre os cinco caracteres', () => {
+test('escapeHtml covers the five characters', () => {
   assert.equal(escapeHtml(`<img src=x onerror="a">'&`), '&lt;img src=x onerror=&quot;a&quot;&gt;&#39;&amp;');
 });
 
-test('sanitizeText remove controlos, tags e trunca', () => {
+test('sanitizeText removes controls and tags and truncates', () => {
   assert.equal(sanitizeText('hello\x00\x07 <b>world</b>'), 'hello bworld/b');
   assert.equal(sanitizeText('a'.repeat(200), 10), `${'a'.repeat(9)}…`);
   assert.equal(sanitizeText(42), '');
 });
 
-test('sanitizeText: texto com exatamente maxLen chars não é truncado', () => {
+test('sanitizeText: text of exactly maxLen chars is not truncated', () => {
   assert.equal(sanitizeText('a'.repeat(10), 10), 'a'.repeat(10));
   assert.equal(sanitizeText('a'.repeat(11), 10), `${'a'.repeat(9)}…`);
 });
 
-test('sanitizeText: truncar não parte um emoji (par de surrogates) ao meio', () => {
-  // o corte cai entre as duas metades do 😀: sai o emoji inteiro, não meio
+test('sanitizeText: truncating does not split an emoji (surrogate pair) in half', () => {
+  // the cut falls between the two halves of 😀: the whole emoji goes, not half
   assert.equal(sanitizeText('a😀cd', 3), 'a…');
-  // o corte cai logo a seguir ao emoji: fica inteiro
+  // the cut falls right after the emoji: it stays whole
   assert.equal(sanitizeText('a😀cd', 4), 'a😀…');
-  // surrogate solto na entrada (JSON de fora) não chega ao cliente
+  // a lone surrogate in the input (outside JSON) doesn't reach the client
   assert.equal(sanitizeText('a\uD83Db'), 'a\uFFFDb');
 });
 
-test('sanitizeText remove controlos C1 e controlos bidi', () => {
-  // C1: U+0080 e U+009F são os extremos do intervalo; U+009B é o CSI
+test('sanitizeText removes C1 controls and bidi controls', () => {
+  // C1: U+0080 and U+009F are the ends of the range; U+009B is CSI
   assert.equal(sanitizeText('a\u0080b\u009Bc\u009Fd'), 'a b c d');
-  // U+00A0 (NBSP) é o primeiro a seguir ao C1: não é controlo, \s colapsa-o
+  // U+00A0 (NBSP) is the first after C1: not a control, \s collapses it
   assert.equal(sanitizeText('a\u00A0b'), 'a b');
-  // RLO num user-agent inverteria visualmente o resto no painel
+  // an RLO in a user-agent would visually reverse the rest in the panel
   assert.equal(sanitizeText('curl\u202E1.8/exe'), 'curl1.8/exe');
   assert.equal(sanitizeText('\u200E\u200F\u061C\u202A\u202D\u2066\u2069x'), 'x');
 });
 
-test('rate limit: janela fixa bloqueia ao atingir o máximo', () => {
+test('rate limit: a fixed window blocks on reaching the maximum', () => {
   const cfg = { now: 1000, windowMs: 60_000, max: 2 };
   const s1 = nextState(null, cfg);
   assert.equal(s1.allowed, true);
@@ -74,61 +74,61 @@ test('rate limit: janela fixa bloqueia ao atingir o máximo', () => {
   const s3 = nextState(s2.state, cfg);
   assert.equal(s3.allowed, false);
   assert.ok(s3.retryAfterSec > 0);
-  // nova janela liberta
+  // a new window frees it
   const s4 = nextState(s3.state, { ...cfg, now: 1000 + 60_001 });
   assert.equal(s4.allowed, true);
 });
 
-test('rate limit: a janela reinicia no ms exato em que termina, nem antes', () => {
+test('rate limit: the window resets at the exact ms it ends, not before', () => {
   const cfg = { now: 1000, windowMs: 60_000, max: 1 };
-  const cheio = nextState(nextState(null, cfg).state, cfg);
-  assert.equal(cheio.allowed, false);
-  assert.equal(nextState(cheio.state, { ...cfg, now: 1000 + 59_999 }).allowed, false);
-  assert.equal(nextState(cheio.state, { ...cfg, now: 1000 + 60_000 }).allowed, true);
+  const full = nextState(nextState(null, cfg).state, cfg);
+  assert.equal(full.allowed, false);
+  assert.equal(nextState(full.state, { ...cfg, now: 1000 + 59_999 }).allowed, false);
+  assert.equal(nextState(full.state, { ...cfg, now: 1000 + 60_000 }).allowed, true);
 });
 
-test('dailySalt roda por dia UTC', () => {
+test('dailySalt rotates per UTC day', () => {
   const a = dailySalt('sec', Date.parse('2026-07-15T23:00:00Z'));
   const b = dailySalt('sec', Date.parse('2026-07-16T01:00:00Z'));
   assert.notEqual(a, b);
 });
 
-// ---------- pwned: k-anonimato (validação de prefixo + parse dos ranges) ----------
+// ---------- pwned: k-anonymity (prefix validation + range parsing) ----------
 
-test('normalizePrefix: só 5 hex, em maiúsculas', () => {
+test('normalizePrefix: only 5 hex, upper case', () => {
   assert.equal(normalizePrefix('5baa6'), '5BAA6');
   assert.equal(normalizePrefix('ABCDE'), 'ABCDE');
-  assert.equal(normalizePrefix('5BAA'), ''); // 4 dígitos
-  assert.equal(normalizePrefix('5BAA61'), ''); // 6 dígitos
-  assert.equal(normalizePrefix('5BAAG'), ''); // G não é hex
+  assert.equal(normalizePrefix('5BAA'), ''); // 4 digits
+  assert.equal(normalizePrefix('5BAA61'), ''); // 6 digits
+  assert.equal(normalizePrefix('5BAAG'), ''); // G is not hex
   assert.equal(normalizePrefix(''), '');
   assert.equal(normalizePrefix(null), '');
   assert.equal(normalizePrefix(12345), '');
 });
 
-test('parseRanges: parseia SUFIXO:CONTAGEM, mantém padding (0), descarta lixo', () => {
+test('parseRanges: parses SUFFIX:COUNT, keeps padding (0), drops junk', () => {
   const A = 'A'.repeat(35);
-  const B = 'b'.repeat(35); // minúsculas → normaliza para maiúsculas
+  const B = 'b'.repeat(35); // lower case → normalised to upper case
   const body = [
     `${A}:3`,
-    `${B}:0`, // padding do Add-Padding — mantém-se
-    'GGGG:1', // sufixo demasiado curto e não-hex → cai
-    `${'C'.repeat(35)}:-4`, // contagem negativa → cai
-    `${'D'.repeat(35)}:xx`, // contagem não numérica → cai
-    `${'E'.repeat(34)}:5`, // 34 chars (idx do ':' ≠ 35) → cai
+    `${B}:0`, // Add-Padding padding — kept
+    'GGGG:1', // suffix too short and non-hex → dropped
+    `${'C'.repeat(35)}:-4`, // negative count → dropped
+    `${'D'.repeat(35)}:xx`, // non-numeric count → dropped
+    `${'E'.repeat(34)}:5`, // 34 chars (':' index ≠ 35) → dropped
   ].join('\r\n');
   const out = parseRanges(body);
   assert.deepEqual(out, [[A, 3], ['B'.repeat(35), 0]]);
 });
 
-test('parseRanges: input inválido e respeito pelo limite', () => {
+test('parseRanges: invalid input and respecting the limit', () => {
   assert.deepEqual(parseRanges(42), []);
   assert.deepEqual(parseRanges(''), []);
   const many = Array.from({ length: 10 }, (_, i) => `${'F'.repeat(35)}:${i + 1}`).join('\n');
   assert.equal(parseRanges(many, 3).length, 3);
 });
 
-test('pwned-range: prefixo válido relaia os sufixos parseados do HIBP', async () => {
+test('pwned-range: a valid prefix relays the parsed suffixes from HIBP', async () => {
   const env = { KV: fakeKV() };
   const A = 'A'.repeat(35);
   const orig = globalThis.fetch;
@@ -142,13 +142,13 @@ test('pwned-range: prefixo válido relaia os sufixos parseados do HIBP', async (
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.deepEqual(data.suffixes, [[A, 7], ['B'.repeat(35), 0]]);
-    assert.match(calledUrl, /\/range\/5BAA6$/); // prefixo normalizado para maiúsculas
+    assert.match(calledUrl, /\/range\/5BAA6$/); // prefix normalised to upper case
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('pwned-range: prefixo inválido → 400 sem tocar no upstream', async () => {
+test('pwned-range: invalid prefix → 400 without touching upstream', async () => {
   const env = { KV: fakeKV() };
   const orig = globalThis.fetch;
   let hit = false;
@@ -156,13 +156,13 @@ test('pwned-range: prefixo inválido → 400 sem tocar no upstream', async () =>
   try {
     const res = await runFetch(fakeRequest('/api/pwned-range?prefix=nope'), env);
     assert.equal(res.status, 400);
-    assert.equal(hit, false, 'prefixo inválido não pode chegar ao HIBP');
+    assert.equal(hit, false, 'an invalid prefix must not reach HIBP');
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('pwned-range: rate limit por cliente devolve 429', async () => {
+test('pwned-range: per-client rate limit returns 429', async () => {
   const env = { KV: fakeKV() };
   const ip = '203.0.113.60';
   const id = await clientHash(ip, dailySalt(undefined));
@@ -172,19 +172,19 @@ test('pwned-range: rate limit por cliente devolve 429', async () => {
   assert.ok(res.headers.get('retry-after'));
 });
 
-// ---------- validação de input (Sessão 6, tarefa 1/5) ----------
+// ---------- input validation (Session 6, task 1/5) ----------
 
-test('normalizeCountry: só aceita 2 letras, resto vira XX', () => {
+test('normalizeCountry: only accepts 2 letters, the rest becomes XX', () => {
   assert.equal(normalizeCountry('ru'), 'RU');
   assert.equal(normalizeCountry('US'), 'US');
-  assert.equal(normalizeCountry('T1'), 'XX'); // Tor exit (letra+dígito)
-  assert.equal(normalizeCountry('ATTACKER'), 'XX'); // cabeçalho forjado
+  assert.equal(normalizeCountry('T1'), 'XX'); // Tor exit (letter+digit)
+  assert.equal(normalizeCountry('ATTACKER'), 'XX'); // forged header
   assert.equal(normalizeCountry(''), 'XX');
   assert.equal(normalizeCountry(null), 'XX');
   assert.equal(normalizeCountry(42), 'XX');
 });
 
-test('normalizeAsn: inteiro no espaço 32-bit ou null', () => {
+test('normalizeAsn: an integer within the 32-bit space or null', () => {
   assert.equal(normalizeAsn(64512), 64512);
   assert.equal(normalizeAsn(1), 1);
   assert.equal(normalizeAsn(4_294_967_294), 4_294_967_294);
@@ -194,24 +194,24 @@ test('normalizeAsn: inteiro no espaço 32-bit ou null', () => {
   assert.equal(normalizeAsn(undefined), null);
 });
 
-test('normalizeAsn: aceita a string de dígitos do clientAsn da Cloudflare', () => {
-  // O `request.cf.asn` (Espelho) é número, mas o `clientAsn` do
-  // firewallEventsAdaptive vem como string — só se aceitar número, todos os
-  // `fw:<dia>` ficavam com byAsn {} (foi o que aconteceu em produção).
+test('normalizeAsn: accepts the digit string of Cloudflare\'s clientAsn', () => {
+  // `request.cf.asn` (Mirror) is a number, but firewallEventsAdaptive's
+  // `clientAsn` comes as a string — accepting only numbers left every
+  // `fw:<day>` with byAsn {} (which is what happened in production).
   assert.equal(normalizeAsn('64512'), 64512);
   assert.equal(normalizeAsn(' 32613 '), 32613);
   assert.equal(normalizeAsn('4294967294'), 4_294_967_294);
   assert.equal(normalizeAsn('0'), null);
-  assert.equal(normalizeAsn('4294967295'), null); // fora do espaço 32-bit
-  assert.equal(normalizeAsn('AS64512'), null); // já prefixado não é um ASN cru
+  assert.equal(normalizeAsn('4294967295'), null); // outside the 32-bit space
+  assert.equal(normalizeAsn('AS64512'), null); // an already-prefixed value is not a raw ASN
   assert.equal(normalizeAsn('-5'), null);
   assert.equal(normalizeAsn('12.5'), null);
   assert.equal(normalizeAsn(''), null);
 });
 
-// ---------- cap de escritas ao KV (tarefa 6) ----------
+// ---------- KV write cap (task 6) ----------
 
-test('underCap: bloqueia ao teto e reinicia por janela', () => {
+test('underCap: blocks at the ceiling and resets per window', () => {
   const cfg = { now: 1000, windowMs: 60_000, max: 2 };
   const s1 = underCap(null, cfg);
   assert.equal(s1.allowed, true);
@@ -221,28 +221,28 @@ test('underCap: bloqueia ao teto e reinicia por janela', () => {
   assert.equal(s2.state.count, 2);
   const s3 = underCap(s2.state, cfg);
   assert.equal(s3.allowed, false);
-  assert.equal(s3.state.count, 2); // não incrementa acima do teto
-  // nova janela liberta e reinicia a contagem
+  assert.equal(s3.state.count, 2); // doesn't increment above the ceiling
+  // a new window frees and resets the count
   const s4 = underCap(s3.state, { ...cfg, now: 1000 + 60_001 });
   assert.equal(s4.allowed, true);
   assert.equal(s4.state.count, 1);
 });
 
-// ---------- hashing do rate limit por IP+rota (tarefa 2) ----------
+// ---------- rate-limit hashing per IP+route (task 2) ----------
 
-test('clientHash: isola por IP e por salt, hex de 16 chars', async () => {
+test('clientHash: isolates per IP and per salt, 16 hex chars', async () => {
   const salt = dailySalt('sec', Date.parse('2026-07-16T12:00:00Z'));
   const a = await clientHash('203.0.113.7', salt);
   const b = await clientHash('198.51.100.9', salt);
   const c = await clientHash('203.0.113.7', dailySalt('sec', Date.parse('2026-07-17T12:00:00Z')));
   assert.notEqual(a, b); // IPs diferentes → chaves diferentes
-  assert.notEqual(a, c); // dia (salt) diferente → chave diferente
+  assert.notEqual(a, c); // a different day (salt) → a different key
   assert.match(a, /^[0-9a-f]{16}$/);
 });
 
-// ---------- ipguard: validação de IP público (ADR 0020) ----------
+// ---------- ipguard: public IP validation (ADR 0020) ----------
 
-// ---------- integração: fetch() do Worker sem rede ----------
+// ---------- integration: the Worker's fetch() with no network ----------
 
 function fakeKV() {
   const store = new Map();
@@ -258,9 +258,10 @@ function fakeKV() {
   };
 }
 
-// Durable Object VITALS: a classe REAL (VitalsCounter) sobre um storage em
-// memória — só o storage e o binding (a borda) são simulados. A atomicidade
-// (input gates) é garantia da plataforma e não se testa aqui.
+// VITALS Durable Object: the REAL class (VitalsCounter) over an in-memory
+// storage — only the storage and the binding (the edge) are mocked.
+// Atomicity (input gates) is guaranteed by the platform and not tested
+// here.
 function fakeDoStorage() {
   const map = new Map();
   return {
@@ -304,7 +305,7 @@ async function runFetch(request, env) {
   const tasks = [];
   const ctx = { waitUntil: (p) => tasks.push(p) };
   const res = await worker.fetch(request, env, ctx);
-  await Promise.allSettled(tasks); // deixa o trabalho em background (ctx.waitUntil) terminar
+  await Promise.allSettled(tasks); // let the background work (ctx.waitUntil) finish
   return res;
 }
 
@@ -315,11 +316,11 @@ async function runScheduled(env) {
   await Promise.allSettled(tasks);
 }
 
-// ---------- cabeçalhos de segurança das respostas do Worker ----------
-// O _headers do Pages não cobre as rotas do Worker — cada resposta tem de
-// trazer nosniff + CSP 'none' por si.
+// ---------- security headers on the Worker's responses ----------
+// Pages' _headers doesn't cover the Worker's routes — every response has to
+// carry nosniff + CSP 'none' by itself.
 
-test('respostas da API trazem nosniff e CSP none', async () => {
+test('API responses carry nosniff and CSP none', async () => {
   const env = { KV: fakeKV() };
   const res = await runFetch(fakeRequest('/api/health'), env);
   assert.equal(res.status, 200);
@@ -329,47 +330,47 @@ test('respostas da API trazem nosniff e CSP none', async () => {
 
 // ---------- cache: stale-while-revalidate ----------
 
-test('cache expirada serve o valor stale e renova em background', async () => {
+test('an expired cache serves the stale value and refreshes in the background', async () => {
   const env = { KV: fakeKV() };
   const now = Date.now();
-  // valor logicamente expirado, mas ainda presente no KV (janela stale)
+  // a logically expired value, still present in KV (stale window)
   env.KV.store.set('cache:vitals', JSON.stringify({ data: { stale: 42 }, exp: now - 1000 }));
 
   const res = await runFetch(fakeRequest('/api/vitals'), env);
   const body = await res.json();
   assert.equal(body.stale, 42); // resposta imediata = stale
 
-  // depois do waitUntil, a cache foi renovada (exp no futuro, dados frescos)
+  // after waitUntil, the cache was refreshed (exp in the future, fresh data)
   const refreshed = JSON.parse(env.KV.store.get('cache:vitals'));
-  assert.ok(refreshed.exp > now, 'refresh em background devia ter renovado o exp');
-  assert.equal(refreshed.data.stale, undefined); // recalculado a partir dos histogramas
+  assert.ok(refreshed.exp > now, 'the background refresh should have renewed exp');
+  assert.equal(refreshed.data.stale, undefined); // recomputed from the histograms
 });
 
-// ---------- rate limit: teto global de escritas do próprio limiter ----------
-// Achado da revisão de segurança de 2026-07: um cliente dentro do limite
-// por rota (ex.: 30/min em /api/mirror) força uma escrita KV por pedido —
-// sem este cap, ~43 mil escritas/dia SÓ NESTA ROTA, muito acima do teto de
-// ~1.000/dia da conta inteira no plano Free, esgotando o orçamento que o
-// vitals e as caches também precisam.
+// ---------- rate limit: the limiter's own global write ceiling ----------
+// Finding from the 2026-07 security review: a client within the per-route
+// limit (e.g. 30/min on /api/mirror) forces one KV write per request —
+// without this cap, ~43 thousand writes/day ON THIS ROUTE ALONE, far above
+// the whole account's ~1,000/day ceiling on the Free plan, exhausting the
+// budget vitals and the caches also need.
 //
-// ATUALIZADO 2026-07-29 (achado A1 da revisão de segurança de 2026-07-29, não publicada): a
-// versão original deste teste afirmava `res.status === 200` com o cap
-// esgotado — ou seja, com o orçamento de escrita no teto, QUALQUER pedido
-// nessa rota passava a ser aceite indefinidamente (o estado por-cliente
-// nunca mais era persistido, por isso a janela ficava congelada). Bastavam
-// ~300 pedidos triviais (10 min a 30/min num único IP em /api/mirror ou
-// /api/vitals, sem precisar de distribuir por várias origens) para desligar
-// o rate limit da rota inteira até à meia-noite UTC. Corrigido para falhar
-// FECHADO: com o cap esgotado, a rota devolve 429 (sem gastar nenhuma
-// escrita extra — o 429 continua "grátis") até o cap global reabrir.
+// UPDATED 2026-07-29 (finding A1 of the 2026-07-29 security review, not
+// published): the original version of this test asserted
+// `res.status === 200` with the cap exhausted — that is, with the write
+// budget at its ceiling, ANY request on that route was accepted indefinitely
+// (the per-client state was never persisted again, so the window froze).
+// ~300 trivial requests (10 min at 30/min from a single IP on /api/mirror or
+// /api/vitals, without spreading over several origins) were enough to turn
+// off the whole route's rate limit until UTC midnight. Fixed to fail CLOSED:
+// with the cap exhausted, the route returns 429 (spending no extra write —
+// the 429 stays "free") until the global cap reopens.
 
-test('rate limit: cap global diário no teto falha fechado (429) sem escrever nada', async () => {
+test('rate limit: the global daily cap at its ceiling fails closed (429) without writing anything', async () => {
   const kv = fakeKV();
   const env = { KV: kv };
   const now = Date.now();
-  // rlcap:d:<dia> — o "d:" vem de dayKey() (mesmo padrão dos outros contadores)
+  // rlcap:d:<day> — the "d:" comes from dayKey() (same pattern as the other counters)
   const capKey = `rlcap:d:${new Date(now).toISOString().slice(0, 10)}`;
-  // pré-carrega o cap GLOBAL do rate limiter já no teto (max=300)
+  // preload the rate limiter's GLOBAL cap already at the ceiling (max=300)
   kv.store.set(capKey, JSON.stringify({ count: 300, windowStart: now }));
 
   let puts = 0;
@@ -385,17 +386,17 @@ test('rate limit: cap global diário no teto falha fechado (429) sem escrever na
   } finally {
     console.error = origError;
   }
-  assert.equal(res.status, 429); // A1: falhar fechado, não deixar passar tudo
-  assert.ok(res.headers.get('retry-after'), 'devia trazer retry-after mesmo no caminho do cap global');
-  assert.equal(puts, 0, 'com o cap global no teto, nenhuma escrita adicional (nem a do cap) deve acontecer');
-  assert.ok(logs.some((l) => l.includes('ratelimit_write_cap_exhausted')), 'devia avisar ruidosamente do cap esgotado');
+  assert.equal(res.status, 429); // A1: fail closed, don't let everything through
+  assert.ok(res.headers.get('retry-after'), 'should carry retry-after even on the global cap path');
+  assert.equal(puts, 0, 'with the global cap at its ceiling, no extra write (not even the cap one) may happen');
+  assert.ok(logs.some((l) => l.includes('ratelimit_write_cap_exhausted')), 'should warn loudly about the exhausted cap');
 });
 
-test('rate limit: cap global esgotado bloqueia TODOS os clientes da rota, não só quem o esgotou', async () => {
-  // A1: o cap é global (não por-cliente) — um segundo IP, nunca antes visto
-  // nesta rota, também tem de ser recusado enquanto o orçamento do dia
-  // estiver esgotado. Prova que a falha fechada não depende do estado
-  // (inexistente) desse cliente específico.
+test('rate limit: an exhausted global cap blocks EVERY client of the route, not just the one who exhausted it', async () => {
+  // A1: the cap is global (not per client) — a second IP, never seen before
+  // on this route, must also be refused while the day's budget is
+  // exhausted. It proves the fail-closed behaviour doesn't depend on that
+  // specific client's (non-existent) state.
   const kv = fakeKV();
   const env = { KV: kv };
   const now = Date.now();
@@ -406,34 +407,34 @@ test('rate limit: cap global esgotado bloqueia TODOS os clientes da rota, não s
   assert.equal(res.status, 429);
 });
 
-test('rate limit: abaixo do teto global escreve normalmente e o cap acumula', async () => {
+test('rate limit: below the global ceiling it writes normally and the cap accumulates', async () => {
   const env = { KV: fakeKV() };
   const res = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.98' }), env);
   assert.equal(res.status, 200);
   const capKey = [...env.KV.store.keys()].find((k) => k.startsWith('rlcap:'));
-  assert.ok(capKey, 'devia ter criado o contador do cap global');
-  assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 2); // 2 escritas por pedido aceite
+  assert.ok(capKey, 'should have created the global cap counter');
+  assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 2); // 2 writes per accepted request
   const rlKey = [...env.KV.store.keys()].find((k) => k.startsWith('rl:mirror:'));
-  assert.ok(rlKey, 'devia ter persistido o estado por-cliente também');
+  assert.ok(rlKey, 'should have persisted the per-client state too');
 });
 
-test('RATE_SALT em falta: regista aviso ruidoso mas o pedido continua a ser servido', async () => {
-  const env = { KV: fakeKV() }; // sem RATE_SALT
+test('RATE_SALT missing: logs a loud warning but the request is still served', async () => {
+  const env = { KV: fakeKV() }; // no RATE_SALT
   const logs = [];
   const origError = console.error;
   console.error = (...a) => logs.push(a.map(String).join(' '));
   try {
     const res = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.97' }), env);
     assert.equal(res.status, 200);
-    assert.ok(logs.some((l) => l.includes('rate_salt_missing')), 'devia avisar da falta do segredo');
+    assert.ok(logs.some((l) => l.includes('rate_salt_missing')), 'should warn about the missing secret');
   } finally {
     console.error = origError;
   }
 });
 
-// ---------- vigia CT: parse do crt.sh e endpoint /api/ct ----------
+// ---------- CT watch: crt.sh parsing and the /api/ct endpoint ----------
 
-// Entrada realista do JSON do crt.sh (campos que a lib usa).
+// A realistic crt.sh JSON entry (the fields the lib uses).
 function crtshEntry(over = {}) {
   return {
     issuer_ca_id: 295810,
@@ -452,11 +453,11 @@ function crtshEntry(over = {}) {
 const CT_NOW = Date.parse('2026-07-17T12:00:00Z');
 const CT_OPTS = { domain: 'danielmala.co', now: CT_NOW };
 
-// Os testes do endpoint correm com o relógio real (o /api/ct filtra à janela
-// de CT_WINDOW_DAYS a partir de Date.now()), por isso as datas do fixture
-// têm de ser relativas a agora — datas fixas expiram e o teste parte sozinho.
+// The endpoint tests run with the real clock (/api/ct filters to the
+// CT_WINDOW_DAYS window from Date.now()), so the fixture's dates must be
+// relative to now — fixed dates expire and the test breaks on its own.
 function recentCrtshEntry() {
-  const crtshDate = (ms) => new Date(ms).toISOString().replace(/Z$/, ''); // crt.sh: sem timezone
+  const crtshDate = (ms) => new Date(ms).toISOString().replace(/Z$/, ''); // crt.sh: no timezone
   const now = Date.now();
   return crtshEntry({
     entry_timestamp: crtshDate(now - 86400_000),
@@ -465,35 +466,35 @@ function recentCrtshEntry() {
   });
 }
 
-test('issuerLabel: DN do crt.sh → rótulo curto sanitizado', () => {
+test('issuerLabel: crt.sh DN → short sanitised label', () => {
   assert.equal(issuerLabel("C=US, O=Let's Encrypt, CN=R11"), "Let's Encrypt R11");
   assert.equal(issuerLabel('C=US, O=Google Trust Services, CN=WE1'), 'Google Trust Services WE1');
-  assert.equal(issuerLabel('CN=Só CN'), 'Só CN');
-  assert.equal(issuerLabel('O=Mesmo, CN=Mesmo'.replace('Mesmo, CN=Mesmo', 'Igual, CN=Igual')), 'Igual');
-  assert.equal(issuerLabel('lixo sem DN <b>'), 'lixo sem DN b'); // sanitizado, nunca markup
+  assert.equal(issuerLabel('CN=Only CN'), 'Only CN');
+  assert.equal(issuerLabel('O=Same, CN=Same'.replace('Same, CN=Same', 'Equal, CN=Equal')), 'Equal');
+  assert.equal(issuerLabel('junk without DN <b>'), 'junk without DN b'); // sanitised, never markup
   assert.equal(issuerLabel(null), '');
 });
 
-test('isExpectedIssuer: substring sem caso, contra a allowlist', () => {
+test('isExpectedIssuer: case-insensitive substring, against the allowlist', () => {
   assert.equal(isExpectedIssuer("let's encrypt r11", DEFAULT_EXPECTED_ISSUERS), true);
   assert.equal(isExpectedIssuer('Google Trust Services WE1', DEFAULT_EXPECTED_ISSUERS), true);
   assert.equal(isExpectedIssuer('Encryption Everywhere DV', DEFAULT_EXPECTED_ISSUERS), false);
 });
 
-test('parseExpectedIssuers: CSV do env ou a lista por omissão', () => {
+test('parseExpectedIssuers: CSV from env or the default list', () => {
   assert.deepEqual(parseExpectedIssuers("Let's Encrypt, ZeroSSL"), ["Let's Encrypt", 'ZeroSSL']);
   assert.deepEqual(parseExpectedIssuers(''), DEFAULT_EXPECTED_ISSUERS);
   assert.deepEqual(parseExpectedIssuers(undefined), DEFAULT_EXPECTED_ISSUERS);
 });
 
-test('normalizeCtEntry: só nomes do domínio, sanitizados; fora do domínio → null', () => {
+test('normalizeCtEntry: only names on the domain, sanitised; off the domain → null', () => {
   const cert = normalizeCtEntry(
     crtshEntry({ name_value: 'danielmala.co\n*.danielmala.co\nevil.com\nDANIELMALA.CO' }),
     { domain: 'danielmala.co', expectedIssuers: DEFAULT_EXPECTED_ISSUERS },
   );
-  assert.deepEqual(cert.names, ['*.danielmala.co', 'danielmala.co']); // evil.com fora, sem duplicados
+  assert.deepEqual(cert.names, ['*.danielmala.co', 'danielmala.co']); // evil.com out, no duplicates
   assert.equal(cert.expected, true);
-  // "danielmala.co.evil.com" NÃO pertence ao domínio (o sufixo é evil.com)
+  // "danielmala.co.evil.com" does NOT belong to the domain (the suffix is evil.com)
   const forged = normalizeCtEntry(
     crtshEntry({ name_value: 'danielmala.co.evil.com' }),
     { domain: 'danielmala.co', expectedIssuers: DEFAULT_EXPECTED_ISSUERS },
@@ -501,10 +502,10 @@ test('normalizeCtEntry: só nomes do domínio, sanitizados; fora do domínio →
   assert.equal(forged, null);
 });
 
-test('parseCtEntries: dedupe pré-cert/folha, janela de 90d, ordenação e classificação', () => {
+test('parseCtEntries: precert/leaf dedupe, 90-day window, ordering and classification', () => {
   const entries = [
     crtshEntry(), // folha
-    crtshEntry({ id: 130000002 }), // pré-certificado: mesmo serial → dedupe
+    crtshEntry({ id: 130000002 }), // precertificate: same serial → dedupe
     crtshEntry({
       entry_timestamp: '2026-07-16T10:00:00', not_before: '2026-07-16T09:00:00',
       serial_number: '0badc0ffee', issuer_name: 'C=US, O=DigiCert Inc, CN=Encryption Everywhere DV TLS CA',
@@ -513,34 +514,34 @@ test('parseCtEntries: dedupe pré-cert/folha, janela de 90d, ordenação e class
     crtshEntry({
       entry_timestamp: '2026-01-02T09:00:00', not_before: '2026-01-02T08:00:00',
       serial_number: '00ancient',
-    }), // fora da janela de 90 dias
+    }), // outside the 90-day window
   ];
   const certs = parseCtEntries(entries, CT_OPTS);
   assert.equal(certs.length, 2);
-  // mais recente primeiro, e é o inesperado
+  // newest first, and it's the unexpected one
   assert.equal(certs[0].issuer, 'DigiCert Inc Encryption Everywhere DV TLS CA');
   assert.equal(certs[0].expected, false);
   assert.deepEqual(certs[0].names, ['webmail.danielmala.co']);
   assert.equal(certs[1].expected, true);
-  assert.equal('serial' in certs[0], false); // o serial não segue para o cliente
+  assert.equal('serial' in certs[0], false); // the serial doesn't go to the client
 
   const stats = ctStats(certs);
   assert.deepEqual(stats, { total: 2, issuerCount: 2, nameCount: 3, unexpected: 1 });
 });
 
-test('parseCtEntries: datas sem timezone parseiam como UTC (determinístico)', () => {
+test('parseCtEntries: dates without a timezone parse as UTC (deterministic)', () => {
   const [cert] = parseCtEntries([crtshEntry()], CT_OPTS);
   assert.equal(cert.notBefore, Date.parse('2026-07-02T08:00:00Z'));
   assert.equal(cert.loggedAt, Date.parse('2026-07-02T09:00:00.123Z'));
 });
 
-test('/api/ct: junta as duas queries do crt.sh, deduplica e devolve o sumário', async () => {
+test('/api/ct: merges both crt.sh queries, deduplicates and returns the summary', async () => {
   const env = { KV: fakeKV(), SCAN_TARGET: 'https://danielmala.co/' };
   const orig = globalThis.fetch;
   const urls = [];
   globalThis.fetch = async (url) => {
     urls.push(String(url));
-    // as duas queries devolvem o mesmo certificado — a dedupe trata da sobreposição
+    // both queries return the same certificate — dedupe handles the overlap
     return { ok: true, status: 200, json: async () => [recentCrtshEntry()] };
   };
   try {
@@ -551,14 +552,14 @@ test('/api/ct: junta as duas queries do crt.sh, deduplica e devolve o sumário',
     assert.equal(data.certs.length, 1);
     assert.equal(data.summary.unexpected, 0);
     assert.equal(urls.length, 2);
-    assert.ok(urls.some((u) => u.includes('q=danielmala.co')), 'query do apex');
-    assert.ok(urls.some((u) => u.includes(encodeURIComponent('%.danielmala.co'))), 'query dos subdomínios');
+    assert.ok(urls.some((u) => u.includes('q=danielmala.co')), 'apex query');
+    assert.ok(urls.some((u) => u.includes(encodeURIComponent('%.danielmala.co'))), 'subdomain query');
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('/api/ct: uma query falhada degrada para a outra; as duas → 502', async () => {
+test('/api/ct: one failed query degrades to the other; both → 502', async () => {
   const env = { KV: fakeKV(), SCAN_TARGET: 'https://danielmala.co/' };
   const orig = globalThis.fetch;
   let call = 0;
@@ -569,7 +570,7 @@ test('/api/ct: uma query falhada degrada para a outra; as duas → 502', async (
   };
   try {
     const res = await runFetch(fakeRequest('/api/ct'), env);
-    assert.equal(res.status, 200); // parcial vale mais do que nada
+    assert.equal(res.status, 200); // partial beats nothing
     assert.equal((await res.json()).certs.length, 1);
   } finally {
     globalThis.fetch = orig;
@@ -579,14 +580,14 @@ test('/api/ct: uma query falhada degrada para a outra; as duas → 502', async (
   globalThis.fetch = async () => { throw new Error('down'); };
   try {
     const res = await runFetch(fakeRequest('/api/ct'), env2);
-    assert.equal(res.status, 502); // erro genérico, painel mostra fallback
+    assert.equal(res.status, 502); // generic error, the panel shows the fallback
     assert.deepEqual(await res.json(), { error: 'upstream_error' });
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-// ---------- Estado da Cloudflare (/api/cf-stats) ----------
+// ---------- Cloudflare status (/api/cf-stats) ----------
 
 function graphqlFixture({ zoneRows = [], workerRows = [] } = {}) {
   return {
@@ -599,7 +600,7 @@ function graphqlFixture({ zoneRows = [], workerRows = [] } = {}) {
   };
 }
 
-test('parseCfStats: soma vários dias e calcula os rácios', () => {
+test('parseCfStats: sums several days and computes the ratios', () => {
   const raw = graphqlFixture({
     zoneRows: [
       { sum: { requests: 100, cachedRequests: 60, bytes: 1_000_000, threats: 3 } },
@@ -622,7 +623,7 @@ test('parseCfStats: soma vários dias e calcula os rácios', () => {
   assert.equal(stats.fetchedAt, 1_753_200_000_000);
 });
 
-test('parseCfStats: shape inesperado ou vazio degrada para zeros, nunca lança', () => {
+test('parseCfStats: an unexpected or empty shape degrades to zeros, never throws', () => {
   assert.deepEqual(parseCfStats({}).zone, {
     requests: 0, visitors: 0, cachedRequests: 0, cacheRatio: 0, bytes: 0, threats: 0,
     topCountries: [], riskByCountry: [], blockedByStatus: [], series: [],
@@ -631,12 +632,12 @@ test('parseCfStats: shape inesperado ou vazio degrada para zeros, nunca lança',
   });
   assert.deepEqual(parseCfStats(null).worker, { requests: 0, errors: 0, errorRatio: 0 });
   assert.deepEqual(parseCfStats({ data: { viewer: {} } }).zone.requests, 0);
-  // campo `sum` em falta numa linha não rebenta a soma das outras
+  // a missing `sum` field in one row doesn't break the others' sum
   const partial = graphqlFixture({ zoneRows: [{ sum: { requests: 10 } }, {}] });
   assert.equal(parseCfStats(partial).zone.requests, 10);
 });
 
-test('parseCfStats: série por dia, visitantes e risk score por país', () => {
+test('parseCfStats: per-day series, visitors and per-country risk score', () => {
   const raw = graphqlFixture({
     zoneRows: [
       {
@@ -646,18 +647,18 @@ test('parseCfStats: série por dia, visitantes e risk score por país', () => {
           requests: 1000, cachedRequests: 700, bytes: 5_000_000, threats: 10,
           countryMap: [
             { clientCountryName: 'PT', requests: 800, threats: 1 },
-            { clientCountryName: 'CN', requests: 200, threats: 90 }, // rácio alto
+            { clientCountryName: 'CN', requests: 200, threats: 90 }, // high ratio
           ],
         },
       },
       {
-        dimensions: { date: '2026-07-20' }, // ordem invertida de propósito
+        dimensions: { date: '2026-07-20' }, // order reversed on purpose
         uniq: { uniques: 35 },
         sum: {
           requests: 500, cachedRequests: 300, bytes: 2_000_000, threats: 4,
           countryMap: [
-            { clientCountryName: 'XX', requests: 999, threats: 5 }, // XX fica sempre fora
-            { clientCountryName: 'US', requests: 50, threats: 5 }, // < 100 pedidos: entra, mas lowSample
+            { clientCountryName: 'XX', requests: 999, threats: 5 }, // XX always stays out
+            { clientCountryName: 'US', requests: 50, threats: 5 }, // < 100 requests: included, but lowSample
           ],
         },
       },
@@ -665,27 +666,27 @@ test('parseCfStats: série por dia, visitantes e risk score por país', () => {
   });
   const zone = parseCfStats(raw).zone;
   assert.equal(zone.visitors, 75); // 40 + 35
-  // série ordenada do mais antigo para o mais recente
+  // series sorted oldest to newest
   assert.deepEqual(zone.series.map((d) => d.date), ['2026-07-20', '2026-07-21']);
   assert.equal(zone.series[1].requests, 1000);
   assert.equal(zone.series[1].visitors, 40);
-  // risk score: CN com 90/200 = 0.45 (confiante, 1.º); PT 1/800 (confiante);
-  // US 5/50 = 0.1 (lowSample — < 100 pedidos), vem DEPOIS de PT apesar de ter
-  // taxa mais alta: confiança ordena antes da taxa. XX nunca entra.
+  // risk score: CN with 90/200 = 0.45 (confident, 1st); PT 1/800 (confident);
+  // US 5/50 = 0.1 (lowSample — < 100 requests), comes AFTER PT despite a
+  // higher rate: confidence sorts before rate. XX never gets in.
   assert.equal(zone.riskByCountry[0].country, 'CN');
   assert.ok(Math.abs(zone.riskByCountry[0].rate - 0.45) < 1e-9);
   assert.equal(zone.riskByCountry[0].lowSample, false);
   assert.ok(!zone.riskByCountry.some((r) => r.country === 'XX'));
   const us = zone.riskByCountry.find((r) => r.country === 'US');
-  assert.ok(us, 'US já não é excluído por amostra pequena');
+  assert.ok(us, 'US is no longer excluded for a small sample');
   assert.equal(us.lowSample, true);
   assert.ok(Math.abs(us.rate - 0.1) < 1e-9);
   const ptIndex = zone.riskByCountry.findIndex((r) => r.country === 'PT');
   const usIndex = zone.riskByCountry.findIndex((r) => r.country === 'US');
-  assert.ok(ptIndex < usIndex, 'países com amostra suficiente vêm antes dos de amostra pequena');
+  assert.ok(ptIndex < usIndex, 'countries with enough sample come before small-sample ones');
 });
 
-test('parseCfStats: topCountries soma ameaças através dos dias, ordena e filtra XX/zero', () => {
+test('parseCfStats: topCountries sums threats across days, sorts and filters XX/zero', () => {
   const raw = graphqlFixture({
     zoneRows: [
       {
@@ -693,9 +694,9 @@ test('parseCfStats: topCountries soma ameaças através dos dias, ordena e filtr
           requests: 100, threats: 12,
           countryMap: [
             { clientCountryName: 'CN', requests: 40, threats: 5 },
-            { clientCountryName: 'ru', requests: 20, threats: 3 }, // minúsculas normalizam
-            { clientCountryName: 'PT', requests: 30, threats: 0 }, // sem ameaças → fora
-            { clientCountryName: '??', requests: 5, threats: 9 }, // país inválido → XX → fora
+            { clientCountryName: 'ru', requests: 20, threats: 3 }, // lower case normalises
+            { clientCountryName: 'PT', requests: 30, threats: 0 }, // no threats → out
+            { clientCountryName: '??', requests: 5, threats: 9 }, // invalid country → XX → out
           ],
         },
       },
@@ -703,7 +704,7 @@ test('parseCfStats: topCountries soma ameaças através dos dias, ordena e filtr
         sum: {
           requests: 50, threats: 6,
           countryMap: [
-            { clientCountryName: 'CN', requests: 10, threats: 2 }, // acumula com o dia anterior
+            { clientCountryName: 'CN', requests: 10, threats: 2 }, // adds to the previous day
             { clientCountryName: 'US', requests: 40, threats: 4 },
           ],
         },
@@ -718,11 +719,11 @@ test('parseCfStats: topCountries soma ameaças através dos dias, ordena e filtr
   ].sort((a, b) => b.threats - a.threats));
 });
 
-test('parseCfStats: topCountries corta no limite (mais países do que o topo pedido)', () => {
+test('parseCfStats: topCountries cuts at the limit (more countries than the requested top)', () => {
   const countryMap = Array.from({ length: 15 }, (_, i) => ({
     clientCountryName: String.fromCharCode(65 + i, 65 + i), // AA, BB, CC...
     requests: 10,
-    threats: 15 - i, // decrescente, para a ordenação ser previsível
+    threats: 15 - i, // descending, so the order is predictable
   }));
   const raw = graphqlFixture({ zoneRows: [{ sum: { requests: 150, threats: 120, countryMap } }] });
   const stats = parseCfStats(raw);
@@ -731,7 +732,7 @@ test('parseCfStats: topCountries corta no limite (mais países do que o topo ped
   assert.equal(stats.zone.topCountries[0].threats, 15);
 });
 
-test('parseCfStats: blockedByStatus soma por código HTTP, só 4xx/5xx, ordena', () => {
+test('parseCfStats: blockedByStatus sums per HTTP status, 4xx/5xx only, sorted', () => {
   const raw = graphqlFixture({
     zoneRows: [
       {
@@ -749,7 +750,7 @@ test('parseCfStats: blockedByStatus soma por código HTTP, só 4xx/5xx, ordena',
         sum: {
           requests: 500,
           responseStatusMap: [
-            { edgeResponseStatus: 403, requests: 474 }, // acumula com o dia anterior
+            { edgeResponseStatus: 403, requests: 474 }, // adds to the previous day
             { edgeResponseStatus: 429, requests: 2 },
             { edgeResponseStatus: 404, requests: 0 }, // zero → fora
           ],
@@ -765,7 +766,7 @@ test('parseCfStats: blockedByStatus soma por código HTTP, só 4xx/5xx, ordena',
   ]);
 });
 
-test('parseCfStats: blockedByStatus corta no limite e degrada para [] sem o campo', () => {
+test('parseCfStats: blockedByStatus cuts at the limit and degrades to [] without the field', () => {
   const responseStatusMap = Array.from({ length: 15 }, (_, i) => ({
     edgeResponseStatus: 400 + i, // 400, 401, 402… todos >= 400
     requests: 15 - i, // decrescente
@@ -778,12 +779,12 @@ test('parseCfStats: blockedByStatus corta no limite e degrada para [] sem o camp
   assert.deepEqual(parseCfStats(graphqlFixture({ zoneRows: [{ sum: { requests: 5 } }] })).zone.blockedByStatus, []);
 });
 
-// Helper: resposta da CF_FIREWALL_QUERY (firewallEventsAdaptive cru).
+// Helper: a CF_FIREWALL_QUERY response (raw firewallEventsAdaptive).
 function firewallFixture(events) {
   return { data: { viewer: { zones: [{ firewallEventsAdaptive: events }] } } };
 }
 
-test('firewallBreakdown: agrega os eventos crus por ação e por origem, ordenado', () => {
+test('firewallBreakdown: aggregates the raw events by action and by source, sorted', () => {
   const raw = firewallFixture([
     { action: 'managed_challenge', source: 'firewallCustom' },
     { action: 'managed_challenge', source: 'firewallCustom' },
@@ -809,7 +810,7 @@ test('firewallBreakdown: pesa por sampleInterval (amostragem), falta/zero conta 
   const raw = firewallFixture([
     { action: 'block', source: 'firewallCustom', sampleInterval: 5 },
     { action: 'block', source: 'firewallCustom', sampleInterval: 5 },
-    { action: 'managed_challenge', source: 'ratelimit' }, // sem sampleInterval → 1
+    { action: 'managed_challenge', source: 'ratelimit' }, // no sampleInterval → 1
     { action: 'skip', source: 'firewallCustom', sampleInterval: 0 }, // 0 → 1
   ]);
   const fw = firewallBreakdown(raw);
@@ -824,7 +825,7 @@ test('firewallBreakdown: pesa por sampleInterval (amostragem), falta/zero conta 
   ]);
 });
 
-test('firewallBreakdown: campo em falta vira "unknown"; shape ausente/nulo degrada para []', () => {
+test('firewallBreakdown: a missing field becomes "unknown"; an absent/null shape degrades to []', () => {
   const fw = firewallBreakdown(firewallFixture([{ action: 'block' }, { source: 'ratelimit' }]));
   assert.deepEqual(fw.firewallByAction, [{ key: 'block', count: 1 }, { key: 'unknown', count: 1 }]);
   assert.deepEqual(fw.firewallBySource, [{ key: 'unknown', count: 1 }, { key: 'ratelimit', count: 1 }]);
@@ -832,7 +833,7 @@ test('firewallBreakdown: campo em falta vira "unknown"; shape ausente/nulo degra
   assert.deepEqual(firewallBreakdown(null).firewallBySource, []);
 });
 
-test('firewallBreakdown: firewallByCountry cruza país com a ação dominante desse país', () => {
+test('firewallBreakdown: firewallByCountry crosses the country with its dominant action', () => {
   const fw = firewallBreakdown(firewallFixture([
     { action: 'block', source: 'ratelimit', clientCountryName: 'NL' },
     { action: 'block', source: 'ratelimit', clientCountryName: 'NL' },
@@ -846,30 +847,30 @@ test('firewallBreakdown: firewallByCountry cruza país com a ação dominante de
   ]);
 });
 
-test('firewallDetailBreakdown: agrega por URL, user-agent e ASN, pesado por sampleInterval', () => {
+test('firewallDetailBreakdown: aggregates by URL, user-agent and ASN, weighted by sampleInterval', () => {
   const raw = firewallFixture([
     { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
     { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
-    { clientRequestPath: '/.env', userAgent: 'python-requests/2.31', clientAsn: 64512 }, // sem sampleInterval → 1
+    { clientRequestPath: '/.env', userAgent: 'python-requests/2.31', clientAsn: 64512 }, // no sampleInterval → 1
     { clientRequestPath: '/.env', userAgent: 'Mozilla/5.0', clientAsn: 4837 },
   ]);
   const fw = firewallDetailBreakdown(raw);
-  // /.env (peso 2) e os UAs de peso 1 ficam abaixo do limiar k: não saem.
+  // /.env (weight 2) and the weight-1 UAs are below the k threshold: they don't come out.
   assert.deepEqual(fw.firewallByPath, [{ key: '/wp-login.php', count: 10 }]);
   assert.deepEqual(fw.firewallByUserAgent, [{ key: 'curl/8.0', count: 10 }]);
-  // O ASN é um agregado grosso: não tem limiar, conta tudo.
+  // The ASN is a coarse aggregate: no threshold, everything counts.
   assert.deepEqual(fw.firewallByAsn, [
     { key: 'AS64512', count: 11 },
     { key: 'AS4837', count: 1 },
   ]);
 });
 
-test('firewallDetailBreakdown: limiar k exato — peso k-1 não sai, peso k sai (path e user-agent)', () => {
+test('firewallDetailBreakdown: exact k threshold — weight k-1 stays out, weight k comes out (path and user-agent)', () => {
   assert.equal(CF_FIREWALL_MIN_COUNT, 5);
   const fw = firewallDetailBreakdown(firewallFixture([
     { clientRequestPath: '/k-menos-1', userAgent: 'ua-k-menos-1', sampleInterval: CF_FIREWALL_MIN_COUNT - 1 },
     { clientRequestPath: '/k-exato', userAgent: 'ua-k-exato', sampleInterval: CF_FIREWALL_MIN_COUNT },
-    // 4 + 1 = 5: o limiar aplica-se ao total agregado, não a cada evento.
+    // 4 + 1 = 5: the threshold applies to the aggregated total, not to each event.
     { clientRequestPath: '/soma-k', userAgent: 'ua-soma-k', sampleInterval: 4 },
     { clientRequestPath: '/soma-k', userAgent: 'ua-soma-k' },
   ]));
@@ -877,13 +878,13 @@ test('firewallDetailBreakdown: limiar k exato — peso k-1 não sai, peso k sai 
   assert.deepEqual(fw.firewallByUserAgent.map((r) => r.key).sort(), ['ua-k-exato', 'ua-soma-k']);
 });
 
-test('firewallDetailBreakdown: clientAsn em string (como a Cloudflare o devolve) conta na mesma', () => {
-  // Regressão do bug que deixou todos os snapshots `fw:<dia>` de produção
-  // com byAsn {} — a query de detalhe corria, mas o ASN era descartado.
+test('firewallDetailBreakdown: clientAsn as a string (as Cloudflare returns it) still counts', () => {
+  // Regression of the bug that left every production `fw:<day>` snapshot
+  // with byAsn {} — the detail query ran, but the ASN was dropped.
   const fw = firewallDetailBreakdown(firewallFixture([
     { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: '32613', sampleInterval: 5 },
     { clientRequestPath: '/.env', userAgent: 'curl/8.0', clientAsn: '32613' },
-    { clientRequestPath: '/.env', userAgent: 'curl/8.0', clientAsn: 4837 }, // número continua a valer
+    { clientRequestPath: '/.env', userAgent: 'curl/8.0', clientAsn: 4837 }, // a number is still valid
   ]));
   assert.deepEqual(fw.firewallByAsn, [
     { key: 'AS32613', count: 6 },
@@ -891,7 +892,7 @@ test('firewallDetailBreakdown: clientAsn em string (como a Cloudflare o devolve)
   ]);
 });
 
-test('firewallDetailBreakdown: nunca processa clientIP (mesmo se viesse na resposta), sanitiza path/UA e ignora ASN inválido', () => {
+test('firewallDetailBreakdown: never processes clientIP (even if it came in the response), sanitises path/UA and ignores an invalid ASN', () => {
   const fw = firewallDetailBreakdown(firewallFixture([
     { clientIP: '203.0.113.7', clientRequestPath: '/<script>x</script>', userAgent: 'a'.repeat(200), clientAsn: -1, sampleInterval: 5 },
     { clientRequestPath: '', userAgent: '', clientAsn: 0, sampleInterval: 5 },
@@ -899,10 +900,10 @@ test('firewallDetailBreakdown: nunca processa clientIP (mesmo se viesse na respo
   assert.ok(!JSON.stringify(fw).includes('203.0.113.7'));
   assert.equal(fw.firewallByPath[0].key, '/scriptx/script'); // <> removidos por sanitizeText
   assert.equal(fw.firewallByUserAgent[0].key.length, 140); // truncado (139 + '…')
-  assert.deepEqual(fw.firewallByAsn, []); // -1 e 0 são inválidos p/ normalizeAsn
+  assert.deepEqual(fw.firewallByAsn, []); // -1 and 0 are invalid for normalizeAsn
 });
 
-test('asnNames/withAsnNames: junta a descrição à ASN, sanitiza e ignora ASN inválida ou descrição vazia', () => {
+test('asnNames/withAsnNames: attaches the description to the ASN, sanitises, and ignores an invalid ASN or empty description', () => {
   const names = asnNames(firewallFixture([
     { clientAsn: '16509', clientASNDescription: 'AMAZON-02' },
     { clientAsn: 16509, clientASNDescription: 'outro nome' }, // a primeira vence
@@ -918,13 +919,13 @@ test('asnNames/withAsnNames: junta a descrição à ASN, sanitiza e ignora ASN i
   assert.equal(asnNames(null).size, 0);
 });
 
-test('firewallDetailBreakdown: shape ausente/nulo degrada para listas vazias', () => {
+test('firewallDetailBreakdown: an absent/null shape degrades to empty lists', () => {
   assert.deepEqual(firewallDetailBreakdown({}).firewallByPath, []);
   assert.deepEqual(firewallDetailBreakdown(null).firewallByUserAgent, []);
   assert.deepEqual(firewallDetailBreakdown(firewallFixture([])).firewallByAsn, []);
 });
 
-test('/api/cf-stats: o 2.º pedido (firewall) preenche firewallByAction/Source', async () => {
+test('/api/cf-stats: the 2nd request (firewall) fills firewallByAction/Source', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -959,7 +960,7 @@ test('/api/cf-stats: o 2.º pedido (firewall) preenche firewallByAction/Source',
   }
 });
 
-test('/api/cf-stats: erro só no 2.º pedido (firewall) mantém o núcleo (sem 502)', async () => {
+test('/api/cf-stats: an error only in the 2nd request (firewall) keeps the core (no 502)', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -972,7 +973,7 @@ test('/api/cf-stats: erro só no 2.º pedido (firewall) mantém o núcleo (sem 5
   };
   try {
     const res = await runFetch(fakeRequest('/api/cf-stats'), env);
-    assert.equal(res.status, 200); // núcleo intacto — NÃO 502
+    assert.equal(res.status, 200); // core intact — NOT 502
     const data = await res.json();
     assert.equal(data.zone.threats, 5);
     assert.deepEqual(data.zone.firewallByAction, []);
@@ -982,7 +983,7 @@ test('/api/cf-stats: erro só no 2.º pedido (firewall) mantém o núcleo (sem 5
   }
 });
 
-test('/api/cf-stats: o 3.º pedido (firewall detail) preenche firewallByPath/UserAgent/Asn', async () => {
+test('/api/cf-stats: the 3rd request (firewall detail) fills firewallByPath/UserAgent/Asn', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -994,7 +995,7 @@ test('/api/cf-stats: o 3.º pedido (firewall detail) preenche firewallByPath/Use
       return { ok: true, json: async () => firewallFixture([
         { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
         { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
-        { clientRequestPath: '/raro', userAgent: 'ua-raro/1.0', clientAsn: 64512 }, // 1 evento: abaixo de k
+        { clientRequestPath: '/rare', userAgent: 'ua-rare/1.0', clientAsn: 64512 }, // 1 event: below k
       ]) };
     }
     if (query.includes('firewallEventsAdaptive')) {
@@ -1009,14 +1010,14 @@ test('/api/cf-stats: o 3.º pedido (firewall detail) preenche firewallByPath/Use
     assert.deepEqual(data.zone.firewallByPath, [{ key: '/wp-login.php', count: 10 }]);
     assert.deepEqual(data.zone.firewallByUserAgent, [{ key: 'curl/8.0', count: 10 }]);
     assert.deepEqual(data.zone.firewallByAsn, [{ key: 'AS64512', count: 11 }]);
-    // O 2.º pedido continua intacto — os dois pedidos de firewall são independentes.
+    // The 2nd request stays intact — the two firewall requests are independent.
     assert.deepEqual(data.zone.firewallByAction, [{ key: 'block', count: 1 }]);
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('/api/cf-stats: erro só no 3.º pedido (firewall detail) não apaga firewallByAction/Source já preenchidos', async () => {
+test('/api/cf-stats: an error only in the 3rd request (firewall detail) does not wipe the already-filled firewallByAction/Source', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -1034,7 +1035,7 @@ test('/api/cf-stats: erro só no 3.º pedido (firewall detail) não apaga firewa
   };
   try {
     const res = await runFetch(fakeRequest('/api/cf-stats'), env);
-    assert.equal(res.status, 200); // núcleo E firewall-ação/origem intactos — NÃO 502
+    assert.equal(res.status, 200); // core AND firewall action/source intact — NOT 502
     const data = await res.json();
     assert.deepEqual(data.zone.firewallByAction, [{ key: 'block', count: 1 }]);
     assert.deepEqual(data.zone.firewallByPath, []);
@@ -1045,14 +1046,14 @@ test('/api/cf-stats: erro só no 3.º pedido (firewall detail) não apaga firewa
   }
 });
 
-test('/api/threat-intel: funde snapshots fw:<dia> de vários dias em firewall7d.byCountry', async () => {
+test('/api/threat-intel: merges fw:<day> snapshots from several days into firewall7d.byCountry', async () => {
   const env = { KV: fakeKV() };
   const now = Date.now();
   const fwDayKey = (ms) => `fw:${new Date(ms).toISOString().slice(0, 10)}`;
   const DAY_MS = 86_400_000;
-  // Hoje: NL domina com block=3. Ontem: NL também apareceu, mas com
-  // managed_challenge=2 — a soma da semana (block=3, managed_challenge=2)
-  // tem de continuar a apontar 'block' como a ação dominante de NL.
+  // Today: NL dominates with block=3. Yesterday: NL also showed up, but with
+  // managed_challenge=2 — the week's sum (block=3, managed_challenge=2) must
+  // still point at 'block' as NL's dominant action.
   env.KV.store.set(fwDayKey(now), JSON.stringify({
     byAction: { block: 3 }, bySource: { ratelimit: 3 },
     byCountry: { NL: { action: 'block', count: 3 }, DE: { action: 'js_challenge', count: 1 } },
@@ -1071,11 +1072,11 @@ test('/api/threat-intel: funde snapshots fw:<dia> de vários dias em firewall7d.
     { country: 'NL', action: 'block', count: 3, total: 5 },
     { country: 'DE', action: 'js_challenge', count: 1, total: 1 },
   ]);
-  // AS1000 apareceu nos dois dias (3 + 2 = 5) — a soma da semana, não só o
-  // último dia, é o que decide a ordenação.
+  // AS1000 showed up on both days (3 + 2 = 5) — the week's sum, not just
+  // the last day, decides the order.
   assert.deepEqual(data.firewall7d.byAsn, [{ key: 'AS1000', count: 5 }, { key: 'AS2000', count: 1 }]);
-  // daily: 7 dias (mesmo os sem fotografia), do mais antigo ao mais
-  // recente, hoje por último com o byAction cru desse dia.
+  // daily: 7 days (even those without a snapshot), oldest to newest, today
+  // last with that day's raw byAction.
   assert.equal(data.firewall7d.daily.length, 7);
   assert.equal(data.firewall7d.daily[6].date, new Date(now).toISOString().slice(0, 10));
   assert.deepEqual(data.firewall7d.daily[6].byAction, { block: 3 });
@@ -1083,7 +1084,7 @@ test('/api/threat-intel: funde snapshots fw:<dia> de vários dias em firewall7d.
   assert.deepEqual(data.firewall7d.daily[0].byAction, {});
 });
 
-test('/api/cf-stats: 200 com o resumo quando a GraphQL API responde', async () => {
+test('/api/cf-stats: 200 with the summary when the GraphQL API answers', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -1115,19 +1116,19 @@ test('/api/cf-stats: 200 com o resumo quando a GraphQL API responde', async () =
   }
 });
 
-test('/api/cf-stats: sem CF_API_TOKEN/IDs configurados → 502 (painel mostra o fallback)', async () => {
+test('/api/cf-stats: without CF_API_TOKEN/IDs configured → 502 (the panel shows the fallback)', async () => {
   const env = { KV: fakeKV() };
   const res = await runFetch(fakeRequest('/api/cf-stats'), env);
   assert.equal(res.status, 502);
   assert.deepEqual(await res.json(), { error: 'upstream_error' });
 });
 
-test('/api/cf-stats?refresh=1: ignora a cache existente e escreve uma entrada nova', async () => {
+test('/api/cf-stats?refresh=1: ignores the existing cache and writes a new entry', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
-  // cache antiga, ainda válida, sem o campo topCountries (shape pré-refresh)
+  // old cache, still valid, without the topCountries field (pre-refresh shape)
   env.KV.store.set('cache:cfstats', JSON.stringify({
     data: { zone: { requests: 1 }, worker: {}, fetchedAt: 1 },
     exp: Date.now() + 3600_000,
@@ -1141,7 +1142,7 @@ test('/api/cf-stats?refresh=1: ignora a cache existente e escreve uma entrada no
     const res = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.10' }), env);
     assert.equal(res.status, 200);
     const data = await res.json();
-    assert.equal(data.zone.requests, 99); // veio do fetch novo, não da cache antiga
+    assert.equal(data.zone.requests, 99); // came from the new fetch, not from the old cache
     const stored = JSON.parse(env.KV.store.get('cache:cfstats'));
     assert.equal(stored.data.zone.requests, 99); // a cache ficou atualizada
   } finally {
@@ -1149,7 +1150,7 @@ test('/api/cf-stats?refresh=1: ignora a cache existente e escreve uma entrada no
   }
 });
 
-test('/api/cf-stats: 200 devolve blockedByStatus a partir do responseStatusMap', async () => {
+test('/api/cf-stats: 200 returns blockedByStatus from responseStatusMap', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -1168,13 +1169,13 @@ test('/api/cf-stats: 200 devolve blockedByStatus a partir do responseStatusMap',
     const res = await runFetch(fakeRequest('/api/cf-stats'), env);
     assert.equal(res.status, 200);
     const data = await res.json();
-    assert.deepEqual(data.zone.blockedByStatus, [{ key: '403', count: 1374 }]); // 200 fica de fora
+    assert.deepEqual(data.zone.blockedByStatus, [{ key: '403', count: 1374 }]); // 200 stays out
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('/api/cf-stats?refresh=1: rate limit de 3/10min', async () => {
+test('/api/cf-stats?refresh=1: 3/10 min rate limit', async () => {
   const kv = fakeKV();
   let puts = 0;
   const origPut = kv.put.bind(kv);
@@ -1190,25 +1191,25 @@ test('/api/cf-stats?refresh=1: rate limit de 3/10min', async () => {
   const res = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip }), env);
   assert.equal(res.status, 429);
   assert.ok(res.headers.get('retry-after'));
-  assert.equal(puts, 0, 'um 429 não pode custar uma escrita KV');
+  assert.equal(puts, 0, 'a 429 must not cost a KV write');
 });
 
-// ---------- cap global dos refresh manuais (/api/cf-stats?refresh=1) ----------
-// Achado da revisão de segurança 2026-07 (ronda 4, N2): o rate limit por
-// cliente (3/10min) desta rota ainda permite até 432 escritas/dia por IP —
-// sem cap global, a mesma classe de risco da lacuna #1 (rate limiter), só
-// que aplicada tarde de mais a este caminho. O cap em si é global (não
-// por-rota) por desenho — ver REFRESH_WRITE_CAP em src/index.js — para
-// cobrir sem esforço extra qualquer outra rota de refresh manual futura.
+// ---------- global cap on manual refreshes (/api/cf-stats?refresh=1) ----------
+// Finding from the 2026-07 security review (round 4, N2): this route's
+// per-client rate limit (3/10 min) still allows up to 432 writes/day per IP
+// — without a global cap, the same risk class as gap #1 (the rate limiter),
+// just applied too late to this path. The cap itself is global (not per
+// route) by design — see REFRESH_WRITE_CAP in src/index.js — to cover any
+// future manual-refresh route with no extra effort.
 
-test('/api/cf-stats?refresh=1: cap global no teto degrada para a cache existente, sem novo pedido à GraphQL API', async () => {
+test('/api/cf-stats?refresh=1: the global cap at its ceiling degrades to the existing cache, with no new GraphQL API request', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
   const now = Date.now();
   const capKey = `refreshcap:d:${new Date(now).toISOString().slice(0, 10)}`;
-  env.KV.store.set(capKey, JSON.stringify({ count: 40, windowStart: now })); // teto em escritas (2 por refresh)
+  env.KV.store.set(capKey, JSON.stringify({ count: 40, windowStart: now })); // ceiling in writes (2 per refresh)
   env.KV.store.set('cache:cfstats', JSON.stringify({
     data: { zone: { requests: 7 }, worker: {}, fetchedAt: 1 },
     exp: now + 3600_000,
@@ -1221,14 +1222,14 @@ test('/api/cf-stats?refresh=1: cap global no teto degrada para a cache existente
     const res = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.204' }), env);
     assert.equal(res.status, 200);
     const data = await res.json();
-    assert.equal(data.zone.requests, 7); // veio da cache existente
-    assert.equal(fetched, false, 'com o cap partilhado no teto, não deve repetir o pedido à GraphQL API');
+    assert.equal(data.zone.requests, 7); // came from the existing cache
+    assert.equal(fetched, false, 'with the shared cap at its ceiling, it must not repeat the GraphQL API request');
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('cap global dos refresh manuais: acumula entre pedidos, não é por-cliente', async () => {
+test('global manual-refresh cap: accumulates across requests, it is not per client', async () => {
   const env = {
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
@@ -1239,16 +1240,16 @@ test('cap global dos refresh manuais: acumula entre pedidos, não é por-cliente
     const r1 = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.202' }), env);
     assert.equal(r1.status, 200);
     const capKey = [...env.KV.store.keys()].find((k) => k.startsWith('refreshcap:'));
-    assert.ok(capKey, 'devia ter criado o contador global do cap de refresh');
-    assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 2); // 2 escritas por refresh (contador + cache)
+    assert.ok(capKey, 'should have created the global refresh cap counter');
+    assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 2); // 2 writes per refresh (counter + cache)
 
-    // outro cliente (IP diferente, para não bater no rate limit por-cliente)
+    // another client (a different IP, so the per-client rate limit is not hit)
     const r2 = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.203' }), env);
     assert.equal(r2.status, 200);
     assert.equal(
       JSON.parse(env.KV.store.get(capKey)).count,
       4,
-      'o contador global acumula entre pedidos de clientes diferentes',
+      'the global counter accumulates across requests from different clients',
     );
   } finally {
     globalThis.fetch = orig;
@@ -1257,7 +1258,7 @@ test('cap global dos refresh manuais: acumula entre pedidos, não é por-cliente
 
 // ---------- Espelho (/api/mirror) ----------
 
-test('serverView: sanitiza, valida país/ASN e devolve o IP de quem pediu', () => {
+test('serverView: sanitises, validates country/ASN and returns the requester IP', () => {
   const headers = new Map([
     ['user-agent', 'Mozilla/5.0 (X11; Linux) Chrome/126'],
     ['accept-language', 'pt-PT,pt;q=0.9,en;q=0.8'],
@@ -1278,54 +1279,54 @@ test('serverView: sanitiza, valida país/ASN e devolve o IP de quem pediu', () =
   assert.equal(v.refererPresent, true);
   assert.equal(v.ip, '203.0.113.9');
   assert.equal(v.ipVersion, 4);
-  // O valor do referer nunca sai — só a presença.
+  // The referer value never leaves — only its presence.
   assert.ok(!JSON.stringify(v).includes('/ferramentas/'));
 });
 
-test('serverView: cf-connecting-ip forjado com HTML não é ecoado (fail-closed → null)', () => {
+test('serverView: a cf-connecting-ip forged with HTML is not echoed (fail-closed → null)', () => {
   const v = serverView((k) => (k === 'cf-connecting-ip' ? '<img src=x onerror=alert(1)>' : null));
   assert.equal(v.ip, null);
   assert.equal(v.ipVersion, null);
 });
 
-test('normalizeIp: IPv4 — limites dos octetos, zeros à esquerda e listas', () => {
+test('normalizeIp: IPv4 — octet limits, leading zeros and lists', () => {
   assert.deepEqual(normalizeIp('255.255.255.255'), { ip: '255.255.255.255', version: 4 });
   assert.deepEqual(normalizeIp('0.0.0.0'), { ip: '0.0.0.0', version: 4 });
   assert.equal(normalizeIp('256.0.0.1'), null);
-  assert.equal(normalizeIp('192.0.2.01'), null); // octal ambíguo
+  assert.equal(normalizeIp('192.0.2.01'), null); // ambiguous octal
   assert.equal(normalizeIp('192.0.2'), null);
   assert.equal(normalizeIp('192.0.2.1.5'), null);
   assert.equal(normalizeIp('192.0.2.1:443'), null);
-  assert.equal(normalizeIp('192.0.2.1, 198.51.100.1'), null); // lista à X-Forwarded-For
+  assert.equal(normalizeIp('192.0.2.1, 198.51.100.1'), null); // an X-Forwarded-For style list
   assert.equal(normalizeIp(' 192.0.2.1'), null);
   assert.equal(normalizeIp(''), null);
   assert.equal(normalizeIp(null), null);
 });
 
-test('normalizeIp: IPv6 — RFC 4291 (::, IPv4 embebido), contagem de grupos e zone ID', () => {
+test('normalizeIp: IPv6 — RFC 4291 (::, embedded IPv4), group count and zone ID', () => {
   assert.deepEqual(normalizeIp('2001:DB8::1'), { ip: '2001:db8::1', version: 6 });
   assert.deepEqual(normalizeIp('::'), { ip: '::', version: 6 });
   assert.deepEqual(normalizeIp('::ffff:192.0.2.1'), { ip: '::ffff:192.0.2.1', version: 6 });
   assert.deepEqual(normalizeIp('1:2:3:4:5:6:7:8'), { ip: '1:2:3:4:5:6:7:8', version: 6 });
   assert.deepEqual(normalizeIp('1:2:3:4:5:6:192.0.2.1'), { ip: '1:2:3:4:5:6:192.0.2.1', version: 6 });
-  // Comprimento máximo textual de um IPv6 (45 chars) passa; 46 não.
+  // An IPv6's maximum text length (45 chars) passes; 46 does not.
   const max = 'ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255';
   assert.equal(max.length, 45);
   assert.deepEqual(normalizeIp(max), { ip: max, version: 6 });
   assert.equal(normalizeIp(`0${max}`), null);
-  assert.equal(normalizeIp('1:2:3:4:5:6:7'), null); // 7 grupos sem ::
+  assert.equal(normalizeIp('1:2:3:4:5:6:7'), null); // 7 groups without ::
   assert.equal(normalizeIp('1:2:3:4:5:6:7:8:9'), null);
-  assert.equal(normalizeIp('1:2:3:4::5:6:7:8'), null); // :: com 8 grupos explícitos
+  assert.equal(normalizeIp('1:2:3:4::5:6:7:8'), null); // :: with 8 explicit groups
   assert.equal(normalizeIp('1::2::3'), null);
   assert.equal(normalizeIp('1:::2'), null);
   assert.equal(normalizeIp(':1:2:3:4:5:6:7'), null);
   assert.equal(normalizeIp('12345::1'), null);
-  assert.equal(normalizeIp('1.2.3.4::1'), null); // IPv4 fora da cauda
+  assert.equal(normalizeIp('1.2.3.4::1'), null); // IPv4 outside the tail
   assert.equal(normalizeIp('::ffff:256.0.0.1'), null);
   assert.equal(normalizeIp('fe80::1%eth0'), null);
 });
 
-test('serverView: país forjado vira XX; ASN inválido vira null; campos vazios null', () => {
+test('serverView: a forged country becomes XX; an invalid ASN becomes null; empty fields null', () => {
   const v = serverView(() => null, { country: 'ZZZ', asn: -1 });
   assert.equal(v.country, 'XX');
   assert.equal(v.asn, null);
@@ -1333,13 +1334,13 @@ test('serverView: país forjado vira XX; ASN inválido vira null; campos vazios 
   assert.equal(v.refererPresent, false);
 });
 
-test('serverView: dnt e sec-gpc reconhecidos', () => {
+test('serverView: dnt and sec-gpc recognised', () => {
   assert.equal(serverView((k) => (k === 'dnt' ? '1' : null)).dnt, 'dnt');
   assert.equal(serverView((k) => (k === 'sec-gpc' ? '1' : null)).dnt, 'gpc');
   assert.equal(serverView(() => null).dnt, 'unset');
 });
 
-test('/api/mirror: 200 com o IP de quem pediu, nada persistido, no-store, e rate limit ao fim de 30/min', async () => {
+test('/api/mirror: 200 with the requester IP, nothing persisted, no-store, and a rate limit after 30/min', async () => {
   const env = { KV: fakeKV(), RATE_SALT: 's' };
   const mkReq = () => ({
     url: 'https://danielmala.co/api/mirror',
@@ -1353,13 +1354,13 @@ test('/api/mirror: 200 com o IP de quem pediu, nada persistido, no-store, e rate
   const body = await res.json();
   assert.equal(body.tlsVersion, 'TLSv1.3');
   assert.equal(body.ip, '198.51.100.7');
-  // Devolvido, nunca guardado: nada no KV (chaves ou valores) contém o IP —
-  // o rate limit usa só um hash.
+  // Returned, never stored: nothing in KV (keys or values) contains the IP —
+  // the rate limit only uses a hash.
   for (const [k, v] of env.KV.store) {
-    assert.ok(!`${k}${JSON.stringify(v)}`.includes('198.51.100.7'), `IP persistido em ${k}`);
+    assert.ok(!`${k}${JSON.stringify(v)}`.includes('198.51.100.7'), `IP persisted in ${k}`);
   }
 
-  // Esgota o balde (já gastámos 1 de 30).
+  // Exhaust the bucket (1 of 30 already spent).
   let last;
   for (let i = 0; i < 40; i++) last = await runFetch(mkReq(), env);
   assert.equal(last.status, 429);
@@ -1367,12 +1368,13 @@ test('/api/mirror: 200 com o IP de quem pediu, nada persistido, no-store, e rate
 
 // ---------- Threat Intelligence (aggregate.js) ----------
 
-// ---------- mergeFirewall7d (dashboard "Mitigação por dia") ----------
+// ---------- mergeFirewall7d (the "Mitigation per day" dashboard) ----------
 
-test('mergeFirewall7d: tops iguais ao antigo readFirewall7d embutido no index.js', () => {
-  // Mesmo cenário do teste de integração '/api/threat-intel funde snapshots
-  // fw:<dia>…' — NL domina hoje com block=3, ontem com managed_challenge=2;
-  // a soma da semana continua a apontar 'block' como ação dominante de NL.
+test('mergeFirewall7d: tops equal to the old readFirewall7d embedded in index.js', () => {
+  // Same scenario as the '/api/threat-intel merges fw:<day> snapshots…'
+  // integration test — NL dominates today with block=3, yesterday with
+  // managed_challenge=2; the week's sum still points at 'block' as NL's
+  // dominant action.
   const fw = mergeFirewall7d([
     {
       date: '2026-08-05',
@@ -1399,9 +1401,10 @@ test('mergeFirewall7d: tops iguais ao antigo readFirewall7d embutido no index.js
   assert.deepEqual(fw.byAsn, [{ key: 'AS1000', count: 5 }, { key: 'AS2000', count: 1 }]);
 });
 
-test('mergeFirewall7d: daily fica ordenado do mais antigo para o mais recente, com byAction cru por dia', () => {
-  // Entradas passadas fora de ordem (o chamador não garante ordem) e um dia
-  // sem fotografia (snap null) — tem de aparecer na mesma, com byAction {}.
+test('mergeFirewall7d: daily is sorted oldest to newest, with the raw byAction per day', () => {
+  // Entries passed out of order (the caller doesn't guarantee order) and a
+  // day without a snapshot (snap null) — it must still appear, with
+  // byAction {}.
   const fw = mergeFirewall7d([
     { date: '2026-08-03', snap: { byAction: { block: 5 } } },
     { date: '2026-08-05', snap: { byAction: { skip: 10, block: 1 } } },
@@ -1414,7 +1417,7 @@ test('mergeFirewall7d: daily fica ordenado do mais antigo para o mais recente, c
   ]);
 });
 
-test('mergeFirewall7d: entrada vazia não rebenta', () => {
+test('mergeFirewall7d: empty input does not break', () => {
   const fw = mergeFirewall7d([]);
   assert.deepEqual(fw.byAction, []);
   assert.deepEqual(fw.byCountry, []);
@@ -1423,17 +1426,17 @@ test('mergeFirewall7d: entrada vazia não rebenta', () => {
 
 // ---------- Core Web Vitals (vitals.js) ----------
 
-test('normalizeVitals: aceita válidos, rejeita lixo', () => {
+test('normalizeVitals: accepts valid values, rejects junk', () => {
   assert.deepEqual(normalizeVitals({ lcp: 1800, cls: 0.05, inp: 120, ttfb: 300 }), { lcp: 1800, cls: 0.05, inp: 120, ttfb: 300 });
-  // campos fora de intervalo caem; string numérica é aceite
+  // out-of-range fields are dropped; a numeric string is accepted
   assert.deepEqual(normalizeVitals({ lcp: '2000', cls: -1, inp: 999999999 }), { lcp: 2000 });
   assert.equal(normalizeVitals({ foo: 1 }), null);
   assert.equal(normalizeVitals(null), null);
 });
 
-test('vitalsStats: p75 e classificação a partir do histograma', () => {
+test('vitalsStats: p75 and rating from the histogram', () => {
   const b = emptyVitalsBucket();
-  // 4 amostras de LCP: 1000,1000,1000,3000 → p75 (cum≥3) cai no balde 1000 = "good"
+  // 4 LCP samples: 1000,1000,1000,3000 → p75 (cum≥3) falls in the 1000 bucket = "good"
   addVitals(b, { lcp: 1000 });
   addVitals(b, { lcp: 1000 });
   addVitals(b, { lcp: 1000 });
@@ -1442,7 +1445,7 @@ test('vitalsStats: p75 e classificação a partir do histograma', () => {
   assert.equal(stats.samples, 4);
   assert.equal(stats.metrics.lcp.p75, 1000);
   assert.equal(stats.metrics.lcp.rating, 'good');
-  // métrica sem amostras → null
+  // a metric with no samples → null
   assert.equal(stats.metrics.cls, null);
 });
 
@@ -1458,11 +1461,11 @@ test('vitalsStats: LCP mau classifica poor; merge soma histogramas', () => {
   assert.equal(stats.metrics.lcp.samples, 4);
 });
 
-// ---------- auditoria de segurança de 2026-09-25 (não publicada) ----------
-// Regressões para os achados do audit: escritas KV a partir de pedidos
-// anónimos têm de caber no orçamento diário da conta (~1.000/dia no Free).
+// ---------- security audit of 2026-09-25 (not published) ----------
+// Regressions for the audit's findings: KV writes from anonymous requests
+// must fit within the account's daily budget (~1,000/day on Free).
 
-/** Cache API falsa (Map por URL), com o mesmo contrato de match/put. */
+/** A fake Cache API (Map per URL), with the same match/put contract. */
 function fakeEdgeCache() {
   const store = new Map();
   return {
@@ -1475,7 +1478,7 @@ function fakeEdgeCache() {
   };
 }
 
-/** Corre `fn` com `caches.default` definido (runtime Cloudflare) e repõe no fim. */
+/** Runs `fn` with `caches.default` defined (Cloudflare runtime) and restores it at the end. */
 async function withEdgeCache(fn) {
   const cache = fakeEdgeCache();
   const had = Object.prototype.hasOwnProperty.call(globalThis, 'caches');
@@ -1489,7 +1492,7 @@ async function withEdgeCache(fn) {
   }
 }
 
-/** Conta puts no KV falso, por prefixo da chave. */
+/** Counts puts in the fake KV, by key prefix. */
 function countingKV() {
   const kv = fakeKV();
   kv.puts = {};
@@ -1515,7 +1518,7 @@ async function withClock(start, fn) {
   }
 }
 
-test('underCap: `cost` conta escritas, não eventos', () => {
+test('underCap: `cost` counts writes, not events', () => {
   const now = 1_000_000;
   const cfg = { now, windowMs: 1000, max: 10, cost: 4 };
   const a = underCap(null, cfg);
@@ -1526,14 +1529,14 @@ test('underCap: `cost` conta escritas, não eventos', () => {
   const c = underCap(b.state, cfg);
   assert.equal(c.allowed, false);
   assert.equal(c.state.count, 8);
-  // sem cost continua a contar 1 (compatível)
+  // without cost it still counts 1 (compatible)
   assert.equal(underCap(null, { now, windowMs: 1000, max: 1 }).state.count, 1);
 });
 
-test('cached: GETs públicos repetidos não passam do orçamento diário de escritas (achado médio)', async () => {
-  // Reprodução do achado (então com /api/honeypot e /api/map, TTL 60s; hoje
-  // /api/vitals, 120s, e /api/threat-intel): cada rota a cada 61s durante
-  // 24h simuladas. Antes: ~3.500 puts `cache:*`, sem teto.
+test('cached: repeated public GETs stay within the daily write budget (medium finding)', async () => {
+  // Reproduces the finding (then with /api/honeypot and /api/map, 60 s TTL;
+  // today /api/vitals, 120 s, and /api/threat-intel): each route every 61 s
+  // for 24 simulated hours. Before: ~3,500 `cache:*` puts, no ceiling.
   const kv = countingKV();
   const env = { KV: kv, RATE_SALT: 'test' };
   await withClock(Date.parse('2026-09-25T00:00:30Z'), async ({ advance }) => {
@@ -1546,11 +1549,11 @@ test('cached: GETs públicos repetidos não passam do orçamento diário de escr
       if (Date.now() >= Date.parse('2026-09-26T00:00:00Z')) break;
     }
   });
-  // orçamento CACHE_WRITE_CAP = 80 escritas (contador incluído)
+  // CACHE_WRITE_CAP budget = 80 writes (counter included)
   assert.ok(kv.total() <= 80, `puts no KV: ${JSON.stringify(kv.puts)}`);
 });
 
-test('cached: com o orçamento esgotado serve o stale sem reescrever', async () => {
+test('cached: with the budget exhausted it serves the stale value without rewriting', async () => {
   const kv = countingKV();
   const env = { KV: kv };
   const now = Date.now();
@@ -1569,21 +1572,21 @@ test('cached: com o orçamento esgotado serve o stale sem reescrever', async () 
   assert.ok(logs.some((l) => l.includes('cache_write_cap_exhausted')));
 });
 
-test('scheduled: o cron aquece as caches mesmo com o orçamento dos pedidos esgotado', async () => {
+test('scheduled: the cron warms the caches even with the request budget exhausted', async () => {
   const kv = countingKV();
   const env = { KV: kv };
   const now = Date.now();
   kv.store.set(`cachecap:d:${new Date(now).toISOString().slice(0, 10)}`, JSON.stringify({ count: 80, windowStart: now }));
   await runScheduled(env);
-  assert.ok(kv.store.has('cache:firewall7d'), 'o cron não passa pelo orçamento dos pedidos');
+  assert.ok(kv.store.has('cache:firewall7d'), 'the cron does not go through the request budget');
 });
 
-// ---------- ADR 0022: limpeza do que o honeypot interno deixou no KV ----------
-// `iplist` guardava IPs de origem publicados (ADR 0020). Com o honeypot fora
-// do Worker, o cron tem de os apagar — e, depois disso, não pode gastar
-// escritas a cada tick (o teto da conta é ~1.000/dia).
+// ---------- ADR 0022: cleaning up what the internal honeypot left in KV ----------
+// `iplist` kept published origin IPs (ADR 0020). With the honeypot out of
+// the Worker, the cron has to delete them — and, after that, must not spend
+// writes on every tick (the account ceiling is ~1,000/day).
 
-test('scheduled: apaga iplist/recent/meta e a cache antiga de threat-intel (com `ips`)', async () => {
+test('scheduled: deletes iplist/recent/meta and the old threat-intel cache (with `ips`)', async () => {
   const kv = countingKV();
   const env = { KV: kv };
   kv.store.set('iplist', JSON.stringify({ '203.0.113.9': { lastSeen: Date.now() } }));
@@ -1598,7 +1601,7 @@ test('scheduled: apaga iplist/recent/meta e a cache antiga de threat-intel (com 
   assert.ok(JSON.parse(kv.store.get('cache:firewall7d')).data.firewall7d);
 });
 
-test('scheduled: sem nada antigo para apagar, a limpeza não apaga a cache nova nem escreve', async () => {
+test('scheduled: with nothing old to delete, the cleanup neither deletes the new cache nor writes', async () => {
   const kv = countingKV();
   const deletes = [];
   const origDelete = kv.delete.bind(kv);
@@ -1611,9 +1614,10 @@ test('scheduled: sem nada antigo para apagar, a limpeza não apaga a cache nova 
   assert.deepEqual(JSON.parse(kv.store.get('cache:firewall7d')), fresh);
 });
 
-// O 1.º pedido depois do deploy chega antes do cron: as caches antigas (KV e
-// Cache API), ainda dentro do TTL e com IPs, não podem ser servidas.
-test('/api/threat-intel: caches de antes do ADR 0022 (KV e Cache API) nunca são servidas', async () => {
+// The 1st request after the deploy arrives before the cron: the old caches
+// (KV and Cache API), still within their TTL and with IPs, must not be
+// served.
+test('/api/threat-intel: caches from before ADR 0022 (KV and Cache API) are never served', async () => {
   await withEdgeCache(async (cache) => {
     const env = { KV: fakeKV() };
     const legacy = { ips: [{ ip: '203.0.113.9' }], firewall7d: {} };
@@ -1626,7 +1630,7 @@ test('/api/threat-intel: caches de antes do ADR 0022 (KV e Cache API) nunca são
   });
 });
 
-test('/api/threat-intel: só a firewall, nunca IPs', async () => {
+test('/api/threat-intel: only the firewall, never IPs', async () => {
   const env = { KV: fakeKV() };
   env.KV.store.set('iplist', JSON.stringify({ '203.0.113.9': { lastSeen: Date.now() } }));
   const res = await runFetch(fakeRequest('/api/threat-intel'), env);
@@ -1634,7 +1638,7 @@ test('/api/threat-intel: só a firewall, nunca IPs', async () => {
   assert.deepEqual(Object.keys(await res.json()), ['firewall7d']);
 });
 
-test('rate limit: com Cache API o estado por-cliente não escreve no KV e continua a limitar', async () => {
+test('rate limit: with the Cache API the per-client state does not write to KV and still limits', async () => {
   await withEdgeCache(async (cache) => {
     const kv = countingKV();
     const env = { KV: kv, RATE_SALT: 'test' };
@@ -1645,7 +1649,7 @@ test('rate limit: com Cache API o estado por-cliente não escreve no KV e contin
     const blocked = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.50' }), env);
     assert.equal(blocked.status, 429);
     assert.ok(Number(blocked.headers.get('retry-after')) > 0);
-    // outro cliente não é afetado (não há teto global a esgotar)
+    // another client is not affected (no global ceiling to exhaust)
     const other = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.51' }), env);
     assert.equal(other.status, 200);
     assert.equal(kv.total(), 0, `puts no KV: ${JSON.stringify(kv.puts)}`);
@@ -1653,7 +1657,7 @@ test('rate limit: com Cache API o estado por-cliente não escreve no KV e contin
   });
 });
 
-test('pwned-range: cache por prefixo na Cache API, sem escritas no KV', async () => {
+test('pwned-range: per-prefix cache in the Cache API, no KV writes', async () => {
   await withEdgeCache(async () => {
     const kv = countingKV();
     const env = { KV: kv, RATE_SALT: 'test' };
@@ -1668,15 +1672,15 @@ test('pwned-range: cache por prefixo na Cache API, sem escritas no KV', async ()
     } finally {
       globalThis.fetch = orig;
     }
-    assert.equal(upstream, 1, 'o 2.º pedido do mesmo prefixo vem da cache');
+    assert.equal(upstream, 1, 'the 2nd request for the same prefix comes from the cache');
     assert.equal(kv.total(), 0);
   });
 });
 
-test('orçamento: um só IP, só por caminhos com teto, não passa das escritas diárias da conta (achado baixo)', async () => {
-  // Reprodução do achado: 20 prefixos novos/min em /api/pwned-range durante
-  // 16 min, do mesmo IP. Antes: 1.141 puts no KV (com os toques nos iscos do
-  // honeypot interno, que saiu com o ADR 0022).
+test('budget: a single IP, only through capped paths, stays within the account daily writes (low finding)', async () => {
+  // Reproduces the finding: 20 new prefixes/min on /api/pwned-range for 16
+  // min, from the same IP. Before: 1,141 KV puts (with the hits on the
+  // internal honeypot's decoys, which left with ADR 0022).
   await withEdgeCache(async () => {
     const kv = countingKV();
     const env = { KV: kv, RATE_SALT: 'test' };
@@ -1696,25 +1700,25 @@ test('orçamento: um só IP, só por caminhos com teto, não passa das escritas 
     } finally {
       globalThis.fetch = orig;
     }
-    // rate limit e cache por prefixo vivem na Cache API: zero escritas no KV
+    // rate limit and per-prefix cache live in the Cache API: zero KV writes
     assert.equal(kv.total(), 0, `puts no KV: ${JSON.stringify(kv.puts)}`);
     assert.equal(kv.puts.rl ?? 0, 0);
     assert.equal(kv.puts.cache ?? 0, 0);
   });
 });
 
-test('edgecache: chave na origem do pedido, JSON ida e volta, lixo → null', async () => {
+test('edgecache: key on the request origin, JSON round trip, junk → null', async () => {
   const cache = fakeEdgeCache();
   const url = edgeKey('https://danielmala.co/api/mirror?x=1', 'rl:mirror:abc');
   assert.equal(url, 'https://danielmala.co/api/__cache/rl%3Amirror%3Aabc');
   await edgePutJSON(cache, url, { count: 1 }, 0.2);
   assert.deepEqual(await edgeGetJSON(cache, url), { count: 1 });
-  cache.store.set(url, 'não é json');
+  cache.store.set(url, 'not json');
   assert.equal(await edgeGetJSON(cache, url), null);
   assert.equal(await edgeGetJSON(cache, `${url}x`), null);
 });
 
-test('POST /api/vitals: falha do rate limiter dá o 204 uniforme, não uma exceção', async () => {
+test('POST /api/vitals: a rate limiter failure gives the uniform 204, not an exception', async () => {
   const env = {
     RATE_SALT: 'test',
     KV: { async get() { throw new Error('kv down'); }, async put() { throw new Error('kv down'); } },
@@ -1730,9 +1734,9 @@ test('POST /api/vitals: falha do rate limiter dá o 204 uniforme, não uma exce�
   }
 });
 
-// ---------- revisão CodeRabbit do PR #183: Cache API é best-effort ----------
+// ---------- CodeRabbit review of PR #183: the Cache API is best-effort ----------
 
-test('edgeCached: falha da Cache API (match/put) não vira 502 — calcula e responde', async () => {
+test('edgeCached: a Cache API failure (match/put) does not become a 502 — it computes and answers', async () => {
   const broken = {
     async match() { throw new Error('cache down'); },
     async put() { throw new Error('cache down'); },
@@ -1757,7 +1761,7 @@ test('edgeCached: falha da Cache API (match/put) não vira 502 — calcula e res
   }
 });
 
-test('rate limit: falha da Cache API cai no caminho KV (continua a limitar, não dá 502)', async () => {
+test('rate limit: a Cache API failure falls back to the KV path (still limits, no 502)', async () => {
   const broken = {
     async match() { throw new Error('cache down'); },
     async put() { throw new Error('cache down'); },
@@ -1771,7 +1775,7 @@ test('rate limit: falha da Cache API cai no caminho KV (continua a limitar, não
     const env = { KV: fakeKV(), RATE_SALT: 'test' };
     const ok = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.80' }), env);
     assert.equal(ok.status, 200);
-    assert.ok([...env.KV.store.keys()].some((k) => k.startsWith('rl:mirror:')), 'estado por-cliente foi para o KV');
+    assert.ok([...env.KV.store.keys()].some((k) => k.startsWith('rl:mirror:')), 'per-client state went to KV');
   } finally {
     console.error = origError;
     if (had) globalThis.caches = prev;
@@ -1779,7 +1783,7 @@ test('rate limit: falha da Cache API cai no caminho KV (continua a limitar, não
   }
 });
 
-test('threat-intel/ct/cf-stats também passam pela Cache API (sem KV em pedidos repetidos)', async () => {
+test('threat-intel/ct/cf-stats also go through the Cache API (no KV on repeated requests)', async () => {
   await withEdgeCache(async (cache) => {
     const env = { KV: countingKV() };
     const now = Date.now();
@@ -1790,18 +1794,18 @@ test('threat-intel/ct/cf-stats também passam pela Cache API (sem KV em pedidos 
     await runFetch(fakeRequest('/api/ct'), env);
     const readsAfterFirst = reads;
     await runFetch(fakeRequest('/api/ct'), env);
-    assert.equal(reads, readsAfterFirst, '2.º pedido servido pela Cache API, sem ler o KV');
+    assert.equal(reads, readsAfterFirst, '2nd request served by the Cache API, without reading KV');
     assert.ok([...cache.store.keys()].some((k) => k.endsWith('/api/__cache/ct')));
   });
 });
 
-// ---------- revisão de segurança (auditoria cloudflare/security-audit-skill) ----------
+// ---------- security review (cloudflare/security-audit-skill audit) ----------
 
 const CF_ENV = {
   CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
 };
 
-/** fetch falso do GraphQL da Cloudflare: núcleo + um evento de firewall `block`. */
+/** A fake Cloudflare GraphQL fetch: core + one `block` firewall event. */
 function stubCfGraphql() {
   return async (_url, init) => {
     const isFw = JSON.parse(init.body).query.includes('firewallEventsAdaptive');
@@ -1810,10 +1814,10 @@ function stubCfGraphql() {
   };
 }
 
-test('scheduled: um refresh de cache:cfstats feito por um pedido não impede o snapshot fw:<dia>', async () => {
-  // Antes, o snapshot só corria dentro do producer do cron: um `?refresh=1`
-  // anónimo (~4×/dia, dentro de todos os limites) mantinha a cache sempre
-  // fresca, o cron nunca corria o producer e o painel de 7 dias ficava vazio.
+test('scheduled: a cache:cfstats refresh made by a request does not prevent the fw:<day> snapshot', async () => {
+  // Before, the snapshot only ran inside the cron's producer: an anonymous
+  // `?refresh=1` (~4×/day, within every limit) kept the cache always fresh,
+  // the cron never ran the producer and the 7-day panel stayed empty.
   const orig = globalThis.fetch;
   globalThis.fetch = stubCfGraphql();
   try {
@@ -1821,7 +1825,7 @@ test('scheduled: um refresh de cache:cfstats feito por um pedido não impede o s
       const env = { KV: countingKV(), RATE_SALT: 'sal', ...CF_ENV };
       const res = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.9' }), env);
       assert.equal(res.status, 200);
-      advance(30 * 60_000); // próximo tick do cron: a cache ainda é fresca (6h)
+      advance(30 * 60_000); // next cron tick: the cache is still fresh (6 h)
       await runScheduled(env);
       assert.deepEqual(JSON.parse(env.KV.store.get('fw:2026-10-05')).byAction, { block: 1 });
     });
@@ -1830,27 +1834,27 @@ test('scheduled: um refresh de cache:cfstats feito por um pedido não impede o s
   }
 });
 
-test('scheduled: o snapshot é do dia do fetch, e um tick sem dados novos não volta a escrever', async () => {
+test('scheduled: the snapshot is for the fetch day, and a tick with no new data does not write again', async () => {
   const orig = globalThis.fetch;
   globalThis.fetch = stubCfGraphql();
   try {
     await withClock(Date.parse('2026-10-05T23:50:00Z'), async ({ advance }) => {
       const env = { KV: countingKV(), ...CF_ENV };
-      await runScheduled(env); // fetch às 23:50
+      await runScheduled(env); // fetch at 23:50
       assert.equal(env.KV.puts.fw, 1);
-      advance(10 * 60_000); // 00:00 do dia seguinte, mesma cache
+      advance(10 * 60_000); // 00:00 the next day, same cache
       await runScheduled(env);
-      assert.equal(env.KV.puts.fw, 1, 'sem fetch novo não há escrita');
-      assert.equal(env.KV.store.has('fw:2026-10-06'), false, 'as mesmas 24h não se duplicam no dia seguinte');
+      assert.equal(env.KV.puts.fw, 1, 'no new fetch, no write');
+      assert.equal(env.KV.store.has('fw:2026-10-06'), false, 'the same 24 h are not duplicated on the next day');
     });
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('/api/cf-stats?refresh=1 guarda cache:cfstats com a mesma retenção (com stale grace) que um GET normal', async () => {
-  // Sem a janela stale, a cópia desaparecia ~1 min depois de expirar e, com o
-  // orçamento de escrita esgotado, cada GET passava a chamar o GraphQL.
+test('/api/cf-stats?refresh=1 stores cache:cfstats with the same retention (with stale grace) as a normal GET', async () => {
+  // Without the stale window, the copy vanished ~1 min after expiring and,
+  // with the write budget exhausted, every GET started calling GraphQL.
   const ttlOf = async (path) => {
     const kv = fakeKV();
     let ttl = null;
@@ -1864,14 +1868,14 @@ test('/api/cf-stats?refresh=1 guarda cache:cfstats com a mesma retenção (com s
   try {
     const viaGet = await ttlOf('/api/cf-stats');
     const viaRefresh = await ttlOf('/api/cf-stats?refresh=1');
-    assert.ok(viaGet > 6 * 3600, 'o GET normal já guarda mais do que o TTL lógico');
+    assert.ok(viaGet > 6 * 3600, 'the normal GET already keeps more than the logical TTL');
     assert.equal(viaRefresh, viaGet);
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('fetchRange: acima do teto falha em vez de truncar em silêncio (limite exato)', async () => {
+test('fetchRange: above the ceiling it fails instead of truncating silently (exact limit)', async () => {
   const body = (n) => Array.from({ length: n }, (_, i) => `${i.toString(16).toUpperCase().padStart(35, '0')}:1`).join('\r\n');
   const orig = globalThis.fetch;
   try {
@@ -1879,11 +1883,11 @@ test('fetchRange: acima do teto falha em vez de truncar em silêncio (limite exa
     assert.equal((await fetchRange('ABCDE')).length, MAX_RANGE_ENTRIES);
     globalThis.fetch = async () => ({ ok: true, text: async () => body(MAX_RANGE_ENTRIES + 1) });
     await assert.rejects(fetchRange('ABCDE'), /hibp_range_too_large/);
-    // gama vazia = resposta partida, não "nenhum sufixo"
+    // an empty range = a broken response, not "no suffix"
     globalThis.fetch = async () => ({ ok: true, text: async () => '' });
     await assert.rejects(fetchRange('ABCDE'), /hibp_range_empty/);
     globalThis.fetch = async () => ({ ok: true, text: async () => body(MAX_RANGE_ENTRIES + 1) });
-    // pela rota: 502 (o cliente mostra "indisponível"), nunca uma lista cortada
+    // through the route: 502 (the client shows "unavailable"), never a truncated list
     const res = await runFetch(fakeRequest('/api/pwned-range?prefix=ABCDE', { ip: '203.0.113.80' }), { KV: fakeKV(), RATE_SALT: 'sal' });
     assert.equal(res.status, 502);
   } finally {
@@ -1891,17 +1895,17 @@ test('fetchRange: acima do teto falha em vez de truncar em silêncio (limite exa
   }
 });
 
-test('edgeKey: esquema e porta do pedido não mudam a chave (um só balde de rate limit por host)', () => {
+test('edgeKey: the request scheme and port do not change the key (a single rate-limit bucket per host)', () => {
   const k = edgeKey('https://danielmala.co/api/mirror', 'rl:mirror:abc');
   assert.equal(edgeKey('https://danielmala.co:8443/api/mirror?x=1', 'rl:mirror:abc'), k);
   assert.equal(edgeKey('http://danielmala.co/api/mirror', 'rl:mirror:abc'), k);
   assert.notEqual(edgeKey('https://outro.example/api/mirror', 'rl:mirror:abc'), k);
 });
 
-// POST /api/vitals: o teto de 2 KB tem de valer ANTES de o corpo ser lido.
+// POST /api/vitals: the 2 KB ceiling must apply BEFORE the body is read.
 const vitalsJson = (bytes) => {
   const core = '{"lcp":1200,"cls":0.05,"inp":150,"ttfb":300';
-  return `${core}${' '.repeat(bytes - core.length - 1)}}`; // JSON válido de `bytes` bytes
+  return `${core}${' '.repeat(bytes - core.length - 1)}}`; // valid JSON of `bytes` bytes
 };
 const vitalsPost = (body) => new Request('https://danielmala.co/api/vitals', {
   method: 'POST',
@@ -1909,25 +1913,25 @@ const vitalsPost = (body) => new Request('https://danielmala.co/api/vitals', {
   body,
 });
 
-test('POST /api/vitals: corpo de exatamente 2048 bytes é aceite e 2049 dá 413', async () => {
+test('POST /api/vitals: a body of exactly 2048 bytes is accepted and 2049 gives 413', async () => {
   const ok = { KV: fakeKV(), VITALS: fakeVitalsNamespace() };
   assert.equal((await runFetch(vitalsPost(vitalsJson(2048)), ok)).status, 204);
-  assert.ok([...ok.VITALS.storage.map.keys()].some((k) => k.startsWith('vit:')), 'a amostra foi registada');
+  assert.ok([...ok.VITALS.storage.map.keys()].some((k) => k.startsWith('vit:')), 'the sample was recorded');
   const big = { KV: fakeKV(), VITALS: fakeVitalsNamespace() };
   assert.equal((await runFetch(vitalsPost(vitalsJson(2049)), big)).status, 413);
   assert.equal(big.VITALS.storage.map.size, 0);
 });
 
-test('POST /api/vitals: Content-Length acima do teto recusa sem ler o corpo', async () => {
+test('POST /api/vitals: a Content-Length above the ceiling is refused without reading the body', async () => {
   const req = {
     ...fakeRequest('/api/vitals', { method: 'POST', ip: '203.0.113.72' }),
     headers: { get: (k) => ({ 'cf-connecting-ip': '203.0.113.72', 'content-length': '2049' })[String(k).toLowerCase()] ?? null },
-    text: async () => { throw new Error('o corpo não devia ser lido'); },
+    text: async () => { throw new Error('the body should not be read'); },
   };
   assert.equal((await runFetch(req, { KV: fakeKV() })).status, 413);
 });
 
-test('POST /api/vitals: corpo em streaming sem Content-Length é cortado perto do teto', async () => {
+test('POST /api/vitals: a streamed body without Content-Length is cut near the ceiling', async () => {
   let pulled = 0;
   const stream = new ReadableStream({
     pull(controller) {
@@ -1946,8 +1950,8 @@ test('POST /api/vitals: corpo em streaming sem Content-Length é cortado perto d
   assert.ok(pulled <= 8 * 1024, `leu ${pulled} bytes de um corpo de 4 MiB`);
 });
 
-test('mergeFirewall7d: chaves iguais a membros de Object.prototype contam como quaisquer outras', () => {
-  // As chaves vêm do KV (JSON.parse cria `__proto__` como chave própria).
+test('mergeFirewall7d: keys equal to Object.prototype members count like any others', () => {
+  // The keys come from KV (JSON.parse creates `__proto__` as an own key).
   const snap = JSON.parse('{"byAction":{"toString":2,"constructor":1,"__proto__":5},"byCountry":{"NL":{"action":"hasOwnProperty","count":3}}}');
   const out = mergeFirewall7d([{ date: '2026-10-05', snap }, { date: '2026-10-04', snap }]);
   assert.deepEqual(out.byAction, [
@@ -1958,7 +1962,7 @@ test('mergeFirewall7d: chaves iguais a membros de Object.prototype contam como q
   assert.deepEqual(out.byCountry, [{ country: 'NL', action: 'hasOwnProperty', count: 6, total: 6 }]);
 });
 
-test('firewallBreakdown: ação/origem passam por sanitizeText (controlo, tags e teto de 40 exato)', () => {
+test('firewallBreakdown: action/source go through sanitizeText (controls, tags and an exact 40 ceiling)', () => {
   const fw = firewallBreakdown(firewallFixture([
     { action: 'bl\x00ock<b>', source: 'a'.repeat(40) },
     { action: 'x'.repeat(41), source: '<>' },
@@ -1967,7 +1971,7 @@ test('firewallBreakdown: ação/origem passam por sanitizeText (controlo, tags e
   assert.deepEqual(fw.firewallBySource.map((r) => r.key).sort(), ['a'.repeat(40), 'unknown']);
 });
 
-test('respostas da API trazem Cross-Origin-Resource-Policy same-origin (200 e 404)', async () => {
+test('API responses carry Cross-Origin-Resource-Policy same-origin (200 and 404)', async () => {
   const env = { KV: fakeKV() };
   for (const path of ['/api/health', '/api/nope']) {
     const res = await runFetch(fakeRequest(path), env);
@@ -1975,12 +1979,12 @@ test('respostas da API trazem Cross-Origin-Resource-Policy same-origin (200 e 40
   }
 });
 
-test('rateLimitIdentity: IPv6 conta pelo /64, IPv4 e não-IPs ficam como estão', () => {
+test('rateLimitIdentity: IPv6 counts by its /64, IPv4 and non-IPs stay as they are', () => {
   const a = rateLimitIdentity('2001:db8:1:2:aaaa:bbbb:cccc:dddd');
   assert.equal(a, '2001:db8:1:2::/64');
-  assert.equal(rateLimitIdentity('2001:DB8:1:2::1'), a); // forma comprimida e maiúsculas
-  assert.equal(rateLimitIdentity('2001:db8:1:0002:0:0:0:ffff'), a); // zeros à esquerda
-  assert.notEqual(rateLimitIdentity('2001:db8:1:3::1'), a); // outro /64
+  assert.equal(rateLimitIdentity('2001:DB8:1:2::1'), a); // compressed form and upper case
+  assert.equal(rateLimitIdentity('2001:db8:1:0002:0:0:0:ffff'), a); // leading zeros
+  assert.notEqual(rateLimitIdentity('2001:db8:1:3::1'), a); // another /64
   assert.equal(rateLimitIdentity('2001:db8::1'), '2001:db8:0:0::/64');
   assert.equal(rateLimitIdentity('::1'), '0:0:0:0::/64');
   for (const same of ['203.0.113.7', 'unknown', '::ffff:203.0.113.7', '1:2:3', '2001:db8::1::2', 'zz::1']) {
@@ -1989,29 +1993,29 @@ test('rateLimitIdentity: IPv6 conta pelo /64, IPv4 e não-IPs ficam como estão'
   assert.equal(rateLimitIdentity(null), 'unknown');
 });
 
-test('clientHash: dois IPv6 do mesmo /64 partilham balde; IPv4 distintos continuam distintos', async () => {
+test('clientHash: two IPv6 in the same /64 share a bucket; distinct IPv4 stay distinct', async () => {
   const salt = dailySalt('s', Date.parse('2026-07-16T12:00:00Z'));
   assert.equal(await clientHash('2001:db8:1:2::1', salt), await clientHash('2001:db8:1:2:ffff::9', salt));
   assert.notEqual(await clientHash('2001:db8:1:2::1', salt), await clientHash('2001:db8:1:3::1', salt));
   assert.notEqual(await clientHash('203.0.113.7', salt), await clientHash('203.0.113.8', salt));
 });
 
-test('rate limit: rodar o sufixo IPv6 dentro do mesmo /64 não dá balde novo', async () => {
+test('rate limit: rotating the IPv6 suffix within the same /64 does not give a new bucket', async () => {
   const env = { KV: fakeKV(), RATE_SALT: 'sal' };
   const suffix = (n) => `2001:db8:5:5:${n.toString(16)}::1`;
   const statuses = [];
   for (let i = 0; i < 25; i++) statuses.push((await runFetch(fakeRequest('/api/pwned-range?prefix=ABCDE', { ip: suffix(i + 1) }), env)).status);
-  // pwned: 20/min por cliente — os pedidos 21+ têm de dar 429 mesmo com sufixos sempre diferentes
+  // pwned: 20/min per client — requests 21+ must get 429 even with ever-changing suffixes
   assert.equal(statuses.filter((s) => s === 429).length, 5);
 });
 
-test('/api/ct: um emissor inesperado empurrado para fora das MAX_CERTS mais recentes continua no alerta', async () => {
+test('/api/ct: an unexpected issuer pushed out of the MAX_CERTS most recent stays in the alert', async () => {
   const recent = (daysAgo, i, over = {}) => {
     const d = (ms) => new Date(ms).toISOString().replace(/Z$/, '');
     const t = Date.now() - daysAgo * 86400_000;
     return crtshEntry({ id: i, serial_number: `aa${i.toString(16).padStart(8, '0')}`, entry_timestamp: d(t), not_before: d(t - 3600_000), not_after: d(t + 89 * 86400_000), ...over });
   };
-  // MAX_CERTS emissões esperadas mais recentes + 1 inesperada, mais antiga (fora da lista mostrada)
+  // MAX_CERTS more recent expected issuances + 1 older unexpected one (outside the list shown)
   const entries = Array.from({ length: MAX_CERTS }, (_, i) => recent(0.01 * (i + 1), i + 1));
   entries.push(recent(5, 9999, { issuer_name: 'C=US, O=Emissor Estranho, CN=Evil CA' }));
   const env = { KV: fakeKV(), SCAN_TARGET: 'https://danielmala.co/' };
@@ -2020,14 +2024,14 @@ test('/api/ct: um emissor inesperado empurrado para fora das MAX_CERTS mais rece
   try {
     const data = await (await runFetch(fakeRequest('/api/ct'), env)).json();
     assert.equal(data.certs.length, MAX_CERTS);
-    assert.ok(data.certs.every((c) => c.expected), 'o inesperado não está na lista mostrada');
+    assert.ok(data.certs.every((c) => c.expected), 'the unexpected one is not in the list shown');
     assert.equal(data.summary.unexpected, 1);
   } finally {
     globalThis.fetch = orig;
   }
 });
 
-test('POST /api/vitals: grava no Durable Object e não escreve nada de vitals no KV', async () => {
+test('POST /api/vitals: stores in the Durable Object and writes no vitals to KV', async () => {
   const env = { KV: fakeKV(), VITALS: fakeVitalsNamespace(), RATE_SALT: 'sal' };
   assert.equal((await runFetch(vitalsPost(vitalsJson(60)), env)).status, 204);
   const [key] = [...env.VITALS.storage.map.keys()];
@@ -2036,12 +2040,12 @@ test('POST /api/vitals: grava no Durable Object e não escreve nada de vitals no
   assert.deepEqual([...env.KV.store.keys()].filter((k) => k.startsWith('vit')), []);
 });
 
-test('POST /api/vitals: DO indisponível dá o 204 uniforme e regista o erro', async () => {
+test('POST /api/vitals: an unavailable DO gives the uniform 204 and logs the error', async () => {
   const logs = [];
   const origError = console.error;
   console.error = (...a) => logs.push(a.map(String).join(' '));
   try {
-    const res = await runFetch(vitalsPost(vitalsJson(60)), { KV: fakeKV(), RATE_SALT: 'sal' }); // sem binding VITALS
+    const res = await runFetch(vitalsPost(vitalsJson(60)), { KV: fakeKV(), RATE_SALT: 'sal' }); // no VITALS binding
     assert.equal(res.status, 204);
     assert.ok(logs.some((l) => l.includes('vitals_write_failed')));
   } finally {
@@ -2049,23 +2053,23 @@ test('POST /api/vitals: DO indisponível dá o 204 uniforme e regista o erro', a
   }
 });
 
-test('GET /api/vitals: lê do Durable Object; dia que o DO não tem cai para o KV legado', async () => {
+test('GET /api/vitals: reads from the Durable Object; a day the DO lacks falls back to legacy KV', async () => {
   const env = { KV: fakeKV(), VITALS: fakeVitalsNamespace() };
   const now = Date.now();
   await env.VITALS.counter.record({ lcp: 1000 }, now);
   const legacy = emptyVitalsBucket();
   for (let i = 0; i < 4; i++) addVitals(legacy, { lcp: 3000 });
-  env.KV.store.set(vitalsDayKey(now - 86400_000), JSON.stringify(legacy)); // ontem, só no KV
+  env.KV.store.set(vitalsDayKey(now - 86400_000), JSON.stringify(legacy)); // yesterday, only in KV
   const res = await runFetch(fakeRequest('/api/vitals'), env);
   assert.equal(res.status, 200);
-  assert.equal((await res.json()).samples, 5); // 1 do DO (hoje) + 4 do KV (ontem)
+  assert.equal((await res.json()).samples, 5); // 1 from the DO (today) + 4 from KV (yesterday)
 });
 
-test('GET /api/vitals: DO em baixo não dá 500 — serve o KV legado', async () => {
+test('GET /api/vitals: a DO outage does not give 500 — it serves legacy KV', async () => {
   const origError = console.error;
   console.error = () => {};
   try {
-    const env = { KV: fakeKV() }; // sem binding
+    const env = { KV: fakeKV() }; // no binding
     const res = await runFetch(fakeRequest('/api/vitals'), env);
     assert.equal(res.status, 200);
   } finally {
@@ -2075,39 +2079,39 @@ test('GET /api/vitals: DO em baixo não dá 500 — serve o KV legado', async ()
 
 // ---------- VitalsCounter (Durable Object) ----------
 
-test('VitalsCounter: o teto é exato — a amostra MAX entra, a MAX+1 é descartada', async () => {
+test('VitalsCounter: the ceiling is exact — sample MAX gets in, MAX+1 is dropped', async () => {
   const { counter, storage } = fakeVitalsNamespace();
   const now = Date.UTC(2026, 9, 7, 12);
   for (let i = 0; i < VITALS_MAX_SAMPLES_PER_DAY; i++) {
-    assert.equal(await counter.record({ lcp: 1000 }, now), true, `amostra ${i + 1}`);
+    assert.equal(await counter.record({ lcp: 1000 }, now), true, `sample ${i + 1}`);
   }
   assert.equal(await counter.record({ lcp: 1000 }, now), false);
   assert.equal(storage.map.get(vitalsDayKey(now)).count, VITALS_MAX_SAMPLES_PER_DAY);
 });
 
-test('VitalsCounter: o dia UTC vira à meia-noite exata e cada dia tem o seu teto', async () => {
+test('VitalsCounter: the UTC day turns at exact midnight and each day has its own ceiling', async () => {
   const { counter, storage } = fakeVitalsNamespace();
   const lastMs = Date.UTC(2026, 9, 7, 23, 59, 59, 999);
   const firstMs = Date.UTC(2026, 9, 8, 0, 0, 0, 0);
   for (let i = 0; i < VITALS_MAX_SAMPLES_PER_DAY; i++) await counter.record({ lcp: 1000 }, lastMs);
   assert.equal(await counter.record({ lcp: 1000 }, lastMs), false);
-  assert.equal(await counter.record({ lcp: 1000 }, firstMs), true); // dia seguinte: teto novo
+  assert.equal(await counter.record({ lcp: 1000 }, firstMs), true); // next day: new ceiling
   assert.equal(storage.map.get('vit:2026-10-07').count, VITALS_MAX_SAMPLES_PER_DAY);
   assert.equal(storage.map.get('vit:2026-10-08').count, 1);
 });
 
-test('VitalsCounter: histogramas com mais de 9 dias são apagados; o do 9.º dia fica', async () => {
+test('VitalsCounter: histograms older than 9 days are deleted; the 9th day one stays', async () => {
   const { counter, storage } = fakeVitalsNamespace();
   const now = Date.UTC(2026, 9, 20, 12);
   const day = (n) => vitalsDayKey(now - n * 86400_000);
-  for (const n of [8, 9]) storage.map.set(day(n), emptyVitalsBucket()); // 8 dias atrás: fica; 9: sai
-  await counter.record({ lcp: 1000 }, now); // 1.º registo do dia dispara a limpeza
+  for (const n of [8, 9]) storage.map.set(day(n), emptyVitalsBucket()); // 8 days ago: stays; 9: goes
+  await counter.record({ lcp: 1000 }, now); // the day's 1st record triggers the cleanup
   assert.ok(storage.map.has(day(8)));
   assert.ok(!storage.map.has(day(9)));
   assert.ok(storage.map.has(day(0)));
 });
 
-test('VitalsCounter.read: hoje primeiro, 7 dias, null onde não há dados', async () => {
+test('VitalsCounter.read: today first, 7 days, null where there is no data', async () => {
   const { counter } = fakeVitalsNamespace();
   const now = Date.UTC(2026, 9, 7, 12);
   await counter.record({ lcp: 1000 }, now);
@@ -2117,21 +2121,21 @@ test('VitalsCounter.read: hoje primeiro, 7 dias, null onde não há dados', asyn
   assert.deepEqual(buckets.map((b) => b?.count ?? null), [1, null, 1, null, null, null, null]);
 });
 
-test('VitalsCounter: `now` inválido falha fechado em vez de gravar numa chave NaN', async () => {
+test('VitalsCounter: an invalid `now` fails closed instead of storing under a NaN key', async () => {
   const { counter, storage } = fakeVitalsNamespace();
   await assert.rejects(counter.record({ lcp: 1000 }, Number('x')), /vitals_bad_now/);
   await assert.rejects(counter.read(Number('x')), /vitals_bad_now/);
   assert.equal(storage.map.size, 0);
 });
 
-// ---------- Cloudflare Radar: ataques L7 na última hora (/api/radar-attacks) ----------
+// ---------- Cloudflare Radar: L7 attacks in the last hour (/api/radar-attacks) ----------
 
 const radarFixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 const RADAR_NOW = Date.parse('2026-10-29T21:07:00Z');
 const radarRow = (o, t, value) => ({ originCountryAlpha2: o, targetCountryAlpha2: t, value });
 const radarOk = (rows) => ({ success: true, result: { meta: {}, top_0: rows } });
 
-test('normalizeRadarAttacks: resposta da API (fixture) → 30 pares ordenados com a janela do meta', () => {
+test('normalizeRadarAttacks: API response (fixture) → 30 sorted pairs with the meta window', () => {
   const out = normalizeRadarAttacks(radarFixture('radar-layer7-top-attacks.json'), { now: RADAR_NOW });
   assert.equal(out.ok, true);
   assert.equal(out.window, '1h');
@@ -2144,7 +2148,7 @@ test('normalizeRadarAttacks: resposta da API (fixture) → 30 pares ordenados co
   for (let i = 1; i < out.pairs.length; i++) assert.ok(out.pairs[i - 1][2] >= out.pairs[i][2]);
 });
 
-test('normalizeRadarAttacks: success:false (resposta real de erro da API) → ok:false', () => {
+test('normalizeRadarAttacks: success:false (a real API error response) → ok:false', () => {
   assert.deepEqual(normalizeRadarAttacks(radarFixture('radar-error-missing-auth.json')), {
     ok: false, error: 'upstream_unsuccessful',
   });
@@ -2152,12 +2156,12 @@ test('normalizeRadarAttacks: success:false (resposta real de erro da API) → ok
   assert.deepEqual(normalizeRadarAttacks({ success: true, result: {} }), { ok: false, error: 'bad_shape' });
 });
 
-test('normalizeRadarAttacks: resposta vazia, ou só com lixo, → ok:false empty', () => {
+test('normalizeRadarAttacks: an empty response, or only junk, → ok:false empty', () => {
   assert.deepEqual(normalizeRadarAttacks(radarOk([])), { ok: false, error: 'empty' });
   assert.deepEqual(normalizeRadarAttacks(radarOk([radarRow('XX', 'US', '5'), null])), { ok: false, error: 'empty' });
 });
 
-test('normalizeAlpha2: só códigos ISO 3166-1 atribuídos (+XK); XX/T1/EU/ZZ e não-strings saem', () => {
+test('normalizeAlpha2: only assigned ISO 3166-1 codes (+XK); XX/T1/EU/ZZ and non-strings are dropped', () => {
   assert.equal(normalizeAlpha2('pt'), 'PT');
   assert.equal(normalizeAlpha2('XK'), 'XK');
   for (const bad of ['XX', 'T1', 'EU', 'ZZ', 'UK', 'PRT', 'P', '', ' ', null, undefined, 620]) {
@@ -2165,35 +2169,35 @@ test('normalizeAlpha2: só códigos ISO 3166-1 atribuídos (+XK); XX/T1/EU/ZZ e 
   }
 });
 
-test('normalizePct: limites 0 e 100 inclusivos; NaN, negativo, >100 e string vazia saem', () => {
+test('normalizePct: 0 and 100 limits inclusive; NaN, negative, >100 and empty string are dropped', () => {
   assert.equal(normalizePct('0'), 0);
   assert.equal(normalizePct('100'), 100);
   assert.equal(normalizePct('4.323214'), 4.3232);
   assert.equal(normalizePct(12.5), 12.5);
-  // Number('') e Number(' ') são 0 — não podem passar por "0%"
+  // Number('') and Number(' ') are 0 — they must not pass as "0%"
   for (const bad of ['100.0001', '-0.1', -1, 'NaN', NaN, Infinity, '', ' ', '5%', '0x10', null, undefined]) {
     assert.equal(normalizePct(bad), null, String(bad));
   }
 });
 
-test('normalizeRadarAttacks: descarta pares inválidos e duplicados, mantém os válidos', () => {
+test('normalizeRadarAttacks: drops invalid and duplicate pairs, keeps the valid ones', () => {
   const out = normalizeRadarAttacks(radarOk([
     radarRow('US', 'GB', '3'),
-    radarRow('U1', 'GB', '9'),      // código inválido
+    radarRow('U1', 'GB', '9'),      // invalid code
     radarRow('CN', 'US', 'NaN'),    // pct NaN
-    radarRow('RU', 'UA', '-2'),     // pct negativo
-    radarRow('DE', undefined, '4'), // alvo em falta
+    radarRow('RU', 'UA', '-2'),     // negative pct
+    radarRow('DE', undefined, '4'), // missing target
     'lixo',
-    radarRow('us', 'gb', '7'),      // duplicado de US>GB (fica o primeiro)
+    radarRow('us', 'gb', '7'),      // duplicate of US>GB (the first one stays)
     radarRow('BR', 'BR', '1.5'),
   ]), { now: RADAR_NOW });
   assert.deepEqual(out.pairs, [['US', 'GB', 3], ['BR', 'BR', 1.5]]);
 });
 
-test('normalizeRadarAttacks: teto de pares exato, e corta DEPOIS de ordenar', () => {
+test('normalizeRadarAttacks: exact pair ceiling, and it cuts AFTER sorting', () => {
   const codes = ['AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AW', 'AX', 'AZ',
     'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR'];
-  // 31 pares em ordem crescente: o de menor % (o 1.º) é o que tem de sair
+  // 31 pairs in ascending order: the lowest % one (the 1st) is the one that must go
   const rows = codes.map((c, i) => radarRow(c, 'US', String(i + 1)));
   const out = normalizeRadarAttacks(radarOk(rows), { now: RADAR_NOW });
   assert.equal(out.pairs.length, RADAR_ATTACKS_MAX_PAIRS);
@@ -2202,7 +2206,7 @@ test('normalizeRadarAttacks: teto de pares exato, e corta DEPOIS de ordenar', ()
   assert.equal(normalizeRadarAttacks(radarOk(rows.slice(0, 30)), { now: RADAR_NOW }).pairs.length, 30);
 });
 
-test('radarWindow: última hora alinhada ao quarto de hora (o ms em que o quarto muda)', () => {
+test('radarWindow: last hour aligned to the quarter hour (the ms the quarter changes)', () => {
   const t = Date.parse('2026-10-29T21:15:00Z');
   assert.deepEqual(radarWindow(t - 1), { start: Date.parse('2026-10-29T20:00:00Z'), end: Date.parse('2026-10-29T21:00:00Z') });
   assert.deepEqual(radarWindow(t), { start: Date.parse('2026-10-29T20:15:00Z'), end: t });
@@ -2213,8 +2217,8 @@ test('radarWindow: última hora alinhada ao quarto de hora (o ms em que o quarto
   assert.equal(url.searchParams.get('limit'), '30');
 });
 
-// KV que conta as escritas na chave do globo — o prefixo `radar` é
-// partilhado com `radar:feed` (Radar RSS), que o mesmo tick também escreve.
+// KV that counts the writes on the globe's key — the `radar` prefix is
+// shared with `radar:feed` (Radar RSS), which the same tick also writes.
 function attacksKV() {
   const kv = fakeKV();
   kv.attackPuts = 0;
@@ -2226,8 +2230,8 @@ function attacksKV() {
   return kv;
 }
 
-// Cron + rota: o fetch é a borda. `radar` decide a resposta do Radar; o resto
-// (crt.sh, GraphQL) falha, como num deploy sem esses upstreams.
+// Cron + route: fetch is the edge. `radar` decides Radar's response; the
+// rest (crt.sh, GraphQL) fails, as in a deploy without those upstreams.
 async function withRadarFetch(radar, fn) {
   const orig = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -2237,7 +2241,7 @@ async function withRadarFetch(radar, fn) {
   try { return await fn(); } finally { globalThis.fetch = orig; }
 }
 
-test('radar: cron grava a última hora e /api/radar-attacks serve-a', async () => {
+test('radar: the cron stores the last hour and /api/radar-attacks serves it', async () => {
   const env = { KV: attacksKV(), CF_API_TOKEN: 't' };
   const fixture = radarFixture('radar-layer7-top-attacks.json');
   await withRadarFetch(() => ({ ok: true, status: 200, json: async () => fixture }), () => runScheduled(env));
@@ -2248,7 +2252,7 @@ test('radar: cron grava a última hora e /api/radar-attacks serve-a', async () =
   assert.equal(data.pairs.length, 30);
 });
 
-test('radar: token sem permissão (403) → { ok: false }, regista, grava uma vez só, e o cron segue', async () => {
+test('radar: a token without permission (403) → { ok: false }, logs, stores only once, and the cron carries on', async () => {
   const env = { KV: attacksKV(), CF_API_TOKEN: 't' };
   const errors = [];
   const origError = console.error;
@@ -2262,13 +2266,13 @@ test('radar: token sem permissão (403) → { ok: false }, regista, grava uma ve
   }
   assert.ok(errors.some((e) => e.startsWith('radar_attacks_forbidden')));
   assert.equal(env.KV.attackPuts, 1);
-  // o motivo fica nos logs; a rota pública só diz ok:false
+  // the reason stays in the logs; the public route only says ok:false
   const res = await runFetch(fakeRequest('/api/radar-attacks'), env);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: false });
 });
 
-test('radar: erro transitório (500) mantém o último valor bom', async () => {
+test('radar: a transient error (500) keeps the last good value', async () => {
   const env = { KV: attacksKV(), CF_API_TOKEN: 't' };
   const fixture = radarFixture('radar-layer7-top-attacks.json');
   await withRadarFetch(() => ({ ok: true, status: 200, json: async () => fixture }), () => runScheduled(env));
@@ -2283,7 +2287,7 @@ test('radar: erro transitório (500) mantém o último valor bom', async () => {
   assert.equal((await (await runFetch(fakeRequest('/api/radar-attacks'), env)).json()).ok, true);
 });
 
-test('radar: sem nada no KV → { ok: false }', async () => {
+test('radar: nothing in KV → { ok: false }', async () => {
   const res = await runFetch(fakeRequest('/api/radar-attacks'), { KV: fakeKV() });
   assert.deepEqual(await res.json(), { ok: false });
 });

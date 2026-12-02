@@ -1,33 +1,35 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Globo "ataques na última hora" — dados GLOBAIS da Cloudflare Radar (não
-// ataques a este site). Endpoint: GET /radar/attacks/layer7/top/attacks, que
-// devolve os pares país de origem → país alvo dos ataques de camada 7
-// mitigados pela Cloudflare, em percentagem do total (com país de faturação).
+// The "attacks in the last hour" globe — GLOBAL Cloudflare Radar data (not
+// attacks on this site). Endpoint: GET /radar/attacks/layer7/top/attacks,
+// which returns origin-country → target-country pairs of layer 7 attacks
+// mitigated by Cloudflare, as a percentage of the total (by billing
+// country).
 //
-// Janela: o `dateRange` do Radar só aceita `<n>d`/`<n>w` (o mínimo é 1d), por
-// isso a "última hora" pede-se com dateStart/dateEnd — o Radar arredonda
-// ambos para baixo ao quarto de hora, por isso o pedido já vai alinhado a
-// 15 min (senão uma hora "desalinhada" podia ser recusada).
+// Window: Radar's `dateRange` only accepts `<n>d`/`<n>w` (the minimum is 1d),
+// so the "last hour" is requested with dateStart/dateEnd — Radar rounds both
+// down to the quarter hour, so the request is already aligned to 15 min
+// (otherwise a "misaligned" hour could be refused).
 //
-// Layer 3 (`/radar/attacks/layer3/top/attacks`) foi avaliado e fica de fora:
-// só devolve o país de ORIGEM (sem alvo), por isso não dá arcos — seria um
-// ranking à parte, sem justificação para mais um pedido e mais escritas KV.
+// Layer 3 (`/radar/attacks/layer3/top/attacks`) was evaluated and left out:
+// it only returns the ORIGIN country (no target), so it can't draw arcs — it
+// would be a separate ranking, not worth another request and more KV writes.
 //
-// Como em ct.js/cf-analytics.js: a normalização (pura, testável) está
-// separada do fetch (rede). Nada da resposta chega ao cliente sem passar por
-// `normalizeRadarAttacks`: códigos ISO-3166-1 alfa-2 atribuídos, percentagem
-// finita em [0, 100], pares duplicados descartados, teto de pares.
+// As in ct.js/cf-analytics.js: normalisation (pure, testable) is separate
+// from the fetch (network). Nothing from the response reaches the client
+// without going through `normalizeRadarAttacks`: assigned ISO-3166-1 alpha-2
+// codes, a finite percentage in [0, 100], duplicate pairs dropped, a ceiling
+// on pairs.
 
 export const RADAR_ATTACKS_WINDOW = '1h';
 export const RADAR_ATTACKS_MAX_PAIRS = 30;
 const WINDOW_MS = 3600_000;
 const QUARTER_MS = 15 * 60_000;
 
-// Códigos ISO 3166-1 alfa-2 oficialmente atribuídos (249) + XK (Kosovo,
-// código de utilizador que a Cloudflare usa). Um par com "XX", "T1", "EU" ou
-// "ZZ" não é um país e não tem centróide — sai.
+// Officially assigned ISO 3166-1 alpha-2 codes (249) + XK (Kosovo, a
+// user-assigned code Cloudflare uses). A pair with "XX", "T1", "EU" or "ZZ"
+// is not a country and has no centroid — it's dropped.
 const ISO_ALPHA2 = new Set(`
 AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL
 BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV
@@ -41,7 +43,7 @@ ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY
 UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW XK
 `.trim().split(/\s+/));
 
-/** Código alfa-2 atribuído, em maiúsculas, ou null. */
+/** Assigned alpha-2 code, upper case, or null. */
 export function normalizeAlpha2(input) {
   if (typeof input !== 'string') return null;
   const code = input.trim().toUpperCase();
@@ -49,9 +51,9 @@ export function normalizeAlpha2(input) {
 }
 
 /**
- * Percentagem do Radar (vem como string, ex. "4.323214") → número finito em
- * [0, 100], arredondado a 4 casas, ou null. `Number('')` é 0 e
- * `Number(' ')` também — por isso uma string tem de ser um decimal escrito.
+ * Radar percentage (comes as a string, e.g. "4.323214") → a finite number in
+ * [0, 100], rounded to 4 decimal places, or null. `Number('')` is 0 and so is
+ * `Number(' ')` — so a string has to be a written-out decimal.
  */
 export function normalizePct(input) {
   let value = input;
@@ -64,13 +66,13 @@ export function normalizePct(input) {
   return Math.round(value * 1e4) / 1e4;
 }
 
-/** Janela pedida ao Radar: a última hora completa, alinhada a 15 min. */
+/** Window requested from Radar: the last full hour, aligned to 15 min. */
 export function radarWindow(now) {
   const end = Math.floor(now / QUARTER_MS) * QUARTER_MS;
   return { start: end - WINDOW_MS, end };
 }
 
-/** URL do pedido ao Radar para a janela de `radarWindow(now)`. */
+/** URL of the Radar request for `radarWindow(now)`'s window. */
 export function radarAttacksUrl(now, limit = RADAR_ATTACKS_MAX_PAIRS) {
   const { start, end } = radarWindow(now);
   const params = new URLSearchParams({
@@ -88,11 +90,11 @@ const isoOr = (value, fallbackMs) => {
 };
 
 /**
- * Resposta crua do Radar → o que fica no KV e o endpoint serve:
- *   { ok: true, window, start, end, fetched, pairs: [[origem, alvo, pct], …] }
- * ou { ok: false, error } quando a resposta não serve (success:false, sem
- * pares válidos). `start`/`end` são os da resposta (meta.dateRange, já
- * ajustados pelo Radar); sem eles, os da janela pedida.
+ * Raw Radar response → what gets stored in KV and served by the endpoint:
+ *   { ok: true, window, start, end, fetched, pairs: [[origin, target, pct], …] }
+ * or { ok: false, error } when the response is unusable (success:false, no
+ * valid pairs). `start`/`end` are the response's (meta.dateRange, already
+ * adjusted by Radar); without them, the requested window's.
  */
 export function normalizeRadarAttacks(raw, { now = Date.now(), max = RADAR_ATTACKS_MAX_PAIRS } = {}) {
   if (raw?.success !== true) return { ok: false, error: 'upstream_unsuccessful' };
@@ -125,10 +127,11 @@ export function normalizeRadarAttacks(raw, { now = Date.now(), max = RADAR_ATTAC
 }
 
 /**
- * Pede ao Radar a última hora e normaliza. Nunca lança por resposta da API:
- * devolve `{ ok: false, error }` — `forbidden` quando o token não tem
- * Account → Radar → Read (401/403), `http_<status>` noutros casos. Só um erro
- * de rede/timeout lança. O cron decide o que gravar (ver index.js).
+ * Asks Radar for the last hour and normalises it. Never throws because of
+ * the API response: returns `{ ok: false, error }` — `forbidden` when the
+ * token lacks Account → Radar → Read (401/403), `http_<status>` otherwise.
+ * Only a network error/timeout throws. The cron decides what to store (see
+ * index.js).
  */
 export async function fetchRadarAttacks(env, { now = Date.now(), timeoutMs = 8000 } = {}) {
   if (!env.CF_API_TOKEN) return { ok: false, error: 'not_configured' };

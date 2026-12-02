@@ -1,20 +1,19 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Vigia CT — monitorização dos logs públicos de Certificate Transparency
-// para o domínio do próprio site (via crt.sh). Qualquer certificado emitido
-// para o domínio — incluindo um que um atacante conseguisse emitir após um
-// takeover de DNS/registrar — fica registado nos logs CT; aqui compara-se
-// cada emissão com a allowlist de emissores esperados. Sem input de
-// visitantes: o domínio vem de SCAN_TARGET, a query é sempre a mesma.
-// As funções de PARSE (puras, testáveis) estão separadas das de FETCH
-// (rede).
+// CT watch — monitoring the public Certificate Transparency logs for the
+// site's own domain (via crt.sh). Any certificate issued for the domain —
+// including one an attacker managed to issue after a DNS/registrar takeover
+// — is recorded in the CT logs; here each issuance is compared with the
+// allowlist of expected issuers. No visitor input: the domain comes from
+// SCAN_TARGET, and the query is always the same. The PARSE functions (pure,
+// testable) are separate from the FETCH ones (network).
 
 import { sanitizeText } from './sanitize.js';
 
-// Emissores esperados por omissão: Let's Encrypt + Google Trust Services é
-// o par que a Cloudflare usa (primário + backup) nos certificados do site.
-// Override por env var CT_EXPECTED_ISSUERS (lista separada por vírgulas).
+// Expected issuers by default: Let's Encrypt + Google Trust Services is the
+// pair Cloudflare uses (primary + backup) for the site's certificates.
+// Override with the CT_EXPECTED_ISSUERS env var (comma-separated list).
 export const DEFAULT_EXPECTED_ISSUERS = ["Let's Encrypt", 'Google Trust Services'];
 
 export const CT_WINDOW_DAYS = 90;
@@ -23,7 +22,7 @@ export const MAX_NAMES_PER_CERT = 8;
 
 const DAY_MS = 86400_000;
 
-/** Allowlist vinda do env (CSV) ou a por omissão. */
+/** Allowlist from env (CSV) or the default one. */
 export function parseExpectedIssuers(csv) {
   const list = typeof csv === 'string'
     ? csv.split(',').map((s) => sanitizeText(s, 60)).filter(Boolean)
@@ -32,19 +31,19 @@ export function parseExpectedIssuers(csv) {
 }
 
 /**
- * Rótulo curto de um DN de emissor do crt.sh
+ * Short label for a crt.sh issuer DN
  * ("C=US, O=Let's Encrypt, CN=R11" → "Let's Encrypt R11").
- * Sem O=/CN= reconhecíveis, devolve o DN inteiro sanitizado.
+ * Without a recognisable O=/CN=, returns the whole DN, sanitised.
  */
 export function issuerLabel(dn) {
   if (typeof dn !== 'string') return '';
   const part = (key) => {
-    // valor até à próxima vírgula; DNs do crt.sh não trazem vírgulas escapadas
-    // O taint que a regra assinala vem do parâmetro `key`, que nunca é entrada
-    // externa: `part` é local a esta função e só é chamada com os literais 'O'
-    // e 'CN' (logo abaixo). O texto do crt.sh entra como `dn` — o *assunto* do
-    // match, não o padrão — e o padrão gerado é linear (sem quantificadores
-    // aninhados), logo sem ReDoS.
+    // value up to the next comma; crt.sh DNs don't carry escaped commas
+    // The taint the rule flags comes from the `key` parameter, which is never
+    // outside input: `part` is local to this function and only called with
+    // the literals 'O' and 'CN' (just below). crt.sh's text comes in as `dn` —
+    // the match's *subject*, not the pattern — and the generated pattern is
+    // linear (no nested quantifiers), so no ReDoS.
     // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp
     const m = dn.match(new RegExp(`(?:^|, ?)${key}=([^,]+)`));
     return m ? m[1].trim().replace(/^"|"$/g, '') : '';
@@ -55,15 +54,15 @@ export function issuerLabel(dn) {
   return sanitizeText(label, 60);
 }
 
-/** True se o rótulo do emissor bate com algum esperado (substring, sem caso). */
+/** True if the issuer label matches an expected one (substring, case-insensitive). */
 export function isExpectedIssuer(label, expected) {
   const l = String(label).toLowerCase();
   return expected.some((e) => l.includes(String(e).toLowerCase()));
 }
 
-// As datas do crt.sh vêm sem timezone ("2026-07-02T09:00:00"); em ES isso
-// parseia como hora LOCAL, o que tornaria o resultado dependente do fuso de
-// quem corre (Worker é UTC, testes não necessariamente). Fixa-se UTC.
+// crt.sh dates come without a timezone ("2026-07-02T09:00:00"); in ES that
+// parses as LOCAL time, which would make the result depend on the runner's
+// timezone (the Worker is UTC, tests not necessarily). UTC is fixed here.
 function parseCtDate(s) {
   if (typeof s !== 'string' || s === '') return null;
   const iso = /[zZ]$|[+-]\d\d:\d\d$/.test(s) ? s : `${s}Z`;
@@ -71,16 +70,16 @@ function parseCtDate(s) {
   return Number.isFinite(ms) ? ms : null;
 }
 
-/** True se o nome (SAN) pertence ao domínio: apex, subdomínio ou wildcard. */
+/** True if the name (SAN) belongs to the domain: apex, subdomain or wildcard. */
 function nameBelongsTo(name, domain) {
   const n = name.toLowerCase();
   return n === domain || n.endsWith(`.${domain}`) || n === `*.${domain}`;
 }
 
 /**
- * Normaliza uma entrada do JSON do crt.sh. Devolve null se não disser
- * respeito ao domínio ou se faltar o essencial. Cada campo que segue para o
- * cliente passa por sanitizeText — a regra do projeto para dados externos.
+ * Normalises one entry of crt.sh's JSON. Returns null if it doesn't concern
+ * the domain or if essentials are missing. Every field that goes on to the
+ * client passes through sanitizeText — the project rule for outside data.
  */
 export function normalizeCtEntry(raw, { domain, expectedIssuers }) {
   if (!raw || typeof raw !== 'object') return null;
@@ -111,23 +110,23 @@ export function normalizeCtEntry(raw, { domain, expectedIssuers }) {
 }
 
 /**
- * Pipeline completo de parse: normaliza, filtra à janela, deduplica
- * (o crt.sh lista pré-certificado e certificado-folha como entradas
- * separadas com o mesmo serial) e ordena do mais recente para o mais
- * antigo. Aceita a concatenação das respostas das duas queries (apex e
- * %.domínio), que se sobrepõem — a deduplicação também trata disso.
+ * The full parse pipeline: normalise, filter to the window, deduplicate
+ * (crt.sh lists the precertificate and the leaf certificate as separate
+ * entries with the same serial) and sort newest first. Accepts the
+ * concatenation of both queries' responses (apex and %.domain), which
+ * overlap — deduplication handles that too.
  */
 export function parseCtEntries(entries, { limit = MAX_CERTS, ...opts } = {}) {
-  // o serial serve só à deduplicação — não precisa de ir para o cliente
+  // the serial is only for deduplication — it doesn't need to reach the client
   return collectCtEntries(entries, opts).slice(0, limit).map(({ serial, ...cert }) => cert);
 }
 
 /**
- * Todas as emissões da janela, deduplicadas e ordenadas (mais recente
- * primeiro), SEM o corte de MAX_CERTS e ainda com o serial. É daqui que sai a
- * contagem de emissores inesperados: calculada só sobre as MAX_CERTS mais
- * recentes, um certificado inesperado empurrado para fora pelas emissões
- * esperadas posteriores desaparecia do alerta.
+ * Every issuance in the window, deduplicated and sorted (newest first),
+ * WITHOUT the MAX_CERTS cut and still with the serial. The unexpected-issuer
+ * count comes from here: computed only over the MAX_CERTS most recent ones,
+ * an unexpected certificate pushed out by later expected issuances vanished
+ * from the alert.
  */
 export function collectCtEntries(entries, {
   domain,
@@ -142,7 +141,7 @@ export function collectCtEntries(entries, {
   for (const raw of list) {
     const cert = normalizeCtEntry(raw, { domain, expectedIssuers });
     if (!cert || cert.loggedAt < cutoff || cert.loggedAt > now + DAY_MS) continue;
-    // dedupe: serial quando existe; senão emissor+notBefore+nomes
+    // dedupe: serial when present; otherwise issuer+notBefore+names
     const key = cert.serial || `${cert.issuer}|${cert.notBefore}|${cert.names.join(',')}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -152,7 +151,7 @@ export function collectCtEntries(entries, {
   return out;
 }
 
-/** Sumário para os stats do painel. */
+/** Summary for the panel's stats. */
 export function ctStats(certs) {
   const issuers = new Set();
   const names = new Set();
@@ -168,12 +167,12 @@ export function ctStats(certs) {
 const CRTSH_URL = 'https://crt.sh/';
 
 /**
- * Busca e agrega as emissões CT do domínio. Duas queries (apex e
- * %.domínio) porque um certificado emitido só para um subdomínio nunca
- * apareceria na query do apex — é exatamente o caso que interessa apanhar.
- * Degrada para os resultados parciais se uma query falhar; lança se
- * falharem as duas (a rota devolve 502 e o painel mostra o fallback —
- * ou serve-se o último snapshot bom via cache stale-while-revalidate).
+ * Fetches and aggregates the domain's CT issuances. Two queries (apex and
+ * %.domain) because a certificate issued only for a subdomain would never
+ * show up in the apex query — exactly the case worth catching. Degrades to
+ * partial results if one query fails; throws if both fail (the route returns
+ * 502 and the panel shows the fallback — or the last good snapshot is served
+ * through the stale-while-revalidate cache).
  */
 export async function fetchCtWatch(env, { timeoutMs = 8000, now = Date.now() } = {}) {
   const domain = new URL(env.SCAN_TARGET || 'https://danielmala.co/').hostname.toLowerCase();
@@ -197,7 +196,7 @@ export async function fetchCtWatch(env, { timeoutMs = 8000, now = Date.now() } =
   const merged = results.flatMap((r) => (Array.isArray(r) ? r : []));
   const opts = { domain, expectedIssuers, now };
   const certs = parseCtEntries(merged, opts);
-  // `unexpected` conta a janela inteira; os restantes números, a lista mostrada.
+  // `unexpected` counts the whole window; the other numbers, the list shown.
   const unexpected = collectCtEntries(merged, opts).filter((c) => !c.expected).length;
   return {
     domain,
