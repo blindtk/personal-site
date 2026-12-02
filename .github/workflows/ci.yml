@@ -82,7 +82,19 @@ jobs:
       # o pull_request_template.md pedia ao humano que confirmasse à mão.
       # Descoberto numa revisão de segurança (2026-07): um controlo que
       # depende de disciplina não é um controlo.
-      - run: npm run test
+      # test:ci = o mesmo `npm test` (mesmos limiares de cobertura) com um
+      # relatório lcov extra para o Codecov. Os caminhos passam a ser
+      # relativos à raiz do repo (static/src/…), para não colidirem com os
+      # do Worker (src/…) nem dependerem do path-fixing do Codecov.
+      - run: npm run test:ci
+      - name: Caminhos do lcov relativos à raiz
+        run: sed -i -E 's#^SF:#SF:static/#; s#^SF:static/\.\./#SF:#' coverage/lcov.info
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-static
+          path: static/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
       # Sem `npm audit` aqui: as advisories dos lockfiles são o
       # osv-scanner (security.yml) — a mesma base (GHSA + OpenSSF
@@ -123,7 +135,15 @@ jobs:
       # Lógica pura do Worker (sanitize, ratelimit, kvcap, firewall, …) e
       # os testes de integração do fetch() sem rede — mesma lacuna do job
       # `build`, mesma correção.
-      - run: npm test
+      - run: npm run test:ci
+      - name: Caminhos do lcov relativos à raiz
+        run: sed -i -E 's#^SF:#SF:dynamic/worker/#' coverage/lcov.info
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-worker
+          path: dynamic/worker/coverage/lcov.info
+          retention-days: 1
+          if-no-files-found: error
 
       # Gate sem segredos: valida que o Worker compila, o wrangler.toml é
       # válido (nenhum binding em falta, nenhuma chave TOML engolida por
@@ -132,3 +152,39 @@ jobs:
       # substitui o deploy real (Workers Builds, no push para main — ADR
       # 0011) — é só o gate de "isto pelo menos monta-se" antes de lá chegar.
       - run: npx wrangler deploy --dry-run
+
+  # Envia a cobertura (lcov) dos jobs `build` e `worker` para o Codecov —
+  # badge no README e comentário de cobertura nos PRs. O gate continua a
+  # ser o `npm test` (falha abaixo de 90% linhas / 80% ramos); o Codecov é
+  # só relatório (codecov.yml: informational).
+  #
+  # Isolado de propósito (o incidente de 2021: o uploader do Codecov
+  # comprometido exfiltrava as variáveis de ambiente dos CIs): job próprio,
+  # sem secrets, sem token guardado (OIDC: id-token: write é a única
+  # permissão), recebe só os dois lcov como artefactos e corre depois de
+  # todos os testes. Mesmo que o uploader fosse comprometido, aqui não há
+  # nada para roubar nem nada para escrever no repo.
+  # Não corre em PRs de forks (o GitHub não lhes dá token OIDC).
+  coverage:
+    needs: [build, worker]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      # checkout só para o CLI do Codecov ler o commit e a lista de ficheiros
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: coverage
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          disable_search: true
+          files: coverage/coverage-static/lcov.info,coverage/coverage-worker/lcov.info
+          # um Codecov em baixo não pode partir o CI — o gate é o npm test
+          fail_ci_if_error: false

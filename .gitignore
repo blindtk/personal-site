@@ -17,3 +17,5 @@ dist/
 *.p12
 credentials*.json
 .dev.vars
+# node --test lcov output (npm run test:ci)
+coverage/

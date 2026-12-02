@@ -2,6 +2,7 @@
 
 [![ci](https://github.com/blindtk/personal-site/actions/workflows/ci.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/ci.yml)
 [![security](https://github.com/blindtk/personal-site/actions/workflows/security.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/security.yml)
+[![codecov](https://codecov.io/gh/blindtk/personal-site/graph/badge.svg)](https://codecov.io/gh/blindtk/personal-site)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/blindtk/personal-site/badge)](https://securityscorecards.dev/viewer/?uri=github.com/blindtk/personal-site)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17394/badge)](https://www.bestpractices.dev/projects/17394)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17394/baseline)](https://www.bestpractices.dev/projects/17394)
