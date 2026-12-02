@@ -2,10 +2,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Painel de performance da Visão geral (era a página /este-site/performance/,
- * fundida em 2026-11 — ver dynamic/PLAN.md). Core Web Vitals first-party
- * (/api/vitals) e tráfego da zona (/api/cf-stats). Sem Worker fica o fallback
- * já pintado, sem saltos de layout.
+ * The Overview's performance panel (it was the /este-site/performance/ page,
+ * merged in 2026-11 — see dynamic/PLAN.md). First-party Core Web Vitals
+ * (/api/vitals) and zone traffic (/api/cf-stats). Without the Worker the
+ * already-painted fallback stays, with no layout shifts.
  */
 import Widget from './Widget.astro';
 import Skeleton from './Skeleton.astro';
@@ -97,7 +97,7 @@ const jsStrings = {
   const RATING = { good: S.good, 'needs-improvement': S.needs, poor: S.poor } as Record<string, string>;
   const TONE = { good: 'ok', 'needs-improvement': 'warn', poor: 'down' } as Record<string, string>;
 
-  // ms → "1.8 s" acima de 1 s, senão "820 ms"; CLS é adimensional.
+  // ms → "1.8 s" above 1 s, otherwise "820 ms"; CLS is dimensionless.
   function fmtMetric(key: string, value: number): string {
     if (key === 'cls') return value.toFixed(3);
     if (value >= 1000) return `${(value / 1000).toFixed(2)} s`;
@@ -129,7 +129,7 @@ const jsStrings = {
         document.getElementById('cwv-body')!.hidden = false;
       }
     } catch {
-      // Sem dados/Worker: fica o fallback (perfNoData) já pintado.
+      // No data/Worker: the already-painted fallback (perfNoData) stays.
     }
   }
 
@@ -192,7 +192,7 @@ const jsStrings = {
       document.getElementById('perf-fallback')!.hidden = true;
       document.getElementById('perf-body')!.hidden = false;
     } catch {
-      // Sem Worker: fica o fallback já pintado (evita CLS).
+      // No Worker: the already-painted fallback stays (avoids CLS).
     }
   }
 

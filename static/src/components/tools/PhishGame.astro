@@ -69,7 +69,7 @@ const jsStrings = { ...s, scenarios };
 
   const BEST_KEY = 'phish-best';
   let storage: Storage | null = null;
-  try { storage = window.localStorage; } catch { /* bloqueado: sem recorde persistente */ }
+  try { storage = window.localStorage; } catch { /* blocked: no persistent record */ }
 
   const el = (tag: string, cls = '', text = '') => {
     const n = document.createElement(tag);
@@ -100,7 +100,7 @@ const jsStrings = { ...s, scenarios };
         (marks[`${loc.field}:${loc.para ?? ''}`] ??= []).push({ ...loc, signal: i });
       });
     }
-    // Texto → nós; só createElement/textContent, nunca innerHTML.
+    // Text → nodes; only createElement/textContent, never innerHTML.
     const fill = (parent: HTMLElement, text: string, key: string) => {
       for (const seg of segments(text, marks[key] ?? [])) {
         if (seg.signal === undefined) { parent.append(seg.text); continue; }
@@ -224,7 +224,7 @@ const jsStrings = { ...s, scenarios };
     $('ph-end-title').textContent = st.over === 'deck' ? S.endDeck : S.endLives;
     $('ph-end-score').textContent = `${S.finalScore}: ${st.score}`;
     $('ph-end-hits').textContent = `${S.hits}: ${st.correct}/${st.answered}`;
-    // Sem limite de tempo não há bónus de rapidez, por isso não compete.
+    // With no time limit there's no speed bonus, so it doesn't compete.
     const saved = timed
       ? saveBest(storage, BEST_KEY, st.score)
       : { record: false, best: loadBest(storage, BEST_KEY) };

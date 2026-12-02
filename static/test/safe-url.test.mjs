@@ -8,7 +8,7 @@ import { isHttpsUrl, isGithubRepoUrl, assertHttpsUrls } from '../src/scripts/saf
 
 const require = createRequire(import.meta.url);
 
-test('isHttpsUrl: só https sem credenciais embebidas', () => {
+test('isHttpsUrl: only https without embedded credentials', () => {
   assert.equal(isHttpsUrl('https://haveibeenpwned.com'), true);
   assert.equal(isHttpsUrl('https://www.credly.com/badges/f38c5c9e'), true);
   for (const bad of [
@@ -17,7 +17,7 @@ test('isHttpsUrl: só https sem credenciais embebidas', () => {
     'http://example.org',
     'ftp://example.org',
     '//example.org',
-    'https://github.com@evil.example/', // userinfo: o host real é evil.example
+    'https://github.com@evil.example/', // userinfo: the real host is evil.example
     'https://user:pw@example.org',
     'not a url',
     '',
@@ -29,7 +29,7 @@ test('isHttpsUrl: só https sem credenciais embebidas', () => {
   }
 });
 
-test('isGithubRepoUrl: exatamente https://github.com/<dono>/<repo>', () => {
+test('isGithubRepoUrl: exactly https://github.com/<owner>/<repo>', () => {
   assert.equal(isGithubRepoUrl('https://github.com/blindtk/personal-site'), true);
   assert.equal(isGithubRepoUrl('https://github.com/a/b.c-d_e'), true);
   for (const bad of [
@@ -49,12 +49,12 @@ test('isGithubRepoUrl: exatamente https://github.com/<dono>/<repo>', () => {
   }
 });
 
-test('assertHttpsUrls: lança com a origem e o URL ofensivo', () => {
+test('assertHttpsUrls: throws with the source and the offending URL', () => {
   assert.doesNotThrow(() => assertHttpsUrls(['https://a.example', 'https://b.example/x'], 'x.json'));
   assert.throws(() => assertHttpsUrls(['https://a.example', 'javascript:alert(1)'], 'x.json'), /x\.json.*javascript:alert\(1\)/);
 });
 
-test('o content/ real cumpre a política (catálogo, links e certificados)', () => {
+test('the real content/ complies with the policy (catalogue, links and certificates)', () => {
   const catalog = require('../../content/catalog.json');
   for (const cat of catalog.categories) {
     for (const r of cat.repos) assert.equal(isGithubRepoUrl(r.url), true, r.url);

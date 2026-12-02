@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { SITE_MAP, mapIssues, nodeHref } from '../src/scripts/site-map.js';
 
-// As rotas reais (i18n/routes.ts é TypeScript; os valores relevantes são
-// estes pares — se routes.ts mudar, o teste de dist abaixo apanha-o).
+// The real routes (i18n/routes.ts is TypeScript; the relevant values are
+// these pairs — if routes.ts changes, the dist test below catches it).
 const routes = {
   siteOverview: { pt: '/este-site/', en: '/en/this-site/' },
   cloudflare: { pt: '/este-site/cloudflare/', en: '/en/this-site/cloudflare/' },
@@ -17,11 +17,11 @@ const routes = {
   projects: { pt: '/projetos/', en: '/en/projects/' },
 };
 
-test('mapIssues: o mapa publicado é coerente com as rotas', () => {
+test('mapIssues: the published map is consistent with the routes', () => {
   assert.deepEqual(mapIssues(SITE_MAP, routes), []);
 });
 
-test('mapIssues: aresta para nó inexistente, tipo desconhecido e rota desconhecida', () => {
+test('mapIssues: edge to a missing node, unknown kind and unknown route', () => {
   const bad = {
     nodes: [{ id: 'a', link: { route: 'nope' } }, { id: 'a' }],
     edges: [{ from: 'a', to: 'b', kind: 'request' }, { from: 'a', to: 'a', kind: 'teleport' }],
@@ -34,7 +34,7 @@ test('mapIssues: aresta para nó inexistente, tipo desconhecido e rota desconhec
   ]);
 });
 
-test('nodeHref: rota, sub-caminho e âncora nos dois idiomas; nós sem página → null', () => {
+test('nodeHref: route, sub-path and anchor in both languages; nodes with no page → null', () => {
   const byId = Object.fromEntries(SITE_MAP.nodes.map((n) => [n.id, n]));
   assert.equal(nodeHref(byId.worker, routes, 'pt'), '/ferramentas/mirror/');
   assert.equal(nodeHref(byId.github, routes, 'en'), '/en/this-site/evidence/#h-workflows');
@@ -42,10 +42,10 @@ test('nodeHref: rota, sub-caminho e âncora nos dois idiomas; nós sem página �
   assert.equal(nodeHref(byId.kv, routes, 'pt'), null);
 });
 
-// Requer `npm run build` antes (o ci.yml corre build antes de test).
-test('nodeHref: cada ligação do mapa aponta para uma página que o build gerou', () => {
+// Needs `npm run build` first (ci.yml runs build before test).
+test('nodeHref: every map link points to a page the build generated', () => {
   const dist = new URL('../dist/', import.meta.url);
-  assert.ok(existsSync(dist), 'sem dist/: corre npm run build antes');
+  assert.ok(existsSync(dist), 'no dist/: run npm run build first');
   for (const lang of ['pt', 'en']) {
     for (const n of SITE_MAP.nodes) {
       const href = nodeHref(n, routes, lang);

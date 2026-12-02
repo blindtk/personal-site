@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Codificação/descodificação Base64, URL e hex — UTF-8 aware, sem DOM.
+ * Base64, URL and hex encoding/decoding — UTF-8 aware, no DOM.
  */
 
 function bytesToBinaryString(bytes) {

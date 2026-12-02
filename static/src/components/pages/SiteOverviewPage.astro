@@ -22,14 +22,14 @@ const s = dict.site;
 const sec = dict.security;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
-// "Porque foi feito assim": as decisões vivem em content/ (o mesmo ficheiro
-// que dá o cartão "Este site" em Projetos), não em ui.ts, por serem prosa.
+// "Why it was built this way": the decisions live in content/ (the same file
+// that gives the "Este site" card in Projects), not in ui.ts, as they're prose.
 const siteProject = await getEntry('projects', `${lang}/${SITE_PROJECT_SLUG}`);
 if (!siteProject) throw new Error(`content/projects/${lang}/${SITE_PROJECT_SLUG}.md em falta`);
 const { Content: Decisions } = await render(siteProject);
 
-// Stack: etiqueta traduzida → valor (proper noun, de INFRA). Só ligação de
-// dados, sem lógica — a fonte dos valores é config.ts (regra 5 do CLAUDE.md).
+// Stack: translated label → value (proper noun, from INFRA). Data binding
+// only, no logic — the source of the values is config.ts (CLAUDE.md rule 5).
 const stack: { label: string; value: string }[] = [
   { label: s.stackFrontend, value: INFRA.framework },
   { label: s.stackBackend, value: INFRA.backend },
@@ -40,12 +40,12 @@ const stack: { label: string; value: string }[] = [
   { label: s.stackSource, value: INFRA.source },
 ];
 
-// Data absoluta do build (fallback sem-JS do "há X"): o script hidrata para
-// tempo relativo a partir de builtAt.
+// Absolute build date (no-JS fallback for "há X"): the script hydrates it
+// into relative time from builtAt.
 const builtAbs = new Date(BUILD_INFO.builtAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
-// Strings que o ilhéu de estado precisa (tempo relativo e verificação ao
-// vivo do Worker).
+// Strings the status island needs (relative time and the Worker's live
+// check).
 const jsStrings = {
   ago: s.agoPrefix,
   units: {
@@ -62,9 +62,9 @@ const jsStrings = {
 <BaseLayout lang={lang} title={s.overviewMetaTitle} altUrl={routes.siteOverview[other]} active="siteOverview">
   <SiteLayers lang={lang} current="overview" />
   <div class="page-head">
-    {/* Sem data-vt="proj-este-site": a chegada a esta página já transforma o
-       mapa do hero no mapa ao vivo (data-vt="site-map"), e o Chromium aborta
-       a transição quando os dois pares se transformam juntos. */}
+    {/* No data-vt="proj-este-site": arriving at this page already turns the
+       hero map into the live map (data-vt="site-map"), and Chromium aborts
+       the transition when the two pairs transform together. */}
     <h1>{s.overviewTitle}</h1>
     <p class="intro">{s.overviewIntro}</p>
   </div>
@@ -111,9 +111,9 @@ const jsStrings = {
 
   <RequestPath lang={lang} />
 
-  {/* Postura de segurança: era a página Segurança, fundida aqui (2026-11).
-     A tabela "cabeçalho → porquê" foi para as Provas, ao lado do valor que
-     cada cabeçalho exige — uma tabela só em vez de duas. */}
+  {/* Security posture: it was the Security page, merged here (2026-11).
+     The "header → why" table moved to the Proofs, next to the value each
+     header requires — one table instead of two. */}
   <section aria-labelledby="h-threat">
     <div class="section-title"><h2 id="h-threat">{sec.threatTitle}</h2></div>
     <p class="arch-body">{sec.threatBody}</p>
@@ -148,7 +148,7 @@ const jsStrings = {
     </div>
   </section>
 
-  {/* A primeira decisão acima (sem hashes), mostrada a crescer. */}
+  {/* The first decision above (no hashes), shown growing. */}
   <CspBudget lang={lang} />
 
   <section aria-labelledby="h-report">
@@ -177,7 +177,7 @@ const jsStrings = {
     }
   }
 
-  // Tempo relativo desde o build (proxy do deploy). Sem JS, fica a data ISO.
+  // Relative time since the build (a proxy for the deploy). Without JS, the ISO date stays.
   const rel = document.querySelector<HTMLTimeElement>('time[data-relative]');
   if (rel?.dateTime) {
     const { value, unit } = relativeTime(new Date(rel.dateTime).getTime());
@@ -185,12 +185,12 @@ const jsStrings = {
     rel.textContent = S.ago ? `${S.ago} ${value} ${unitLabel}` : `${value} ${unitLabel}`;
   }
 
-  // Verificação ao vivo do Worker/API — o único componente que vale a pena
-  // verificar ao vivo (Edge/DNS/TLS resolveram esta própria página).
+  // Live check of the Worker/API — the only component worth checking live
+  // (Edge/DNS/TLS resolved this very page).
   async function checkWorker() {
     const base = data?.dataset.api ?? '';
     try {
-      // fetchJsonOnce: o mapa ao vivo pede o mesmo /api/health; sai um pedido só.
+      // fetchJsonOnce: the live map asks for the same /api/health; only one request goes out.
       const ok = await fetchJsonOnce(`${base}/api/health`).then(() => true, () => false);
       setState('ss-worker', ok ? 'ok' : 'down', ok ? S.stateOperational : S.stateDown);
       setState('ss-overall', ok ? 'ok' : 'warn', ok ? S.stateOperational : S.stateDegraded);
@@ -221,8 +221,8 @@ const jsStrings = {
     display: grid;
     gap: 0.55rem;
   }
-  /* Rótulo e valor lado a lado, em linhas separadas por filete: com o valor
-     encostado à direita ficavam a 30rem de distância e a leitura perdia-se. */
+  /* Label and value side by side, in rows separated by a rule: with the
+     value pushed to the right they were 30rem apart and the reading got lost. */
   .stack-list {
     margin-top: 0.8rem;
     max-width: 34rem;
@@ -254,8 +254,8 @@ const jsStrings = {
   .arch-body {
     max-width: 46rem;
   }
-  /* Em duas colunas (global.css, ≥1100px) o texto preenche a coluna da
-     direita, como no resto do site. */
+  /* In two columns (global.css, ≥1100px) the text fills the right-hand
+     column, as in the rest of the site. */
   @media (min-width: 1100px) {
     .decisions,
     .arch-body {

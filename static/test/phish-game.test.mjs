@@ -12,12 +12,12 @@ import {
 const mk = (n, verdict = 'phishing') =>
   Array.from({ length: n }, (_, i) => ({ id: `s${i}`, verdict }));
 
-// Relógio manual: o único que o jogo vê.
+// Manual clock: the only one the game sees.
 function clock(t = 1000) {
   return { now: () => t, set: (v) => (t = v), advance: (d) => (t += d) };
 }
 
-test('levelFor: o nível muda exatamente à 5.ª resposta', () => {
+test('levelFor: the level changes exactly at the 5th answer', () => {
   assert.equal(levelFor(0), 1);
   assert.equal(levelFor(PER_LEVEL - 1), 1);
   assert.equal(levelFor(PER_LEVEL), 2);
@@ -25,13 +25,13 @@ test('levelFor: o nível muda exatamente à 5.ª resposta', () => {
   assert.equal(levelFor(2 * PER_LEVEL), 3);
 });
 
-test('createGame: a 5.ª resposta sobe o nível e encurta o tempo; a 4.ª não', () => {
+test('createGame: the 5th answer raises the level and shortens the time; the 4th does not', () => {
   const c = clock();
   const g = createGame({ scenarios: mk(10), now: c.now, rng: () => 0 });
   const results = [];
   for (let i = 0; i < PER_LEVEL; i++) {
     const s = g.next();
-    assert.equal(g.limitMs(), BASE_TIME_MS, `pergunta ${i + 1} ainda no nível 1`);
+    assert.equal(g.limitMs(), BASE_TIME_MS, `question ${i + 1} still at level 1`);
     results.push(g.answer(s.verdict));
   }
   assert.deepEqual(results.map((r) => r.leveledUp), [false, false, false, false, true]);
@@ -40,29 +40,29 @@ test('createGame: a 5.ª resposta sobe o nível e encurta o tempo; a 4.ª não',
   assert.ok(g.limitMs() < BASE_TIME_MS);
 });
 
-test('timeLimitMs: encurta com o nível e nunca desce do mínimo', () => {
+test('timeLimitMs: shortens with the level and never goes below the minimum', () => {
   assert.equal(timeLimitMs(1), BASE_TIME_MS);
   assert.ok(timeLimitMs(2) < timeLimitMs(1));
   assert.equal(timeLimitMs(1000), MIN_TIME_MS);
 });
 
-test('createGame: a vida a 0 termina exatamente nessa resposta', () => {
+test('createGame: lives at 0 ends exactly on that answer', () => {
   const g = createGame({ scenarios: mk(10), rng: () => 0 });
   for (let i = 1; i < LIVES; i++) {
     g.next();
     const r = g.answer('legit'); // errado
-    assert.equal(r.over, null, `com ${LIVES - i} vida(s) ainda se joga`);
+    assert.equal(r.over, null, `with ${LIVES - i} life/lives the game goes on`);
     assert.equal(r.lives, LIVES - i);
   }
   g.next();
   const last = g.answer('legit');
   assert.equal(last.lives, 0);
   assert.equal(last.over, 'lives');
-  assert.equal(g.next(), null, 'não há pergunta depois da última vida');
+  assert.equal(g.next(), null, 'there is no question after the last life');
   assert.equal(g.state.phase, 'over');
 });
 
-test('createGame: tempo a esgotar no ms exato (limite-1 ainda vale, limite já não)', () => {
+test('createGame: time running out at the exact ms (limit-1 still counts, limit no longer does)', () => {
   const c = clock(5000);
   const g = createGame({ scenarios: mk(3), now: c.now, rng: () => 0 });
   g.next();
@@ -74,17 +74,17 @@ test('createGame: tempo a esgotar no ms exato (limite-1 ainda vale, limite já n
   assert.equal(r.timedOut, true);
   assert.equal(r.lifeLost, true);
   assert.equal(r.points, 0);
-  assert.equal(g.tick(), null, 'um timeout só conta uma vez');
+  assert.equal(g.tick(), null, 'a timeout only counts once');
 });
 
-test('createGame: responder no ms do limite conta como timeout, mesmo com o veredito certo', () => {
+test('createGame: answering at the limit ms counts as a timeout, even with the right verdict', () => {
   const c = clock(0);
   const g = createGame({ scenarios: mk(3), now: c.now, rng: () => 0 });
   const s = g.next();
   c.set(BASE_TIME_MS - 1);
   const ok = g.answer(s.verdict);
   assert.equal(ok.correct, true);
-  assert.equal(ok.points, 10 + 0, 'sobra 1 ms: sem bónus de segundos');
+  assert.equal(ok.points, 10 + 0, '1 ms left: no seconds bonus');
 
   const s2 = g.next();
   c.advance(BASE_TIME_MS);
@@ -93,7 +93,7 @@ test('createGame: responder no ms do limite conta como timeout, mesmo com o vere
   assert.equal(late.timedOut, true);
 });
 
-test('createGame: sem limite de tempo nunca expira', () => {
+test('createGame: with no time limit it never expires', () => {
   const c = clock(0);
   const g = createGame({ scenarios: mk(2), now: c.now, timed: false });
   g.next();
@@ -101,7 +101,7 @@ test('createGame: sem limite de tempo nunca expira', () => {
   assert.equal(g.tick(), null);
 });
 
-test('createGame: baralho esgotado termina o jogo, sem repetir cartas', () => {
+test('createGame: an exhausted deck ends the game, without repeating cards', () => {
   const g = createGame({ scenarios: mk(3), rng: () => 0.5 });
   const seen = [];
   let r;
@@ -116,7 +116,7 @@ test('createGame: baralho esgotado termina o jogo, sem repetir cartas', () => {
   assert.equal(g.state.lives, LIVES);
 });
 
-test('createGame: perder a última vida na última carta é «lives», não «deck»', () => {
+test('createGame: losing the last life on the last card is «lives», not «deck»', () => {
   const g = createGame({ scenarios: mk(LIVES), rng: () => 0 });
   let r;
   for (let i = 0; i < LIVES; i++) {
@@ -126,15 +126,15 @@ test('createGame: perder a última vida na última carta é «lives», não «de
   assert.equal(r.over, 'lives');
 });
 
-test('createGame: responder fora de uma pergunta é ignorado', () => {
+test('createGame: answering outside a question is ignored', () => {
   const g = createGame({ scenarios: mk(3), rng: () => 0 });
-  assert.equal(g.answer('phishing'), null, 'antes de começar');
+  assert.equal(g.answer('phishing'), null, 'before starting');
   const s = g.next();
   g.answer(s.verdict);
-  assert.equal(g.answer(s.verdict), null, 'a mesma pergunta não pontua duas vezes');
+  assert.equal(g.answer(s.verdict), null, 'the same question does not score twice');
 });
 
-test('segments/locate: citação colada ao fim do texto e sobreposição', () => {
+test('segments/locate: a quote right at the end of the text, and overlap', () => {
   const s = { from: { name: 'A', address: 'a@x.pt' }, subject: '', body: ['vê x.pt/ab'] };
   const loc = locate(s, 'x.pt/ab');
   assert.deepEqual(loc, { field: 'body', para: 0, start: 3, end: 10 });
@@ -143,7 +143,7 @@ test('segments/locate: citação colada ao fim do texto e sobreposição', () =>
     { text: 'x.pt/ab', signal: 0 },
   ]);
   assert.equal(locate(s, 'inexistente'), null);
-  assert.equal(locate(s, ''), null, 'citação vazia não marca nada');
+  assert.equal(locate(s, ''), null, 'an empty quote marks nothing');
   assert.deepEqual(
     segments('abcdef', [{ start: 0, end: 4, signal: 0 }, { start: 2, end: 6, signal: 1 }]),
     [{ text: 'abcd', signal: 0 }, { text: 'ef' }],
@@ -151,36 +151,36 @@ test('segments/locate: citação colada ao fim do texto e sobreposição', () =>
   assert.equal(fromText(s), 'A <a@x.pt>');
 });
 
-// ---- Conteúdo: o que um erro de edição partiria só em produção ----
+// ---- Content: what an editing mistake would break only in production ----
 
 const load = (lang) =>
   JSON.parse(readFileSync(new URL(`../../content/phish/${lang}/scenarios.json`, import.meta.url), 'utf8'));
 const KINDS = new Set(['sender', 'link', 'urgency', 'data', 'attachment']);
 
 for (const lang of ['pt', 'en']) {
-  test(`cenários ${lang}: ≥30, ~metade legítimos, ids únicos`, () => {
+  test(`scenarios ${lang}: ≥30, ~half legitimate, unique ids`, () => {
     const all = load(lang);
     assert.ok(all.length >= 30);
     const legit = all.filter((s) => s.verdict === 'legit').length;
-    assert.ok(legit >= all.length * 0.4 && legit <= all.length * 0.6, `legítimos: ${legit}/${all.length}`);
+    assert.ok(legit >= all.length * 0.4 && legit <= all.length * 0.6, `legitimate: ${legit}/${all.length}`);
     assert.equal(new Set(all.map((s) => s.id)).size, all.length);
   });
 
-  test(`cenários ${lang}: cada sinal marca uma citação real, sem sobreposições`, () => {
+  test(`scenarios ${lang}: each signal marks a real quote, without overlaps`, () => {
     for (const s of load(lang)) {
       assert.ok(['email', 'sms', 'whatsapp'].includes(s.channel), s.id);
       assert.ok(['phishing', 'legit'].includes(s.verdict), s.id);
-      if (s.channel === 'email') assert.ok(s.subject, `${s.id}: e-mail sem assunto`);
+      if (s.channel === 'email') assert.ok(s.subject, `${s.id}: email without a subject`);
       const bad = s.signals.filter((x) => x.tone === 'bad').length;
-      if (s.verdict === 'phishing') assert.ok(bad >= 2, `${s.id}: phishing com poucos sinais maus`);
-      else assert.equal(bad, 0, `${s.id}: legítimo com sinal «bad»`);
+      if (s.verdict === 'phishing') assert.ok(bad >= 2, `${s.id}: phishing with too few bad signals`);
+      else assert.equal(bad, 0, `${s.id}: legitimate with a «bad» signal`);
       assert.ok(s.signals.length >= 2, s.id);
       const spans = [];
       for (const sig of s.signals) {
         assert.ok(KINDS.has(sig.kind), `${s.id}: kind ${sig.kind}`);
-        assert.ok(sig.why, `${s.id}: sinal sem explicação`);
+        assert.ok(sig.why, `${s.id}: signal without an explanation`);
         const loc = locate(s, sig.quote);
-        assert.ok(loc, `${s.id}: citação não encontrada: ${sig.quote}`);
+        assert.ok(loc, `${s.id}: quote not found: ${sig.quote}`);
         for (const o of spans.filter((x) => x.field === loc.field && x.para === loc.para)) {
           assert.ok(loc.end <= o.start || loc.start >= o.end, `${s.id}: sinais sobrepostos`);
         }
@@ -190,7 +190,7 @@ for (const lang of ['pt', 'en']) {
   });
 }
 
-test('cenários: PT e EN têm os mesmos ids, vereditos, canais e sinais, pela mesma ordem', () => {
+test('scenarios: PT and EN have the same ids, verdicts, channels and signals, in the same order', () => {
   const pt = load('pt');
   const en = load('en');
   assert.deepEqual(en.map((s) => s.id), pt.map((s) => s.id));
@@ -198,7 +198,7 @@ test('cenários: PT e EN têm os mesmos ids, vereditos, canais e sinais, pela me
     const e = en[i];
     assert.equal(e.channel, p.channel, p.id);
     assert.equal(e.verdict, p.verdict, p.id);
-    assert.equal(e.body.length, p.body.length, `${p.id}: nº de parágrafos`);
+    assert.equal(e.body.length, p.body.length, `${p.id}: number of paragraphs`);
     assert.equal(!!e.attachment, !!p.attachment, p.id);
     assert.deepEqual(
       e.signals.map((x) => [x.kind, x.tone]),

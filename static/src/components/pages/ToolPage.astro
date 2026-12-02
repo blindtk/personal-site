@@ -22,8 +22,8 @@ type ToolSlug =
   | 'subnets' | 'hashes' | 'passwords' | 'email-headers' | 'exif' | 'pwned' | 'csp' | 'mirror'
   | 'phishing' | 'link-game';
 
-// Onde corre (só no browser, com o Worker, ou é um jogo): a mesma fonte do
-// índice (lib/tools.ts). Ver dynamic/PLAN.md.
+// Where it runs (browser only, with the Worker, or it's a game): the same
+// source as the index (lib/tools.ts). See dynamic/PLAN.md.
 const GROUP = Object.fromEntries(TOOLS.map((x) => [x.slug, toolGroup(x)])) as Record<ToolSlug, ToolGroup>;
 
 interface Props {
@@ -72,7 +72,7 @@ const badge = group === 'server' ? dict.tools.serverBadge : group === 'game' ? `
 </BaseLayout>
 
 <style>
-  /* Mesmo ritmo do <hr> + retorno das páginas de projeto. */
+  /* Same rhythm as the <hr> + back link of the project pages. */
   .tool-hr {
     margin: 1.6rem 0 1.3rem;
   }

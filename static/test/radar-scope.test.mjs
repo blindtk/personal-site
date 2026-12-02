@@ -14,26 +14,26 @@ const sources = [
 const item = (source, ageDays, url = `https://example.org/${source}/${ageDays}`) =>
   ({ title: `t ${source} ${ageDays}`, url, date: new Date(now - ageDays * day), source, type: 'alert' });
 
-test('hashUnit: FNV-1a conhecido e dentro de [0, 1)', () => {
-  // FNV-1a 32 de "" é 0x811c9dc5; de "a" é 0xe40c292c
+test('hashUnit: known FNV-1a and within [0, 1)', () => {
+  // FNV-1a 32 of "" is 0x811c9dc5; of "a" is 0xe40c292c
   assert.equal(hashUnit(''), 0x811c9dc5 / 2 ** 32);
   assert.equal(hashUnit('a'), 0xe40c292c / 2 ** 32);
   for (const s of ['x', 'https://www.cisa.gov/kev', 'ç']) { const u = hashUnit(s); assert.ok(u >= 0 && u < 1); }
 });
 
-test('scopeBlips: cada item fica no setor da sua fonte, mais longe quanto mais velho', () => {
+test('scopeBlips: each item sits in its source sector, further out the older it is', () => {
   const { sectors, blips } = scopeBlips([item('CERT-EU', 1), item('CERT-EU', 20), item('CISA KEV', 0)], sources, now);
   assert.equal(sectors.length, 4);
   for (const b of blips) {
     const s = sectors.find((x) => x.name === b.item.source);
-    assert.ok(b.angle > s.start && b.angle < s.end, `${b.item.source} fora do setor`);
+    assert.ok(b.angle > s.start && b.angle < s.end, `${b.item.source} outside the sector`);
     assert.ok(Math.abs(Math.hypot(b.x, b.y) - b.r) < 1e-9);
   }
   const [fresh, old] = blips.filter((b) => b.item.source === 'CERT-EU').sort((a, b) => a.ageDays - b.ageDays);
   assert.ok(fresh.r < old.r);
 });
 
-test('scopeBlips: fronteira exata dos 30 dias — 30 entra, 30 e um ms não', () => {
+test('scopeBlips: the exact 30-day boundary — 30 is in, 30 plus one ms is not', () => {
   const at = { ...item('CNCS', 0), date: new Date(now - 30 * day) };
   const past = { ...item('CNCS', 0), url: 'https://example.org/z', date: new Date(now - 30 * day - 1) };
   const r = scopeBlips([at, past], sources, now);
@@ -42,7 +42,7 @@ test('scopeBlips: fronteira exata dos 30 dias — 30 entra, 30 e um ms não', ()
   assert.equal(r.older, 1);
 });
 
-test('scopeBlips: o mesmo item cai sempre no mesmo sítio; fonte desconhecida ou data inválida ficam fora', () => {
+test('scopeBlips: the same item always lands on the same spot; unknown source or invalid date are left out', () => {
   const a = scopeBlips([item('NCSC UK', 3)], sources, now).blips[0];
   const b = scopeBlips([item('NCSC UK', 3)], sources, now).blips[0];
   assert.equal(a.angle, b.angle);
@@ -51,7 +51,7 @@ test('scopeBlips: o mesmo item cai sempre no mesmo sítio; fonte desconhecida ou
   assert.equal(scopeBlips([item('CNCS', -2)], sources, now).blips[0].ageDays, 0, 'futuro → centro');
 });
 
-test('nearestBlip: o mais perto dentro do raio, ou null', () => {
+test('nearestBlip: the nearest within the radius, or null', () => {
   const blips = [{ x: 0, y: 0 }, { x: 0.5, y: 0 }];
   assert.equal(nearestBlip(blips, 0.4, 0, 0.2), blips[1]);
   assert.equal(nearestBlip(blips, 0.25, 0.3, 0.1), null);

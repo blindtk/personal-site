@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// "O mapa ao vivo" (Este site) — os componentes reais do sistema, como em
-// docs/architecture.md, e para onde leva cada um. Dados puros, sem DOM: a
-// cena 3D (site-map-scene.ts) e a lista acessível (SiteMap.astro) leem daqui.
+// "The live map" (This site) — the system's real components, as in
+// docs/architecture.md, and where each one leads. Pure data, no DOM: the 3D
+// scene (site-map-scene.ts) and the accessible list (SiteMap.astro) read
+// from here.
 //
-// pos: [x, z] no plano (a zona da Cloudflare está centrada em 0,0);
-// size: [largura, altura, profundidade]; zone: dentro da zona da Cloudflare.
-// link: { route, hash? } — route é uma chave de i18n/routes.ts.
+// pos: [x, z] on the plane (the Cloudflare zone is centred on 0,0);
+// size: [width, height, depth]; zone: inside the Cloudflare zone.
+// link: { route, hash? } — route is a key in i18n/routes.ts.
 export const SITE_MAP = {
   nodes: [
     { id: 'visitor', pos: [-7, 0], size: [1, 1.1, 1], link: { route: 'siteOverview', hash: 'h-path' } },
@@ -22,8 +23,8 @@ export const SITE_MAP = {
     { id: 'github', pos: [0.4, -6], size: [1.4, 0.6, 1.4], link: { route: 'evidence', hash: 'h-workflows' } },
     { id: 'honeypot', pos: [6.4, -4.4], size: [1.3, 0.8, 1.3], link: { route: 'projects', path: 'threat-intel' } },
   ],
-  // kind: 'request' (o caminho de um pedido), 'read' (o Worker só lê),
-  // 'deploy' (push para main), 'remote' (sistema à parte, lido a cada 6 h).
+  // kind: 'request' (a request's path), 'read' (the Worker only reads),
+  // 'deploy' (push to main), 'remote' (separate system, read every 6 h).
   edges: [
     { from: 'visitor', to: 'waf', kind: 'request' },
     { from: 'waf', to: 'pages', kind: 'request' },
@@ -42,10 +43,10 @@ export const SITE_MAP = {
 const KINDS = new Set(['request', 'read', 'deploy', 'remote']);
 
 /**
- * Problemas no mapa (lista vazia = válido): ids repetidos, arestas para nós
- * que não existem, ligações para rotas que não existem em `routes`
- * (i18n/routes.ts) — para que mudar uma rota parta o build em vez de deixar
- * um objeto do mapa a apontar para um 404.
+ * Problems in the map (empty list = valid): repeated ids, edges to nodes
+ * that don't exist, links to routes that don't exist in `routes`
+ * (i18n/routes.ts) — so that changing a route breaks the build instead of
+ * leaving a map object pointing to a 404.
  */
 export function mapIssues(map, routes) {
   const issues = [];
@@ -63,7 +64,7 @@ export function mapIssues(map, routes) {
   return issues;
 }
 
-/** Ligação de um nó → href no idioma pedido (ou null, para nós sem página). */
+/** A node's link → href in the requested language (or null, for nodes with no page). */
 export function nodeHref(node, routes, lang) {
   if (!node.link) return null;
   const base = routes[node.link.route]?.[lang];

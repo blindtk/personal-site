@@ -2,16 +2,16 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Vídeo explicativo pré-renderizado (código-fonte em media-src/), servido de
- * public/video/ com legendas PT/EN (/video/<nome>.<lang>.vtt, de
- * content/video/) e a transcrição em texto na página.
+ * Pre-rendered explainer video (source code in media-src/), served from
+ * public/video/ with PT/EN captions (/video/<name>.<lang>.vtt, from
+ * content/video/) and the text transcript on the page.
  *
- * - Nunca autoplay com som: os vídeos não têm faixa de áudio.
- * - `loop`: um ciclo curto e mudo que só toca quando está no ecrã, com a aba
- *   visível e sem prefers-reduced-motion; pausar à mão é respeitado. Sem
- *   isso fica parado no poster, com controlos.
- * - preload="none": quem não carrega em play (ou não chega lá) não descarrega
- *   o vídeo. O poster é um frame que já resume o diagrama.
+ * - Never autoplay with sound: the videos have no audio track.
+ * - `loop`: a short, muted loop that only plays when it's on screen, with
+ *   the tab visible and without prefers-reduced-motion; pausing by hand is
+ *   respected. Without that it stays still on the poster, with controls.
+ * - preload="none": whoever doesn't press play (or doesn't get there)
+ *   doesn't download the video. The poster is a frame that already sums up the diagram.
  */
 import { readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +59,7 @@ const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(second
 </figure>
 
 <script>
-  // Só para os vídeos em ciclo (data-loop): tocar quando visível, parar fora.
+  // Only for the looping videos (data-loop): play when visible, stop outside.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   for (const fig of document.querySelectorAll<HTMLElement>('.vx[data-loop]')) {
     const video = fig.querySelector('video')!;

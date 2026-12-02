@@ -2,24 +2,25 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Analisador de Content-Security-Policy — lógica pura, sem DOM nem rede, para
- * poder ser testada em Node. A componente CspLint.astro só faz a ligação ao
- * DOM; toda a leitura crítica da política vive aqui.
+ * Content-Security-Policy analyser — pure logic, no DOM or network, so it can
+ * be tested in Node. The CspLint.astro component only does the DOM wiring;
+ * all the critical reading of the policy lives here.
  *
- * O que faz: recebe o texto de uma CSP (valor de header, uma ou mais linhas,
- * ou o conteúdo de uma <meta http-equiv>) e devolve, por diretiva, o que
- * protege, o que só finge proteger (unsafe-inline, wildcards contornáveis) e
- * o que falta (base-uri, object-src, frame-ancestors…). As heurísticas seguem
- * o CSP Level 3 e os bypasses públicos bem conhecidos — não pretende ser um
- * validador normativo completo, e o subset coberto está declarado nos testes.
+ * What it does: takes the text of a CSP (header value, one or more lines, or
+ * the content of a <meta http-equiv>) and returns, per directive, what it
+ * protects, what it only pretends to protect (unsafe-inline, bypassable
+ * wildcards) and what's missing (base-uri, object-src, frame-ancestors…). The
+ * heuristics follow CSP Level 3 and the well-known public bypasses — it
+ * doesn't aim to be a complete normative validator, and the covered subset is
+ * declared in the tests.
  *
- * As mensagens são devolvidas como IDs estáveis (+ parâmetros dir/token); a
- * tradução PT/EN vive no i18n e é aplicada na componente. Assim a lógica fica
- * livre de strings de UI e testável de forma determinística.
+ * Messages are returned as stable IDs (+ dir/token parameters); the PT/EN
+ * translation lives in i18n and is applied in the component. That keeps the
+ * logic free of UI strings and deterministically testable.
  */
 
-// Diretivas que buscam sub-recursos e que, quando ausentes, herdam de
-// default-src (é isto que torna default-src 'none' tão forte).
+// Directives that fetch subresources and that, when absent, inherit from
+// default-src (this is what makes default-src 'none' so strong).
 const FETCH_DIRECTIVES = new Set([
   'child-src', 'connect-src', 'default-src', 'font-src', 'frame-src',
   'img-src', 'manifest-src', 'media-src', 'object-src', 'prefetch-src',
@@ -27,7 +28,7 @@ const FETCH_DIRECTIVES = new Set([
   'style-src-elem', 'style-src-attr', 'worker-src',
 ]);
 
-// Diretivas de documento/navegação (não herdam de default-src).
+// Document/navigation directives (they don't inherit from default-src).
 const OTHER_DIRECTIVES = new Set([
   'base-uri', 'sandbox', 'form-action', 'frame-ancestors',
   'report-uri', 'report-to', 'upgrade-insecure-requests',
@@ -40,14 +41,14 @@ const LEVEL_RANK = { bad: 0, warn: 1, ok: 2, info: 3 };
 
 const isNonce = (t) => /^'nonce-[A-Za-z0-9+/\-_=]+'$/.test(t);
 const isHash = (t) => /^'sha(256|384|512)-[A-Za-z0-9+/\-_=]+'$/.test(t);
-// Uma origem-esquema nua (https:, http:, data:, blob:, ws:, …) sem host.
+// A bare scheme-source (https:, http:, data:, blob:, ws:, …) with no host.
 const isSchemeSource = (t) => /^[a-z][a-z0-9+.-]*:$/i.test(t);
 
 /**
- * Parte o texto de uma CSP em diretivas. Junta múltiplas linhas, separa por
- * ';', minúscula o nome da diretiva. Pela spec, a PRIMEIRA ocorrência de uma
- * diretiva vence e as repetidas são ignoradas — devolvemos essa informação
- * (duplicate) para a podermos sinalizar.
+ * Splits the text of a CSP into directives. Joins multiple lines, splits on
+ * ';', lowercases the directive name. Per the spec, the FIRST occurrence of a
+ * directive wins and repeats are ignored — we return that information
+ * (duplicate) so it can be flagged.
  * @returns {{ order: string[], map: Map<string, {name, tokens, raw, duplicate}>, count }}
  */
 export function parseCsp(text) {
@@ -67,7 +68,7 @@ export function parseCsp(text) {
     if (!name) continue;
     const tokens = parts.slice(1);
     if (map.has(name)) {
-      // Diretiva repetida: a spec manda ignorar; marca-se a primeira.
+      // Repeated directive: the spec says ignore it; the first one is marked.
       map.get(name).duplicate = true;
       continue;
     }
@@ -77,7 +78,7 @@ export function parseCsp(text) {
   return { order, map, count: order.length };
 }
 
-/** Valor efetivo de uma diretiva de fetch, com o fallback para default-src. */
+/** Effective value of a fetch directive, with the fallback to default-src. */
 function effective(map, name) {
   if (map.has(name)) return map.get(name);
   if (FETCH_DIRECTIVES.has(name) && name !== 'default-src' && map.has('default-src')) {
@@ -90,8 +91,8 @@ const hasToken = (dir, tok) => !!dir && dir.tokens.some((t) => t.toLowerCase() =
 const isNone = (dir) => !!dir && dir.tokens.length === 1 && dir.tokens[0].toLowerCase() === "'none'";
 
 /**
- * Classifica cada token de uma diretiva de script como perigoso ('bad'),
- * duvidoso ('warn') ou neutro (null). Usado para o realce na tabela.
+ * Classifies each token of a script directive as dangerous ('bad'),
+ * doubtful ('warn') or neutral (null). Used for highlighting in the table.
  */
 function flagScriptToken(tok) {
   const low = tok.toLowerCase();
@@ -110,12 +111,12 @@ function flagGenericToken(tok) {
 }
 
 /**
- * Analisa uma CSP e devolve o veredicto completo:
+ * Analyses a CSP and returns the full verdict:
  *  { grade, counts, findings, rows, empty }
- * - findings: achados ordenados (bad → warn → ok → info), cada um
- *   { level, id, dir?, token? } — id é a chave de mensagem no i18n.
- * - rows: linhas da tabela "diretiva a diretiva", já com os tokens marcados e
- *   as diretivas recomendadas em falta (verdict 'miss').
+ * - findings: sorted findings (bad → warn → ok → info), each
+ *   { level, id, dir?, token? } — id is the message key in i18n.
+ * - rows: the "directive by directive" table rows, with tokens already
+ *   flagged and the missing recommended directives (verdict 'miss').
  * @returns {{
  *   grade: string,
  *   counts: { bad: number, warn: number, ok: number, info: number, directives: number },
@@ -142,7 +143,7 @@ export function analyzeCsp(text) {
   const defaultSrc = map.get('default-src') ?? null;
   const defaultIsNone = isNone(defaultSrc);
 
-  // ---- script-src (com fallback para default-src) ----
+  // ---- script-src (with fallback to default-src) ----
   const script = effective(map, 'script-src');
   if (script) {
     const nonce = script.tokens.some(isNonce);
@@ -194,32 +195,32 @@ export function analyzeCsp(text) {
   const style = effective(map, 'style-src');
   if (style && hasToken(style, "'unsafe-inline'")) add('warn', 'style-unsafe-inline');
 
-  // ---- wildcards genéricos noutras diretivas de fetch ----
+  // ---- generic wildcards in other fetch directives ----
   for (const name of ['img-src', 'connect-src', 'font-src', 'media-src', 'frame-src']) {
     const d = map.get(name);
     if (d && hasToken(d, '*')) add('warn', 'wildcard', { dir: name });
   }
 
-  // ---- endurecimentos presentes ----
+  // ---- hardening present ----
   if (map.has('upgrade-insecure-requests')) add('ok', 'upgrade-insecure');
   const rtt = map.get('require-trusted-types-for');
   if (rtt && hasToken(rtt, "'script'")) add('ok', 'trusted-types');
   if (map.has('report-uri') || map.has('report-to')) add('info', 'reporting');
   if (map.has('report-uri') && !map.has('report-to')) add('info', 'report-uri-legacy');
 
-  // ---- diretivas desconhecidas / repetidas ----
+  // ---- unknown / repeated directives ----
   for (const [name, d] of map) {
     if (!KNOWN_DIRECTIVES.has(name)) add('info', 'unknown-directive', { dir: name });
     if (d.duplicate) add('info', 'duplicate-directive', { dir: name });
   }
 
-  // ---- ordenação estável dos achados ----
+  // ---- stable ordering of findings ----
   findings.sort((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level]);
 
-  // ---- linhas da tabela ----
+  // ---- table rows ----
   const rows = buildRows(map);
 
-  // ---- contagens e nota ----
+  // ---- counts and grade ----
   const counts = { bad: 0, warn: 0, ok: 0, info: 0, directives: count };
   for (const f of findings) counts[f.level] += 1;
   const grade = gradeFor(counts);
@@ -227,8 +228,8 @@ export function analyzeCsp(text) {
   return { grade, counts, findings, rows, empty: false };
 }
 
-// Diretivas recomendadas que, se ausentes, aparecem na tabela como 'miss'
-// com o token recomendado (literal de CSP, não texto traduzível).
+// Recommended directives that, if absent, show up in the table as 'miss'
+// with the recommended token (a CSP literal, not translatable text).
 const RECOMMENDED = [
   { name: 'default-src', recommend: "'self'" },
   { name: 'script-src', recommend: "'self'" },
@@ -238,7 +239,7 @@ const RECOMMENDED = [
   { name: 'frame-ancestors', recommend: "'none'" },
 ];
 
-/** Veredicto por diretiva presente, para a coluna da direita da tabela. */
+/** Verdict per present directive, for the table's right-hand column. */
 function verdictFor(name, dir) {
   const flagTok = name.startsWith('script-src') ? flagScriptToken : flagGenericToken;
   const flags = dir.tokens.map((t) => flagTok(t));
@@ -271,9 +272,9 @@ function buildRows(map) {
 }
 
 /**
- * Nota por letra a partir das contagens. Penalização = 2×graves + 1×avisos;
- * as letras são derivadas dessa penalização (determinístico e testável). O
- * tom (good/mid/bad) para o CSS deriva daqui em gradeTone().
+ * Letter grade from the counts. Penalty = 2×serious + 1×warnings; the
+ * letters are derived from that penalty (deterministic and testable). The
+ * tone (good/mid/bad) for the CSS derives from it in gradeTone().
  */
 export function gradeFor(counts) {
   const penalty = counts.bad * 2 + counts.warn;
@@ -286,17 +287,18 @@ export function gradeFor(counts) {
 }
 
 /**
- * Preenche a mensagem de um achado com os seus parâmetros ({dir}, {token}).
- * Partilhada entre o render no build (Astro) e o render no cliente, para que
- * a lógica de tradução viva num só sítio. `messages` é o dicionário i18n
- * id→template; se faltar a chave, cai para o próprio id (visível em dev).
+ * Fills a finding's message with its parameters ({dir}, {token}). Shared
+ * between the build render (Astro) and the client render, so the
+ * translation logic lives in one place. `messages` is the i18n dictionary
+ * id→template; if the key is missing, it falls back to the id itself
+ * (visible in dev).
  */
 export function fillMessage(finding, messages) {
   const tmpl = (messages && messages[finding.id]) || finding.id;
   return tmpl.replace(/\{(\w+)\}/g, (_, k) => (finding[k] != null ? String(finding[k]) : ''));
 }
 
-/** Tom para o CSS do selo de nota (mesmos data-grade do .grade-badge partilhado). */
+/** Tone for the CSS of the grade badge (same data-grade as the shared .grade-badge). */
 export function gradeTone(grade) {
   if (/^A/.test(grade)) return 'good';
   if (/^[BC]/.test(grade)) return 'mid';

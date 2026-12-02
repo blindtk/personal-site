@@ -13,8 +13,8 @@ const dict = t(lang);
 const s = dict.radar;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
-// Os ids dos separadores são os valores de `type` das fontes no Worker
-// ('alert' | 'news'), mais 'all' — o script usa-os diretamente como filtro.
+// The tab ids are the `type` values of the sources in the Worker
+// ('alert' | 'news'), plus 'all' — the script uses them directly as a filter.
 const tabs = [
   { id: 'all', label: s.tabAll },
   { id: 'alert', label: s.tabAlerts },
@@ -57,8 +57,8 @@ const jsStrings = {
     <p class="hp-fallback" id="radar-fallback" hidden></p>
 
     <div id="radar-body" hidden>
-      {/* Radar em varrimento: o mesmo conteúdo da lista, posicionado por
-         fonte e idade. Desenhado só depois de os dados chegarem. */}
+      {/* Sweeping radar: the same content as the list, positioned by
+         source and age. Drawn only after the data arrives. */}
       <figure class="rs" id="radar-scope" data-xray="radarScope" data-xray-chunk="radar-scope-canvas" hidden>
         <canvas class="rs-canvas" role="img"></canvas>
         <div class="rs-tip mono" hidden></div>
@@ -98,8 +98,8 @@ const jsStrings = {
   }
   .rs-canvas {
     display: block;
-    /* O mesmo tamanho que radar-scope-canvas.ts calcula: o espaço fica
-       reservado antes de o módulo chegar (sem deslocar a lista). */
+    /* The same size radar-scope-canvas.ts computes: the space is reserved
+       before the module arrives (without shifting the list). */
     width: min(100%, 560px);
     aspect-ratio: 1;
     max-width: 100%;
@@ -171,8 +171,8 @@ const jsStrings = {
   @media (min-width: 640px) {
     #radar-sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  /* Elementos criados pelo script não levam o atributo de scope do Astro —
-     daí :global, sempre preso a .radar para não vazar. */
+  /* Elements created by the script don't carry Astro's scope attribute —
+     hence :global, always anchored to .radar so it doesn't leak. */
   .radar :global(.src-ok) { color: var(--accent); }
   .radar :global(.src-down) { color: var(--accent-2); }
   .radar :global(.src-meta) { color: var(--faint); }
@@ -230,7 +230,7 @@ const jsStrings = {
   const sourcesEl = document.getElementById('radar-sources')!;
   const sourcesCount = document.getElementById('radar-sources-count')!;
 
-  // Formas devolvidas por normalizeRadar (scripts/radar.js, JS sem tipos).
+  // Shapes returned by normalizeRadar (scripts/radar.js, untyped JS).
   type RadarSource = { id: string; name: string; type: 'alert' | 'news'; lang: string; ok: boolean };
   type RadarItem = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news'; lang: string };
 
@@ -299,11 +299,11 @@ const jsStrings = {
     }
   }
 
-  // Radar em varrimento: carregado com import() só quando há itens.
+  // Sweeping radar: loaded with import() only when there are items.
   async function drawScope(doc: { items: RadarItem[]; sources: RadarSource[] }) {
     const fig = document.getElementById('radar-scope');
     if (!fig) return;
-    // Visível já (com o espaço reservado pelo CSS), não depois do import().
+    // Visible right away (with the space reserved by the CSS), not after the import().
     fig.hidden = false;
     try {
       const { mountScope } = await import('../radar-scope-canvas');

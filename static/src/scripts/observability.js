@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Lógica pura (sem DOM, sem rede) da secção "Este Site" — formatação de
-// números/bytes, tempo relativo, GROUP BY local e escala de barras. Vive aqui
-// (e não dentro dos componentes) para poder ser testada em Node com vetores
-// conhecidos, como o resto das ferramentas do site (ver CLAUDE.md). Os
-// componentes/páginas importam estas funções e só fazem a ligação ao DOM.
+// Pure logic (no DOM, no network) for the "This Site" section — number/byte
+// formatting, relative time, local GROUP BY and bar scaling. It lives here
+// (and not inside the components) so it can be tested in Node with known
+// vectors, like the rest of the site's tools (see CLAUDE.md). The
+// components/pages import these functions and only do the DOM wiring.
 
-/** Formata um inteiro com separadores de milhar no locale dado. */
+/** Formats an integer with thousands separators in the given locale. */
 export function formatNumber(n, locale = 'en-GB') {
   const v = Number(n);
   return Number.isFinite(v) ? v.toLocaleString(locale) : '—';
 }
 
-/** Bytes → string legível (B/KB/MB/GB/TB), base 1024, 1 casa decimal. */
+/** Bytes → readable string (B/KB/MB/GB/TB), base 1024, 1 decimal place. */
 export function formatBytes(bytes, locale = 'en-GB') {
   const v = Number(bytes);
   if (!Number.isFinite(v) || v <= 0) return '0 B';
@@ -24,7 +24,7 @@ export function formatBytes(bytes, locale = 'en-GB') {
   return `${shown.toLocaleString(locale)} ${units[i]}`;
 }
 
-/** Fração [0,1] → percentagem com `digits` casas (ex.: 0.1234 → "12.3%"). */
+/** Fraction [0,1] → percentage with `digits` places (e.g. 0.1234 → "12.3%"). */
 export function formatPercent(fraction, digits = 1) {
   const v = Number(fraction);
   if (!Number.isFinite(v)) return '—';
@@ -32,9 +32,9 @@ export function formatPercent(fraction, digits = 1) {
 }
 
 /**
- * Tempo relativo compacto e determinístico entre dois instantes (ms epoch),
- * traduzido pelas unidades dadas. Sempre no passado ("há X" / "X ago").
- * Devolve { value, unit } para o chamador compor a string no seu idioma.
+ * Compact, deterministic relative time between two instants (ms epoch),
+ * translated through the given units. Always in the past ("há X" / "X ago").
+ * Returns { value, unit } for the caller to compose the string in its language.
  */
 export function relativeTime(fromMs, nowMs = Date.now()) {
   const secs = Math.max(0, Math.round((nowMs - Number(fromMs)) / 1000));
@@ -55,10 +55,10 @@ export function relativeTime(fromMs, nowMs = Date.now()) {
 }
 
 /**
- * GROUP BY local: agrega uma lista de objetos por `keyFn`, somando `valueFn`
- * (por omissão conta 1 por item). Devolve o top `limit` decrescente como
- * [{ key, value }]. É a peça que satisfaz "todos os GROUP BY feitos
- * localmente" — a API devolve linhas, a agregação acontece aqui.
+ * Local GROUP BY: aggregates a list of objects by `keyFn`, summing `valueFn`
+ * (by default counts 1 per item). Returns the top `limit` in descending
+ * order as [{ key, value }]. It's the piece that satisfies "every GROUP BY
+ * done locally" — the API returns rows, the aggregation happens here.
  */
 export function groupBy(rows, keyFn, valueFn = () => 1, limit = Infinity) {
   const acc = new Map();
@@ -74,9 +74,9 @@ export function groupBy(rows, keyFn, valueFn = () => 1, limit = Infinity) {
 }
 
 /**
- * Anexa a cada linha a largura de barra (0–100) relativa ao valor máximo da
- * lista, para desenhar barras horizontais sem depender de biblioteca de
- * gráficos (a CSP proíbe scripts externos). Máximo 0 → todas a 0.
+ * Attaches to each row the bar width (0–100) relative to the list's maximum
+ * value, to draw horizontal bars without depending on a charting library
+ * (the CSP forbids external scripts). Maximum 0 → all at 0.
  */
 export function withBars(rows, valueKey = 'value') {
   const max = rows.reduce((m, r) => Math.max(m, Number(r?.[valueKey]) || 0), 0);
@@ -87,11 +87,11 @@ export function withBars(rows, valueKey = 'value') {
 }
 
 /**
- * Caminhos SVG (linha + área) de um sparkline para uma série de valores, num
- * viewBox fixo (por omissão 100×30). Puro e determinístico — o desenho é só
- * SVG, sem biblioteca de gráficos (a CSP proíbe scripts externos). O chamador
- * usa a linha com vector-effect: non-scaling-stroke para o traço não distorcer
- * quando o viewBox estica na largura. Série vazia → caminhos vazios.
+ * SVG paths (line + area) of a sparkline for a series of values, in a fixed
+ * viewBox (100×30 by default). Pure and deterministic — the drawing is just
+ * SVG, no charting library (the CSP forbids external scripts). The caller
+ * uses the line with vector-effect: non-scaling-stroke so the stroke doesn't
+ * distort when the viewBox stretches in width. Empty series → empty paths.
  */
 export function sparkPath(values, { width = 100, height = 30, pad = 2 } = {}) {
   const arr = (Array.isArray(values) ? values : []).map((v) => Number(v) || 0);
@@ -110,8 +110,8 @@ export function sparkPath(values, { width = 100, height = 30, pad = 2 } = {}) {
 }
 
 /**
- * Taxa de ameaça: fração de pedidos classificados como ameaça. Defensiva a
- * zero/negativos/NaN — devolve sempre um número em [0,1].
+ * Threat rate: fraction of requests classified as a threat. Defensive
+ * against zero/negatives/NaN — always returns a number in [0,1].
  */
 export function threatRate(threats, requests) {
   const t = Number(threats);
@@ -121,10 +121,10 @@ export function threatRate(threats, requests) {
 }
 
 /**
- * Forma singular/plural pelas regras do idioma (Intl.PluralRules), não por
- * `n === 1` à mão. Os painéis mostram contagens reais e baixas — com 1 país
- * ou 1 toque, o texto lia-se "1 países de origem" / "1 toques".
- * `forms` é { one, other }; sem correspondência devolve `other`.
+ * Singular/plural form by the language's rules (Intl.PluralRules), not by
+ * `n === 1` by hand. The panels show real, low counts — with 1 country or 1
+ * hit, the text read "1 países de origem" / "1 toques".
+ * `forms` is { one, other }; with no match it returns `other`.
  */
 export function plural(n, forms, locale = 'en-GB') {
   const rule = new Intl.PluralRules(locale).select(Number(n) || 0);
@@ -132,16 +132,16 @@ export function plural(n, forms, locale = 'en-GB') {
 }
 
 /**
- * Classe de uma ação de firewall da Cloudflare, para o painel não pintar
- * tudo de âmbar como se fosse ameaça. Três classes:
- *   'blocked'   — o pedido não passou (block, drop);
- *   'challenged'— foi desafiado/atrasado (managed_challenge, js_challenge,
- *                 e o link_maze da AI Labyrinth);
- *   'allowed'   — passou (skip/allow, e os desafios que o cliente RESOLVEU:
- *                 *_bypassed, *_solved — são visitantes legítimos, não
- *                 ataques bloqueados).
- * A ordem importa: 'managed_challenge_bypassed' contém 'challenge', por isso
- * os sufixos de resolução testam-se primeiro. Puro e testável.
+ * Class of a Cloudflare firewall action, so the panel doesn't paint
+ * everything amber as if it were a threat. Three classes:
+ *   'blocked'   — the request didn't get through (block, drop);
+ *   'challenged'— it was challenged/delayed (managed_challenge, js_challenge,
+ *                 and AI Labyrinth's link_maze);
+ *   'allowed'   — it got through (skip/allow, and challenges the client
+ *                 SOLVED: *_bypassed, *_solved — these are legitimate
+ *                 visitors, not blocked attacks).
+ * Order matters: 'managed_challenge_bypassed' contains 'challenge', so the
+ * resolution suffixes are tested first. Pure and testable.
  */
 export function firewallActionClass(action) {
   const a = String(action ?? '').toLowerCase();
@@ -151,7 +151,7 @@ export function firewallActionClass(action) {
   return 'allowed';
 }
 
-/** Tom de barra correspondente à classe (undefined = neutro). */
+/** Bar tone matching the class (undefined = neutral). */
 export function firewallActionTone(action) {
   const cls = firewallActionClass(action);
   if (cls === 'blocked') return 'down';
@@ -159,7 +159,7 @@ export function firewallActionTone(action) {
   return undefined;
 }
 
-/** Soma as linhas {key,count} cuja classe (firewallActionClass) está em `classes`. */
+/** Sums the {key,count} rows whose class (firewallActionClass) is in `classes`. */
 export function sumByActionClass(rows, classes) {
   return (Array.isArray(rows) ? rows : []).reduce((sum, r) => {
     const n = Number(r?.count) || 0;
@@ -168,12 +168,12 @@ export function sumByActionClass(rows, classes) {
 }
 
 /**
- * Reparte a série diária crua da firewall (`firewall7d.daily`, do Worker —
- * `[{date, byAction}]`) em bloqueado/desafiado/passado por dia, pela mesma
- * classificação de `firewallActionClass`. Sem isto, dois dias de natureza
- * oposta (um de ataque a sério, outro de tráfego humano a resolver desafios)
- * ficavam indistinguíveis quando só se via o total da semana — ver dashboard
- * "Mitigação por dia".
+ * Splits the firewall's raw daily series (`firewall7d.daily`, from the
+ * Worker — `[{date, byAction}]`) into blocked/challenged/allowed per day,
+ * with the same classification as `firewallActionClass`. Without this, two
+ * days of opposite nature (one of a real attack, another of human traffic
+ * solving challenges) were indistinguishable when only the week's total was
+ * visible — see the "Mitigation per day" dashboard.
  */
 export function classifyDaily(daily) {
   return (Array.isArray(daily) ? daily : []).map(({ date, byAction }) => {
@@ -192,16 +192,16 @@ export function classifyDaily(daily) {
 }
 
 /**
- * Escolhe, entre os certificados devolvidos por /api/ct, o mais provável de
- * estar ATIVO agora: válido no instante `now` (notBefore ≤ now ≤ notAfter),
- * cobrindo o domínio exato (não só um wildcard/subdomínio) e de emissor
- * esperado. O CT não diz qual certificado a Cloudflare está de facto a
- * servir (podem coexistir vários válidos, ex. primário + backup) — o
- * desempate é pelo `notBefore` mais recente (o mais provável de ser o
- * "atual") e, ainda empatado, pelo `notAfter` mais distante. `null` se
- * nenhum bater — nesse caso, não há um certificado válido do próprio
- * domínio nem de emissor esperado nesta janela: um sinal em si mesmo, não
- * apenas dados em falta.
+ * Picks, among the certificates returned by /api/ct, the one most likely to
+ * be ACTIVE now: valid at the instant `now` (notBefore ≤ now ≤ notAfter),
+ * covering the exact domain (not only a wildcard/subdomain) and from an
+ * expected issuer. CT doesn't say which certificate Cloudflare is actually
+ * serving (several valid ones can coexist, e.g. primary + backup) — the tie
+ * is broken by the most recent `notBefore` (the most likely to be the
+ * "current" one) and, if still tied, by the furthest `notAfter`. `null` if
+ * none matches — in that case, there's no valid certificate for the domain
+ * itself from an expected issuer in this window: a signal in itself, not
+ * just missing data.
  */
 export function currentCertificate(certs, { domain = '', now = Date.now() } = {}) {
   const candidates = (Array.isArray(certs) ? certs : []).filter(
@@ -213,12 +213,12 @@ export function currentCertificate(certs, { domain = '', now = Date.now() } = {}
   return candidates[0];
 }
 
-/** Dias inteiros até `ms` (arredondado para cima; nunca negativo). */
+/** Whole days until `ms` (rounded up; never negative). */
 export function daysUntil(ms, now = Date.now()) {
   return Math.max(0, Math.ceil((Number(ms) - now) / 86400_000));
 }
 
-/** Percentagem [0,100] já decorrida do intervalo [notBefore, notAfter]. */
+/** Percentage [0,100] of the [notBefore, notAfter] interval already elapsed. */
 export function certProgressPct(notBefore, notAfter, now = Date.now()) {
   const span = Number(notAfter) - Number(notBefore);
   if (!(span > 0)) return 0;

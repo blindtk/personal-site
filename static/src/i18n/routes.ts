@@ -3,7 +3,7 @@
 
 import type { Lang } from '../config';
 
-/** Mapa de rotas equivalentes entre idiomas (usado na nav e no seletor PT/EN). */
+/** Map of equivalent routes between languages (used in the nav and the PT/EN switcher). */
 export const routes = {
   home: { pt: '/', en: '/en/' },
   about: { pt: '/sobre/', en: '/en/about/' },
@@ -17,11 +17,11 @@ export const routes = {
   siteOverview: { pt: '/este-site/', en: '/en/this-site/' },
   cloudflare: { pt: '/este-site/cloudflare/', en: '/en/this-site/cloudflare/' },
   attack: { pt: '/attack/', en: '/en/attack/' },
-  // Mapa de ataques (firewall desta zona + Cloudflare Radar), na secção Este
-  // site desde 2026-10-30 — o separador principal é sobre o site. Slugs longe
-  // de /attack/ (a matriz ATT&CK) de propósito: /ataques/ e /attacks/ eram
-  // fáceis de confundir. Os URLs antigos (/mapa-de-ataques/, /en/attack-map/)
-  // redirecionam em public/_redirects.
+  // Attack map (this zone's firewall + Cloudflare Radar), in the This site
+  // section since 2026-10-30 — the main tab is about the site. Slugs kept
+  // away from /attack/ (the ATT&CK matrix) on purpose: /ataques/ and
+  // /attacks/ were easy to confuse. The old URLs (/mapa-de-ataques/,
+  // /en/attack-map/) redirect in public/_redirects.
   attackMap: { pt: '/este-site/mapa-de-ataques/', en: '/en/this-site/attack-map/' },
   evidence: { pt: '/este-site/provas/', en: '/en/this-site/evidence/' },
   certifications: { pt: '/certificacoes/', en: '/en/certifications/' },
@@ -29,7 +29,7 @@ export const routes = {
 
 export type RouteKey = keyof typeof routes;
 
-/** Sub-rotas das ferramentas (mesmo slug em ambos os idiomas). */
+/** Tool sub-routes (same slug in both languages). */
 export function toolUrl(lang: Lang, slug: string): string {
   return `${routes.tools[lang]}${slug}/`;
 }
@@ -38,10 +38,11 @@ export function blogPostUrl(lang: Lang, slug: string): string {
   return `${routes.blog[lang]}${slug}/`;
 }
 
-// O projeto «Este site» não tem página própria em /projetos/: a secção
-// Este site (Visão geral) já conta o que é e porque foi feito assim, e duas
-// páginas sobre a mesma coisa eram a principal fonte de confusão. O cartão
-// em Projetos liga diretamente à secção; a URL antiga redireciona (301).
+// The «Este site» project has no page of its own under /projetos/: the This
+// site section (Overview) already tells what it is and why it was built this
+// way, and two pages about the same thing were the main source of confusion.
+// The card in Projects links straight to the section; the old URL redirects
+// (301).
 export const SITE_PROJECT_SLUG = 'este-site';
 
 export function projectUrl(lang: Lang, slug: string): string {

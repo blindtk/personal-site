@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
-// content/ é a fonte de verdade; JSON importado diretamente (ver CLAUDE.md).
+// content/ is the source of truth; JSON imported directly (see CLAUDE.md).
 import attack from '../../../../content/attack.json';
 
 interface Props { lang: Lang }
@@ -18,9 +18,9 @@ const techniques = attack.tactics.flatMap((tactic) => tactic.techniques);
 const prod = techniques.filter((tech) => tech.level === 'prod').length;
 const exp = techniques.filter((tech) => tech.level === 'exp').length;
 
-// Âncora por técnica para deep-links (ex.: vindos de /perimetro). Um mesmo ID
-// pode surgir em duas táticas (ex.: T1078) — só a 1.ª ocorrência leva o id,
-// para não gerar IDs duplicados no DOM.
+// Anchor per technique for deep links (e.g. coming from /perimetro). The
+// same ID can appear in two tactics (e.g. T1078) — only the 1st occurrence
+// gets the id, so no duplicate IDs are generated in the DOM.
 const seenAnchors = new Set<string>();
 const anchorFor = (id: string): string | undefined => {
   if (seenAnchors.has(id)) return undefined;
@@ -80,8 +80,8 @@ const anchorFor = (id: string): string | undefined => {
 </BaseLayout>
 
 <script>
-  // Esconde o hint textual quando o utilizador chega ao fim do scroll
-  // horizontal — a partir daí não há mais nada para "descobrir" à direita.
+  // Hides the text hint when the user reaches the end of the horizontal
+  // scroll — from there on there's nothing more to "discover" to the right.
   const scrollEl = document.getElementById('atk-scroll');
   const hint = document.querySelector('.atk-hint');
 

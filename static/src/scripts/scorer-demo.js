@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Classificador do star-organizer (página do projeto) — lógica pura, sem DOM.
-// Reproduz, para os exemplos de content/star-organizer-demo.json, o que
-// Category.score() e categorize() fazem em star_organizer.py: tópico = 3,
-// palavra-chave = 2, linguagem = 1; só conta a partir do limiar; desempate
-// pela ordem do YAML (a mais acima ganha). O teste confirma que o resultado
-// coincide com o que o Python gravou.
+// star-organizer's classifier (project page) — pure logic, no DOM.
+// Reproduces, for the examples in content/star-organizer-demo.json, what
+// Category.score() and categorize() do in star_organizer.py: topic = 3,
+// keyword = 2, language = 1; it only counts from the threshold up; ties are
+// broken by YAML order (the one higher up wins). The test confirms the
+// result matches what the Python recorded.
 
 /**
- * A mesma regex que Category._compile: separa por espaços e hífenes, junta
- * com \W*, aceita um "s" de plural e exige fronteira de palavra dos dois
- * lados. "self-hosted" ≈ "self hosted" ≈ "selfhosted"; "llm" apanha "LLMs".
+ * The same regex as Category._compile: splits on spaces and hyphens, joins
+ * with \W*, accepts a plural "s" and requires a word boundary on both
+ * sides. "self-hosted" ≈ "self hosted" ≈ "selfhosted"; "llm" catches "LLMs".
  */
 export function keywordPattern(keyword) {
   const parts = String(keyword).split(/[\s-]+/).filter(Boolean).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -19,8 +19,8 @@ export function keywordPattern(keyword) {
 }
 
 /**
- * Os passos da pontuação, pela ordem de Category.score(): tópicos, linguagem,
- * palavras-chave, categoria a categoria (ordem do YAML).
+ * The scoring steps, in Category.score() order: topics, language, keywords,
+ * category by category (YAML order).
  * @returns {{ slug: string, kind: 'topic'|'language'|'keyword', term: string, points: number, total: number }[]}
  */
 export function scoreSteps(repo, weights) {
@@ -45,9 +45,9 @@ export function scoreSteps(repo, weights) {
 }
 
 /**
- * Veredito: a primária é a de maior pontuação a partir do limiar (empate: a
- * mais acima no YAML); as outras que passam o limiar ficam como etiquetas.
- * Sem nenhuma, null (o star-organizer manda-a para a categoria de recurso).
+ * Verdict: the primary is the highest score from the threshold up (tie: the
+ * one higher up in the YAML); the others that pass the threshold become
+ * labels. With none, null (star-organizer sends it to the fallback category).
  */
 export function verdict(categories, threshold) {
   const scored = categories
@@ -58,8 +58,8 @@ export function verdict(categories, threshold) {
 }
 
 /**
- * Parte `text` em segmentos com a lista dos termos que o apanham, para
- * realçar onde cada palavra-chave bateu. Os segmentos juntos dão o texto.
+ * Splits `text` into segments with the list of terms that catch them, to
+ * highlight where each keyword hit. The segments joined give the text.
  * @param {string} text
  * @param {string[]} keywords
  * @returns {{ text: string, hits: number[] }[]}

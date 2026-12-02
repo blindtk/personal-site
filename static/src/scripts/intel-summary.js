@@ -2,21 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Painel "O que o sensor viu" (página do projeto Threat Intel) — leitura pura
- * da resposta de /api/intel, sem DOM, testável em Node.
+ * "What the sensor saw" panel (Threat Intel project page) — pure reading of
+ * the /api/intel response, no DOM, testable in Node.
  *
- * O Worker já reduz o history.json do honeypot a agregados
- * (dynamic/worker/src/lib/intel.js). Aqui volta-se a validar o que vai para
- * a página: os ids de técnica entram num href e os nomes de campanha em
- * texto, por isso só passam com o formato exato. Qualquer documento que não
- * seja um resumo válido dá `null` e o painel fica com o texto de build.
+ * The Worker already reduces the honeypot's history.json to aggregates
+ * (dynamic/worker/src/lib/intel.js). Here what goes to the page is validated
+ * again: technique ids go into an href and campaign names into text, so they
+ * only pass with the exact format. Any document that isn't a valid summary
+ * gives `null` and the panel keeps the build-time text.
  */
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TECHNIQUE_ID = /^T\d{4}(\.\d{3})?$/;
 const CAMPAIGN = /^[a-z0-9][a-z0-9-]{0,31}$/;
-// O Worker deixa de servir um dia com mais de 3 dias; a cache à frente dele
-// (30 min) e o TTL do KV não mudam isso. Um dia mais antigo aqui é um erro.
+// The Worker stops serving a day older than 3 days; the cache in front of it
+// (30 min) and the KV TTL don't change that. An older day here is an error.
 export const INTEL_MAX_AGE_MS = 4 * 86_400_000;
 
 const isCount = (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0;
@@ -49,7 +49,7 @@ export function normalizeIntel(doc, now = Date.now()) {
   };
 }
 
-/** URL da técnica no site do MITRE (id já validado: Txxxx ou Txxxx.xxx). */
+/** The technique's URL on MITRE's site (id already validated: Txxxx or Txxxx.xxx). */
 export function techniqueUrl(id) {
   const [base, sub] = id.split('.');
   return `https://attack.mitre.org/techniques/${base}/${sub ? `${sub}/` : ''}`;

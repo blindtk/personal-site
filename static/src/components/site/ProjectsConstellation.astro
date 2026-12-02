@@ -2,18 +2,18 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Constelação de Projetos (/projetos/): os projetos e como se ligam de
- * facto — só fluxos documentados (docs/intel-sync.md, docs/catalog-sync.md):
- * a Internet ataca o sensor, o sensor alimenta o resumo deste site, as
- * estrelas do GitHub alimentam o star-organizer, que gera o catálogo dos
- * Links; o homelab corre o CI/CD do sensor e do star-organizer. Dados em
- * content/projects-graph.json, validados no build e nos testes.
+ * Projects constellation (/projetos/): the projects and how they actually
+ * connect — only documented flows (docs/intel-sync.md, docs/catalog-sync.md):
+ * the Internet attacks the sensor, the sensor feeds this site's summary,
+ * GitHub stars feed star-organizer, which generates the Links catalogue;
+ * the homelab runs the CI/CD of the sensor and of star-organizer. Data in
+ * content/projects-graph.json, validated in the build and in the tests.
  *
- * O desenho é SVG gerado no build — legível sem JS. As ligações
- * desenham-se com o scroll (CSS, animation-timeline: view()) e os "pacotes"
- * percorrem-nas (SMIL), pausados fora do ecrã e ausentes com
- * prefers-reduced-motion. Cada projeto é um link; a lista por baixo diz o
- * mesmo em texto (visível em ecrãs estreitos).
+ * The drawing is SVG generated at build time — readable without JS. The
+ * links draw themselves with the scroll (CSS, animation-timeline: view())
+ * and the "packets" travel along them (SMIL), paused off screen and absent
+ * with prefers-reduced-motion. Each project is a link; the list below says
+ * the same in text (visible on narrow screens).
  */
 import { getCollection } from 'astro:content';
 import type { Lang } from '../../config';
@@ -75,7 +75,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
 </figure>
 
 <script>
-  // Os pacotes (SMIL) só andam com a constelação no ecrã e a aba visível.
+  // The packets (SMIL) only move with the constellation on screen and the tab visible.
   const svg = document.querySelector<SVGSVGElement>('#constellation .cx-svg');
   if (svg && 'pauseAnimations' in svg) {
     let onScreen = false;
@@ -164,9 +164,9 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     font-size: 0.82rem;
     color: var(--muted);
   }
-  /* Em ecrãs largos a lista é só para leitores de ecrã; em estreitos as
-     etiquetas das ligações ficariam ilegíveis no SVG, por isso passam
-     para a lista, visível. */
+  /* On wide screens the list is only for screen readers; on narrow ones the
+     link labels would be unreadable in the SVG, so they move to the list,
+     visible. */
   .cx-list {
     list-style: none;
     margin: 0.5rem 0.6rem 0;
@@ -195,7 +195,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
       display: none;
     }
   }
-  /* As ligações desenham-se ao entrar no ecrã, ao ritmo do scroll. */
+  /* The links draw themselves on entering the screen, at the scroll's pace. */
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .cx-edge {

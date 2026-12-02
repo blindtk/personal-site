@@ -1,23 +1,24 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Animação do diagrama de "O teu pedido, etapa a etapa" (RequestPath.astro).
-// Importado de forma lazy (import()) e só em desktop, sem reduced-motion e
-// quando a secção se aproxima do ecrã: quem não chega lá não descarrega
-// este módulo. Tudo o que anima são atributos SVG (stroke-dashoffset,
-// cx/cy), que não passam pela CSP de estilos — os tweens são os de
-// src/scripts/tween.js (requestAnimationFrame), não CSS nem WAAPI.
+// Animation of the "Your request, step by step" diagram (RequestPath.astro).
+// Lazily imported (import()) and only on desktop, without reduced-motion and
+// when the section nears the screen: whoever doesn't get there doesn't
+// download this module. Everything that animates is an SVG attribute
+// (stroke-dashoffset, cx/cy), which doesn't go through the style CSP — the
+// tweens are those in src/scripts/tween.js (requestAnimationFrame), not CSS
+// nor WAAPI.
 //
-// Não há nada em ciclo: cada mudança de etapa dispara tweens curtos (≤ 0,6 s)
-// e pára. Fora do ecrã ou com a aba escondida não corre nada
-// (requestAnimationFrame é suspenso pelo browser).
+// Nothing loops: each step change fires short tweens (≤ 0.6 s) and stops.
+// Off screen or with the tab hidden nothing runs (requestAnimationFrame is
+// suspended by the browser).
 import { createTweens, easeOut } from '../../scripts/tween.js';
 
 export interface PathAnimation {
   go(index: number): void;
 }
 
-const DRAW = { duration: 0.6, ease: easeOut(3) }; // ease-out forte, como as regras de movimento pedem
+const DRAW = { duration: 0.6, ease: easeOut(3) }; // strong ease-out, as the motion rules ask
 const UNDRAW = { duration: 0.2, ease: easeOut(2) };
 
 export function mountPathAnimation(svg: SVGSVGElement): PathAnimation {
@@ -29,8 +30,8 @@ export function mountPathAnimation(svg: SVGSVGElement): PathAnimation {
   const lengths = beams.map((b) => b.getTotalLength());
   const tweens = createTweens();
 
-  // Estado inicial: nenhuma etapa percorrida. Sem este passo (módulo que não
-  // carregou, reduced-motion), o CSS mostra o diagrama completo.
+  // Initial state: no step travelled. Without this step (module that didn't
+  // load, reduced-motion), the CSS shows the full diagram.
   beams.forEach((b, i) => {
     b.setAttribute('stroke-dasharray', `${lengths[i]} ${lengths[i]}`);
     b.setAttribute('stroke-dashoffset', String(lengths[i]));

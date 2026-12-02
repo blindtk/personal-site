@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Desenho do globo de ataques em canvas 2D — só a ligação ao DOM; a
-// matemática (projeção, arcos, espessura) está em scripts/attack-globe.js.
-// Importado de forma lazy pela AttackMapPage (import() quando o canvas se
-// aproxima do ecrã), por isso este módulo e o JSON geográfico ficam num
-// chunk que só esta página descarrega.
+// Drawing of the attack globe on a 2D canvas — only the DOM wiring; the
+// maths (projection, arcs, thickness) is in scripts/attack-globe.js.
+// Lazily imported by AttackMapPage (import() when the canvas nears the
+// screen), so this module and the geographic JSON sit in a chunk only this
+// page downloads.
 import geo from '../../data/attack-map-geo.json';
 import {
   landDots, toVec, rotate, isHidden, arcPoints, sqrtScale, globeShapes, bubbleShapes,
@@ -15,8 +15,8 @@ type Vec = [number, number, number];
 type Pair = [string, string, number];
 
 /**
- * O que desenhar: `pairs` (Radar: arcos origem → alvo, mundo) ou
- * `countries` (firewall deste site: bolhas nos países de origem).
+ * What to draw: `pairs` (Radar: origin → target arcs, world) or
+ * `countries` (this site's firewall: bubbles on the origin countries).
  */
 export interface GlobeData {
   pairs?: Pair[];
@@ -24,7 +24,7 @@ export interface GlobeData {
 }
 
 const DEG = Math.PI / 180;
-const SPIN = 0.00012; // rad/ms — uma volta em ~50 s
+const SPIN = 0.00012; // rad/ms — one turn in ~50 s
 const ARC_SEGMENTS = 40;
 
 export interface GlobeController {
@@ -36,7 +36,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Cores das variáveis CSS (global.css), nunca literais.
+  // Colours from the CSS variables (global.css), never literals.
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
   const color = {
@@ -45,7 +45,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     land: v('--faint'),
     origin: v('--accent-2'),
     target: v('--accent'),
-    // bolhas: a mesma leitura de cores da página Cloudflare
+    // bubbles: the same colour reading as the Cloudflare page
     blocked: v('--danger'),
     challenged: v('--accent-2'),
     allowed: v('--accent'),
@@ -60,21 +60,21 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     .map((a) => ({
       pts: arcPoints(a.from, a.to, ARC_SEGMENTS) as Vec[],
       width: lineWidth(a.pct),
-      // fase própria por arco, para os "cometas" não andarem em uníssono
+      // each arc's own phase, so the "comets" don't move in unison
       phase: (a.pct * 7.31) % 1,
     }))
     .filter((a) => a.pts.length > 0);
   const ringGeo = rings.map((r) => ({ at: toVec(r.at[0], r.at[1]) as Vec, width: lineWidth(r.pct) }));
   const bubbles = bubbleShapes(data.countries ?? [], geo.centroids);
   const maxCount = bubbles.reduce((m, b) => Math.max(m, b.count), 0);
-  // Raio em fração do raio do globo, para escalar com o canvas.
+  // Radius as a fraction of the globe's radius, to scale with the canvas.
   const bubbleGeo = bubbles.map((b) => ({
     at: toVec(b.at[0], b.at[1]) as Vec,
     r: sqrtScale(b.count, maxCount, { min: 0.015, max: 0.09 }),
     fill: color[b.cls as 'blocked' | 'challenged' | 'allowed'] ?? color.allowed,
   }));
 
-  // Vista inicial: Atlântico Norte ao centro (Américas, Europa e África à vista).
+  // Initial view: North Atlantic at the centre (the Americas, Europe and Africa in view).
   let phi = 30 * DEG;
   let theta = 25 * DEG;
   let playing = initial;
@@ -98,7 +98,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     const c = ctx!;
     const cx = size / 2;
     const cy = size / 2;
-    // Margem para os arcos que sobem acima da superfície (até ~1,4 raios).
+    // Margin for the arcs that rise above the surface (up to ~1.4 radii).
     const R = size / 2.7;
     const px = (p: Vec): [number, number] => [cx + p[0] * R, cy - p[1] * R];
     c.clearRect(0, 0, size, size);
@@ -141,8 +141,8 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
       grad.addColorStop(1, color.target);
       c.strokeStyle = grad;
       c.lineWidth = a.width;
-      // Arco inteiro (ténue a rodar, firme parado) e, a rodar, um "cometa"
-      // a percorrê-lo da origem para o alvo.
+      // The whole arc (faint while spinning, solid when stopped) and, while
+      // spinning, a "comet" running along it from origin to target.
       c.globalAlpha = playing ? 0.45 : 0.85;
       strokePolyline(c, pts, 0, pts.length - 1, px);
       if (playing) {
@@ -200,8 +200,8 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     if (playing && onScreen && !raf) raf = requestAnimationFrame(frame);
   }
 
-  // Arrastar para rodar (rato, toque, caneta). theta limitado para o globo
-  // nunca ficar de pernas para o ar.
+  // Drag to rotate (mouse, touch, pen). theta is limited so the globe is
+  // never upside down.
   let drag: { x: number; y: number } | null = null;
   const onDown = (e: PointerEvent) => {
     drag = { x: e.clientX, y: e.clientY };
@@ -223,7 +223,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  // Fora do ecrã não se anima — não gasta CPU/bateria a rodar o invisível.
+  // Off screen nothing animates — no CPU/battery spent spinning the invisible.
   const io = new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     last = 0;
@@ -257,7 +257,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   };
 }
 
-/** Traça pts[from..to], partindo a linha onde o arco passa por trás do globo. */
+/** Strokes pts[from..to], breaking the line where the arc passes behind the globe. */
 function strokePolyline(
   c: CanvasRenderingContext2D,
   pts: Vec[],

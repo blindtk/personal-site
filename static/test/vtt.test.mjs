@@ -9,7 +9,7 @@ import { parseVtt, vttTime, clock } from '../src/scripts/vtt.js';
 const dir = (lang) => new URL(`../../content/video/${lang}/`, import.meta.url);
 const files = readdirSync(dir('pt')).filter((f) => f.endsWith('.vtt')).sort();
 
-test('vttTime: as duas formas do WebVTT, e minutos/segundos fora de 0–59 recusados', () => {
+test('vttTime: both WebVTT forms, and minutes/seconds outside 0–59 refused', () => {
   assert.equal(vttTime('00:00:30.500'), 30.5);
   assert.equal(vttTime('01:02.250'), 62.25);
   assert.equal(vttTime('01:00:00.000'), 3600);
@@ -18,7 +18,7 @@ test('vttTime: as duas formas do WebVTT, e minutos/segundos fora de 0–59 recus
   }
 });
 
-test('parseVtt: cues com identificador, definições de posição, NOTE e texto em duas linhas', () => {
+test('parseVtt: cues with an identifier, position settings, NOTE and two-line text', () => {
   const cues = parseVtt('WEBVTT - legendas\n\nNOTE comentário\n\nc1\n00:00.000 --> 00:02.000 line:90%\nUma linha\ne outra\n\n00:02.000 --> 00:03.500\nFim');
   assert.deepEqual(cues, [
     { start: 0, end: 2, text: 'Uma linha e outra' },
@@ -26,7 +26,7 @@ test('parseVtt: cues com identificador, definições de posição, NOTE e texto 
   ]);
 });
 
-test('parseVtt: malformado parte o build em vez de dar cues truncadas', () => {
+test('parseVtt: malformed input breaks the build instead of giving truncated cues', () => {
   for (const bad of [
     'WEBVTX\n\n00:00.000 --> 00:01.000\nx',
     'WEBVTT\n\n00:00.000 --> 00:01.000\n',
@@ -39,7 +39,7 @@ test('parseVtt: malformado parte o build em vez de dar cues truncadas', () => {
   }
 });
 
-test('legendas do site: cada vídeo tem PT e EN, com os mesmos tempos cue a cue', () => {
+test('site captions: every video has PT and EN, with the same timings cue by cue', () => {
   assert.deepEqual(readdirSync(dir('en')).filter((f) => f.endsWith('.vtt')).sort(), files);
   assert.ok(files.length > 0);
   for (const f of files) {
@@ -49,7 +49,7 @@ test('legendas do site: cada vídeo tem PT e EN, com os mesmos tempos cue a cue'
   }
 });
 
-test('clock: formato da transcrição', () => {
+test('clock: transcript format', () => {
   assert.equal(clock(0), '0:00');
   assert.equal(clock(7.9), '0:07');
   assert.equal(clock(62), '1:02');

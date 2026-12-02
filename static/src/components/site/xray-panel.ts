@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Painel e etiquetas do modo raio-X (XRay.astro). Importado ao primeiro
-// clique. Tudo é construído com createElement/textContent (Trusted Types
-// 'none'); posições por CSSOM (style.left/top/width/height), que a CSP
-// permite. Sem animação: ligar e desligar é instantâneo.
+// Panel and labels for X-ray mode (XRay.astro). Imported on the first
+// click. Everything is built with createElement/textContent (Trusted Types
+// 'none'); positions through CSSOM (style.left/top/width/height), which the
+// CSP allows. No animation: turning it on and off is instant.
 import { summarizeResources, chunkBytes, formatBytes } from '../../scripts/xray.js';
 import { checkHeaders } from '../../scripts/request-path.js';
 
@@ -104,7 +104,7 @@ export function createXRay(btn: HTMLButtonElement, opts: Options) {
     document.body.append(panel);
     h.focus();
 
-    // Os cabeçalhos desta página, pedidos agora (como o curl -sI das Provas).
+    // This page's headers, requested now (like the Proofs' curl -sI).
     try {
       const res = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' });
       const c = checkHeaders((n: string) => res.headers.get(n), contract);

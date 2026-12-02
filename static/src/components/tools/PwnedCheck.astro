@@ -8,7 +8,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const p = t(lang).pwned;
 
-// Só as strings que o script usa em runtime (o resto é renderizado no HTML).
+// Only the strings the script uses at runtime (the rest is rendered in the HTML).
 const jsStrings = {
   locale: lang === 'pt' ? 'pt-PT' : 'en-US',
   empty: p.empty,
@@ -74,7 +74,7 @@ const jsStrings = {
     log.hidden = false;
   }
 
-  // Uma linha do "log": prompt '>' + segmentos (texto normal / destacado / esbatido).
+  // One "log" line: prompt '>' + segments (normal / highlighted / dimmed text).
   function line(...segments: Array<{ text: string; cls?: string }>) {
     const row = document.createElement('div');
     row.className = 'log-line';
@@ -104,8 +104,8 @@ const jsStrings = {
     reset();
     if (!pw) { line({ text: S.empty }); return; }
 
-    // 1) SHA-1 local. Mostra o prefixo (o que sai) destacado e o sufixo
-    //    (o que fica) esbatido — a divisão é o coração do k-anonimato.
+    // 1) Local SHA-1. Shows the prefix (what goes out) highlighted and the
+    //    suffix (what stays) dimmed — the split is the heart of k-anonymity.
     const hash = await sha1Hex(pw);
     const parts = splitHash(hash);
     if (!parts) { line({ text: S.error }); return; }
@@ -116,7 +116,7 @@ const jsStrings = {
       { text: suffix, cls: 'dim' },
     );
 
-    // 2) Só o prefixo (5 hex) sai para o Worker.
+    // 2) Only the prefix (5 hex) goes out to the Worker.
     line({ text: `${S.rangeQuery} ` }, { text: prefix, cls: 'hl' });
     line({ text: `  ${S.kept}`, cls: 'dim' });
 
@@ -130,13 +130,13 @@ const jsStrings = {
       if (!res.ok || !ctype.includes('application/json')) throw new Error('no api');
       data = await res.json();
     } catch {
-      // Sem Worker publicado: degrada com graça.
+      // No Worker deployed: degrades gracefully.
       verdict(S.unavailable, 'bad');
       return;
     }
 
-    // 3) Sufixos recebidos + nota de k-anonimato; correspondência local. Uma
-    // lista vazia/ausente nunca vira "segura" (ver rangeVerdict).
+    // 3) Suffixes received + k-anonymity note; local matching. An
+    // empty/missing list never becomes "safe" (see rangeVerdict).
     const v = rangeVerdict(data, suffix);
     if (v.kind === 'unavailable') { verdict(S.unavailable, 'bad'); return; }
     line({ text: `${fmt(v.received)} ${S.received}` });

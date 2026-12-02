@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Radar em varrimento (RadarPage): desenho em canvas 2D do que
-// scripts/radar-scope.js posiciona. Importado com import() depois de os
-// dados chegarem. Cores das variáveis CSS. O varrimento (uma volta em 6 s)
-// só corre no ecrã, com a aba visível e sem prefers-reduced-motion; parado,
-// os pontos ficam todos acesos. Passar por cima mostra o item; clicar abre-o.
+// Sweeping radar (RadarPage): 2D canvas drawing of what
+// scripts/radar-scope.js positions. Imported with import() after the data
+// arrives. Colours from the CSS variables. The sweep (one turn in 6 s) only
+// runs on screen, with the tab visible and without prefers-reduced-motion;
+// when stopped, all the dots stay lit. Hovering shows the item; clicking
+// opens it.
 import { scopeBlips, nearestBlip } from '../scripts/radar-scope.js';
 
 type Item = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news' };
@@ -45,7 +46,7 @@ export function mountScope(
     const c = size / 2;
     bctx.clearRect(0, 0, size, size);
     bctx.lineWidth = 1;
-    // Anéis de idade: 7,5 / 15 / 22,5 / 30 dias (mais o centro, "agora").
+    // Age rings: 7.5 / 15 / 22.5 / 30 days (plus the centre, "now").
     for (let k = 1; k <= 4; k++) {
       const r = R * (0.1 + 0.85 * (k / 4));
       bctx.beginPath();
@@ -56,15 +57,15 @@ export function mountScope(
       bctx.font = '10px ui-monospace, monospace';
       bctx.fillText(opts.ringLabels[k - 1] ?? '', c + 4, c - r + 12);
     }
-    // Setores (uma linha por fronteira) e o nome de cada fonte na borda.
+    // Sectors (one line per boundary) and each source's name on the edge.
     for (const s of sectors) {
       bctx.beginPath();
       bctx.moveTo(c, c);
       bctx.lineTo(c + R * Math.sin(s.start), c - R * Math.cos(s.start));
       bctx.strokeStyle = color.ring;
       bctx.stroke();
-      // Nome da fonte fora do disco, centrado no meio do setor e sempre
-      // dentro do canvas (os nomes longos nas laterais ficavam cortados).
+      // Source name outside the disc, centred on the middle of the sector
+      // and always inside the canvas (long names on the sides got cut off).
       const mid = (s.start + s.end) / 2;
       bctx.fillStyle = s.type === 'alert' ? color.alert : color.news;
       bctx.font = '11px ui-monospace, monospace';
@@ -89,7 +90,7 @@ export function mountScope(
     const c = size / 2;
     const moving = !opts.still();
     if (moving && 'createConicGradient' in ctx!) {
-      // Rasto do varrimento: um leque que esmorece atrás do braço.
+      // Sweep trail: a fan that fades behind the arm.
       const g = ctx!.createConicGradient(sweep - Math.PI / 2 - 0.9, c, c);
       g.addColorStop(0, 'rgba(0,0,0,0)');
       g.addColorStop(0.9 / TAU, `${color.sweep}33`);
@@ -106,7 +107,7 @@ export function mountScope(
       ctx!.stroke();
     }
     for (const b of blips) {
-      // Aceso quando o braço passa, esmorece ao longo de ~70% da volta.
+      // Lit when the arm passes, fades over ~70% of the turn.
       const behind = (((sweep - b.angle) % TAU) + TAU) % TAU;
       const glow = moving ? Math.max(0, 1 - behind / (TAU * 0.7)) : 1;
       const [x, y] = px(b);
@@ -151,7 +152,7 @@ export function mountScope(
   document.addEventListener('visibilitychange', schedule);
   new ResizeObserver(resize).observe(figure);
 
-  // Passar por cima: o item mais perto (até 12 px) num balão; clicar abre-o.
+  // Hover: the nearest item (within 12 px) in a tooltip; click opens it.
   function pick(e: PointerEvent) {
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left - size / 2) / R;

@@ -2,23 +2,22 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Análise forense de cabeçalhos de email — lógica pura, sem DOM.
+ * Forensic analysis of email headers — pure logic, no DOM.
  *
- * Parsing tolerante por natureza: cabeçalhos Received não têm gramática
- * rigorosa (cada MTA escreve à sua maneira), por isso nada aqui lança
- * exceções para input arbitrário — o que não se conseguir estruturar
- * fica disponível em bruto e a análise continua.
+ * Tolerant parsing by nature: Received headers have no strict grammar
+ * (each MTA writes them its own way), so nothing here throws on arbitrary
+ * input — whatever can't be structured is kept raw and the analysis goes on.
  *
- * Importante: isto *interpreta* os veredictos já presentes no cabeçalho
- * (Authentication-Results, Received-SPF). Não verifica SPF/DKIM por si —
- * isso exigiria DNS e validação criptográfica no servidor de receção.
+ * Important: this *interprets* the verdicts already present in the header
+ * (Authentication-Results, Received-SPF). It doesn't check SPF/DKIM itself —
+ * that would need DNS and cryptographic validation on the receiving server.
  */
 
-/** Desdobra linhas contínuas (RFC 5322 folding) e devolve [{name, value}] pela ordem original. */
+/** Unfolds continuation lines (RFC 5322 folding) and returns [{name, value}] in the original order. */
 export function unfoldHeaders(raw) {
   if (typeof raw !== 'string') return [];
   const text = raw.replace(/\r\n?/g, '\n');
-  // O bloco de cabeçalhos termina na primeira linha em branco — o resto é corpo.
+  // The header block ends at the first blank line — the rest is body.
   const block = text.split(/\n[ \t]*\n/)[0] ?? '';
   const headers = [];
   for (const line of block.split('\n')) {
@@ -27,17 +26,17 @@ export function unfoldHeaders(raw) {
     } else {
       const m = line.match(/^([!-9;-~]+):[ \t]?(.*)$/);
       if (m) headers.push({ name: m[1], value: m[2].trim() });
-      // Linhas sem dois-pontos fora de folding (ex.: "From " de mbox) ignoram-se.
+      // Lines without a colon outside folding (e.g. mbox's "From ") are ignored.
     }
   }
   return headers;
 }
 
 /**
- * Índice da aspa que fecha a quoted-string aberta em `start`, ou -1 se não
- * fecha. Uma aspa sem par é tratada pelos chamadores como caractere literal —
- * senão um valor malformado engolia o resto do cabeçalho (e, com ele, os
- * resultados verdadeiros do fornecedor).
+ * Index of the quote that closes the quoted-string opened at `start`, or -1
+ * if it doesn't close. An unpaired quote is treated by callers as a literal
+ * character — otherwise a malformed value would swallow the rest of the
+ * header (and, with it, the provider's real results).
  */
 function quotedEnd(value, start) {
   for (let i = start + 1; i < value.length; i++) {
@@ -48,10 +47,10 @@ function quotedEnd(value, start) {
 }
 
 /**
- * Remove comentários (…) do RFC 5322, com suporte a aninhamento. Dentro de
- * uma quoted-string ("…") os parênteses são texto, não comentário: o
- * local-part do remetente é escolhido por quem envia (`"x("@dominio` é um
- * endereço válido) e o fornecedor copia-o para o Authentication-Results.
+ * Removes RFC 5322 comments (…), with nesting support. Inside a
+ * quoted-string ("…") parentheses are text, not a comment: the sender's
+ * local-part is chosen by whoever sends (`"x("@domain` is a valid address)
+ * and the provider copies it into Authentication-Results.
  */
 export function stripComments(value) {
   let out = '';
@@ -74,7 +73,7 @@ export function stripComments(value) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-/** Divide por `sep` ignorando os que estão dentro de uma quoted-string. */
+/** Splits on `sep`, ignoring those inside a quoted-string. */
 function splitOutsideQuotes(value, sep) {
   const parts = [];
   let start = 0;
@@ -91,7 +90,7 @@ function splitOutsideQuotes(value, sep) {
   return parts;
 }
 
-/** Troca o conteúdo de cada quoted-string por `_` (mesmo comprimento). */
+/** Replaces the content of each quoted-string with `_` (same length). */
 function maskQuoted(value) {
   let out = '';
   for (let i = 0; i < value.length; i++) {
@@ -104,7 +103,7 @@ function maskQuoted(value) {
   return out;
 }
 
-/** Extrai o addr-spec de "Nome <a@b>" / "a@b (Nome)" / "a@b". */
+/** Extracts the addr-spec from "Name <a@b>" / "a@b (Name)" / "a@b". */
 export function extractAddress(value) {
   if (!value) return null;
   const angled = value.match(/<([^<>\s]+@[^<>\s]+)>/);
@@ -121,10 +120,10 @@ export function domainOf(addr) {
 }
 
 /**
- * Alinhamento relaxado entre dois domínios: iguais, ou um é subdomínio do
- * outro. Aproximação do alinhamento organizacional do DMARC — sem a Public
- * Suffix List não distinguimos "example.co.uk" de "co.uk", e assume-se o
- * caso comum.
+ * Relaxed alignment between two domains: equal, or one is a subdomain of
+ * the other. An approximation of DMARC organisational alignment — without
+ * the Public Suffix List we can't tell "example.co.uk" from "co.uk", and the
+ * common case is assumed.
  */
 export function domainsAligned(a, b) {
   if (!a || !b) return false;
@@ -154,17 +153,17 @@ function parseDate(str) {
 }
 
 /**
- * Faz o parsing tolerante de um cabeçalho Received.
- * Forma típica: "from <helo> (<dns> [<ip>]) by <servidor> with <proto> id <id> for <dest>; <data>"
- * — mas qualquer cláusula pode faltar (o primeiro hop raramente tem "from").
+ * Tolerant parsing of a Received header.
+ * Typical form: "from <helo> (<dns> [<ip>]) by <server> with <proto> id <id> for <dest>; <date>"
+ * — but any clause can be missing (the first hop rarely has "from").
  */
 export function parseReceived(value) {
   const semi = value.lastIndexOf(';');
   const clauses = semi >= 0 ? value.slice(0, semi) : value;
   const date = semi >= 0 ? parseDate(value.slice(semi + 1)) : null;
 
-  // O "from" vai até ao "by" (fora de comentários); os IPs vivem muitas
-  // vezes dentro do comentário, por isso captura-se antes de os remover.
+  // "from" runs up to "by" (outside comments); the IPs often live inside
+  // the comment, so they're captured before comments are removed.
   const clean = stripComments(clauses);
   const fromRaw = (() => {
     const m = clauses.match(/(?:^|\s)from\s+([\s\S]*?)(?=\s+by\s+|$)/i);
@@ -186,7 +185,7 @@ export function parseReceived(value) {
   }
 
   const proto = withMatch ? withMatch[1].toUpperCase() : null;
-  // ESMTPS/ESMTPSA/UTF8SMTPS… = sessão SMTP sobre TLS; HTTPS = submissão web.
+  // ESMTPS/ESMTPSA/UTF8SMTPS… = SMTP session over TLS; HTTPS = web submission.
   const tls = proto ? /SMTPSA?$/.test(proto) || proto === 'HTTPS' : null;
 
   return {
@@ -203,7 +202,7 @@ export function parseReceived(value) {
 }
 
 /**
- * Parsing de Authentication-Results (RFC 8601):
+ * Authentication-Results parsing (RFC 8601):
  * "<authserv-id>; spf=pass smtp.mailfrom=…; dkim=pass header.d=…; dmarc=…"
  */
 export function parseAuthResults(value) {
@@ -216,9 +215,9 @@ export function parseAuthResults(value) {
     const m = part.match(/^([a-z0-9-]+)\s*=\s*([a-z0-9]+)/i);
     if (!m) continue;
     const props = {};
-    // As propriedades procuram-se na cópia com as quoted-strings mascaradas:
-    // um valor como smtp.mailfrom="x header.d=evil.example"@y não pode
-    // acrescentar uma propriedade `header.d` própria.
+    // Properties are looked up in the copy with the quoted-strings masked:
+    // a value like smtp.mailfrom="x header.d=evil.example"@y can't add a
+    // `header.d` property of its own.
     for (const pm of maskQuoted(part).matchAll(/([a-z]+)\.([a-z]+)\s*=\s*("[^"]*"|[^\s;]+)/gi)) {
       const valueStart = pm.index + pm[0].length - pm[3].length;
       props[`${pm[1].toLowerCase()}.${pm[2].toLowerCase()}`] = part
@@ -242,7 +241,7 @@ function findFirst(headers, name) {
 const FAIL_RESULTS = ['fail', 'permerror'];
 const SOFT_RESULTS = ['softfail', 'temperror', 'neutral', 'policy'];
 
-/** 'pass' | 'soft' | 'fail' | 'none' — para o UI colorir sem conhecer cada token. */
+/** 'pass' | 'soft' | 'fail' | 'none' — so the UI can colour without knowing each token. */
 export function verdictClass(result) {
   if (!result || result === 'none') return 'none';
   if (result === 'pass' || result === 'bestguesspass') return 'pass';
@@ -252,13 +251,13 @@ export function verdictClass(result) {
 }
 
 const HOUR = 3600;
-// Tolerância a relógios dessincronizados entre MTAs antes de acusar
-// timestamps a andar para trás.
+// Tolerance for out-of-sync clocks between MTAs before flagging
+// timestamps going backwards.
 const CLOCK_SKEW_S = 60;
 
 /**
- * Análise completa: devolve null se o texto não contiver cabeçalhos.
- * flags: [{id, level: 'bad'|'warn'|'info', params}] — o UI traduz cada id.
+ * Full analysis: returns null if the text has no headers.
+ * flags: [{id, level: 'bad'|'warn'|'info', params}] — the UI translates each id.
  */
 export function analyze(raw) {
   const headers = unfoldHeaders(raw);
@@ -282,8 +281,8 @@ export function analyze(raw) {
     replyTo,
   };
 
-  // --- Cadeia de Received: no cabeçalho o topo é o último hop; a ordem
-  // cronológica é a inversa. delaySeconds = tempo desde o hop anterior.
+  // --- Received chain: in the header the top is the last hop; the
+  // chronological order is the reverse. delaySeconds = time since the previous hop.
   const received = findAll(headers, 'Received').map((h) => parseReceived(h.value));
   const hops = received.slice().reverse();
   for (let i = 0; i < hops.length; i++) {
@@ -292,8 +291,8 @@ export function analyze(raw) {
       prev && hops[i].date ? Math.round((hops[i].date - prev) / 1000) : null;
   }
 
-  // --- Autenticação: só o Authentication-Results do topo (escrito pelo
-  // fornecedor de receção) merece confiança — os de baixo podem vir forjados.
+  // --- Authentication: only the top Authentication-Results (written by the
+  // receiving provider) deserves trust — the ones below may be forged.
   const arHeaders = findAll(headers, 'Authentication-Results');
   const ar = arHeaders.length ? parseAuthResults(arHeaders[0].value) : null;
   const method = (m) => ar?.results.find((r) => r.method === m) ?? null;
@@ -313,7 +312,7 @@ export function analyze(raw) {
     }
   }
 
-  // Domínio DKIM: do Authentication-Results, ou do d= da própria assinatura.
+  // DKIM domain: from Authentication-Results, or from the signature's own d=.
   let dkimDomain = dkim?.props['header.d'] ?? null;
   if (!dkimDomain && dkim?.props['header.i']) {
     dkimDomain = domainOf(dkim.props['header.i']) ?? dkim.props['header.i'].replace(/^@/, '');
@@ -333,7 +332,7 @@ export function analyze(raw) {
     dmarc: { result: dmarc?.result ?? null, class: verdictClass(dmarc?.result ?? null) },
   };
 
-  // --- Red flags, das mais graves para as informativas.
+  // --- Red flags, from the most serious to the informational.
   const flags = [];
   const flag = (id, level, params = {}) => flags.push({ id, level, params });
 
@@ -374,7 +373,7 @@ export function analyze(raw) {
   return { headers, summary, hops, auth, flags };
 }
 
-/** 42 → "42s", 3700 → "1h 1m" — para o UI e para os params das flags. */
+/** 42 → "42s", 3700 → "1h 1m" — for the UI and for the flags' params. */
 export function formatDelay(seconds) {
   if (seconds === null || seconds === undefined) return '—';
   const sign = seconds < 0 ? '-' : '+';

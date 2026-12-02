@@ -14,10 +14,10 @@ const dict = t(lang);
 const m = dict.attackMap;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
-// Dois separadores, um globo em cada: "Este site" (firewall da zona,
-// /api/threat-intel, bolhas por país de origem) primeiro, e "Mundo" (Cloudflare
-// Radar, /api/radar-attacks, arcos origem → alvo) como contexto. Ver
-// dynamic/PLAN.md.
+// Two tabs, one globe in each: "This site" (the zone's firewall,
+// /api/threat-intel, bubbles per origin country) first, and "World"
+// (Cloudflare Radar, /api/radar-attacks, origin → target arcs) as context.
+// See dynamic/PLAN.md.
 const tabs = [
   { id: 'self', label: m.tabSelf },
   { id: 'world', label: m.tabWorld },
@@ -118,7 +118,7 @@ const jsStrings = {
           </div>
         </div>
 
-        {/* Atribuição exigida pela licença dos dados da Radar (CC BY-NC 4.0). */}
+        {/* Attribution required by the Radar data licence (CC BY-NC 4.0). */}
         <p class="note">
           {m.attributionPrefix}{' '}
           <a href="https://radar.cloudflare.com/security/application-layer" rel="noopener">Cloudflare Radar</a>
@@ -191,20 +191,20 @@ const jsStrings = {
     document.getElementById(`${prefix}-body`)!.hidden = false;
   }
 
-  // Um globo por separador. Só se descarrega (import() → chunk próprio, com
-  // os dados geográficos) quando o canvas aparece: o do separador escondido
-  // não interseta o ecrã, por isso só monta (e só anima) quando é mostrado.
+  // One globe per tab. Only downloaded (import() → its own chunk, with the
+  // geographic data) when the canvas appears: the hidden tab's doesn't
+  // intersect the screen, so it only mounts (and only animates) when shown.
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   function lazyGlobe(name: string, data: GlobeData) {
     const figure = document.querySelector<HTMLElement>(`[data-globe="${name}"]`)!;
     const canvas = figure.querySelector('canvas')!;
     const toggle = figure.querySelector<HTMLButtonElement>('.am-toggle')!;
-    // Com movimento reduzido o globo começa parado; o botão continua a
-    // deixar pô-lo a rodar, por escolha explícita.
+    // With reduced motion the globe starts still; the button still lets you
+    // set it spinning, by explicit choice.
     let playing = !motion.matches;
-    // O texto já diz a ação ("Pausar rotação"/"Rodar globo"); sem
-    // aria-pressed, que somado ao texto que muda era lido como "Rodar globo,
-    // premido" — dois sinais contraditórios para o leitor de ecrã.
+    // The text already says the action ("Pausar rotação"/"Rodar globo"); no
+    // aria-pressed, which on top of the changing text was read as "Rodar
+    // globo, premido" — two contradictory signals for the screen reader.
     const label = () => {
       toggle.textContent = playing ? S.pause : S.play;
     };
@@ -236,7 +236,7 @@ const jsStrings = {
     io.observe(canvas);
   }
 
-  // ---------- Este site: firewall da zona, 7 dias (/api/threat-intel) ----------
+  // ---------- This site: the zone's firewall, 7 days (/api/threat-intel) ----------
   async function loadSelf() {
     let rows: { country: string; action: string; count: number; total?: number }[];
     try {
@@ -269,7 +269,7 @@ const jsStrings = {
     lazyGlobe('self', { countries: rows });
   }
 
-  // ---------- Mundo: Cloudflare Radar, última hora (/api/radar-attacks) ----------
+  // ---------- World: Cloudflare Radar, last hour (/api/radar-attacks) ----------
   async function loadWorld() {
     let data: any;
     try {
@@ -292,7 +292,7 @@ const jsStrings = {
     const s = new Date(data.start);
     const e = new Date(data.end);
     if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
-      // Hora local de quem vê, com o fuso no fim (ex.: "20:00–21:00 WET").
+      // The viewer's local time, with the time zone at the end (e.g. "20:00–21:00 WET").
       document.getElementById('am-window')!.textContent = `${hourFmt.format(s)}–${hourZoneFmt.format(e)}`;
     }
     show('am-world');
@@ -349,7 +349,7 @@ const jsStrings = {
   .am-hint { margin: 0; }
   .am-h2 { margin-top: 2rem; }
   .am-table th { width: auto; }
-  /* :global — as linhas são criadas pelo script, sem o atributo de scope. */
+  /* :global — the rows are created by the script, without the scope attribute. */
   .am-table :global(td) { word-break: normal; }
   .am-table :global(.num) { text-align: right; white-space: nowrap; }
   .am-table :global(.am-cc) { color: var(--muted); font-size: 0.78rem; }

@@ -1,6 +1,6 @@
 # security.txt — RFC 9116 (https://www.rfc-editor.org/rfc/rfc9116)
-# Como reportar vulnerabilidades de segurança neste site.
-# Atualizar o campo Expires antes de expirar (rever ~anualmente).
+# How to report security vulnerabilities on this site.
+# Update the Expires field before it expires (review ~yearly).
 
 Contact: https://danielmala.co/contactos/
 Contact: https://danielmala.co/en/contact/

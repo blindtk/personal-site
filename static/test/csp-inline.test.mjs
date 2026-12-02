@@ -1,31 +1,33 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Regressão do controlo de segurança mais frágil do site: a CSP de
-// public/_headers contra o HTML REALMENTE construído em dist/.
+// Regression test for the site's most fragile security control: the CSP in
+// public/_headers against the HTML ACTUALLY built in dist/.
 //
-// Porquê este teste existe (2026-07, revisão de segurança — ronda 4): o
-// `_headers` traz um hash SHA-256 do único <script> inline do site (o bloco
-// JSON-LD do BaseLayout). Esse hash é escrito À MÃO e o conteúdo do bloco vem
-// de src/config.ts — logo, qualquer alteração a SITE.name/role/url/redes
-// invalida-o em silêncio. Foi exatamente o que aconteceu: o commit 3461d70
-// ("Drop 'Assis' from displayed name") mudou SITE.name e ninguém recalculou o
-// hash — a CSP passou a bloquear o JSON-LD em TODAS as páginas, em produção,
-// durante dias, sem que nada falhasse.
+// Why this test exists (2026-07, security review — round 4): `_headers`
+// carries a SHA-256 hash of the site's only inline <script> (BaseLayout's
+// JSON-LD block). That hash is written BY HAND and the block's content comes
+// from src/config.ts — so any change to SITE.name/role/url/socials silently
+// invalidates it. That's exactly what happened: commit 3461d70 ("Drop
+// 'Assis' from displayed name") changed SITE.name and nobody recomputed the
+// hash — the CSP started blocking the JSON-LD on EVERY page, in production,
+// for days, without anything failing.
 //
-// Nenhum controlo existente apanhava isto:
-//   · o check-headers.mjs compara substrings ("script-src" está lá, o hash
-//     errado passa) e, além disso, nunca chegou a correr contra produção;
-//   · o csp-lint.test.mjs testa a FERRAMENTA de análise de CSP (/ferramentas/),
-//     não a política do próprio site;
-//   · o `astro check`/build não sabem nada de CSP.
+// No existing control caught this:
+//   · check-headers.mjs compares substrings ("script-src" is there, the wrong
+//     hash passes) and, besides, never actually ran against production;
+//   · csp-lint.test.mjs tests the CSP analysis TOOL (/ferramentas/), not the
+//     site's own policy;
+//   · `astro check`/build know nothing about CSP.
 //
-// Cobre também o segundo lever da arquitetura (astro.config.mjs): "zero
-// <script> inline executável". Se uma atualização do Astro voltar a inlinar
-// scripts hoisted, aparece aqui um bloco inline sem `type="application/ld+json"`
-// e o teste falha — em vez de os painéis partirem em silêncio em produção.
+// It also covers the architecture's second lever (astro.config.mjs): "zero
+// executable inline <script>". If an Astro update goes back to inlining
+// hoisted scripts, an inline block without `type="application/ld+json"`
+// shows up here and the test fails — instead of the panels silently breaking
+// in production.
 //
-// Requer `npm run build` antes (o ci.yml corre build antes de test).
+// Needs `npm run build` first (ci.yml runs build before test).
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -36,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'dist');
 
-/** Todos os .html de dist/, recursivamente. */
+/** Every .html in dist/, recursively. */
 function htmlFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -48,30 +50,30 @@ function htmlFiles(dir) {
 }
 
 /**
- * Blocos <script> inline (sem src) de um HTML. Os comentários HTML são
- * removidos primeiro: o BaseLayout tem um comentário que CONTÉM um
- * `<script src=…>` de exemplo, e sem isto ele seria lido como bloco inline.
+ * Inline <script> blocks (no src) of an HTML document. HTML comments are
+ * removed first: BaseLayout has a comment that CONTAINS a sample
+ * `<script src=…>`, and without this it would be read as an inline block.
  */
 function inlineScripts(html) {
-  // Repete a remoção até estabilizar (não numa só passagem): comentários
-  // aninhados/sobrepostos podiam deixar um "<!--" residual que uma única
-  // passagem não apanha (achado do CodeQL, js/incomplete-multi-character-
-  // sanitization). Sem impacto prático aqui — o HTML vem de dist/, não de
-  // input externo — mas corrige-se na mesma, é grátis.
-  let semComentarios = html;
-  let anterior;
+  // Repeat the removal until it stabilises (not in a single pass):
+  // nested/overlapping comments could leave a residual "<!--" that a single
+  // pass misses (CodeQL finding, js/incomplete-multi-character-
+  // sanitization). No practical impact here — the HTML comes from dist/, not
+  // from external input — but it's fixed anyway, it's free.
+  let withoutComments = html;
+  let previous;
   do {
-    anterior = semComentarios;
-    semComentarios = semComentarios.replace(/<!--[\s\S]*?-->/g, '');
-  } while (semComentarios !== anterior);
-  // `i` no fecho: sem isto, <SCRIPT> em maiúsculas não batia certo. O fecho
-  // usa o mesmo `[^>]*` da abertura em vez de `>` literal: para os
-  // browsers, `</script qualquer-coisa>` continua a ser tag de fecho (só
-  // importa chegar a um `>`) — a regex tinha de aceitar o mesmo span
-  // (achados do CodeQL, js/bad-tag-filter, três rondas) — dist/ nunca
-  // teria nenhum destes casos, mas o teste deve ser correto
-  // independentemente da fonte.
-  return [...semComentarios.matchAll(/<script([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)]
+    previous = withoutComments;
+    withoutComments = withoutComments.replace(/<!--[\s\S]*?-->/g, '');
+  } while (withoutComments !== previous);
+  // `i` on the closing tag: without it, an uppercase <SCRIPT> didn't match.
+  // The closing tag uses the same `[^>]*` as the opening one instead of a
+  // literal `>`: for browsers, `</script anything>` is still a closing tag
+  // (all that matters is reaching a `>`) — the regex had to accept the same
+  // span (CodeQL findings, js/bad-tag-filter, three rounds) — dist/ would
+  // never have any of these cases, but the test should be correct
+  // regardless of the source.
+  return [...withoutComments.matchAll(/<script([^>]*)>([\s\S]*?)<\/script[^>]*>/gi)]
     .filter((m) => !/\ssrc=/i.test(m[1]))
     .map((m) => ({ attrs: m[1].trim(), body: m[2] }));
 }
@@ -81,55 +83,55 @@ const cspHash = (body) => `sha256-${createHash('sha256').update(body, 'utf8').di
 const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
 const csp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)?.[1] ?? '';
 
-test('dist/ existe (este teste corre depois do build)', () => {
+test('dist/ exists (this test runs after the build)', () => {
   assert.ok(
     existsSync(distDir),
-    'dist/ não existe — corre `npm run build` antes de `npm test` (é a ordem do ci.yml).',
+    'dist/ does not exist — run `npm run build` before `npm test` (the ci.yml order).',
   );
 });
 
-test('a CSP do _headers autoriza TODOS os scripts inline construídos', () => {
-  const ficheiros = htmlFiles(distDir);
-  assert.ok(ficheiros.length > 0, 'nenhum .html em dist/');
+test('the _headers CSP allows EVERY built inline script', () => {
+  const files = htmlFiles(distDir);
+  assert.ok(files.length > 0, 'no .html in dist/');
 
-  const emFalta = new Map(); // hash -> { attrs, exemplo, nFicheiros }
-  for (const f of ficheiros) {
+  const missing = new Map(); // hash -> { attrs, sample, fileCount }
+  for (const f of files) {
     for (const { attrs, body } of inlineScripts(readFileSync(f, 'utf8'))) {
       const hash = cspHash(body);
       if (csp.includes(hash)) continue;
-      const registo = emFalta.get(hash) ?? { attrs, exemplo: body.slice(0, 120), nFicheiros: 0 };
-      registo.nFicheiros += 1;
-      emFalta.set(hash, registo);
+      const entry = missing.get(hash) ?? { attrs, sample: body.slice(0, 120), fileCount: 0 };
+      entry.fileCount += 1;
+      missing.set(hash, entry);
     }
   }
 
   assert.deepEqual(
-    [...emFalta.keys()],
+    [...missing.keys()],
     [],
-    `Script(s) inline sem hash autorizado na CSP — seriam BLOQUEADOS em produção:\n${[...emFalta]
-      .map(([h, r]) => `  ${h}  (${r.nFicheiros} páginas, attrs=[${r.attrs}])\n    início: ${r.exemplo}`)
-      .join('\n')}\nCorrige o hash em static/public/_headers (e em docs/security-headers.md).`,
+    `Inline script(s) without an allowed hash in the CSP — they would be BLOCKED in production:\n${[...missing]
+      .map(([h, r]) => `  ${h}  (${r.fileCount} pages, attrs=[${r.attrs}])\n    start: ${r.sample}`)
+      .join('\n')}\nFix the hash in static/public/_headers (and in docs/security-headers.md).`,
   );
 });
 
-test('o lever "zero inline executável" continua de pé: só JSON-LD é inline', () => {
-  const executaveis = [];
+test('the "zero executable inline" lever still holds: only JSON-LD is inline', () => {
+  const executable = [];
   for (const f of htmlFiles(distDir)) {
     for (const { attrs } of inlineScripts(readFileSync(f, 'utf8'))) {
       if (!/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) {
-        executaveis.push(`${f.replace(root, '.')}  attrs=[${attrs}]`);
+        executable.push(`${f.replace(root, '.')}  attrs=[${attrs}]`);
       }
     }
   }
   assert.deepEqual(
-    executaveis,
+    executable,
     [],
-    `<script> inline executável no build — os levers de astro.config.mjs\n(build.inlineStylesheets:'never' + vite.build.assetsInlineLimit:0) deixaram\nde garantir "zero inline":\n${executaveis.join('\n')}`,
+    `Executable inline <script> in the build — the astro.config.mjs levers\n(build.inlineStylesheets:'never' + vite.build.assetsInlineLimit:0) no longer\nguarantee "zero inline":\n${executable.join('\n')}`,
   );
 });
 
-test('a CSP não regrediu para unsafe-inline/unsafe-eval em script-src', () => {
+test('the CSP has not regressed to unsafe-inline/unsafe-eval in script-src', () => {
   const scriptSrc = csp.match(/script-src([^;]*)/)?.[1] ?? '';
-  assert.ok(!scriptSrc.includes("'unsafe-inline'"), "script-src ganhou 'unsafe-inline'");
-  assert.ok(!scriptSrc.includes("'unsafe-eval'"), "script-src ganhou 'unsafe-eval'");
+  assert.ok(!scriptSrc.includes("'unsafe-inline'"), "script-src gained 'unsafe-inline'");
+  assert.ok(!scriptSrc.includes("'unsafe-eval'"), "script-src gained 'unsafe-eval'");
 });

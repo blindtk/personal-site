@@ -4,14 +4,15 @@
 import type { Lang } from '../config';
 
 /**
- * Todas as strings de interface, em PT e EN.
- * O conteúdo longo (posts, sobre, projetos) vive em /content — isto é só UI.
+ * All interface strings, in PT and EN.
+ * Long content (posts, about, projects) lives in /content — this is UI only.
  */
 /**
- * Uma paragem do percurso da Home: a empresa (ou a função atual), uma linha
- * sobre o trabalho e, dentro dela, os projetos em que trabalhei. A bandeira
- * identifica a rede do projeto, não onde vivi; só os projetos a levam, e não
- * têm descrição própria porque é a mesma para todos os da empresa.
+ * One stop on the Home path: the company (or the current role), one line
+ * about the work and, inside it, the projects I worked on. The flag
+ * identifies the project's network, not where I lived; only the projects
+ * carry it, and they have no description of their own because it's the same
+ * for every project at the company.
  */
 export interface JourneyStop {
   years: string;
@@ -39,13 +40,13 @@ export const ui = {
       menu: 'Menu',
       menuClose: 'Fechar',
     },
-    // Bloco de cross-links partilhado pelas páginas do "sistema" do site
-    // (Segurança, Cloudflare, Provas, Performance e o projeto
-    // este-site — ATT&CK fica de fora de propósito, ver SiteLayers.astro).
-    // <meta name="description"> por página (≤ 155 caracteres) — chave = a
-    // RouteKey de routes.ts; BaseLayout escolhe pela rota atual. Sem entrada
-    // (ex.: home) usa SITE.description de config.ts. Projetos, posts e
-    // ferramentas trazem a sua própria descrição.
+    // Shared cross-link block for the site's "system" pages (Security,
+    // Cloudflare, Evidence, Performance and the este-site
+    // project — ATT&CK is deliberately left out, see SiteLayers.astro).
+    // Per-page <meta name="description"> (≤ 155 chars) — key = the RouteKey
+    // in routes.ts; BaseLayout picks it from the current route. No entry
+    // (e.g. home) falls back to SITE.description in config.ts. Projects,
+    // posts and tools carry their own description.
     metaDesc: {
       about: 'Percurso de Daniel Malaco: de projetos de redes de metro e ferrovia à arquitetura de segurança de infraestrutura rodoviária.',
       projects: 'Projetos de Daniel Malaco: este site como sistema de produção, um honeypot com feed de threat intel, um homelab segmentado e mais.',
@@ -68,16 +69,16 @@ export const ui = {
       attackMap: 'Mapa de ataques',
       evidence: 'Provas',
     },
-    // Secção "Este Site" — Visão Geral, Analytics e Performance.
+    // "This Site" section — Overview, Analytics and Performance.
     site: {
-      // ----- Visão Geral -----
+      // ----- Overview -----
       overviewMetaTitle: 'Este site: como funciona',
       overviewTitle: 'Este site',
       overviewIntro: 'Um site pessoal estático e bilingue, tratado como um sistema em produção.',
       archTitle: 'Como está montado',
       decisionsTitle: 'Porque foi feito assim',
-      // "O mapa ao vivo" (SiteMap.astro, scripts/site-map.js): os componentes
-      // reais do sistema, cada um com a sua página.
+      // "The live map" (SiteMap.astro, scripts/site-map.js): the system's
+      // real components, each with its own page.
       map: {
         title: 'O mapa ao vivo',
         intro:
@@ -110,8 +111,8 @@ export const ui = {
           honeypot: { name: 'honeypot', desc: 'sensor à parte, numa VPS própria' },
         },
       },
-      // "O teu pedido, etapa a etapa" (RequestPath.astro): o caminho deste
-      // pedido, cada etapa com um valor medido nele.
+      // "Your request, step by step" (RequestPath.astro): the path this
+      // request took, each step with a value measured on it.
       path: {
         title: 'O teu pedido, etapa a etapa',
         intro:
@@ -194,7 +195,7 @@ export const ui = {
       stackStorage: 'Estado',
       stackCi: 'CI / Deploy',
       stackSource: 'Código-fonte',
-      // ----- Painel de estado -----
+      // ----- Status panel -----
       statusTitle: 'Estado do site',
       stateOperational: 'Operacional',
       stateDegraded: 'Degradado',
@@ -210,7 +211,7 @@ export const ui = {
       valueProduction: 'Produção',
       componentsTitle: 'Componentes',
       compWorker: 'Worker / API',
-      // relativo: "há {n} {unit}" — unidades no plural simples
+      // relative: "há {n} {unit}" — units in the simple plural
       agoPrefix: 'há',
       unitSecond: 'segundos',
       unitMinute: 'minutos',
@@ -219,7 +220,7 @@ export const ui = {
       unitMonth: 'meses',
       unitYear: 'anos',
       lastCheck: 'Última verificação',
-      // ----- Dashboards partilhados (Perímetro/Performance) -----
+      // ----- Shared dashboards (Perimeter/Performance) -----
       windowNote: 'últimos 7 dias',
       cardRequests: 'Pedidos',
       cardThreats: 'Ameaças',
@@ -234,16 +235,16 @@ export const ui = {
       wFirewallPaths: 'URLs mais visadas (firewall · 24h)',
       wFirewallUserAgents: 'User-agents mais vistos (firewall · 24h)',
       wFirewallAsns: 'Redes mais vistas (firewall · 24h)',
-      // O 5 espelha CF_FIREWALL_MIN_COUNT em dynamic/worker/src/lib/cf-analytics.js.
+      // The 5 mirrors CF_FIREWALL_MIN_COUNT in dynamic/worker/src/lib/cf-analytics.js.
       firewallMinNote: 'só com 5+ eventos',
       countryUnknown: 'Desconhecido',
       countriesEmpty: 'Sem ameaças registadas por país na janela.',
       firewallEmpty: 'Sem eventos de firewall nesta janela.',
       unavailable: 'Painel ao vivo indisponível: o Worker de telemetria não respondeu. O site é estático e funciona na mesma.',
-      // ----- Cloudflare (era a tab "Cloudflare (24h)" — a etiqueta "24h"
-      // já não era verdade para 5 dos 8 widgets, todos calculados sobre
-      // CF_STATS_WINDOW_DAYS = 7; a fusão numa página só, sem corte de
-      // tabs, remove a etiqueta errada em vez de a manter) -----
+      // ----- Cloudflare (was the "Cloudflare (24h)" tab — the "24h" label
+      // was already wrong for 5 of its 8 widgets, all computed over
+      // CF_STATS_WINDOW_DAYS = 7; merging into one page without a tab
+      // boundary removes the wrong label instead of keeping it) -----
       cloudflareMetaTitle: 'Cloudflare: o que a zona vê e trava, ao vivo',
       cloudflareTitle: 'Cloudflare',
       cloudflareIntro: 'O que a Cloudflare vê e trava em toda a zona deste site: pedidos, ameaças classificadas e o que a firewall bloqueou ou desafiou. Só metadados agregados, nunca IPs; URLs e user-agents só aparecem quando foram vistos pelo menos 5 vezes, para que nenhuma linha descreva um único visitante.',
@@ -259,16 +260,16 @@ export const ui = {
       ratingGood: 'Bom',
       ratingNeeds: 'A melhorar',
       ratingPoor: 'Mau',
-      // ----- Mitigação por dia (dia a dia, não só o total da semana) -----
-      // Os 7 snapshots diários de firewall só apareciam somados — um dia de
-      // ataque a sério (ex.: 445 bloqueios) e um dia de tráfego humano a
-      // resolver desafios (ex.: 503 passagens) ficavam indistinguíveis.
+      // ----- Mitigation per day (day by day, not only the week's total) -----
+      // The 7 daily firewall snapshots only showed up summed — a day of a
+      // real attack (e.g. 445 blocks) and a day of human traffic solving
+      // challenges (e.g. 503 passes) were indistinguishable.
       tiDailyTitle: 'Mitigação por dia',
       tiDailyBlocked: 'bloqueado',
       tiDailyChallenged: 'desafiado',
       tiDailyAllowed: 'passado',
       tiFirewallAction: 'Firewall por ação (7d)',
-      // ----- Fases seguintes: timelines, visitantes, risco, atacantes -----
+      // ----- Later phases: timelines, visitors, risk, attackers -----
       cardVisitors: 'Visitantes',
       tlRequests: 'Pedidos ao longo do tempo',
       tlThreats: 'Ameaças ao longo do tempo',
@@ -276,8 +277,8 @@ export const ui = {
       tlLast: 'último',
       tiNoneYet: 'Nada ainda nesta janela.',
     },
-    // Modo raio-X (XRay.astro, scripts/xray.js): a página anota-se a si
-    // própria — o que carregou, o que ficou por carregar, CSP, armazenamento.
+    // X-ray mode (XRay.astro, scripts/xray.js): the page annotates itself —
+    // what it loaded, what it left unloaded, CSP, storage.
     xray: {
       toggle: 'Raio-X',
       toggleLabel: 'Ligar o modo raio-X: ver o que esta página carregou e porquê',
@@ -334,13 +335,13 @@ export const ui = {
       certs: 'Certificações',
     },
     security: {
-      // ----- Modelo de ameaça -----
+      // ----- Threat model -----
       threatTitle: 'Modelo de ameaça',
       threatBody:
         'Não há contas, sessões, base de dados nem formulários que guardem o que escreves, por isso há pouco para atacar. Sobram duas coisas que vale a pena proteger: a integridade do que é servido (ninguém deve conseguir injetar ou alterar código no site) e a privacidade de quem o visita. Os cabeçalhos tratam da primeira; a secção de privacidade explica a segunda.',
-      // ----- Cabeçalhos e porquê -----
-      // A tabela vive nas Provas (coluna "porquê"), ao lado do que cada
-      // cabeçalho exige; a chave casa pelo nome antes dos dois pontos.
+      // ----- Headers and why -----
+      // The table lives on Evidence (the "why" column), next to what each
+      // header requires; rows match on the name before the colon.
       headersCta: 'Ver os cabeçalhos e o porquê de cada um nas Provas →',
       headers: [
         { name: 'Content-Security-Policy', why: "script-src 'self' e style-src 'self', sem 'unsafe-inline'. Não há JavaScript nem CSS inline no site, por isso só corre código servido por este domínio e um script injetado não executa. É a principal defesa contra XSS." },
@@ -353,16 +354,16 @@ export const ui = {
         { name: 'Cross-Origin-Embedder-Policy', why: 'Só deixa carregar recursos de outras origens que o autorizem explicitamente (CORP ou CORS). Funciona em conjunto com o COOP.' },
         { name: 'Cross-Origin-Resource-Policy', why: 'Impede que outros sites carreguem diretamente os recursos deste.' },
       ],
-      // ----- Privacidade e dados -----
+      // ----- Privacy and data -----
       privacyTitle: 'Privacidade e dados',
       privacyBody:
         'Não há cookies, analytics nem scripts de terceiros. As ferramentas que correm no browser (subnets, hashes, gerador de passwords, cabeçalhos de email, EXIF, análise de CSP e os dois jogos de phishing) não enviam nada para lado nenhum. As duas que falam com o Worker (verificador de passwords comprometidas e espelho) dizem-no na própria página e têm um badge no índice de ferramentas. A Cloudflare, que serve o site, regista por omissão os dados de ligação de cada pedido (IP, User-Agent). Não é algo que este site acrescente, mas também não o escondo: acontece com qualquer site atrás de uma CDN.',
-      // ----- Cadeia de entrega (CI) -----
+      // ----- Delivery chain (CI) -----
       ciTitle: 'Cadeia de entrega',
       ciBody:
         'Cada push passa por verificações automáticas: dependências com vulnerabilidades conhecidas ou maliciosas, segredos no código, análise estática dos scripts e auditoria dos próprios workflows. As GitHub Actions estão fixadas por SHA e o Renovate mantém as dependências em dia. A lista completa, ferramenta a ferramenta, está nas Provas.',
       ciCta: 'Ver os workflows nas Provas →',
-      // ----- Como reportar -----
+      // ----- How to report -----
       reportTitle: 'Como reportar',
       reportBody:
         'Encontraste uma falha? A política de divulgação responsável está publicada num formato que as máquinas também leem:',
@@ -384,7 +385,7 @@ export const ui = {
       contractHeader: 'cabeçalho',
       contractRequires: 'exige',
       contractWhy: 'porquê',
-      // curl -sI ao vivo (HeaderProof.astro): o HEAD que o browser faz agora.
+      // Live curl -sI (HeaderProof.astro): the HEAD the browser makes now.
       proofLabel: 'Os cabeçalhos desta página, pedidos agora pelo teu browser',
       proofCaption:
         'O mesmo pedido que o workflow verify-headers faz depois de cada deploy, feito agora do teu browser (um HEAD à própria página) e marcado contra o contrato da tabela abaixo.',
@@ -395,7 +396,7 @@ export const ui = {
       proofBad: 'não cumpre o contrato; falta:',
       proofSummary: '{present} de {total} cabeçalhos do contrato cumprem',
       proofError: 'Não foi possível repetir o pedido a partir do browser.',
-      // "Tenta partir isto" (BreakIt.astro, scripts/break-it.js).
+      // "Try to break this" (BreakIt.astro, scripts/break-it.js).
       breakTitle: 'Tenta partir isto',
       breakIntro:
         'Cada botão tenta um ataque clássico contra esta página, no teu browser: injetar um script, escrever HTML com innerHTML, carregar código de outro sítio, abrir um iframe, enviar dados para fora. Quem os trava é o browser, com a CSP e os Trusted Types que o servidor enviou. Nada sai daqui: o alvo externo é sempre example.com, e as tentativas só correm se a CSP estiver mesmo ativa.',
@@ -492,7 +493,7 @@ export const ui = {
       tabsLabel: 'Fonte dos dados',
       tabSelf: 'Este site · 7 dias',
       tabWorld: 'Mundo · última hora',
-      // ----- Este site (firewall da zona, /api/threat-intel) -----
+      // ----- This site (zone firewall, /api/threat-intel) -----
       selfNote:
         'Eventos de firewall na zona deste site nos últimos 7 dias. Cada bolha é um país de origem: o tamanho é o número de eventos e a cor é a ação mais comum. Não há arcos porque o site não tem um lugar no mapa: é servido pela rede anycast da Cloudflare, a partir do data center mais perto de quem pede. Detalhe na página',
       selfLink: 'Cloudflare',
@@ -507,7 +508,7 @@ export const ui = {
       colEvents: 'Eventos',
       selfEmpty: 'Sem eventos de firewall nos últimos 7 dias.',
       selfUnavailable: 'Os dados da firewall deste site não estão disponíveis agora. Volta a tentar mais tarde.',
-      // ----- Mundo (Cloudflare Radar, /api/radar-attacks) -----
+      // ----- World (Cloudflare Radar, /api/radar-attacks) -----
       worldNote:
         'Dados globais da Cloudflare Radar, de toda a rede da Cloudflare: não são ataques a este site. Cada arco liga o país de origem ao país alvo dos ataques de camada 7 (HTTP) mitigados na última hora; quanto mais grosso, maior a fatia do total. Os países são os de faturação das redes envolvidas, não a localização exata de quem ataca. Atualizado a cada 30 minutos.',
       windowLabel: 'Janela',
@@ -523,7 +524,7 @@ export const ui = {
       colShare: '% do total',
       unavailable:
         'Os dados da Cloudflare Radar não estão disponíveis agora. Volta a tentar mais tarde.',
-      // ----- Comum -----
+      // ----- Shared -----
       dragHint: 'Arrasta para rodar o globo.',
       pause: 'Pausar rotação',
       play: 'Rodar globo',
@@ -537,12 +538,12 @@ export const ui = {
       title: 'Vigia de Certificate Transparency',
       intro:
         'Todo o certificado TLS emitido para este domínio fica nos logs públicos de Certificate Transparency. O Worker compara cada emissão dos últimos 90 dias com os emissores esperados: um certificado que eu não pedi aparece aqui.',
-      // ----- Ciclo de vida do certificado ativo -----
-      // O único painel do site que avisa de algo ANTES de acontecer — tudo o
-      // resto é retrospetivo. "Ativo" é uma escolha entre os certificados
-      // válidos do domínio exato e de emissor esperado (ver
-      // currentCertificate em scripts/observability.js); o CT sozinho não
-      // diz qual a Cloudflare está de facto a servir.
+      // ----- Life cycle of the active certificate -----
+      // The only panel on the site that warns of something BEFORE it
+      // happens — everything else is retrospective. "Active" is a pick among
+      // the valid certificates for the exact domain from an expected issuer
+      // (see currentCertificate in scripts/observability.js); CT alone
+      // doesn't say which one Cloudflare is actually serving.
       lifecycleTitle: 'Validade do certificado em uso',
       lifecycleDaysLeft: 'dias até expirar',
       lifecycleDaysLeftOne: 'dia até expirar',
@@ -551,13 +552,13 @@ export const ui = {
       lifecycleToday: 'hoje',
       lifecycleElapsed: 'decorrido',
       lifecycleRemaining: 'dias restantes',
-      // Sob 14 dias: o mesmo aviso antecipado que o painel promete, não só o
-      // registo passivo do que já aconteceu.
+      // Under 14 days: the same early warning the panel promises, not just
+      // the passive record of what already happened.
       lifecycleSoon: 'Expira em breve. Confirma que a renovação automática já correu.',
-      // Nenhum certificado válido do domínio exato e de emissor esperado
-      // nesta janela de 90 dias: ou o certificado ativo foi emitido há mais
-      // tempo do que a janela cobre, ou algo mudou de emissor — vale a pena
-      // olhar para a tabela abaixo.
+      // No valid certificate for the exact domain from an expected issuer in
+      // this 90-day window: either the active certificate was issued longer
+      // ago than the window covers, or something changed issuer — worth
+      // looking at the table below.
       lifecycleNone: 'Não há certificado válido do domínio exato e de um emissor esperado nesta janela. Confirma na tabela abaixo.',
       statCerts: 'certificados · 90d',
       statIssuers: 'emissores distintos',
@@ -608,16 +609,16 @@ export const ui = {
       location: 'Porto, Portugal',
       bio: 'Desenho e defendo a segurança de infraestruturas rodoviárias, da rede ao endpoint e da prevenção à resposta a incidentes. Comecei nas redes de metro e ferrovia, onde aprendi que uma falha não é um simples alerta: é um sistema parado e milhares de pessoas à espera.',
       meta: ['@ Ascendi · desde 2020', 'MSc · FEUP'],
-      // A tese: o que distingue este site de um CV. Fica logo abaixo da bio,
-      // antes dos CTAs.
+      // The thesis: what sets this site apart from a CV. Sits right under
+      // the bio, before the CTAs.
       thesis: 'Este site é a minha prova de trabalho: a segurança dele está à vista e podes verificá-la.',
       ctaLive: 'Vê a segurança ao vivo',
       ctaAbout: 'Sobre mim',
-      // Faixa "prova ao vivo". Cada célula nasce no build com um convite
-      // (teaser) e só passa a número quando o Worker responde com dados
-      // válidos (scripts/home-proof.js) — nunca um 0 inventado.
-      // Arranque verificado (BootSequence.astro, scripts/boot.js): rótulos
-      // técnicos curtos, valores medidos nesta visita.
+      // "Live evidence" strip. Each cell is built as an invitation (teaser)
+      // and only becomes a number when the Worker answers with valid data
+      // (scripts/home-proof.js) — never an invented 0.
+      // Verified boot (BootSequence.astro, scripts/boot.js): short technical
+      // labels, values measured on this visit.
       boot: {
         title: 'a verificar danielmala.co',
         dnsLabel: 'dns',
@@ -641,29 +642,29 @@ export const ui = {
         ctLive: 'certificados de emissor inesperado · 90 dias',
         deployLabel: 'último deploy · commit',
         open: 'abrir',
-        // Legenda do traço âmbar do hero (pulseCadence em home-proof.js):
-        // diz o que o movimento codifica e em que escala.
+        // Caption for the hero's amber trace (pulseCadence in home-proof.js):
+        // what the motion encodes and at what scale.
         pulseRealtime: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em tempo real: cada passagem vale {n} pedidos travados ({rate} por hora, média de 7 dias).',
         pulseRealtimeOne: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em tempo real: cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
         pulseTimelapse: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em câmara rápida (×{f}): cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
         pulseStill: 'Ritmo da firewall: {rate} pedidos travados por hora, média de 7 dias.',
         pulseNone: 'Nenhum pedido travado pela firewall nos últimos 7 dias.',
       },
-      // Só credenciais em vigor e verificáveis (ver content/certs.json): os
-      // tracks Fortinet NSE 4-7 expiraram em 09/2026, por isso o chip nomeia
-      // uma certificação Fortinet sem validade. NIS2 e ISO 27001 são
-      // referenciais de trabalho, não certificações — ficam na linha abaixo.
+      // Only current, verifiable credentials (see content/certs.json): the
+      // Fortinet NSE 4-7 tracks expired in 09/2026, so the chip names a
+      // Fortinet certification with no expiry. NIS2 and ISO 27001 are
+      // working frameworks, not certifications — they go on the line below.
       chips: ['Certified CyberDefender L2', 'SANS SEC504', 'Fortinet Cloud Security Architect'],
       frameworksLabel: 'Referenciais de trabalho:',
       frameworks: 'NIS2 · ISO 27001 · CIS Controls · MITRE ATT&CK',
-      // Nomes de vendors/plataformas — o payload de palavras-chave que um
-      // recrutador pesquisa (Splunk, Entra ID, …), ausente dos chips acima.
+      // Vendor/platform names — the keyword payload a recruiter searches
+      // for (Splunk, Entra ID, …), missing from the chips above.
       stack: 'Fortinet · Cloudflare · Splunk · Elastic · Entra ID · Active Directory · VMware · AWS · Azure',
-      // Cada paragem é uma empresa e, dentro dela, os projetos em que
-      // trabalhei. A bandeira identifica a rede do projeto, não uma morada,
-      // por isso só os projetos a levam. flag = código do SVG em
-      // public/flags/ (render consistente entre sistemas; o emoji nativo
-      // variava com o OS).
+      // Each stop is a company and, inside it, the projects I worked on. The
+      // flag identifies the project's network, not an address, so only the
+      // projects carry it. flag = code of the SVG in public/flags/
+      // (consistent rendering across systems; native emoji varied with the
+      // OS).
       journey: {
         title: 'Percurso',
         items: [
@@ -707,8 +708,8 @@ export const ui = {
       allPosts: 'todos os posts',
       featuredTools: 'Ferramentas em destaque',
       allTools: 'todas as ferramentas',
-      // Atalhos para o que saiu da nav principal (Radar, Links) e para o que
-      // só se alcançava pelo rodapé (ATT&CK, Certificações).
+      // Shortcuts to what left the main nav (Radar, Links) and to what was
+      // only reachable from the footer (ATT&CK, Certifications).
       explore: {
         title: 'Mais para explorar',
         radar: { name: 'Radar', desc: 'Alertas do CNCS, CERT-EU, NCSC UK e CISA KEV e notícias do setor, a cada 6 horas.' },
@@ -727,9 +728,9 @@ export const ui = {
       back: '← Voltar ao blog',
       published: 'Publicado em',
     },
-    // "Experimenta a regra" no projeto Homelab (components/homelab/):
-    // política ao nível dos segmentos (content/homelab-policy.json).
-    // Vídeos explicativos (VideoExplainer.astro; fonte em media-src/).
+    // "Try the rule" on the Homelab project (components/homelab/):
+    // segment-level policy (content/homelab-policy.json).
+    // Explainer videos (VideoExplainer.astro; source in media-src/).
     video: {
       transcript: 'Transcrição',
       captionsPt: 'Português',
@@ -762,7 +763,7 @@ export const ui = {
     },
     projects: {
       constellationCaption: 'Como os projetos se ligam de facto: o sensor alimenta o resumo deste site, o star-organizer gera o catálogo dos Links, e o homelab corre o CI/CD de ambos. Clica num projeto para o abrir.',
-      // Animações das páginas de projeto (components/projects/).
+      // Project page animations (components/projects/).
       scorer: {
         title: 'Como escolhe a categoria, ao vivo',
         intro: 'Três estrelas reais, pontuadas pelas regras reais do categories.yaml. Vê cada tópico, palavra-chave e linguagem a somar pontos, o limiar de 2 e quem ganha.',
@@ -814,8 +815,8 @@ export const ui = {
       open: 'ver projeto',
       back: '← Voltar aos projetos',
     },
-    // Resumo agregado do honeypot externo, na página do projeto Threat Intel
-    // (components/IntelSummary.astro; dados de /api/intel).
+    // Aggregated summary from the external honeypot, on the Threat Intel
+    // project page (components/IntelSummary.astro; data from /api/intel).
     intel: {
       title: 'O que o sensor viu',
       snapshot: 'Publicado pelo sensor em',
@@ -851,14 +852,14 @@ export const ui = {
       serverNote: 'Esta ferramenta fala com o servidor do site (um Cloudflare Worker). O que é enviado, e porquê, está explicado acima.',
       gameBadge: 'jogo',
       gameNote: 'Um jogo de treino: corre todo no browser e nada do que respondes é enviado.',
-      // Os três grupos do índice: onde corre cada ferramenta.
+      // The index's three groups: where each tool runs.
       groups: {
         client: { title: 'Só no teu browser', desc: 'Nada sai do browser: podes desligar a rede depois de a página carregar.', from: 'browser', to: '' },
         server: { title: 'Com o servidor do site', desc: 'Falam com um Cloudflare Worker meu; cada uma diz na sua página o que envia.', from: 'browser', to: 'worker' },
         game: { title: 'Jogos', desc: 'Treino de olho para phishing e links falsos, a pontuar. Também só no browser.', from: 'browser', to: '' },
       },
-      // Micro-demos do índice (scripts/tool-demos.js) e contador de pedidos
-      // de cada ferramenta (NetCounter.astro).
+      // Index micro-demos (scripts/tool-demos.js) and each tool's request
+      // counter (NetCounter.astro).
       demoWords: {
         thisSite: 'este site', directives: 'diretivas', bad: 'graves', warn: 'avisos',
         sends: 'envia', keeps: 'guarda', homograph: 'homógrafo', subdomain: 'subdomínio enganador',
@@ -1269,7 +1270,7 @@ export const ui = {
       reposWord: 'repos',
       emptyResults: 'Nada encontrado. Tenta outra pesquisa ou categoria.',
       updatedWord: 'atualizado',
-      // Galáxia de estrelas (links-galaxy.ts, scripts/galaxy.js).
+      // Star galaxy (links-galaxy.ts, scripts/galaxy.js).
       galaxyLabel: 'Galáxia das {n} estrelas do GitHub em {c} categorias, uma cor por família e o tamanho de cada uma pelas estrelas no GitHub. Os filtros e a lista abaixo têm o mesmo conteúdo.',
       galaxyHint: 'passa por cima de uma estrela para a ler · clica num aglomerado para o abrir e filtrar a lista · numa estrela, para ir ao repositório',
       galaxyReset: '← toda a galáxia',
@@ -1345,7 +1346,7 @@ export const ui = {
       emptyTab: 'Nada neste separador por agora.',
       unavailable: 'O Radar está indisponível de momento (o servidor do site não respondeu). Tenta mais tarde.',
       newWindow: '(abre noutra janela)',
-      // Radar em varrimento (radar-scope-canvas.ts, scripts/radar-scope.js).
+      // Sweeping radar (radar-scope-canvas.ts, scripts/radar-scope.js).
       scopeLabel: 'Radar: {alerts} alertas e {news} notícias dos últimos 30 dias, um setor por fonte. A lista abaixo tem os mesmos itens.',
       scopeLegend: 'centro: agora · borda: há 30 dias · um setor por fonte · passa por cima de um ponto para o ler, clica para o abrir',
       scopeAlert: 'alerta',

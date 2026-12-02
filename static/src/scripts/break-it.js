@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// "Tenta partir isto" (Provas) — lógica pura, sem DOM. Cada tentativa de
-// ataque corre no browser de quem visita; aqui só se interpreta o que
-// aconteceu: o erro lançado (Trusted Types, eval) e/ou as violações de CSP
-// observadas durante a tentativa, mais se o efeito chegou a acontecer.
+// "Try to break this" (Proofs) — pure logic, no DOM. Each attack attempt
+// runs in the visitor's browser; here we only interpret what happened: the
+// error thrown (Trusted Types, eval) and/or the CSP violations observed
+// during the attempt, plus whether the effect actually happened.
 
 const TT = /Trusted(HTML|ScriptURL|Script)\b/;
 
@@ -12,12 +12,12 @@ const TT = /Trusted(HTML|ScriptURL|Script)\b/;
  * @param {{ error?: unknown, violations?: { effectiveDirective?: string }[], ran?: boolean }} o
  * @returns {{ blocked: boolean, by: 'trusted-types' | 'csp' | 'none', directive: string | null, sink: string | null }}
  *
- * Ordem: se o efeito aconteceu (`ran`), não foi bloqueado, diga o resto o
- * que disser. Senão, Trusted Types ganha a uma violação de CSP (é o
- * primeiro a atuar: a atribuição nem chega a acontecer); depois a violação
- * com a diretiva efetiva; depois um EvalError (eval bloqueado pela CSP).
- * Sem nada disto e sem efeito: bloqueado, mas por motivo desconhecido —
- * não se inventa a diretiva.
+ * Order: if the effect happened (`ran`), it wasn't blocked, whatever the
+ * rest says. Otherwise, Trusted Types wins over a CSP violation (it acts
+ * first: the assignment never even happens); then the violation with the
+ * effective directive; then an EvalError (eval blocked by the CSP).
+ * With none of these and no effect: blocked, but for an unknown reason —
+ * the directive isn't made up.
  */
 export function classifyOutcome(o) {
   const violations = Array.isArray(o?.violations) ? o.violations : [];
@@ -38,7 +38,7 @@ export function classifyOutcome(o) {
   return { blocked: true, by: 'none', directive: null, sink: null };
 }
 
-/** A CSP que a página recebeu tem o mínimo para as tentativas serem seguras? */
+/** Does the CSP the page received have the minimum for the attempts to be safe? */
 export function cspEnforced(csp) {
   if (typeof csp !== 'string') return false;
   const c = csp.toLowerCase();

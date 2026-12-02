@@ -2,13 +2,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Porque não há hashes na CSP" (projeto Este site, PT e EN). A CSP real
- * (public/_headers) e, ao carregar em ▶, a mesma linha com um hash SHA-256
- * por bloco inline, a crescer até passar o limite de 2000 caracteres por
- * linha do Cloudflare Pages; depois a saída (zero código inline). Os hashes
- * são SHA-256 reais de blocos de exemplo, calculados no browser.
- * Sem JS: a CSP real e a explicação. Com movimento reduzido: os estados
- * aparecem de uma vez. Lógica pura e testada: scripts/csp-budget.js.
+ * "Why there are no hashes in the CSP" (This site project, PT and EN). The
+ * real CSP (public/_headers) and, on pressing ▶, the same line with one
+ * SHA-256 hash per inline block, growing until it passes Cloudflare Pages'
+ * 2000-character-per-line limit; then the way out (zero inline code). The
+ * hashes are real SHA-256s of sample blocks, computed in the browser.
+ * Without JS: the real CSP and the explanation. With reduced motion: the
+ * states show up at once. Pure, tested logic: scripts/csp-budget.js.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -71,14 +71,14 @@ const strings = {
     const msg = root.querySelector<HTMLElement>('[data-cb-msg]')!;
     const btn = root.querySelector<HTMLButtonElement>('[data-cb-play]')!;
     const dirs = { script: root.querySelector<HTMLElement>('[data-dir="script-src"]')!, style: root.querySelector<HTMLElement>('[data-dir="style-src"]')! };
-    // O hash que a CSP já tem (o do JSON-LD) não entra na contagem nova.
+    // The hash the CSP already has (the JSON-LD one) doesn't enter the new count.
     const baseHashes = (csp.match(/'sha256-/g) ?? []).length;
     root.querySelector<HTMLElement>('.cb-actions')!.hidden = false;
 
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     function meter(tokens: string[]) {
       const len = withHashes(csp, tokens).length;
-      // A barra desenhada tem a largura da CSP real; escala a partir daí.
+      // The drawn bar has the real CSP's width; it scales from there.
       fill.style.transform = `scaleX(${Math.min(SCALE, len) / csp.length})`;
       root!.classList.toggle('cb-over', len > LINE_LIMIT);
       count.textContent = S.meter.replace('{len}', String(len)).replace('{limit}', String(LINE_LIMIT)).replace('{n}', String(baseHashes + tokens.length));
@@ -96,7 +96,7 @@ const strings = {
       (i % 2 === 0 ? dirs.script : dirs.style).querySelector('.cb-end')?.before(span);
       return span;
     }
-    // Um marcador no fim de cada diretiva: os hashes entram antes do ';'.
+    // A marker at the end of each directive: the hashes go before the ';'.
     for (const el of Object.values(dirs)) {
       const end = document.createElement('span');
       end.className = 'cb-end';
@@ -123,7 +123,7 @@ const strings = {
           if (!still.matches) {
             span.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
             box.scrollTop = box.scrollHeight;
-            // Acelera: o primeiro hash devagar, os últimos a correr.
+            // Speeds up: the first hash slowly, the last ones racing.
             await sleep(Math.max(45, 260 - i * 9) + (len > LINE_LIMIT && len - HASH_LEN - 1 <= LINE_LIMIT ? 500 : 0));
           }
         }
@@ -158,7 +158,7 @@ const strings = {
     border-radius: var(--radius);
   }
   .cb-head { margin: 0 0 0.3rem; font-size: 0.75rem; color: var(--muted); }
-  /* Altura fixa: a linha cresce lá dentro (com scroll), a página não mexe. */
+  /* Fixed height: the line grows inside it (with scroll), the page doesn't move. */
   .cb-csp {
     margin: 0;
     height: 9.5rem;

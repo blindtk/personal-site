@@ -3,7 +3,7 @@
 
 /* ============================================================
    Design system — "security dashboard"
-   Escuro, técnico, denso: painéis, stats e chips de certificações.
+   Dark, technical, dense: panels, stats and certification chips.
    ============================================================ */
 
 :root {
@@ -14,8 +14,8 @@
   --border-strong: #2b3646;
   --text: #dbe4ef;
   --muted: #8593a5;
-  /* Só decoração (//, setas, bordas, pontos): 3,2:1 sobre --bg, abaixo de
-     4,5:1. Qualquer texto que se lê usa --muted (6,2:1). */
+  /* Decoration only (//, arrows, borders, dots): 3.2:1 on --bg, below
+     4.5:1. Any text meant to be read uses --muted (6.2:1). */
   --faint: #586475;
   --accent: #3ddc84;
   --accent-dim: rgba(61, 220, 132, 0.12);
@@ -33,16 +33,16 @@
 
   --radius: 8px;
   --container: 68rem;
-  /* Largura alargada só para as páginas-dashboard (Analytics/Performance):
-     as grelhas de widgets aproveitam o ecrã largo em vez de ficarem presas
-     à largura de leitura de texto. Ver .container.wide. */
+  /* Wider width only for the dashboard pages (Analytics/Performance): the
+     widget grids use the wide screen instead of being held to the text
+     reading width. See .container.wide. */
   --container-wide: 88rem;
-  /* Altura da nav fixa — usada para compensar o topo dos elementos sticky
-     (ex.: a barra de tabs). É a min-height do .inner (3.4rem, que já inclui o
-     padding por ser border-box) + a border-bottom de 1px ≈ 55px. Fica 0.4rem
-     mais curta de propósito, para a barra sticky encaixar ligeiramente POR
-     BAIXO da nav (z-index maior) e nunca deixar um vão onde o conteúdo
-     transpareça — foi esse o bug (--nav-h a 4.2rem abria ~12px de folga). */
+  /* Height of the fixed nav — used to offset the top of sticky elements
+     (e.g. the tab bar). It is .inner's min-height (3.4rem, which already
+     includes the padding as border-box) + the 1px border-bottom ≈ 55px. It is
+     0.4rem shorter on purpose, so the sticky bar tucks slightly UNDER the nav
+     (higher z-index) and never leaves a gap for content to show through —
+     that was the bug (--nav-h at 4.2rem opened ~12px of slack). */
   --nav-h: 3.4rem;
 }
 
@@ -56,8 +56,8 @@ html {
 
 body {
   margin: 0;
-  /* Coluna flex com altura mínima do ecrã: em páginas curtas o <main> cresce
-     (flex: 1) e o rodapé assenta no fundo em vez de ficar a meio do ecrã. */
+  /* A flex column with the screen's minimum height: on short pages <main>
+     grows (flex: 1) and the footer sits at the bottom instead of mid-screen. */
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -94,10 +94,10 @@ a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* Links no meio de texto corrido: a cor sozinha não chega para os distinguir
-   (WCAG 1.4.1 — o axe acusa "link-in-text-block"). Sublinhado discreto em
-   repouso, cheio no hover. Nav, cartões e listas de navegação não são texto
-   corrido e ficam fora deste seletor. */
+/* Links in running text: colour alone isn't enough to tell them apart
+   (WCAG 1.4.1 — axe reports "link-in-text-block"). A discreet underline at
+   rest, full on hover. Nav, cards and navigation lists aren't running text
+   and stay out of this selector. */
 main :is(p, td, dd, .note, .prose li) a {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -152,8 +152,8 @@ img {
   margin: 0 auto;
   padding: 0 1.1rem;
 }
-/* Páginas-dashboard: mais largura em desktop (abaixo de --container-wide o
-   comportamento é idêntico ao normal, por isso não afeta mobile). */
+/* Dashboard pages: more width on desktop (below --container-wide the
+   behaviour is identical to normal, so mobile is unaffected). */
 .container.wide {
   max-width: var(--container-wide);
 }
@@ -172,9 +172,9 @@ img {
   left: 0;
 }
 
-/* Escondido visualmente mas legível por leitores de ecrã — usado quando uma
-   página precisa de um <h1> na estrutura sem o mostrar (ex.: o Lab, que é um
-   desktop imersivo sem cabeçalho visível). */
+/* Visually hidden but readable by screen readers — used when a page needs an
+   <h1> in its structure without showing it (e.g. the Lab, an immersive
+   desktop with no visible header). */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -198,10 +198,10 @@ img {
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
-/* Nas páginas-dashboard (wide) a nav fica opaca: são densas e de alto
-   contraste (heatmap, barras) e, com a barra de tabs colada por baixo, a
-   translucidez deixava o conteúdo fantasmar sob a nav. Nas restantes páginas
-   (prosa) mantém-se o "frosted glass" translúcido. */
+/* On the dashboard pages (wide) the nav is opaque: they are dense and high
+   contrast (heatmap, bars) and, with the tab bar stuck underneath, the
+   translucency let content ghost under the nav. The other pages (prose) keep
+   the translucent "frosted glass". */
 .site-nav.nav-solid {
   background: var(--bg);
 }
@@ -253,10 +253,10 @@ img {
   .brand .live-dot { animation: none; }
   html { scroll-behavior: auto; }
 }
-/* NOTA: os overrides de reduced-motion para .net-bg e .map-svg vivem no
-   fim do ficheiro (ver "reduced-motion — overrides tardios"), depois das
-   regras base que anulam — com a mesma especificidade, ganha o que vem
-   por último na cascata. */
+/* NOTE: the reduced-motion overrides for .net-bg and .map-svg live at the
+   end of the file (see "reduced-motion — late overrides"), after the base
+   rules they cancel — with equal specificity, the last one in the cascade
+   wins. */
 
 .nav-toggle {
   display: none;
@@ -266,8 +266,8 @@ img {
   color: var(--text);
   font-family: var(--mono);
   font-size: 0.85rem;
-  /* min-height 44px: único gatilho do menu em mobile — alvo de toque
-     mínimo (WCAG 2.5.5 / Apple HIG), não só o padding visual anterior. */
+  /* min-height 44px: the only menu trigger on mobile — a minimum touch
+     target (WCAG 2.5.5 / Apple HIG), not just the earlier visual padding. */
   min-height: 44px;
   padding: 0.35rem 0.7rem;
   cursor: pointer;
@@ -309,9 +309,10 @@ img {
   background: rgba(240, 180, 92, 0.08);
 }
 
-/* Dropdown "Segurança": agrupa o cluster Segurança/Provas/Deteções/ATT&CK/
-   Certificações — antes só descobrível pelo rodapé. <details> nativo, sem
-   dependências de JS para abrir/fechar (o script só fecha ao clicar fora). */
+/* "Security" dropdown: groups the Security/Evidence/Detections/ATT&CK/
+   Certifications cluster — previously only discoverable from the footer.
+   Native <details>, no JS needed to open/close (the script only closes it on
+   an outside click). */
 .nav-security {
   position: relative;
 }
@@ -404,8 +405,8 @@ img {
   .nav-links.open {
     display: flex;
   }
-  /* display:flex + min-height: os itens do menu (não só o botão que o abre)
-     precisam de 44px de alvo de toque — o padding sozinho ficava a ~37px. */
+  /* display:flex + min-height: the menu items (not only the button opening
+     it) need a 44px touch target — the padding alone came to ~37px. */
   .nav-links a {
     display: flex;
     align-items: center;
@@ -438,16 +439,16 @@ img {
   }
 }
 
-/* ---------- Secções e títulos ---------- */
+/* ---------- Sections and headings ---------- */
 
-/* main.container e não só main: .container (especificidade 0,1,0) define
-   `padding: 0 1.1rem` e anulava o padding vertical de um seletor `main`
-   simples — o h1 de cada página ficava colado à nav. padding-block só toca
-   no eixo vertical e deixa a margem lateral de .container intacta. */
+/* main.container and not just main: .container (specificity 0,1,0) sets
+   `padding: 0 1.1rem` and cancelled the vertical padding of a plain `main`
+   selector — each page's h1 sat right against the nav. padding-block only
+   touches the vertical axis and leaves .container's side margin intact. */
 main.container {
   flex: 1 0 auto;
-  /* Num body flex em coluna, margin: 0 auto encolheria o main à largura do
-     conteúdo — width: 100% repõe o comportamento de bloco (max-width manda). */
+  /* In a column flex body, margin: 0 auto would shrink main to its content
+     width — width: 100% restores block behaviour (max-width rules). */
   width: 100%;
   padding-block: 2.2rem 4rem;
 }
@@ -470,8 +471,8 @@ main.container {
 .section-title h2, .section-title h1 {
   margin: 0;
   font-size: 0.78rem;
-  /* --muted e não --faint: são títulos reais (não decoração) e --faint
-     fica abaixo de 4.5:1 sobre --bg. O '//' antes deles continua faint. */
+  /* --muted, not --faint: these are real headings (not decoration) and
+     --faint is below 4.5:1 on --bg. The '//' before them stays faint. */
   color: var(--text);
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -485,8 +486,9 @@ main.container {
 }
 .section-title .more:hover { color: var(--accent); }
 
-/* Home: secções numeradas (01, 02…) em vez do '//' genérico — dá ritmo e
-   lê-se como índice. O contador nasce no hero e conta as secções irmãs. */
+/* Home: numbered sections (01, 02…) instead of the generic '//' — gives
+   rhythm and reads like an index. The counter starts at the hero and counts
+   the sibling sections. */
 .panel.identity { counter-reset: hsec; }
 .identity ~ section { counter-increment: hsec; }
 .identity ~ section .section-title {
@@ -498,8 +500,8 @@ main.container {
   font-size: 0.78rem;
 }
 
-/* Cabeçalho das páginas interiores: mesma linguagem do hero da home (título
-   grande, apertado), um filete com um segmento na cor da marca a fechar. */
+/* Header of the inner pages: the same language as the home hero (large,
+   tight title), a rule with one segment in the brand colour to close it. */
 .page-head {
   position: relative;
   margin-bottom: 2.4rem;
@@ -521,9 +523,9 @@ main.container {
   line-height: 1.05;
   letter-spacing: -0.035em;
 }
-/* Assinatura das páginas internas: o caminho da página como prompt de
-   terminal (BaseLayout). Decorativo (aria-hidden) — o h1 já diz onde se
-   está. Escondido onde não há .page-head (Home, Lab, 404). */
+/* Signature of the inner pages: the page's path as a terminal prompt
+   (BaseLayout). Decorative (aria-hidden) — the h1 already says where you
+   are. Hidden where there is no .page-head (Home, Lab, 404). */
 .page-prompt {
   display: none;
   margin: 0.6rem 0 0.3rem;
@@ -538,15 +540,15 @@ main:has(> .page-head) > .page-prompt { display: block; }
   color: var(--muted);
   font-size: clamp(1rem, 1.5vw, 1.08rem);
   line-height: 1.6;
-  /* Sem limite de largura: a introdução ocupa a largura do conteúdo, como o
-     resto do texto das páginas (o limite de 60ch deixava-a a 63% enquanto o
-     corpo da página ia até ao fim, em todas as páginas). */
+  /* No width limit: the intro takes the content width, like the rest of
+     the pages' text (the 60ch limit left it at 63% while the page body went
+     all the way, on every page). */
   max-width: none;
   margin: 0;
 }
 .page-head .intro + .intro { margin-top: 0.4rem; }
 
-/* ---------- Cartões e grelhas ---------- */
+/* ---------- Cards and grids ---------- */
 
 .grid {
   display: grid;
@@ -562,7 +564,7 @@ main:has(> .page-head) > .page-prompt { display: block; }
 }
 
 .card[hidden] {
-  /* o atributo hidden tem de vencer o display:block do cartão */
+  /* the hidden attribute must beat the card's display:block */
   display: none;
 }
 .card {
@@ -579,9 +581,9 @@ a.card:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
 }
-/* h2 nos cartões que são o primeiro nível sob o h1 (Projetos, Ferramentas —
-   saltar de h1 para h3 quebra a ordem de títulos), h3 nos que vivem dentro
-   de uma secção com h2. Mesmo aspeto nos dois casos. */
+/* h2 on the cards that are the first level under the h1 (Projects, Tools
+   — jumping from h1 to h3 breaks the heading order), h3 on those inside a
+   section with an h2. Same look in both cases. */
 .card :is(h2, h3) {
   margin: 0 0 0.35rem;
   font-size: 1.05rem;
@@ -599,14 +601,14 @@ a.card:hover {
   margin-top: 0.7rem;
   font-family: var(--mono);
   font-size: 0.75rem;
-  /* --muted e não --faint: carrega conteúdo real (data, tags) e --faint
-     fica abaixo de 4.5:1 sobre --bg-raise. */
+  /* --muted, not --faint: it carries real content (date, tags) and --faint
+     is below 4.5:1 on --bg-raise. */
   color: var(--muted);
 }
 
-/* Home → Projetos: índice editorial numerado. Sem caixa — linhas com
-   filete, número grande que acende no hover; distinto dos cartões da página
-   Projetos (lá vive a profundidade, aqui é o índice). */
+/* Home → Projects: a numbered editorial index. No box — ruled lines, a big
+   number that lights up on hover; distinct from the Projects page cards
+   (depth lives there, here it's the index). */
 .proj-index {
   list-style: none;
   margin: 0;
@@ -656,7 +658,7 @@ a.card:hover {
   .proj-index .tags { grid-column: 2; white-space: normal; }
 }
 
-/* Home → Ferramentas: mosaico com o glifo de cada uma (o mesmo do Lab). */
+/* Home → Tools: a mosaic with each tool's glyph (the same as the Lab's). */
 .tool-tiles {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -665,7 +667,7 @@ a.card:hover {
 @media (min-width: 640px) {
   .tool-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* 3 colunas (não auto-fill): 6 ferramentas = 3×2, sem fila órfã. */
+/* 3 columns (not auto-fill): 6 tools = 3×2, no orphan row. */
 @media (min-width: 960px) {
   .tool-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -704,8 +706,8 @@ a.card:hover {
   font-size: 0.85rem;
   line-height: 1.5;
 }
-/* Telemóvel: linha compacta, glifo à esquerda — 6 mosaicos empilhados
-   ocupavam ecrãs inteiros. */
+/* Phone: a compact row, glyph on the left — 6 stacked tiles took up whole
+   screens. */
 @media (max-width: 639px) {
   .tool-tiles { gap: 0.5rem; }
   .tool-tiles a {
@@ -740,8 +742,8 @@ a.card:hover {
   background: rgba(240, 180, 92, 0.1);
   border-color: rgba(240, 180, 92, 0.3);
 }
-/* Onde corre cada ferramenta (índice e página): verde só no browser,
-   âmbar com o servidor, azul jogos. */
+/* Where each tool runs (index and page): green browser only, amber with
+   the server, blue games. */
 .badge.g-server {
   color: var(--accent-2);
   background: color-mix(in srgb, var(--accent-2) 10%, transparent);
@@ -756,7 +758,7 @@ a.card:hover {
   margin: 0.6rem 0 0;
 }
 
-/* ---------- Dashboard (hero da home) ---------- */
+/* ---------- Dashboard (home hero) ---------- */
 
 .panel {
   background: var(--bg-raise);
@@ -770,8 +772,8 @@ a.card:hover {
   gap: 1rem;
   font-family: var(--mono);
   font-size: 0.72rem;
-  /* --muted e não --faint: são rótulos reais de secção (IDENTIDADE, STATS,
-     painéis do Espelho), não decoração — --faint fica abaixo de 4.5:1. */
+  /* --muted, not --faint: these are real section labels (IDENTITY, STATS,
+     Mirror panels), not decoration — --faint is below 4.5:1. */
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -781,15 +783,15 @@ a.card:hover {
   color: var(--accent);
 }
 
-/* Fundo de topologia de rede do hero (componente NetworkTopology.astro).
-   O painel identity é o único sítio com este motivo — subtil por desenho:
-   traços finos da paleta de bordas, conteúdo sempre por cima (z-index). */
+/* The hero's network topology background (NetworkTopology.astro component).
+   The identity panel is the only place with this motif — subtle by design:
+   thin strokes from the border palette, content always on top (z-index). */
 .panel.identity {
   position: relative;
   overflow: hidden;
   margin-top: 0.4rem;
-  /* Hero sem "cartão": o nome é o protagonista, não uma caixa. Só um
-     degradê discreto e um filete inferior separam-no do resto. */
+  /* A hero without a "card": the name is the protagonist, not a box. Only a
+     discreet gradient and a bottom rule set it apart from the rest. */
   border: 0;
   border-bottom: 1px solid var(--border);
   border-radius: 0;
@@ -807,16 +809,16 @@ a.card:hover {
   pointer-events: none;
   opacity: 0.55;
 }
-/* No hero, a topologia vive à direita e desvanece para a esquerda: as linhas
-   nunca cruzam o texto (legibilidade), mas o motivo continua a ver-se. Em
-   ecrã estreito o texto ocupa tudo, por isso desvanece de baixo para cima. */
+/* In the hero, the topology lives on the right and fades to the left: the
+   lines never cross the text (legibility), but the motif stays visible. On a
+   narrow screen the text takes everything, so it fades bottom to top. */
 .identity .net-bg {
-  /* 58% + bio a 54ch: a coluna de texto acaba antes de o gráfico começar
-     (a 40% a bio, com 58ch, passava por cima de nós e arestas). */
+  /* 58% + bio at 54ch: the text column ends before the graphic starts (at
+     40% the bio, at 58ch, ran over nodes and edges). */
   left: 58%;
   opacity: 0.85;
   background: var(--accent-dim);
-  /* Elipse: desvanece em todos os lados — sem arestas duras no topo/direita. */
+  /* Ellipse: fades on every side — no hard edges at the top/right. */
   -webkit-mask-image: radial-gradient(ellipse 60% 65% at 62% 45%, #000 20%, transparent 100%);
   mask-image: radial-gradient(ellipse 60% 65% at 62% 45%, #000 20%, transparent 100%);
 }
@@ -871,8 +873,8 @@ a.card:hover {
 }
 .net-bg .pulse.p2 { animation-delay: -4s; opacity: 0.3; }
 .net-bg .pulse.p3 { animation-delay: -7s; opacity: 0.25; stroke: var(--accent-2); }
-/* Com dados da firewall (HomePage → tunePulse), o traço âmbar tem significado
-   e uma legenda: passa a ser legível. Uma semana sem eventos pára-o. */
+/* With firewall data (HomePage → tunePulse), the amber stroke has a meaning
+   and a legend: it becomes readable. A week with no events stops it. */
 .net-bg .pulse.p3.live { opacity: 0.65; animation-delay: 0s; }
 .net-bg .pulse.p3.stopped { animation: none; opacity: 0; }
 @keyframes net-pulse {
@@ -894,8 +896,8 @@ a.card:hover {
   font-size: clamp(0.95rem, 2vw, 1.1rem);
   margin: 0.8rem 0 0;
 }
-/* Cursor de terminal a piscar depois do cargo — assinatura, não ruído.
-   Fica fixo em reduced-motion (override no fim do ficheiro). */
+/* A blinking terminal cursor after the job title — a signature, not noise.
+   It stays still under reduced-motion (override at the end of the file). */
 .identity .role::after {
   content: '';
   display: inline-block;
@@ -944,9 +946,9 @@ a.card:hover {
   white-space: nowrap;
 }
 
-/* Linha de vendors/plataformas, sob os chips de credenciais — payload de
-   palavras-chave discreto, não outro elemento de destaque. --muted (não
-   --faint): fica em texto real, não em decoração, e --faint falha AA. */
+/* Vendors/platforms line, under the credential chips — a discreet keyword
+   payload, not another highlighted element. --muted (not --faint): it holds
+   real text, not decoration, and --faint fails AA. */
 .stack-line {
   margin-top: 0.7rem;
   font-family: var(--mono);
@@ -955,8 +957,8 @@ a.card:hover {
   line-height: 1.6;
 }
 
-/* Tese + CTAs do hero: a frase que diz porque vale a pena continuar, e as
-   duas saídas (a prova ao vivo, o percurso). */
+/* Hero thesis + CTAs: the sentence that says why it's worth going on, and
+   the two ways out (the live proof, the career path). */
 .identity .thesis {
   margin: 1.5rem 0 0;
   max-width: 54ch;
@@ -973,10 +975,10 @@ a.card:hover {
   margin-top: 1.1rem;
 }
 
-/* Faixa "prova ao vivo" da home: três células-ligação. Nascem no build como
-   convite (seta + frase) e passam a número quando o Worker responde. As
-   alturas são fixas pelo conteúdo de build, por isso a troca não mexe no
-   layout. */
+/* The home's "live proof" strip: three link cells. They're born at build
+   time as an invitation (arrow + sentence) and become a number when the
+   Worker answers. The heights are fixed by the build content, so the swap
+   doesn't move the layout. */
 .proof {
   margin-top: 1.6rem;
 }
@@ -1002,7 +1004,7 @@ a.card:hover {
   color: var(--muted);
   font-size: 0.8rem;
 }
-/* Ligação ao mapa ao vivo (Este site), na linha da etiqueta da faixa. */
+/* Link to the live map (This site), on the strip's label line. */
 .proof-map {
   margin-left: auto;
   color: var(--accent);
@@ -1013,7 +1015,7 @@ a.card:hover {
 .proof-map:hover {
   text-decoration: underline;
 }
-/* Rótulo do nó "borda" do mapa do hero (escrito pelo Arranque verificado). */
+/* Label of the hero map's "edge" node (written by the verified boot). */
 .net-bg .net-label {
   fill: var(--accent);
   font-family: var(--mono);
@@ -1063,7 +1065,7 @@ a.card:hover {
   .proof-cell { transition: none; }
 }
 
-/* "Mais para explorar": 4 atalhos, 2×2 em tablet e 4 em linha em desktop. */
+/* "More to explore": 4 shortcuts, 2×2 on tablet and 4 in a row on desktop. */
 @media (min-width: 960px) {
   .tool-tiles.explore-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -1081,8 +1083,8 @@ a.card:hover {
   border-radius: 8px;
   padding: 0.8rem 0.9rem;
 }
-/* Filete superior na cor do tom do número — liga o cartão à série que
-   representa (verde tráfego, âmbar ameaças, azul visitantes…). */
+/* A top rule in the number's tone colour — ties the card to the series it
+   represents (green traffic, amber threats, blue visitors…). */
 .stat::before {
   content: '';
   position: absolute;
@@ -1109,25 +1111,25 @@ a.card:hover {
   margin-top: 0.15rem;
 }
 
-/* ---------- Secção "Este Site" (observabilidade) ---------- */
+/* ---------- "This site" section (observability) ---------- */
 
-/* Grelha de widgets independentes (dashboards). auto-fit para empilhar em
-   mobile e distribuir em écrans largos, sem media queries por breakpoint. */
+/* A grid of independent widgets (dashboards). auto-fit to stack on mobile
+   and spread on wide screens, with no media query per breakpoint. */
 .widget-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.8rem;
   align-items: start;
 }
-/* Cartões de métrica mais densos que .stats-grid (2 col) — cabem 4 em écran
-   largo mantendo-se compactos em mobile. */
+/* Metric cards denser than .stats-grid (2 col) — 4 fit on a wide screen
+   while staying compact on mobile. */
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
   gap: 0.7rem;
 }
-/* Exatamente 3 números (Cloudflare): no telemóvel o auto-fit dava 2 + 1 com
-   o terceiro sozinho. Três colunas compactas leem-se como uma linha só. */
+/* Exactly 3 numbers (Cloudflare): on a phone auto-fit gave 2 + 1 with the
+   third alone. Three compact columns read as a single row. */
 @media (max-width: 40rem) {
   .metric-grid:has(> :nth-child(3):last-child) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1137,9 +1139,9 @@ a.card:hover {
   .metric-grid:has(> :nth-child(3):last-child) .stat .n { font-size: 1.25rem; }
 }
 
-/* Lista de barras horizontais (Top países, códigos HTTP, ações…). Desenhada
-   por scripts das páginas via createElement + estas classes — sem biblioteca
-   de gráficos (a CSP proíbe scripts externos). */
+/* Horizontal bar list (Top countries, HTTP statuses, actions…). Drawn by
+   the pages' scripts via createElement + these classes — no charting library
+   (the CSP forbids external scripts). */
 .bar-list {
   display: flex;
   flex-direction: column;
@@ -1169,8 +1171,8 @@ a.card:hover {
 }
 .bar-fill.warn { background: var(--accent-2); }
 .bar-fill.down { background: var(--danger); }
-/* As barras crescem da esquerda quando os dados chegam, em cascata — o
-   painel "acende" em vez de aparecer de uma vez. Só transform (sem layout). */
+/* The bars grow from the left when the data arrives, cascading — the panel
+   "lights up" instead of appearing all at once. Transform only (no layout). */
 .bar-fill {
   transform-origin: left center;
   animation: bar-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -1183,7 +1185,7 @@ a.card:hover {
 @keyframes bar-in {
   from { transform: scaleX(0); }
 }
-/* Colunas do gráfico diário sobem a partir do eixo. */
+/* The daily chart's columns rise from the axis. */
 .daily-seg {
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -1193,9 +1195,9 @@ a.card:hover {
   from { transform: scaleY(0); }
 }
 
-/* Sparklines (timelines Requests/Threats) — SVG criado por script, por isso
-   as classes vivem no global (mesma razão das barras acima): elementos
-   criados com createElement não recebem o atributo de scope do Astro. */
+/* Sparklines (Requests/Threats timelines) — SVG created by script, so the
+   classes live in the global sheet (same reason as the bars above): elements
+   created with createElement don't get Astro's scope attribute. */
 .spark-svg { width: 100%; height: 48px; display: block; overflow: visible; }
 .spark-area { fill: var(--accent-dim); }
 .spark-line { fill: none; stroke: var(--accent); stroke-width: 1.5; }
@@ -1211,8 +1213,8 @@ a.card:hover {
   margin-top: 0.4rem;
 }
 
-/* ---------- Gráficos SVG do Perímetro (Mitigação por dia, Risco por país,
-   linha do tempo) — SVG criado por script, mesma razão do bloco acima. ---------- */
+/* ---------- Perimeter SVG charts (Mitigation per day, Risk by country,
+   timeline) — SVG created by script, same reason as the block above. ---------- */
 .daily-svg, .timeline-svg { width: 100%; height: auto; display: block; overflow: visible; }
 .chart-axis { stroke: var(--border); stroke-width: 1; }
 .chart-threshold { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -1225,7 +1227,7 @@ a.card:hover {
 .chart-dot.challenged, .daily-seg.challenged { fill: var(--accent-2); background: var(--accent-2); }
 .chart-dot.allowed, .daily-seg.allowed { fill: var(--accent); background: var(--accent); }
 
-/* Lista chave→valor do painel de estado (versão, commit, branch…). */
+/* Key→value list of the status panel (version, commit, branch…). */
 .kv-list {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1236,7 +1238,7 @@ a.card:hover {
 .kv-list dt { color: var(--muted); }
 .kv-list dd { margin: 0; color: var(--text); font-family: var(--mono); text-align: right; }
 
-/* ---------- Formulários / ferramentas ---------- */
+/* ---------- Forms / tools ---------- */
 
 .tool-panel {
   background: var(--bg-raise);
@@ -1275,9 +1277,9 @@ input[type='text'],
 input[type='search'],
 input[type='password'],
 select {
-  /* min-height 44px (alvo de toque) — medido com Playwright a renderizar
-     ~37.2px de altura real, abaixo do mínimo. A textarea já tem o seu
-     próprio min-height: 7rem mais abaixo, por isso fica fora desta regra. */
+  /* min-height 44px (touch target) — measured with Playwright rendering
+     ~37.2px of real height, below the minimum. The textarea already has its
+     own min-height: 7rem further down, so it stays out of this rule. */
   min-height: 44px;
 }
 input:focus-visible,
@@ -1305,8 +1307,8 @@ input[type='checkbox'] {
   height: 1rem;
 }
 
-/* O botão nativo do input de ficheiro destoava do tema — estiliza-se via
-   ::file-selector-button (mesma linguagem dos .btn). */
+/* The file input's native button clashed with the theme — it's styled via
+   ::file-selector-button (same language as .btn). */
 input[type='file'] {
   width: 100%;
   font-family: var(--mono);
@@ -1336,17 +1338,17 @@ input[type='file']::file-selector-button:hover {
   gap: 0.5rem;
   font-size: 0.9rem;
   color: var(--text);
-  /* min-height 44px (alvo de toque) em vez de confiar só no checkbox de
-     1rem; o padding substitui a margem-bottom anterior como respiro. */
+  /* min-height 44px (touch target) instead of relying only on the 1rem
+     checkbox; the padding replaces the earlier margin-bottom as spacing. */
   min-height: 44px;
   padding: 0.3rem 0;
   font-family: var(--mono);
 }
 
 .btn {
-  /* inline-flex + min-height: alvo de toque de 44px — o padding sozinho
-     ficava a ~43px, marginalmente abaixo e, depois da ronda anterior,
-     mais baixo que o próprio .btn.small. */
+  /* inline-flex + min-height: a 44px touch target — the padding alone came
+     to ~43px, marginally below and, after the previous round, lower than
+     .btn.small itself. */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1373,8 +1375,8 @@ input[type='file']::file-selector-button:hover {
   background: var(--accent-dim);
 }
 .btn.small {
-  /* inline-flex + min-height: alvo de toque de 44px sem inflacionar o
-     padding visual — o texto pequeno fica centrado numa caixa mais alta. */
+  /* inline-flex + min-height: a 44px touch target without inflating the
+     visual padding — the small text sits centred in a taller box. */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1390,7 +1392,7 @@ input[type='file']::file-selector-button:hover {
   align-items: center;
 }
 
-/* Tabela de resultados */
+/* Results table */
 .result-table {
   width: 100%;
   border-collapse: collapse;
@@ -1417,14 +1419,14 @@ input[type='file']::file-selector-button:hover {
   word-break: break-all;
 }
 .result-table td .hl { color: var(--accent); }
-/* O binário da calculadora de subnets quebra só nos <wbr> entre octetos;
-   break-all partia-o a meio de um octeto ("1010100 / 0.00000001"). */
+/* The subnet calculator's binary only breaks at the <wbr> between octets;
+   break-all split it mid-octet ("1010100 / 0.00000001"). */
 .result-table td#r-binary { word-break: normal; }
 
-/* Em ecrãs estreitos os 11rem fixos do th não deixavam espaço nenhum à
-   coluna de valor — um IP de 13 caracteres partia-se a meio mesmo cabendo
-   de sobra na largura real do ecrã. O rótulo passa a ocupar só o que
-   precisa (mesma técnica já usada em .result-table.wrap-normal). */
+/* On narrow screens the th's fixed 11rem left no room for the value column
+   — a 13-character IP broke in the middle even with plenty of real screen
+   width. The label now only takes what it needs (the same technique already
+   used in .result-table.wrap-normal). */
 @media (max-width: 480px) {
   .result-table th {
     width: auto;
@@ -1436,10 +1438,10 @@ input[type='file']::file-selector-button:hover {
   overflow-x: auto;
 }
 
-/* Contactos → lista de perfis: o email é a ação principal da página, por isso
-   é o maior elemento; os restantes perfis seguem em linhas grandes, com uma
-   seta que aparece no hover/foco. É só apresentação — a tabela mantém-se
-   (rótulo/valor), tal como o link do email montado por JS. */
+/* Contact → profile list: email is the page's main action, so it is the
+   largest element; the other profiles follow in large rows, with an arrow
+   that shows on hover/focus. Presentation only — the table stays
+   (label/value), as does the email link assembled by JS. */
 .contact-list { margin-top: 0; }
 .contact-list th {
   width: 9rem;
@@ -1457,10 +1459,10 @@ input[type='file']::file-selector-button:hover {
 .contact-list tr:first-child td { font-size: clamp(1.15rem, 3.6vw, 2.3rem); }
 .contact-list tr:first-child td a { font-weight: 700; }
 .contact-list tr { position: relative; transition: background 0.2s; }
-/* Linha de metro (a mesma do Percurso): cada contacto é uma estação e o
-   email, o primeiro, é a estação atual — "fala comigo". O traço liga o centro
-   de cada linha ao da seguinte: ::before é a metade de cima, ::after a de
-   baixo, escondidas na primeira/última linha. O ponto vive no <th>. */
+/* A metro line (the same as the career path's): each contact is a station
+   and email, the first, is the current station — "talk to me". The stroke
+   joins each row's centre to the next one's: ::before is the top half,
+   ::after the bottom, hidden on the first/last row. The dot lives in <th>. */
 .contact-list th { padding-left: 2.4rem; position: static; }
 .contact-list th::before {
   content: '';
@@ -1494,8 +1496,8 @@ input[type='file']::file-selector-button:hover {
 .contact-list tr:first-child td::before,
 .contact-list tr:last-child th::after { display: none; }
 @media (min-width: 1100px) {
-  /* alinha os valores com a coluna de conteúdo das secções por baixo
-     (12rem de rótulos + 2,75rem de intervalo, menos o padding do td) */
+  /* aligns the values with the content column of the sections below
+     (12rem of labels + 2.75rem of gap, minus the td's padding) */
   .contact-list th { width: 14.05rem; }
 }
 .contact-list tr:hover { background: linear-gradient(90deg, var(--accent-dim), transparent 75%); }
@@ -1520,9 +1522,9 @@ main .contact-list td a { text-decoration: none; }
   .contact-list td a::after { display: none; }
 }
 
-/* Variante para tabelas cujo conteúdo é prosa (Contactos, Segurança):
-   o break-all por omissão da .result-table é pensado para hashes/binário
-   e parte palavras (e emails) a meio em ecrãs estreitos. */
+/* A variant for tables whose content is prose (Contact, Security): the
+   .result-table's default break-all is meant for hashes/binary and splits
+   words (and emails) mid-way on narrow screens. */
 .result-table.wrap-normal td {
   word-break: normal;
   overflow-wrap: anywhere;
@@ -1566,8 +1568,8 @@ main .contact-list td a { text-decoration: none; }
 
 .note {
   font-size: 0.82rem;
-  /* --muted e não --faint: as .note carregam conteúdo real (garantias de
-     privacidade, avisos) e --faint fica abaixo de 4.5:1 sobre --bg. */
+  /* --muted, not --faint: .note carries real content (privacy guarantees,
+     warnings) and --faint is below 4.5:1 on --bg. */
   color: var(--muted);
   font-family: var(--mono);
   margin-top: 1rem;
@@ -1580,7 +1582,7 @@ main .contact-list td a { text-decoration: none; }
   margin-top: 0.7rem;
 }
 
-/* Analisador de cabeçalhos de email */
+/* Email header analyser */
 .tool-panel h3 {
   margin: 1.8rem 0 0.6rem;
 }
@@ -1634,7 +1636,7 @@ main .contact-list td a { text-decoration: none; }
   color: var(--muted);
   word-break: break-all;
 }
-/* Na tabela de hops o th de 11rem da .result-table não faz sentido. */
+/* In the hops table the .result-table's 11rem th makes no sense. */
 .emailh-hops th {
   width: auto;
 }
@@ -1673,7 +1675,7 @@ main .contact-list td a { text-decoration: none; }
 .emailh-flags li[data-level='info']::before { content: '·'; color: var(--faint); }
 .emailh-flags li[data-level='ok']::before { content: '✓'; color: var(--accent); }
 
-/* Medidor de entropia */
+/* Entropy meter */
 .password-out {
   font-family: var(--mono);
   font-size: 1.05rem;
@@ -1700,12 +1702,12 @@ main .contact-list td a { text-decoration: none; }
   transition: width 0.25s ease, background-color 0.25s ease;
 }
 
-/* ---------- Percurso (timeline) ---------- */
+/* ---------- Career path (timeline) ---------- */
 
-/* Vertical por omissão (mobile-first) e horizontal só a partir de 1100px,
-   a largura em que as 5 paragens (~1040px) cabem no container. Antes era
-   sempre horizontal com scroll: em telemóvel via-se 1,5 paragens com o texto
-   cortado, e a região de scroll não era alcançável por teclado. */
+/* Vertical by default (mobile-first) and horizontal only from 1100px, the
+   width at which the 5 stops (~1040px) fit the container. It used to be
+   always horizontal with scrolling: on a phone you saw 1.5 stops with the
+   text cut off, and the scroll region wasn't keyboard-reachable. */
 .journey {
   list-style: none;
   margin: 0;
@@ -1716,8 +1718,8 @@ main .contact-list td a { text-decoration: none; }
 .journey .stop {
   position: relative;
   padding: 0 0 1.6rem 1.6rem;
-  /* Linha de metro: traço grosso na cor da marca, como num mapa de rede de
-     transportes — eco do percurso em metro e ferrovia. */
+  /* A metro line: a thick stroke in the brand colour, like a transport
+     network map — echoing the metro and rail career path. */
   border-left: 4px solid color-mix(in srgb, var(--accent) 55%, var(--bg));
 }
 .journey .stop:last-child {
@@ -1725,7 +1727,7 @@ main .contact-list td a { text-decoration: none; }
   border-left-color: transparent;
   border-image: linear-gradient(180deg, var(--accent), transparent) 1;
 }
-/* Estação: miolo claro, anel na cor da linha — a convenção dos mapas de metro. */
+/* Station: light centre, ring in the line's colour — the metro map convention. */
 .journey .stop .dot {
   position: absolute;
   top: 0.2rem;
@@ -1762,7 +1764,7 @@ main .contact-list td a { text-decoration: none; }
   background: var(--accent);
   animation: station 2.4s ease-out infinite;
 }
-/* Estação atual: um anel que se expande e apaga — "estás aqui". */
+/* Current station: a ring that expands and fades — "you are here". */
 @keyframes station {
   0% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 2px var(--accent-dim); }
   70%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 14px transparent; }
@@ -1773,8 +1775,8 @@ main .contact-list td a { text-decoration: none; }
 .journey .years {
   font-family: var(--mono);
   font-size: 0.72rem;
-  /* --muted e não --faint: é a data real de cada paragem, não decoração —
-     --faint fica abaixo de 4.5:1 sobre o fundo. */
+  /* --muted, not --faint: it's each stop's real date, not decoration —
+     --faint is below 4.5:1 on the background. */
   color: var(--muted);
 }
 .journey .name {
@@ -1789,12 +1791,12 @@ main .contact-list td a { text-decoration: none; }
 }
 .journey .note {
   font-size: 0.75rem;
-  /* --muted e não --faint: é a nota real de cada paragem, não decoração. */
+  /* --muted, not --faint: it's each stop's real note, not decoration. */
   color: var(--muted);
   margin-top: 0.35rem;
   max-width: 34rem;
 }
-/* Projetos dentro da empresa: um fio à esquerda mostra que pertencem a ela. */
+/* Projects within the company: a thread on the left shows they belong to it. */
 .journey .projects {
   list-style: none;
   margin: 0.8rem 0 0;
@@ -1819,7 +1821,7 @@ main .contact-list td a { text-decoration: none; }
   .journey .note { max-width: 20rem; }
 }
 
-/* ---------- Catálogo de estrelas (Links) ---------- */
+/* ---------- Star catalogue (Links) ---------- */
 
 .catalog-toolbar {
   display: flex;
@@ -1837,17 +1839,17 @@ main .contact-list td a { text-decoration: none; }
 .catalog-meta #catalog-count {
   color: var(--accent);
   font-weight: 700;
-  /* O total vira o número em destaque da barra de ferramentas (estilo
-     dashboard) e muda em direto ao pesquisar/filtrar — feedback imediato. */
+  /* The total becomes the toolbar's highlighted number (dashboard style)
+     and updates live while searching/filtering — immediate feedback. */
   font-size: 2.1rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   vertical-align: -0.12em;
   margin-right: 0.15rem;
 }
-/* Com o numeral grande, "691 repos · atualizado 03/10/2026" já não cabe numa
-   linha a 320px (saía 8px do ecrã): em telemóvel a data pode passar para a
-   linha de baixo. */
+/* With the large numeral, "691 repos · updated 03/10/2026" no longer fits
+   on one line at 320px (it overflowed by 8px): on a phone the date may move
+   to the next line. */
 @media (max-width: 40rem) {
   .catalog-meta { white-space: normal; }
 }
@@ -1857,10 +1859,9 @@ main .contact-list td a { text-decoration: none; }
   gap: 0.4rem;
   margin-bottom: 0.6rem;
 }
-/* Telemóvel: 16 filtros em muro empurravam o conteúdo ~1000px para baixo.
-   Passam a uma linha deslizante (cada chip continua a ser um botão, por isso
-   o foco por teclado também a faz deslizar), com esbatimento nas pontas a
-   indicar que há mais à direita. */
+/* Phone: 16 filters in a wall pushed the content ~1000px down. They become
+   a sliding row (each chip is still a button, so keyboard focus scrolls it
+   too), with faded ends hinting there is more to the right. */
 @media (max-width: 40rem) {
   .catalog-filters {
     flex-wrap: nowrap;
@@ -1875,8 +1876,8 @@ main .contact-list td a { text-decoration: none; }
   .catalog-filters .filter-chip { flex: none; }
 }
 .filter-chip {
-  /* inline-flex + min-height: mesma técnica do .btn.small — alvo de toque
-     de 44px sem alargar visualmente o chip. */
+  /* inline-flex + min-height: same technique as .btn.small — a 44px touch
+     target without visually widening the chip. */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1899,7 +1900,7 @@ main .contact-list td a { text-decoration: none; }
   border-color: var(--accent);
 }
 .filter-chip .count {
-  /* --muted e não --faint: é a contagem real de repos por categoria. */
+  /* --muted, not --faint: it's the real repo count per category. */
   color: var(--muted);
   margin-left: 0.25rem;
 }
@@ -1919,14 +1920,14 @@ main .contact-list td a { text-decoration: none; }
 }
 .sort-label {
   font-size: 0.72rem;
-  /* --muted e não --faint: é o rótulo real "Ordenar:", não decoração. */
+  /* --muted, not --faint: it's the real "Sort:" label, not decoration. */
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .view-all {
-  /* inline-flex + min-height: alvo de toque de 44px (tinha padding: 0) —
-     mesma técnica do .btn.small/.filter-chip. */
+  /* inline-flex + min-height: a 44px touch target (it had padding: 0) —
+     same technique as .btn.small/.filter-chip. */
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1957,8 +1958,8 @@ main .contact-list td a { text-decoration: none; }
 .prose p, .prose li {
   color: var(--text);
 }
-/* Medida de leitura: ~70 caracteres por linha. Tabelas e <details> mantêm
-   a largura toda; só o texto corrido fica contido. */
+/* Reading measure: ~70 characters per line. Tables and <details> keep the
+   full width; only running text is held in. */
 .prose > p, .prose > ul, .prose > ol, .prose > blockquote,
 main > section > p:not([class]), main > p:not([class]) {
   max-width: 70ch;
@@ -1979,13 +1980,13 @@ main > section > p:not([class]), main > p:not([class]) {
   padding: 0.45rem 0.7rem;
   text-align: left;
 }
-/* Em telemóvel as tabelas de 3 colunas do Sobre (Referenciais) excediam a
-   largura do ecrã e arrastavam a página para o lado. Letra e padding menores
-   resolvem a maior parte. As palavras ficam inteiras ("Profundidade",
-   "Enquadramento"): `break-word` não conta para a largura mínima da célula,
-   por isso as colunas estreitas ficam com o tamanho da palavra mais longa e a
-   coluna do meio, que tem texto corrido, é a que encolhe. `anywhere` fazia o
-   contrário e esmagava as colunas laterais a ~50px, partindo as palavras. */
+/* On a phone the About page's 3-column tables (Frameworks) went past the
+   screen width and dragged the page sideways. Smaller type and padding fix
+   most of it. Words stay whole ("Profundidade", "Enquadramento"):
+   `break-word` doesn't count towards the cell's minimum width, so the narrow
+   columns get the size of their longest word and the middle column, which
+   holds running text, is the one that shrinks. `anywhere` did the opposite
+   and crushed the side columns to ~50px, splitting the words. */
 @media (max-width: 40rem) {
   .prose table { font-size: 0.84rem; }
   .prose table th, .prose table td {
@@ -2002,8 +2003,9 @@ main > section > p:not([class]), main > p:not([class]) {
   .prose table th, .prose table td { padding: 0.3rem 0.25rem; }
 }
 
-/* Accordions do Percurso (details/summary escritos no markdown do Sobre).
-   O corpo fica em sans (herda do body); só o summary é mono, como os títulos. */
+/* Career path accordions (details/summary written in the About markdown).
+   The body stays sans (inherited from body); only the summary is mono, like
+   the headings. */
 .prose details {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -2028,8 +2030,8 @@ main > section > p:not([class]), main > p:not([class]) {
   font-weight: 600;
 }
 .prose summary::-webkit-details-marker { display: none; }
-/* Marcador fora do fluxo: com título longo o texto quebrava para a linha de
-   baixo e deixava o ▸ sozinho numa linha. */
+/* Marker out of the flow: with a long title the text wrapped to the next
+   line and left the ▸ alone on a line. */
 .prose summary::before {
   content: '▸';
   color: var(--accent);
@@ -2039,9 +2041,9 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .prose details[open] > summary::before { content: '▾'; }
 .prose summary:hover { color: var(--accent); }
-/* Sobre → Percurso: as funções ligadas pela mesma linha de metro da home.
-   Cada <details> é uma estação; o traço desce até à seguinte e acaba na
-   última. A primeira (função atual) fica acesa, como o "estás aqui". */
+/* About → Career path: the roles joined by the same metro line as the home.
+   Each <details> is a station; the stroke runs down to the next one and ends
+   at the last. The first (current role) stays lit, like the "you are here". */
 .about-prose details {
   position: relative;
   margin-left: 2rem;
@@ -2092,14 +2094,14 @@ main > section > p:not([class]), main > p:not([class]) {
 .post-meta {
   font-family: var(--mono);
   font-size: 0.8rem;
-  /* --muted e não --faint: é a data/tags reais do post, não decoração. */
+  /* --muted, not --faint: it's the post's real date/tags, not decoration. */
   color: var(--muted);
   margin-bottom: 2rem;
 }
 
-/* ---------- Painéis ao vivo: aviso de indisponível e carregamento ---------- */
+/* ---------- Live panels: unavailable notice and loading ---------- */
 
-/* o atributo hidden tem de vencer o display:grid/flex das classes */
+/* the hidden attribute must beat the classes' display:grid/flex */
 .stats-grid[hidden], .table-scroll[hidden] { display: none; }
 .hp-fallback {
   border: 1px dashed var(--accent-2);
@@ -2112,7 +2114,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .hp-loading { color: var(--muted); text-align: center; font-family: var(--mono); font-size: 0.82rem; }
 .hp-cc { color: var(--text); }
 
-/* ---------- Diagrama do homelab (projeto /projetos/homelab) ---------- */
+/* ---------- Homelab diagram (project /projetos/homelab) ---------- */
 
 .diagram-homelab {
   width: 100%;
@@ -2175,10 +2177,10 @@ main > section > p:not([class]), main > p:not([class]) {
   font-size: 9px;
 }
 
-/* ---------- Grade-badge (ferramenta CSP, Ferramentas) ----------
-   Nomes .self-scan/.scan-grade herdados do self-scan ao vivo (removido,
-   ver dynamic/PLAN.md 2026-08-06) — a ferramenta CSP client-side
-   (CspLint.astro) reutiliza o mesmo layout de badge de nota. */
+/* ---------- Grade badge (CSP tool, Tools) ----------
+   The .self-scan/.scan-grade names are inherited from the live self-scan
+   (removed, see dynamic/PLAN.md 2026-08-06) — the client-side CSP tool
+   (CspLint.astro) reuses the same grade badge layout. */
 
 .self-scan {
   display: grid;
@@ -2217,7 +2219,7 @@ main > section > p:not([class]), main > p:not([class]) {
   margin-top: 0.4rem;
 }
 
-/* ---------- Vigia CT (página Segurança) ---------- */
+/* ---------- CT watch (Security page) ---------- */
 
 .ctw {
   margin-top: 1rem;
@@ -2231,8 +2233,8 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 #ctw-body[hidden] { display: none; }
 
-/* Banner de estado: verde (allowlist limpa) por omissão; .alert (âmbar)
-   quando há emissões de emissores inesperados — a classe é posta por JS. */
+/* Status banner: green (clean allowlist) by default; .alert (amber) when
+   there are issuances from unexpected issuers — the class is set by JS. */
 .ctw-banner {
   border: 1px solid var(--accent);
   border-left-width: 3px;
@@ -2250,16 +2252,16 @@ main > section > p:not([class]), main > p:not([class]) {
   color: var(--accent-2);
 }
 
-/* Na tabela de emissões o th de 11rem da .result-table não faz sentido. */
+/* In the issuances table the .result-table's 11rem th makes no sense. */
 .ctw-table th {
   width: auto;
   white-space: nowrap;
 }
-/* --muted e não --faint: é a data real de emissão do certificado. */
+/* --muted, not --faint: it's the certificate's real issue date. */
 .ctw-date { white-space: nowrap; color: var(--muted); }
 .ctw-names { color: var(--muted); }
 
-/* ---------- Ciclo de vida do certificado ativo (D4) ---------- */
+/* ---------- Active certificate lifecycle (D4) ---------- */
 .ctw-lifecycle { margin-bottom: 1.2rem; }
 .ctw-lifecycle-stats {
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -2279,9 +2281,9 @@ main > section > p:not([class]), main > p:not([class]) {
   background: var(--accent);
   transition: width 0.4s ease;
 }
-/* Marcador de "hoje": uma linha vertical no ponto exato do progresso,
-   sobreposta à barra — dá o mesmo "estás aqui" do mockup sem precisar de
-   dois elementos empilhados a fingir ser um. */
+/* "Today" marker: a vertical line at the exact progress point, over the bar
+   — gives the same "you are here" as the mockup without two stacked elements
+   pretending to be one. */
 .ctw-bar-today {
   position: absolute;
   top: -3px;
@@ -2310,8 +2312,8 @@ main > section > p:not([class]), main > p:not([class]) {
   font-family: var(--mono);
   font-size: 0.78rem;
   color: var(--muted);
-  /* Sem margem de topo: o respiro até ao título vem já do .page-head
-     (margin-bottom: 2rem), como nas outras páginas de índice. */
+  /* No top margin: the space above the heading already comes from
+     .page-head (margin-bottom: 2rem), as on the other index pages. */
   margin: 0 0 1rem;
 }
 .atk-legend .sw {
@@ -2326,7 +2328,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .atk-legend .sw.prod { background: var(--accent-dim); border-color: var(--accent); }
 .atk-legend .sw.exp { background: rgba(120, 200, 90, 0.12); border-color: #5f9e46; }
 .atk-legend .sw.off { background: var(--bg-raise-2); }
-/* --muted e não --faint: é a contagem real de técnicas cobertas. */
+/* --muted, not --faint: it's the real count of covered techniques. */
 .atk-legend .atk-count { margin-left: auto; color: var(--muted); }
 
 .atk-hint {
@@ -2341,13 +2343,14 @@ main > section > p:not([class]), main > p:not([class]) {
 .atk-hint.hidden {
   opacity: 0;
 }
-/* Sem display:none por media query: o heatmap tem ~2100px de conteúdo dentro
-   de um container de 68rem, por isso há sempre scroll horizontal — quem
-   esconde o hint é o JS, quando o utilizador chega ao fim do scroll. */
+/* No display:none through a media query: the heatmap has ~2100px of
+   content inside a 68rem container, so there is always horizontal scrolling
+   — the JS hides the hint once the user reaches the end of the scroll. */
 
-/* .atk-wrap (não faz scroll) é a containing block do gradiente — se o fade
-   fosse filho de .atk-scroll (o elemento com overflow-x), position:absolute
-   desliza com o conteúdo scrollado em vez de ficar fixo no bordo. */
+/* .atk-wrap (doesn't scroll) is the gradient's containing block — if the
+   fade were a child of .atk-scroll (the element with overflow-x),
+   position:absolute would slide with the scrolled content instead of staying
+   fixed at the edge. */
 .atk-wrap {
   position: relative;
 }
@@ -2370,8 +2373,8 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .atk {
   display: grid;
-  /* 14 táticas Enterprise do ATT&CK (número canónico). Colunas em CSS e não
-     inline — a CSP estrita bloqueia style="" (sem 'unsafe-inline'). */
+  /* ATT&CK's 14 Enterprise tactics (the canonical number). Columns in CSS
+     and not inline — the strict CSP blocks style="" (no 'unsafe-inline'). */
   grid-template-columns: repeat(14, minmax(9.5rem, 1fr));
   gap: 6px;
   padding: 12px;
@@ -2388,8 +2391,8 @@ main > section > p:not([class]), main > p:not([class]) {
   font-weight: 400;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  /* --muted e não --faint: é o nome real da tática (cabeçalho de coluna),
-     não decoração — --faint fica abaixo de 4.5:1 sobre o fundo. */
+  /* --muted, not --faint: it's the tactic's real name (a column header),
+     not decoration — --faint is below 4.5:1 on the background. */
   color: var(--muted);
   margin: 0 0 0.2rem;
   min-height: 2.4em;
@@ -2401,9 +2404,9 @@ main > section > p:not([class]), main > p:not([class]) {
   border-radius: 4px;
   padding: 5px 6px;
   background: var(--bg-raise-2);
-  /* var(--muted) e não o cinzento literal anterior (~2.3:1 sobre este
-     fundo): as técnicas "não cobertas" continuam a ler-se, só com menos
-     ênfase que .prod/.exp — sem cair abaixo de 4.5:1. */
+  /* var(--muted) and not the earlier literal grey (~2.3:1 on this
+     background): "not covered" techniques stay readable, just with less
+     emphasis than .prod/.exp — without dropping below 4.5:1. */
   color: var(--muted);
   font-size: 0.68rem;
   line-height: 1.3;
@@ -2428,13 +2431,13 @@ main > section > p:not([class]), main > p:not([class]) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-/* Deep-link (/attack#<id>): destaca a técnica alvo da âncora. */
+/* Deep link (/attack#<id>): highlights the anchor's target technique. */
 .atk-cell:target {
   outline: 2px solid var(--accent-2);
   outline-offset: 2px;
   scroll-margin: 6rem 2rem;
 }
-/* Tooltip da técnica (CSS puro, revelado em hover/foco). */
+/* Technique tooltip (pure CSS, revealed on hover/focus). */
 .atk-tip {
   position: absolute;
   left: 0;
@@ -2462,10 +2465,10 @@ main > section > p:not([class]), main > p:not([class]) {
   visibility: visible;
 }
 
-/* Telemóvel: as 14 colunas num scroll horizontal mostravam 1,5 táticas de
-   cada vez e o tooltip dependia de hover. Abaixo de 48rem as táticas ficam
-   empilhadas, sem scroll, e o "coberto por" de cada técnica aparece por
-   baixo dela, sempre visível. */
+/* Phone: the 14 columns in a horizontal scroll showed 1.5 tactics at a time
+   and the tooltip depended on hover. Below 48rem the tactics stack, with no
+   scrolling, and each technique's "covered by" shows below it, always
+   visible. */
 @media (max-width: 47.99rem) {
   .atk-hint,
   .atk-fade { display: none; }
@@ -2500,20 +2503,20 @@ main > section > p:not([class]), main > p:not([class]) {
   .atk-cell.prod, .atk-cell.exp { cursor: default; }
 }
 
-/* ---------- Rodapé ---------- */
+/* ---------- Footer ---------- */
 
 .site-footer {
   border-top: 1px solid var(--border);
   padding: 1.6rem 0 2.2rem;
-  /* --muted e não --faint: é o copyright/rodapé real de todas as páginas,
-     não decoração — --faint fica abaixo de 4.5:1. */
+  /* --muted, not --faint: it's the real copyright/footer of every page,
+     not decoration — --faint is below 4.5:1. */
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.78rem;
 }
-/* Grelha: identidade + "construído com" à esquerda, os dois grupos de
-   ligações em colunas à direita. Em flex com wrap, a 4.ª peça caía sozinha
-   numa linha nova em qualquer largura. */
+/* Grid: identity + "built with" on the left, the two link groups in
+   columns on the right. With flex wrap, the 4th piece dropped alone onto a
+   new line at any width. */
 .site-footer .inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2521,23 +2524,22 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .site-footer .inner > :first-child {
   color: var(--text);
-  /* "© 2026 Nome · Cargo" numa só linha em qualquer telemóvel: são 52
-     caracteres monoespaçados (~0,6em cada), por isso o tamanho acompanha a
-     largura útil do ecrã (100vw menos o padding de 2×1,1rem do .container),
-     com o divisor 33 a dar folga a tipos de letra um pouco mais largos. Em
-     ecrãs maiores o min() devolve o tamanho normal do rodapé. O mínimo de
-     9,5px evita letra ilegível em ecrãs muito estreitos (<~336px), onde a
-     linha passa a quebrar em vez de encolher mais; não há white-space:
-     nowrap de propósito — com um tipo de letra mais largo do que o previsto
-     é preferível quebrar a sair do ecrã. */
+  /* "© 2026 Name · Title" on a single line on any phone: it's 52 monospaced
+     characters (~0.6em each), so the size follows the screen's usable width
+     (100vw minus .container's 2×1.1rem padding), with the 33 divisor leaving
+     room for slightly wider typefaces. On larger screens min() returns the
+     footer's normal size. The 9.5px minimum avoids unreadable text on very
+     narrow screens (<~336px), where the line wraps instead of shrinking
+     further; there's no white-space: nowrap on purpose — with a wider
+     typeface than expected, wrapping beats overflowing the screen. */
   font-size: max(9.5px, min(0.78rem, calc((100vw - 2.2rem) / 33)));
 }
 @media (min-width: 1100px) {
   .site-footer .inner {
-    /* A coluna do nome nunca fica mais estreita que o seu texto (max-content):
-       em EN os dois grupos de ligações são mais largos e, com 1fr a secas, a
-       linha "© 2026 Nome · Cargo" quebrava. Intervalo de 1,5rem para tudo
-       caber nos 1053px úteis do contentor (medido: ~1038px em EN). */
+    /* The name column never gets narrower than its text (max-content): in
+       EN the two link groups are wider and, with a bare 1fr, the
+       "© 2026 Name · Title" line wrapped. A 1.5rem gap so everything fits in
+       the container's 1053px of usable width (measured: ~1038px in EN). */
     grid-template-columns: minmax(max-content, 1fr) auto auto;
     column-gap: 1.5rem;
     row-gap: 0.5rem;
@@ -2547,7 +2549,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--accent); }
 
-/* ---------- Página em construção (Lab) ---------- */
+/* ---------- Under-construction page (Lab) ---------- */
 
 .construction {
   border: 1px dashed var(--accent-2);
@@ -2560,20 +2562,20 @@ main > section > p:not([class]), main > p:not([class]) {
   color: var(--accent-2);
 }
 
-/* ---------- Analisador de CSP (/ferramentas/csp) ---------- */
+/* ---------- CSP analyser (/ferramentas/csp) ---------- */
 
-/* Linha extra de contagens sob o selo de nota (avisos · ok · diretivas). */
+/* An extra line of counts under the grade badge (warnings · ok · directives). */
 .grade-sub {
   font-family: var(--mono);
   font-size: 0.7rem;
-  /* --muted e não --faint: é a contagem real de avisos/ok/diretivas. */
+  /* --muted, not --faint: it's the real count of warnings/ok/directives. */
   color: var(--muted);
   margin-top: 0.5rem;
   line-height: 1.5;
 }
 
-/* Lista de achados: marcador por nível via ::before (mesma linguagem visual
-   dos flags do analisador de email, mas com classe própria e neutra). */
+/* Findings list: a per-level marker via ::before (the same visual language
+   as the email analyser's flags, but with a class of its own, neutral). */
 .finding-list {
   list-style: none;
   margin: 0;
@@ -2595,30 +2597,29 @@ main > section > p:not([class]), main > p:not([class]) {
 .finding-list li[data-level='info']::before { content: '·'; color: var(--faint); }
 .finding-list b { color: var(--text); font-weight: 600; }
 
-/* Tabela diretiva-a-diretiva: realce de tokens e coluna de veredicto. */
+/* Directive-by-directive table: token highlighting and a verdict column. */
 .csp-dir { color: var(--accent-3); white-space: nowrap; }
-/* Tentar forçar a quebra de .csp-dir (nomes de diretiva) ou usar
-   .wrap-normal aqui só produzia texto cortado a meio de forma pior —
-   as 3 colunas (diretiva/valor/leitura) não cabem lado a lado em ecrãs
-   estreitos de forma legível. Em vez disso, mesma solução já usada em
-   .hp-table/.cspv-table: nada quebra, a tabela cresce e o
-   .table-scroll (scroll horizontal) trata do excesso. */
+/* Forcing .csp-dir (directive names) to break, or using .wrap-normal here,
+   only produced worse mid-word cuts — the 3 columns (directive/value/reading)
+   don't fit side by side legibly on narrow screens. Instead, the same
+   solution already used in .hp-table/.cspv-table: nothing breaks, the table
+   grows and .table-scroll (horizontal scrolling) handles the overflow. */
 .csp-rows-table td { white-space: nowrap; }
 .result-table td .tok-bad { color: var(--danger); font-weight: 600; }
 .result-table td .tok-warn { color: var(--accent-2); }
-/* --muted e não --faint: é um achado real (diretiva CSP em falta), o
-   trabalho da ferramenta é mostrar isto de forma legível. */
+/* --muted, not --faint: it's a real finding (a missing CSP directive), and
+   the tool's job is to show it legibly. */
 .result-table td .tok-miss { color: var(--muted); font-style: italic; }
 .verdict { white-space: nowrap; font-size: 0.82rem; font-family: var(--mono); }
 .verdict.ok { color: var(--accent); }
 .verdict.warn { color: var(--accent-2); }
 .verdict.bad { color: var(--danger); }
-/* --muted e não --faint: mesma razão do .tok-miss acima. */
+/* --muted, not --faint: same reason as .tok-miss above. */
 .verdict.miss { color: var(--muted); }
 
 /* ---------- Espelho (/ferramentas/mirror) ---------- */
 
-/* Log de terminal no topo (mesma linguagem do verificador k-anonimato). */
+/* Terminal log at the top (same language as the k-anonymity checker). */
 .mirror-log {
   background: var(--bg);
   border: 1px solid var(--border-strong);
@@ -2666,8 +2667,9 @@ main > section > p:not([class]), main > p:not([class]) {
 .mirror-kv .v { font-family: var(--mono); color: var(--text); word-break: break-word; }
 .mirror-kv .v.hl { color: var(--accent); }
 .mirror-kv .v.warn { color: var(--accent-2); }
-/* --muted e não --faint: é um valor real (ex. IP não mostrado), não
-   decoração — de-ênfase é do design, não deve ser ilegibilidade. */
+/* --muted, not --faint: it's a real value (e.g. an IP not shown), not
+   decoration — de-emphasis is a design choice, it mustn't become
+   illegibility. */
 .mirror-kv .v.dim { color: var(--muted); }
 .mirror-kv .mirror-ip-toggle { margin-left: 0.6rem; vertical-align: middle; }
 
@@ -2692,13 +2694,13 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .mirror-note b { font-weight: 600; }
 
-/* ---------- Duas colunas em desktop (páginas de leitura) ----------
-   Título da secção numa coluna à esquerda, conteúdo
-   à direita: a página fica preenchida de ponta a ponta e o texto mantém uma
-   medida legível (~95 caracteres) em vez de ~140 a toda a largura.
-   Aplica-se a secções com .section-title e à prosa markdown das páginas
-   (Sobre, projetos). Ficam de fora a home (grelhas e índice próprios), os
-   painéis (main.wide) e o catálogo de Links (grelhas de cartões). */
+/* ---------- Two columns on desktop (reading pages) ----------
+   The section heading in a column on the left, content on the right: the
+   page is filled edge to edge and the text keeps a readable measure (~95
+   characters) instead of ~140 across the full width. Applies to sections
+   with .section-title and to the pages' markdown prose (About, projects).
+   Left out: the home (its own grids and index), the panels (main.wide) and
+   the Links catalogue (card grids). */
 @media (min-width: 1100px) {
   main:not(.wide) > section:has(> .section-title:first-child):not(.identity ~ section):not(:has(.grid-3)),
   main:not(.wide) > article.prose {
@@ -2722,8 +2724,8 @@ main > section > p:not([class]), main > p:not([class]) {
     margin: 0;
     padding: 0;
     border: 0;
-    /* sem wrap: num título longo o '//' ficava sozinho numa linha; assim é
-       o próprio h2 que quebra, com o '//' à cabeça */
+    /* no wrap: on a long heading the '//' ended up alone on a line; this way
+       it's the h2 itself that wraps, with the '//' in front */
     flex-wrap: nowrap;
     line-height: 1.5;
   }
@@ -2735,10 +2737,10 @@ main > section > p:not([class]), main > p:not([class]) {
     margin-top: 0;
   }
 
-  /* Prosa markdown: cada ## vai para a coluna da esquerda, na mesma linha do
-     primeiro bloco a seguir (colocação automática da grelha), com o mesmo
-     aspeto dos títulos de secção. O filete partido pelas duas colunas marca
-     o início de cada secção. */
+  /* Markdown prose: each ## goes to the left column, on the same line as
+     the first block after it (automatic grid placement), with the same look
+     as the section headings. The rule split across both columns marks the
+     start of each section. */
   main:not(.wide) > article.prose > * {
     grid-column: 2;
     margin-top: 0;
@@ -2767,9 +2769,9 @@ main > section > p:not([class]), main > p:not([class]) {
     margin-bottom: 0.8rem;
   }
 
-  /* Com a coluna de rótulos a ocupar o lado esquerdo, o texto preenche a
-     coluna da direita (~95 caracteres) — o limite de 70ch deixava de novo
-     um vazio à direita. */
+  /* With the label column taking the left side, the text fills the right
+     column (~95 characters) — the 70ch limit left an empty gap on the right
+     again. */
   main:not(.wide) > article.prose > :is(p, ul, ol, blockquote),
   main:not(.wide) > section:has(> .section-title:first-child) > p:not([class]),
   main:not(.wide) > section:has(> .section-title:first-child) > .prose > :is(p, ul, ol, blockquote) {
@@ -2777,12 +2779,12 @@ main > section > p:not([class]), main > p:not([class]) {
   }
 }
 
-/* ---------- reduced-motion — overrides tardios ----------
-   Ficam no fim de propósito: as regras base de .net-bg são
-   declaradas depois do bloco reduced-motion do topo, por isso o override
-   tem de vir depois delas para ganhar a cascata (mesma especificidade). */
+/* ---------- reduced-motion — late overrides ----------
+   At the end on purpose: .net-bg's base rules are declared after the
+   reduced-motion block at the top, so the override has to come after them
+   to win the cascade (equal specificity). */
 @media (prefers-reduced-motion: reduce) {
-  /* topologia do hero: pulsos somem, nós "vivos" ficam acesos fixos */
+  /* hero topology: pulses vanish, "live" nodes stay lit and still */
   .net-bg .pulse { animation: none; opacity: 0; }
   .net-bg .pulse.p3.live { opacity: 0; }
   .net-bg .node.live { animation: none; fill-opacity: 0.6; }
@@ -2795,8 +2797,8 @@ main > section > p:not([class]), main > p:not([class]) {
   .journey .stop:last-child .dot { animation: none; box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent); }
 }
 
-/* ---------- Jogos das ferramentas (comum a link-game e phishing) ---------- */
-/* Os componentes usam display:flex/grid; sem isto o atributo hidden perdia. */
+/* ---------- Tool games (shared by link-game and phishing) ---------- */
+/* The components use display:flex/grid; without this the hidden attribute lost. */
 .game [hidden] { display: none; }
 .game-meta {
   display: flex;
@@ -2821,7 +2823,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .game-rules { padding-left: 1.2rem; }
 .game-rules li { margin-bottom: 0.6rem; }
 
-/* ---------- O link verdadeiro (ferramentas/link-game) ---------- */
+/* ---------- The real link (ferramentas/link-game) ---------- */
 .lg-prompt {
   font-size: 1.1rem;
   line-height: 1.4;
@@ -2884,7 +2886,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .lg-feedback p { margin: 0.5rem 0; }
 .lg-note { color: var(--muted); }
 
-/* ---------- Jogo «Phishing ou legítimo?» ---------- */
+/* ---------- "Phishing or legit?" game ---------- */
 .ph-timer { display: flex; align-items: center; gap: 0.8rem; margin: 0.5rem 0 1rem; }
 .ph-timer .meter { flex: 1; margin-top: 0; }
 .ph-timer .fill { width: 100%; transition: none; }
@@ -2929,16 +2931,16 @@ main > section > p:not([class]), main > p:not([class]) {
 .ph-signals p { margin: 0; }
 .ph-why { color: var(--muted); }
 
-/* ---------- Movimento ----------
-   Três gestos, todos em CSS (a CSP não muda) e todos desligados em
-   prefers-reduced-motion. São melhoria progressiva: num browser sem suporte
-   a página fica exatamente como era.
-     1. Transição entre páginas (View Transitions entre documentos): um
-        cross-fade curto; a nav tem nome próprio, por isso fica parada.
-     2. A matriz ATT&CK acende tática a tática, pela ordem da kill chain.
-     3. Na home, o percurso, os projetos e os mosaicos entram com o scroll
-        (scroll-driven animations). Usa `translate` e não `transform` para
-        não colidir com o hover dos mosaicos. */
+/* ---------- Motion ----------
+   Three gestures, all in CSS (the CSP doesn't change) and all off under
+   prefers-reduced-motion. They're progressive enhancement: in a browser
+   without support the page stays exactly as it was.
+     1. Page transitions (cross-document View Transitions): a short
+        cross-fade; the nav has a name of its own, so it stays still.
+     2. The ATT&CK matrix lights up tactic by tactic, in kill-chain order.
+     3. On the home, the career path, the projects and the tiles come in with
+        the scroll (scroll-driven animations). Uses `translate` and not
+        `transform` so it doesn't clash with the tiles' hover. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -2950,12 +2952,12 @@ main > section > p:not([class]), main > p:not([class]) {
   .site-nav {
     view-transition-name: site-nav;
   }
-  /* Continuidade entre páginas: o título de um projeto ou ferramenta na
-     lista transforma-se no título da página dele, e o mapa do hero no mapa
-     ao vivo de Este site. Cada elemento leva data-vt="<nome>" (a CSP não
-     deixa usar style="view-transition-name: …"); a lista de nomes aqui tem
-     de cobrir todos os projetos e ferramentas — test/view-transitions.test.mjs
-     verifica-o. Sem suporte (Firefox), a navegação fica normal. */
+  /* Continuity between pages: a project's or tool's title in the list
+     turns into its page title, and the hero map into This site's live map.
+     Each element carries data-vt="<name>" (the CSP doesn't allow
+     style="view-transition-name: …"); the list of names here must cover
+     every project and tool — test/view-transitions.test.mjs checks it.
+     Without support (Firefox), navigation stays normal. */
   [data-vt="proj-este-site"] { view-transition-name: proj-este-site; }
   [data-vt="proj-homelab"] { view-transition-name: proj-homelab; }
   [data-vt="proj-star-organizer"] { view-transition-name: proj-star-organizer; }
@@ -3016,10 +3018,11 @@ main > section > p:not([class]), main > p:not([class]) {
   }
 }
 
-/* ---------- Arranque verificado (BootSequence.astro) ----------
-   Camada por cima da home na primeira visita da sessão. Aqui e não no
-   componente: uma folha de estilos à parte era mais um pedido a bloquear a
-   primeira pintura da home. Sem JS ou com reduced-motion nem aparece. */
+/* ---------- Verified boot (BootSequence.astro) ----------
+   A layer over the home on the session's first visit. Here and not in the
+   component: a separate stylesheet would be one more request blocking the
+   home's first paint. Without JS or with reduced-motion it doesn't even
+   appear. */
 .boot {
   display: none;
 }
@@ -3032,8 +3035,8 @@ main > section > p:not([class]), main > p:not([class]) {
     z-index: 1000;
     padding: 1rem;
     background: color-mix(in srgb, var(--bg) 96%, transparent);
-    /* Entra com um atraso curto: se o script disser que já se viu nesta
-       sessão, a camada sai antes de aparecer. */
+    /* It comes in with a short delay: if the script says it was already
+       seen this session, the layer leaves before appearing. */
     animation: boot-in 0.16s 0.09s both cubic-bezier(0.23, 1, 0.32, 1);
   }
 }
@@ -3112,7 +3115,7 @@ main > section > p:not([class]), main > p:not([class]) {
 .boot-done.on {
   opacity: 1;
 }
-/* O clone que voa é criado por script, fora do âmbito do componente. */
+/* The flying clone is created by script, outside the component's scope. */
 .boot-ghost {
   position: fixed;
   z-index: 1001;

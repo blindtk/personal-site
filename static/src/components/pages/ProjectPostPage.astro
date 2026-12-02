@@ -16,18 +16,18 @@ import { routes } from '../../i18n/routes';
 interface Props {
   lang: Lang;
   project: CollectionEntry<'projects'>;
-  /** URL do mesmo projeto no outro idioma, se existir. */
+  /** URL of the same project in the other language, if it exists. */
   altUrl?: string;
 }
 const { lang, project, altUrl } = Astro.props;
 const dict = t(lang);
 const { Content } = await render(project);
-// O resumo do sensor só faz sentido no projeto que o descreve.
+// The sensor summary only makes sense on the project that describes it.
 const showIntel = project.id.slice(3) === 'threat-intel';
-// A demonstração da regra de segmentos só faz sentido no projeto Homelab.
+// The segments rule demo only makes sense on the Homelab project.
 const showHomelabFlow = project.id.slice(3) === 'homelab';
-// Cada projeto tem a sua demonstração do que o artigo explica (o projeto
-// Este site é a página /este-site/, com a da CSP).
+// Each project has its own demo of what the article explains (the This
+// site project is the /este-site/ page, with the CSP one).
 const slug = project.id.slice(3);
 ---
 
@@ -76,8 +76,8 @@ const slug = project.id.slice(3);
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    /* Sem margem de topo: o .page-head já dá 2rem de respiro até à intro,
-       o mesmo ritmo das restantes páginas (índice de Projetos, ATT&CK). */
+    /* No top margin: .page-head already gives 2rem of breathing room down to
+       the intro, the same rhythm as the other pages (Projects index, ATT&CK). */
     margin: 0 0 1.2rem;
   }
   .project-links {
@@ -85,8 +85,8 @@ const slug = project.id.slice(3);
     gap: 1.2rem;
     margin-top: 1.5rem;
   }
-  /* Projetos curtos não precisam do respiro de 2rem+2rem do <hr> global:
-     essa folga é o que sobrava vazio abaixo do fold. */
+  /* Short projects don't need the global <hr>'s 2rem+2rem breathing room:
+     that slack is what was left empty below the fold. */
   .project-hr {
     margin: 1.6rem 0 1.3rem;
   }

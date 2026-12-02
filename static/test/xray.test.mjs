@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { summarizeResources, chunkBytes, formatBytes } from '../src/scripts/xray.js';
 
 const O = 'https://danielmala.co';
-// Entradas como as que a página /este-site/ produz (nomes e tipos reais).
+// Entries like the ones the /este-site/ page produces (real names and types).
 const entries = [
   { entryType: 'navigation', name: `${O}/este-site/`, initiatorType: 'navigation', transferSize: 8300, encodedBodySize: 8000 },
   { entryType: 'resource', name: `${O}/_astro/BaseLayout.DpYkk3Iu.css`, initiatorType: 'link', transferSize: 12800, encodedBodySize: 12500 },
@@ -17,43 +17,43 @@ const entries = [
   { entryType: 'resource', name: 'blob:https://danielmala.co/8a1f', initiatorType: 'img', transferSize: 0, encodedBodySize: 0 },
 ];
 
-test('summarizeResources: soma por tipo, conta a cache e não há terceiros', () => {
+test('summarizeResources: sums per type, counts the cache and there are no third parties', () => {
   const r = summarizeResources(entries, O);
-  assert.equal(r.count, 6, 'blob: não é um pedido de rede');
+  assert.equal(r.count, 6, 'blob: is not a network request');
   assert.equal(r.cachedCount, 1);
   assert.equal(r.bytes, 8300 + 12800 + 2600 + 20206 + 900 + 111400);
   assert.deepEqual(r.byType, { doc: 8300, js: 2600 + 20206, css: 12800, img: 0, media: 111400, data: 900, font: 0, other: 0 });
   assert.deepEqual(r.thirdParty, []);
 });
 
-test('summarizeResources: uma origem estranha aparece como terceiro', () => {
+test('summarizeResources: a foreign origin shows up as a third party', () => {
   const r = summarizeResources([...entries, { entryType: 'resource', name: 'https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js', initiatorType: 'script', transferSize: 30000 }], O);
   assert.deepEqual(r.thirdParty, ['https://cdn.jsdelivr.net']);
 });
 
-test('summarizeResources: entradas malformadas são ignoradas', () => {
+test('summarizeResources: malformed entries are ignored', () => {
   const r = summarizeResources([null, {}, { name: 'not a url' }, { name: 42 }], O);
   assert.deepEqual([r.count, r.bytes, r.thirdParty], [0, 0, []]);
   assert.equal(summarizeResources(undefined, O).count, 0);
 });
 
-test('chunkBytes: casa pelo nome do chunk antes do hash, não por prefixo solto', () => {
+test('chunkBytes: matches the chunk name before the hash, not a loose prefix', () => {
   assert.equal(chunkBytes(entries, ['request-path-anim']), 20206);
-  // "RequestPath.astro_…" não é o chunk "request-path-anim", nem "request"
+  // "RequestPath.astro_…" is not the "request-path-anim" chunk, nor "request"
   assert.equal(chunkBytes(entries, ['request']), null);
   assert.equal(chunkBytes(entries, ['site-map-scene', 'three']), null);
   assert.equal(chunkBytes(entries, ['/video/ci-pipeline.mp4']), 111400);
   assert.equal(chunkBytes(entries, ['/video/ci-pipeline']), null);
 });
 
-test('formatBytes: KB com uma casa abaixo de 10 KB, MB a partir de 1 MiB', () => {
+test('formatBytes: KB with one decimal below 10 KB, MB from 1 MiB', () => {
   assert.equal(formatBytes(2600, 'pt-PT'), '2,5 KB');
   assert.equal(formatBytes(20206, 'en-GB'), '20 KB');
   assert.equal(formatBytes(1024 * 1024, 'en-GB'), '1 MB');
   assert.equal(formatBytes(0, 'en-GB'), '0 KB');
 });
 
-test('dataRequests: só fetch/XHR/beacon, com o caminho exato e por ordem', async () => {
+test('dataRequests: only fetch/XHR/beacon, with the exact path and in order', async () => {
   const { dataRequests } = await import('../src/scripts/xray.js');
   const r = dataRequests([
     { name: `${O}/_astro/PwnedCheck.astro_astro_type_script_index_0_lang.x.js`, initiatorType: 'script', startTime: 10 },

@@ -2,20 +2,20 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Painel independente ("widget") da secção Este Site — a unidade visual de
- * todos os dashboards de observabilidade. Cada um parece um pequeno painel
- * autónomo (borda, título mono em caixa alta, ponto de estado opcional),
- * estilo SOC/terminal. Reutilizável: recebe título + estado + corpo (slot).
+ * Standalone panel ("widget") of the This Site section — the visual unit of
+ * every observability dashboard. Each one looks like a small standalone
+ * panel (border, uppercase mono title, optional status dot), SOC/terminal
+ * style. Reusable: takes title + status + body (slot).
  *
- * Presentational puro — não busca dados nem tem lógica. O corpo (stats,
- * tabelas, barras) é injetado pelo slot e preenchido por scripts das páginas.
+ * Purely presentational — it fetches no data and has no logic. The body
+ * (stats, tables, bars) is injected through the slot and filled by the pages' scripts.
  */
 type Tone = 'ok' | 'warn' | 'down' | 'muted';
 interface Props {
   title: string;
-  /** Ponto de estado no canto do título. Omite para não mostrar nenhum. */
+  /** Status dot in the title's corner. Omit it to show none. */
   tone?: Tone;
-  /** Texto pequeno à direita do título (ex.: janela temporal). */
+  /** Small text to the right of the title (e.g. time window). */
   meta?: string;
   id?: string;
   class?: string;
@@ -81,8 +81,8 @@ const { title, tone, meta, id, class: klass } = Astro.props;
   .widget-dot.warn { background: var(--accent-2); }
   .widget-dot.down { background: var(--danger); }
   .widget-dot.muted { background: var(--faint); }
-  /* Dados ao vivo (ok/warn): o ponto respira, como o do logótipo. Usa o
-     @keyframes pulse do global.css; parado em reduced-motion. */
+  /* Live data (ok/warn): the dot breathes, like the logo's. Uses the
+     @keyframes pulse from global.css; still under reduced-motion. */
   .widget-dot.ok, .widget-dot.warn { animation: pulse 2.4s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
     .widget-dot.ok, .widget-dot.warn { animation: none; }

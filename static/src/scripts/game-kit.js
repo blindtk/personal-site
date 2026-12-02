@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Peças comuns aos jogos das ferramentas («O link verdadeiro», «Phishing ou
-// legítimo?»): baralhar e melhor pontuação. Sem DOM; o storage é injetado.
+// Pieces shared by the tools' games («O link verdadeiro», «Phishing ou
+// legítimo?»): shuffling and best score. No DOM; storage is injected.
 
-/** Fisher-Yates sobre uma cópia; `rng` devolve [0, 1). */
+/** Fisher-Yates over a copy; `rng` returns [0, 1). */
 export function shuffle(items, rng = Math.random) {
   const a = [...items];
   for (let i = a.length - 1; i > 0; i--) {
@@ -14,14 +14,14 @@ export function shuffle(items, rng = Math.random) {
   return a;
 }
 
-/** Só aceita um inteiro decimal 0..max; qualquer lixo no localStorage vira null. */
+/** Only accepts a decimal integer 0..max; any junk in localStorage becomes null. */
 export function parseBest(raw, max = Number.MAX_SAFE_INTEGER) {
   if (typeof raw !== 'string' || !/^\d{1,9}$/.test(raw)) return null;
   const n = Number(raw);
   return n <= max ? n : null;
 }
 
-/** localStorage pode lançar (modo privado, bloqueado) ou nem existir: null. */
+/** localStorage can throw (private mode, blocked) or not exist at all: null. */
 export function loadBest(storage, key, max) {
   try {
     return parseBest(storage.getItem(key), max);
@@ -31,9 +31,9 @@ export function loadBest(storage, key, max) {
 }
 
 /**
- * Grava `score` se for recorde (ou o primeiro). `best` é o que ficou de facto
- * guardado: se o storage falhar, o jogo continua, mas nada se anuncia como
- * recorde nem como melhor resultado.
+ * Saves `score` if it's a record (or the first). `best` is what was actually
+ * stored: if storage fails, the game goes on, but nothing is announced as a
+ * record or as the best result.
  */
 export function saveBest(storage, key, score, max) {
   const previous = loadBest(storage, key, max);

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * MD5 em JavaScript puro (a Web Crypto API não implementa MD5).
- * Implementação standard (RFC 1321) a operar sobre Uint8Array.
- * Nota: MD5 está quebrado criptograficamente — aqui serve só para checksums.
+ * MD5 in pure JavaScript (the Web Crypto API doesn't implement MD5).
+ * Standard implementation (RFC 1321) operating on a Uint8Array.
+ * Note: MD5 is cryptographically broken — here it's only for checksums.
  */
 
 const S = [
@@ -23,10 +23,10 @@ function rotl(x, c) {
   return (x << c) | (x >>> (32 - c));
 }
 
-/** @param {Uint8Array} bytes @returns {string} hash em hexadecimal */
+/** @param {Uint8Array} bytes @returns {string} hash in hexadecimal */
 export function md5(bytes) {
   const len = bytes.length;
-  // padding: 1 bit '1', zeros, comprimento em bits (64 bits little-endian)
+  // padding: one '1' bit, zeros, length in bits (64 bits little-endian)
   const paddedLen = (((len + 8) >> 6) + 1) << 6;
   const buf = new Uint8Array(paddedLen);
   buf.set(bytes);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * «Phishing ou legítimo?» — lógica do jogo, sem DOM, relógio e RNG injetáveis.
+ * «Phishing ou legítimo?» — game logic, no DOM, injectable clock and RNG.
  */
 
 import { shuffle } from './game-kit.js';
@@ -13,7 +13,7 @@ export const BASE_TIME_MS = 20000;
 export const TIME_STEP_MS = 2500;
 export const MIN_TIME_MS = 7500;
 
-/** Nível da pergunta que se segue a `answered` respostas: sobe à 5.ª, 10.ª, … */
+/** Level of the question that follows `answered` answers: goes up at the 5th, 10th, … */
 export function levelFor(answered) {
   return Math.floor(answered / PER_LEVEL) + 1;
 }
@@ -23,8 +23,8 @@ export function timeLimitMs(level) {
 }
 
 /**
- * Estado de uma partida. O baralho é baralhado uma vez e percorrido sem
- * repetições. `timed: false` desliga o limite (acessibilidade).
+ * State of one game. The deck is shuffled once and walked through without
+ * repeats. `timed: false` turns off the limit (accessibility).
  */
 export function createGame({ scenarios, rng = Math.random, now = Date.now, timed = true }) {
   const deck = shuffle(scenarios, rng);
@@ -53,7 +53,7 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
     return deck[index];
   }
 
-  /** `verdict`: 'phishing' | 'legit' | null (null = tempo esgotado). */
+  /** `verdict`: 'phishing' | 'legit' | null (null = time ran out). */
   function answer(verdict) {
     if (phase !== 'question') return null;
     const scenario = deck[index];
@@ -83,7 +83,7 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
     };
   }
 
-  /** Chamar num temporizador: devolve o resultado se o tempo acabou agora. */
+  /** Call from a timer: returns the result if time just ran out. */
   function tick() {
     return expired() ? answer(null) : null;
   }
@@ -101,14 +101,14 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
   };
 }
 
-/** Texto do remetente tal como é mostrado no cartão. */
+/** Sender text as shown on the card. */
 export function fromText(s) {
   return s.from.address ? `${s.from.name} <${s.from.address}>` : s.from.name;
 }
 
 /**
- * Procura a citação de um sinal no remetente, assunto, parágrafos do corpo
- * ou anexo (por esta ordem). Devolve null se não existir em lado nenhum.
+ * Looks for a signal's quote in the sender, subject, body paragraphs or
+ * attachment (in that order). Returns null if it isn't anywhere.
  */
 export function locate(scenario, quote) {
   const fields = [
@@ -124,13 +124,13 @@ export function locate(scenario, quote) {
   return null;
 }
 
-/** Parte `text` em segmentos; os que pertencem a um sinal levam o seu índice. */
+/** Splits `text` into segments; those belonging to a signal carry its index. */
 export function segments(text, marks) {
   const sorted = [...marks].sort((a, b) => a.start - b.start);
   const out = [];
   let pos = 0;
   for (const m of sorted) {
-    if (m.start < pos) continue; // sobreposto: o primeiro ganha
+    if (m.start < pos) continue; // overlapping: the first one wins
     if (m.start > pos) out.push({ text: text.slice(pos, m.start) });
     out.push({ text: text.slice(m.start, m.end), signal: m.signal });
     pos = m.end;

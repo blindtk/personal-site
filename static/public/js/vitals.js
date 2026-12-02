@@ -1,15 +1,16 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Beacon de Core Web Vitals — first-party, mede no browser e envia UMA vez,
-// agregado, para POST /api/vitals (Worker). NÃO é um tracker: não há cookies,
-// nem ID de sessão, nem envio de URL/UA/IP — só quatro números (LCP/CLS/INP/
-// TTFB) desta visita, que o servidor conta num histograma e deita fora. É por
-// isto que se usa código próprio e não o beacon de RUM da Cloudflare (script
-// de terceiros, incompatível com a CSP e com o "sem trackers" do site).
+// Core Web Vitals beacon — first-party, measures in the browser and sends
+// ONCE, aggregated, to POST /api/vitals (Worker). It is NOT a tracker: no
+// cookies, no session ID, no URL/UA/IP sent — only four numbers
+// (LCP/CLS/INP/TTFB) from this visit, which the server counts in a histogram
+// and throws away. That is why the project's own code is used and not
+// Cloudflare's RUM beacon (a third-party script, incompatible with the CSP
+// and with the site's "no trackers" rule).
 //
-// Ficheiro estático em public/js/ (não passa pelo bundler do Astro) — fica
-// fora do bundle e nunca é inlinado, tal como o nav.js.
+// A static file in public/js/ (it doesn't go through Astro's bundler) — it
+// stays out of the bundle and is never inlined, like nav.js.
 (function () {
   if (!('PerformanceObserver' in window)) return;
 
@@ -17,7 +18,7 @@
   try {
     var nav = performance.getEntriesByType('navigation')[0];
     if (nav && nav.responseStart > 0) data.ttfb = Math.round(nav.responseStart);
-  } catch (e) { /* sem navigation timing */ }
+  } catch (e) { /* no navigation timing */ }
 
   var lcp = 0;
   var cls = 0;
@@ -36,11 +37,11 @@
     } catch (e) { return null; }
   }
 
-  // LCP: fica o maior (o observer emite candidatos crescentes).
+  // LCP: keep the largest (the observer emits growing candidates).
   observe('largest-contentful-paint', function (e) { lcp = e.startTime; });
-  // CLS: soma os deslocamentos sem interação recente.
+  // CLS: sum the shifts without recent input.
   observe('layout-shift', function (e) { if (!e.hadRecentInput) cls += e.value; });
-  // INP (aproximação): maior duração de interação observada.
+  // INP (approximation): the longest interaction duration observed.
   observe('event', function (e) { if (e.duration > inp) inp = e.duration; }, { durationThreshold: 40 });
   observe('first-input', function (e) {
     var d = e.processingStart - e.startTime;
@@ -59,10 +60,10 @@
     try {
       if (navigator.sendBeacon) navigator.sendBeacon('/api/vitals', body);
       else fetch('/api/vitals', { method: 'POST', body: body, keepalive: true });
-    } catch (e) { /* offline / bloqueado: perde-se esta amostra, sem efeito */ }
+    } catch (e) { /* offline / blocked: this sample is lost, no harm done */ }
   }
 
-  // Envia quando a página fica oculta (mais fiável que 'unload' em mobile).
+  // Send when the page becomes hidden (more reliable than 'unload' on mobile).
   addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') send();
   });

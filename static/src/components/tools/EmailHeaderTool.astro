@@ -8,7 +8,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools['email-headers'];
 
-// Strings que o JS precisa em runtime.
+// Strings the JS needs at runtime.
 const jsStrings = {
   invalid: s.invalid,
   noVerdict: s.noVerdict,
@@ -112,9 +112,9 @@ const jsStrings = {
 <script>
   import { analyze, formatDelay } from '../../scripts/email-headers.js';
 
-  // Exemplo sintético (domínios .example / IPs TEST-NET) — um email de
-  // newsletter legítimo enviado por um ESP: tudo "pass", mas com o clássico
-  // From ≠ Return-Path para a ferramenta ter algo para apontar.
+  // Synthetic example (.example domains / TEST-NET IPs) — a legitimate
+  // newsletter email sent by an ESP: everything "pass", but with the classic
+  // From ≠ Return-Path so the tool has something to point out.
   const SAMPLE = [
     'Delivered-To: you@example.net',
     'Received: from mail-out.esp-example.net (mail-out.esp-example.net [203.0.113.41])',

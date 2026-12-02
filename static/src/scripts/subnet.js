@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Cálculo de subnets IPv4 — lógica pura, sem DOM, para ser testável.
+ * IPv4 subnet calculation — pure logic, no DOM, so it can be tested.
  */
 
 export function parseCidr(input) {
@@ -22,13 +22,13 @@ export function intToIp(n) {
 export function intToBinary(n, prefix) {
   const bits = (n >>> 0).toString(2).padStart(32, '0');
   const grouped = bits.match(/.{8}/g).join('.');
-  // posição do separador rede|hosts contando com os pontos
+  // position of the network|hosts separator, counting the dots
   const sep = prefix + Math.floor((prefix - 1) / 8);
   return { network: grouped.slice(0, Math.max(sep, 0)), hosts: grouped.slice(Math.max(sep, 0)) };
 }
 
 /**
- * Classifica o endereço (privado, público, loopback, …) usando chaves i18n.
+ * Classifies the address (private, public, loopback, …) using i18n keys.
  * @returns {'loopback' | 'private' | 'linkLocal' | 'cgnat' | 'multicast' | 'public'}
  */
 export function classify(ip) {

@@ -8,8 +8,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools.mirror;
 
-// Todos os valores são per-request (servidor) ou lidos no cliente (browser),
-// por isso nada é pré-renderizado no build — só as strings e os rótulos.
+// Every value is per-request (server) or read on the client (browser), so
+// nothing is pre-rendered at build time — only the strings and the labels.
 const jsStrings = s;
 ---
 
@@ -53,7 +53,7 @@ const jsStrings = s;
   const serverFoot = document.getElementById('mirror-server-foot')!;
   const localEl = document.getElementById('mirror-local')!;
 
-  // Constrói uma linha chave→valor (v pode ter uma classe de ênfase).
+  // Builds a key→value row (v can have an emphasis class).
   function row(container: HTMLElement, label: string, value: string, cls = '') {
     const div = document.createElement('div');
     const k = document.createElement('span');
@@ -66,8 +66,8 @@ const jsStrings = s;
     container.append(div);
   }
 
-  // Linha do IP: escondido por omissão, para não ir parar a uma captura de
-  // ecrã ou partilha de ecrã sem o visitante dar por isso. Nunca sai daqui.
+  // IP row: hidden by default, so it doesn't end up in a screenshot or a
+  // screen share without the visitor noticing. It never leaves here.
   function ipRow(ip: string | null, version: number | null) {
     if (!ip) {
       row(serverEl, S.sIp, S.none, 'dim');
@@ -94,7 +94,7 @@ const jsStrings = s;
     v.replaceChildren(text, btn);
   }
 
-  // ---- painel local: lido no browser, nunca enviado ----
+  // ---- local panel: read in the browser, never sent ----
   function renderLocal() {
     const dpr = window.devicePixelRatio || 1;
     const scr = `${screen.width} × ${screen.height} @ ${dpr}× · ${screen.colorDepth}-bit`;
@@ -126,7 +126,7 @@ const jsStrings = s;
     row(localEl, S.lDnt, dnt ? S.dntOn : gpc ? S.dntGpc : S.dntUnset, dnt || gpc ? '' : 'dim');
   }
 
-  // ---- painel do servidor: via Worker (/api/mirror) ----
+  // ---- server panel: via the Worker (/api/mirror) ----
   function renderServer(d: any) {
     serverEl.replaceChildren();
     const tls = [d.tlsVersion, d.tlsCipher].filter(Boolean).join(' · ') || S.none;
@@ -164,9 +164,9 @@ const jsStrings = s;
         return;
       }
     } catch {
-      /* mantém diagNetwork */
+      /* keeps diagNetwork */
     }
-    // Sem Worker publicado: o painel local continua a funcionar.
+    // No Worker deployed: the local panel keeps working.
     statusEl.textContent = `${S.unavailable} (${why})`;
   }
 

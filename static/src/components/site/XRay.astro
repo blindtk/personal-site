@@ -2,16 +2,16 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Modo raio-X (rodapé de todas as páginas): a página anota-se a si própria.
- * Um painel com o que carregou (pedidos, KB por tipo, terceiros — nenhum),
- * os cabeçalhos contra o contrato, as violações de CSP desta visita, cookies e
- * armazenamento; e, por cima de cada componente marcado com data-xray, uma
- * etiqueta com o que é e quanto pesou (ou "ainda não carregado").
+ * X-ray mode (footer of every page): the page annotates itself. A panel
+ * with what loaded (requests, KB per type, third parties — none), the
+ * headers against the contract, this visit's CSP violations, cookies and
+ * storage; and, over each component marked with data-xray, a label with
+ * what it is and how much it weighed (or "not loaded yet").
  *
- * Aqui fica só o botão e o contador de violações (tem de existir desde o
- * início da página). O painel é um import() ao primeiro clique
- * (xray-panel.ts). Liga e desliga sem animação: é uma ação de teclado.
- * Lógica pura em scripts/xray.js.
+ * Only the button and the violation counter live here (it has to exist
+ * from the start of the page). The panel is an import() on the first click
+ * (xray-panel.ts). Turns on and off without animation: it's a keyboard
+ * action. Pure logic in scripts/xray.js.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -38,9 +38,9 @@ const contract = JSON.parse(
 >{x.toggle}</button>
 
 <script>
-  // Contador de violações de CSP desde que este módulo correu; o
-  // ReportingObserver com buffered:true apanha também as anteriores (onde
-  // existe). O painel lê os dois e mostra o maior.
+  // CSP violation counter since this module ran; ReportingObserver with
+  // buffered:true also catches the earlier ones (where it exists). The
+  // panel reads both and shows the larger.
   const violations = { events: 0 };
   document.addEventListener('securitypolicyviolation', () => { violations.events += 1; });
   let observer: ReportingObserver | null = null;
@@ -68,7 +68,7 @@ const contract = JSON.parse(
 
 <style>
   .xray-toggle {
-    /* Na grelha do rodapé, um botão do tamanho do texto, não da célula. */
+    /* In the footer grid, a button the size of the text, not of the cell. */
     justify-self: start;
     align-self: start;
     background: none;
@@ -85,7 +85,7 @@ const contract = JSON.parse(
     border-color: var(--accent);
   }
 
-  /* Camada e painel criados por xray-panel.ts (fora do âmbito do Astro). */
+  /* Layer and panel created by xray-panel.ts (outside Astro's scope). */
   :global(.xray-layer) {
     position: absolute;
     left: 0;

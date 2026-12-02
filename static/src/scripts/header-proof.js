@@ -1,23 +1,24 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// "curl -sI" ao vivo nas Provas (/este-site/provas/#h-headers) — lógica pura.
-// Recebe os cabeçalhos que o browser obteve num HEAD à própria página e
-// devolve as linhas a mostrar, cada uma marcada contra o contrato de
-// .github/expected-headers.json com a mesma regra do workflow verify-headers
-// (checkHeaders, em request-path.js). O DOM vive em HeaderProof.astro.
+// Live "curl -sI" in the Proofs (/este-site/provas/#h-headers) — pure logic.
+// Takes the headers the browser got from a HEAD to the page itself and
+// returns the lines to show, each checked against the
+// .github/expected-headers.json contract with the same rule as the
+// verify-headers workflow (checkHeaders, in request-path.js). The DOM lives
+// in HeaderProof.astro.
 import { checkHeaders } from './request-path.js';
 
 /**
- * `entries`: pares [nome, valor] (Headers#entries — nomes já em minúsculas,
- * por ordem alfabética). Devolve:
- *   lines   — uma por cabeçalho recebido, por ordem de nome, com `status`
- *             'ok' | 'bad' (do contrato) ou null (fora do contrato); no fim,
- *             uma linha 'absent' (valor null) por cada cabeçalho do contrato
- *             que não veio.
- *   present / total — quantos cabeçalhos do contrato cumprem.
- * Entradas que não sejam pares de strings são ignoradas; um nome repetido
- * fica com o primeiro valor (Headers já junta repetidos com ", ").
+ * `entries`: [name, value] pairs (Headers#entries — names already lowercase,
+ * in alphabetical order). Returns:
+ *   lines   — one per header received, ordered by name, with `status`
+ *             'ok' | 'bad' (from the contract) or null (outside the
+ *             contract); at the end, one 'absent' line (value null) for each
+ *             contract header that didn't arrive.
+ *   present / total — how many of the contract's headers comply.
+ * Entries that aren't pairs of strings are ignored; a repeated name keeps
+ * the first value (Headers already joins repeats with ", ").
  */
 export function headerLines(entries, contract) {
   const received = new Map();

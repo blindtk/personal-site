@@ -2,13 +2,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Como escolhe a categoria, ao vivo" (projeto star-organizer, PT e EN).
- * Três repositórios reais, com as pontuações que o próprio star_organizer.py
- * calculou (content/star-organizer-demo.json). Sem JS ou com movimento
- * reduzido: o estado final, em texto. Com JS: cada tópico, palavra-chave e
- * linguagem acende no cartão e soma à barra da sua categoria; no fim, o
- * veredito (categoria, etiquetas, abaixo do limiar). Pausa fora do ecrã.
- * Lógica pura e testada: scripts/scorer-demo.js.
+ * "How it picks the category, live" (star-organizer project, PT and EN).
+ * Three real repositories, with the scores star_organizer.py itself
+ * computed (content/star-organizer-demo.json). Without JS or with reduced
+ * motion: the final state, in text. With JS: each topic, keyword and
+ * language lights up on the card and adds to its category's bar; at the
+ * end, the verdict (category, labels, below the threshold). Pauses off screen.
+ * Pure, tested logic: scripts/scorer-demo.js.
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -109,7 +109,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
     const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-sc-pick]')];
     root.querySelector<HTMLElement>('.sc-pick')!.hidden = false;
 
-    // Visível = no ecrã e com o separador ativo; a animação espera por isso.
+    // Visible = on screen and with the tab active; the animation waits for that.
     let onScreen = false;
     let wake: (() => void) | null = null;
     const visible = () => onScreen && !document.hidden;
@@ -172,7 +172,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
       current = i;
       panels.forEach((p, j) => { p.hidden = j !== i; p.classList.remove('sc-playing'); });
       picks.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
-      // Estado final sem animação (reduzido) ou até começar.
+      // Final state without animation (reduced) or until it starts.
       for (const r of panels[i].querySelectorAll<HTMLElement>('.sc-row')) {
         delete r.dataset.live;
         setFill(r, Number(r.querySelector<HTMLElement>('.sc-score')!.dataset.final));
@@ -241,8 +241,8 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
     border-radius: 3px;
     transition: background-color 0.2s, color 0.2s;
   }
-  /* Realce: no estado final (sem animação) os termos que contaram ficam
-     sublinhados; durante a animação acendem quando somam. */
+  /* Highlight: in the final state (no animation) the terms that counted are
+     underlined; during the animation they light up when they add up. */
   .sc-panel:not(.sc-playing) .sc-k { text-decoration: underline dotted var(--accent-2); text-underline-offset: 3px; }
   .sc-on.sc-chip,
   .sc-panel:not(.sc-playing) .sc-hit { color: var(--bg); background: var(--accent-2); border-color: var(--accent-2); }
@@ -257,7 +257,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
   }
   .sc-row {
     display: grid;
-    /* Coluna da direita de largura fixa: as barras acabam todas no mesmo sítio. */
+    /* Fixed-width right column: the bars all end at the same spot. */
     grid-template-columns: minmax(0, 1fr) 5.5rem;
     grid-template-areas: 'cat score' 'bar state';
     gap: 0.15rem 0.6rem;

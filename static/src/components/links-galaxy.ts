@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Galáxia de estrelas (/links/): o catálogo em canvas 2D, a partir dos
-// cartões que a página já tem (nada é duplicado). Importado com import()
-// quando a secção se aproxima. Passar por cima lê um repositório; clicar
-// numa estrela abre-o; clicar num aglomerado aproxima-o e filtra a lista
-// por essa categoria (os mesmos botões de filtro da página). Sem ciclo de
-// animação: desenha a cada interação; a aproximação dura 450 ms (instantânea
-// com prefers-reduced-motion).
+// Star galaxy (/links/): the catalogue on a 2D canvas, from the cards the
+// page already has (nothing is duplicated). Imported with import() when the
+// section nears. Hovering reads a repository; clicking a star opens it;
+// clicking a cluster zooms into it and filters the list by that category
+// (the page's same filter buttons). No animation loop: it draws on each
+// interaction; the zoom lasts 450 ms (instant with
+// prefers-reduced-motion).
 import { layoutGalaxy, nearestStar, clusterAt, starSize } from '../scripts/galaxy.js';
 
 type Repo = { name: string; url: string; stars: number; desc: string };
@@ -45,7 +45,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
   let W = 0;
   let H = 0;
   let dpr = 1;
-  // Vista: centro (cx, cy) em unidades do layout e escala em px/unidade.
+  // View: centre (cx, cy) in layout units and scale in px/unit.
   const fitAll = () => {
     const w = bounds.maxX - bounds.minX;
     const h = bounds.maxY - bounds.minY;
@@ -84,7 +84,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       const dim = !(focus === -1 || focus === s.cluster);
       const r = Math.max(0.8, s.s * zoom * (s === hover ? 1.8 : 1));
       ctx!.fillStyle = family(clusters[s.cluster].slug);
-      // Os muito estrelados (≥ 10 mil) brilham: um halo à volta.
+      // The heavily starred (≥ 10 thousand) glow: a halo around them.
       if (s.repo.stars >= 10_000 && !dim) {
         ctx!.globalAlpha = 0.16;
         ctx!.beginPath();
@@ -96,7 +96,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.arc(x, y, r, 0, Math.PI * 2);
       ctx!.fill();
     }
-    // Legenda do tamanho, à escala atual (muda com a aproximação).
+    // Size legend, at the current scale (changes with the zoom).
     ctx!.globalAlpha = 1;
     ctx!.font = '10px ui-monospace, monospace';
     ctx!.textAlign = 'start';
@@ -114,7 +114,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.fillText(label, lx + 2 * r + 4, ly + 3.5);
       lx += 2 * r + 12 + ctx!.measureText(label).width;
     }
-    // Aproximado: os nomes dos mais estrelados do aglomerado.
+    // Zoomed in: the names of the cluster's most starred.
     if (focus !== -1) {
       ctx!.globalAlpha = 1;
       ctx!.fillStyle = color.text;
@@ -158,7 +158,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
     anim = requestAnimationFrame(tick);
   }
 
-  // Filtro da lista: os botões que a página já tem.
+  // List filter: the buttons the page already has.
   const chip = (slug: string) => document.querySelector<HTMLButtonElement>(`.catalog-filters .filter-chip[data-cat="${CSS.escape(slug)}"]`);
   function focusCluster(i: number) {
     focus = i;

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Um pedido por URL e por página: vários módulos da mesma página (ex.: o
-// Arranque verificado e a faixa de prova da home) pedem o mesmo JSON ao
-// Worker, mas só sai um pedido. O módulo é partilhado pelo bundler, por isso
-// a cache vive enquanto a página viver. Falhas não ficam em cache.
+// One request per URL and per page: several modules on the same page (e.g.
+// the Verified boot and the home page's proof strip) ask the Worker for the
+// same JSON, but only one request goes out. The module is shared by the
+// bundler, so the cache lives as long as the page does. Failures aren't cached.
 const cache = new Map();
 
 export function fetchJsonOnce(url) {

@@ -22,13 +22,13 @@ import {
   certProgressPct,
 } from '../src/scripts/observability.js';
 
-test('formatNumber: milhares e não-números', () => {
+test('formatNumber: thousands and non-numbers', () => {
   assert.equal(formatNumber(1234567, 'en-GB'), '1,234,567');
   assert.equal(formatNumber(0, 'en-GB'), '0');
   assert.equal(formatNumber('nope'), '—');
 });
 
-test('formatBytes: base 1024 com vetores conhecidos', () => {
+test('formatBytes: base 1024 with known vectors', () => {
   assert.equal(formatBytes(0), '0 B');
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(1024, 'en-GB'), '1 KB');
@@ -37,24 +37,24 @@ test('formatBytes: base 1024 com vetores conhecidos', () => {
   assert.equal(formatBytes(-5), '0 B');
 });
 
-test('formatPercent: fração → percentagem', () => {
+test('formatPercent: fraction → percentage', () => {
   assert.equal(formatPercent(0.1234), '12.3%');
   assert.equal(formatPercent(1), '100.0%');
   assert.equal(formatPercent(0, 0), '0%');
   assert.equal(formatPercent(NaN), '—');
 });
 
-test('relativeTime: escolhe a maior unidade', () => {
+test('relativeTime: picks the largest unit', () => {
   const now = 1_000_000_000_000;
   assert.deepEqual(relativeTime(now - 30_000, now), { value: 30, unit: 'second' });
   assert.deepEqual(relativeTime(now - 5 * 60_000, now), { value: 5, unit: 'minute' });
   assert.deepEqual(relativeTime(now - 3 * 3600_000, now), { value: 3, unit: 'hour' });
   assert.deepEqual(relativeTime(now - 2 * 86400_000, now), { value: 2, unit: 'day' });
-  // futuro trata-se como agora (nunca negativo)
+  // the future is treated as now (never negative)
   assert.deepEqual(relativeTime(now + 10_000, now), { value: 0, unit: 'second' });
 });
 
-test('groupBy: agrega, soma, ordena e corta', () => {
+test('groupBy: aggregates, sums, sorts and truncates', () => {
   const rows = [
     { country: 'PT', hits: 3 },
     { country: 'US', hits: 5 },
@@ -62,13 +62,13 @@ test('groupBy: agrega, soma, ordena e corta', () => {
     { country: '', hits: 9 },
   ];
   const out = groupBy(rows, (r) => r.country, (r) => r.hits, 2);
-  // Empate (PT=5, US=5): ordenação estável mantém a ordem de inserção (PT
-  // foi visto primeiro), por isso PT fica à frente de US.
+  // Tie (PT=5, US=5): the stable sort keeps insertion order (PT was seen
+  // first), so PT comes before US.
   assert.deepEqual(out, [
     { key: 'PT', value: 5 },
     { key: 'US', value: 5 },
   ]);
-  // contagem por omissão (valueFn = 1)
+  // default count (valueFn = 1)
   assert.deepEqual(groupBy(['a', 'b', 'a'], (x) => x), [
     { key: 'a', value: 2 },
     { key: 'b', value: 1 },
@@ -76,7 +76,7 @@ test('groupBy: agrega, soma, ordena e corta', () => {
   assert.deepEqual(groupBy(null, (x) => x), []);
 });
 
-test('withBars: escala relativa ao máximo', () => {
+test('withBars: scale relative to the maximum', () => {
   assert.deepEqual(withBars([{ value: 10 }, { value: 5 }, { value: 0 }]), [
     { value: 10, pct: 100 },
     { value: 5, pct: 50 },
@@ -85,37 +85,37 @@ test('withBars: escala relativa ao máximo', () => {
   assert.deepEqual(withBars([{ value: 0 }]), [{ value: 0, pct: 0 }]);
 });
 
-test('sparkPath: linha/área num viewBox, vazio degrada', () => {
+test('sparkPath: line/area in a viewBox, empty degrades', () => {
   assert.deepEqual(sparkPath([]), { line: '', area: '', max: 0 });
   const sp = sparkPath([0, 10], { width: 100, height: 30, pad: 2 });
   assert.equal(sp.max, 10);
-  // 2 pontos: x começa no pad (2) e acaba em width-pad (98)
-  assert.ok(sp.line.startsWith('M2.00 28.00')); // valor 0 → fundo (30-2)
-  assert.ok(sp.line.includes('L98.00 2.00')); // valor 10 (=max) → topo (pad)
-  // a área fecha até à base
+  // 2 points: x starts at pad (2) and ends at width-pad (98)
+  assert.ok(sp.line.startsWith('M2.00 28.00')); // value 0 → bottom (30-2)
+  assert.ok(sp.line.includes('L98.00 2.00')); // value 10 (=max) → top (pad)
+  // the area closes down to the baseline
   assert.ok(sp.area.endsWith('Z'));
-  // um único ponto centra-se
+  // a single point is centred
   assert.ok(sparkPath([5]).line.startsWith('M50.00'));
 });
 
-test('threatRate: clamp e defesa', () => {
+test('threatRate: clamping and defensiveness', () => {
   assert.equal(threatRate(50, 1000), 0.05);
   assert.equal(threatRate(5, 0), 0);
   assert.equal(threatRate(2000, 1000), 1);
   assert.equal(threatRate('x', 10), 0);
 });
 
-test('plural: pelas regras do idioma, não por n===1 à mão', () => {
+test('plural: by the rules of the language, not by n===1 by hand', () => {
   assert.equal(plural(1, { one: 'país', other: 'países' }, 'pt-PT'), 'país');
   assert.equal(plural(0, { one: 'país', other: 'países' }, 'pt-PT'), 'países');
   assert.equal(plural(2, { one: 'país', other: 'países' }, 'pt-PT'), 'países');
   assert.equal(plural(1, { one: 'country', other: 'countries' }, 'en-GB'), 'country');
   assert.equal(plural(5, { one: 'country', other: 'countries' }, 'en-GB'), 'countries');
-  // sem 'one' definido, degrada para 'other'
+  // with no 'one' defined, it falls back to 'other'
   assert.equal(plural(1, { other: 'x' }, 'en-GB'), 'x');
 });
 
-test('firewallActionClass: bypassed/solved contam como passado, não como desafiado', () => {
+test('firewallActionClass: bypassed/solved count as allowed, not as challenged', () => {
   assert.equal(firewallActionClass('block'), 'blocked');
   assert.equal(firewallActionClass('drop'), 'blocked');
   assert.equal(firewallActionClass('skip'), 'allowed');
@@ -124,21 +124,21 @@ test('firewallActionClass: bypassed/solved contam como passado, não como desafi
   assert.equal(firewallActionClass('managed_challenge'), 'challenged');
   assert.equal(firewallActionClass('js_challenge'), 'challenged');
   assert.equal(firewallActionClass('link_maze_injected'), 'challenged');
-  // a ordem importa: "bypassed"/"solved" contêm "challenge" mas são passagens
+  // order matters: "bypassed"/"solved" contain "challenge" but are passes
   assert.equal(firewallActionClass('managed_challenge_bypassed'), 'allowed');
   assert.equal(firewallActionClass('managed_challenge_non_interactive_solved'), 'allowed');
-  // desconhecida degrada para 'allowed' (nunca inventa um alarme)
+  // unknown falls back to 'allowed' (never invents an alarm)
   assert.equal(firewallActionClass('something_new'), 'allowed');
 });
 
-test('firewallActionTone: só bloqueado/desafiado pintam; passado fica neutro', () => {
+test('firewallActionTone: only blocked/challenged are coloured; allowed stays neutral', () => {
   assert.equal(firewallActionTone('block'), 'down');
   assert.equal(firewallActionTone('managed_challenge'), 'warn');
   assert.equal(firewallActionTone('skip'), undefined);
   assert.equal(firewallActionTone('managed_challenge_bypassed'), undefined);
 });
 
-test('sumByActionClass: soma só as linhas cuja classe está na lista', () => {
+test('sumByActionClass: sums only the rows whose class is in the list', () => {
   const rows = [
     { key: 'skip', count: 411 },
     { key: 'block', count: 39 },
@@ -150,7 +150,7 @@ test('sumByActionClass: soma só as linhas cuja classe está na lista', () => {
   assert.equal(sumByActionClass([], ['blocked']), 0);
 });
 
-test('classifyDaily: reparte byAction cru de cada dia em bloqueado/desafiado/passado', () => {
+test('classifyDaily: splits the raw byAction of each day into blocked/challenged/allowed', () => {
   const out = classifyDaily([
     { date: '2026-08-01', byAction: { block: 445, managed_challenge: 111, skip: 311 } },
     { date: '2026-08-02', byAction: {} },
@@ -164,19 +164,19 @@ test('classifyDaily: reparte byAction cru de cada dia em bloqueado/desafiado/pas
   assert.deepEqual(classifyDaily(undefined), []);
 });
 
-test('currentCertificate: escolhe o válido, do domínio exato, de emissor esperado, mais recente', () => {
+test('currentCertificate: picks the valid one, for the exact domain, from an expected issuer, most recent', () => {
   const now = 1_700_000_000_000;
   const DAY = 86_400_000;
   const certs = [
-    // wildcard: não cobre o domínio exato nos `names`
+    // wildcard: does not cover the exact domain in `names`
     { notBefore: now - 5 * DAY, notAfter: now + 80 * DAY, issuer: 'Let\'s Encrypt', names: ['*.danielmala.co'], expected: true },
-    // expirado
+    // expired
     { notBefore: now - 100 * DAY, notAfter: now - 10 * DAY, issuer: 'Let\'s Encrypt', names: ['danielmala.co'], expected: true },
-    // emissor inesperado
+    // unexpected issuer
     { notBefore: now - 2 * DAY, notAfter: now + 88 * DAY, issuer: 'Evil CA', names: ['danielmala.co'], expected: false },
-    // válido, domínio exato, esperado — o mais antigo dos dois válidos
+    // valid, exact domain, expected — the older of the two valid ones
     { notBefore: now - 10 * DAY, notAfter: now + 80 * DAY, issuer: 'Google Trust Services WR1', names: ['danielmala.co'], expected: true },
-    // válido, domínio exato, esperado — notBefore mais recente: este ganha
+    // valid, exact domain, expected — most recent notBefore: this one wins
     { notBefore: now - 1 * DAY, notAfter: now + 89 * DAY, issuer: 'Google Trust Services WE1', names: ['danielmala.co'], expected: true },
   ];
   const current = currentCertificate(certs, { domain: 'danielmala.co', now });
@@ -185,15 +185,15 @@ test('currentCertificate: escolhe o válido, do domínio exato, de emissor esper
   assert.equal(currentCertificate(certs, { domain: 'outro.dominio', now }), null);
 });
 
-test('daysUntil e certProgressPct: contagem regressiva e progresso do certificado', () => {
+test('daysUntil and certProgressPct: certificate countdown and progress', () => {
   const now = 1_700_000_000_000;
   const DAY = 86_400_000;
-  assert.equal(daysUntil(now + 73 * DAY + 1, now), 74); // arredonda para cima
-  assert.equal(daysUntil(now - DAY, now), 0); // já passou → nunca negativo
+  assert.equal(daysUntil(now + 73 * DAY + 1, now), 74); // rounds up
+  assert.equal(daysUntil(now - DAY, now), 0); // already passed → never negative
   assert.equal(daysUntil(now, now), 0);
-  // 18% decorrido: emitido há 13 dias, validade de 73 dias
+  // 18% elapsed: issued 13 days ago, 73-day validity
   const notBefore = now - 13 * DAY;
   const notAfter = now + 60 * DAY;
   assert.equal(certProgressPct(notBefore, notAfter, now), 18);
-  assert.equal(certProgressPct(now, now, now), 0); // span 0 não rebenta
+  assert.equal(certProgressPct(now, now, now), 0); // span 0 does not blow up
 });

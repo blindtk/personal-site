@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Faixa "prova ao vivo" da home — lógica pura (sem DOM), testável em Node.
+ * The home page's "live proof" strip — pure logic (no DOM), testable in Node.
  *
- * Cada função devolve um número pronto a mostrar ou `null`. `null` significa
- * "não afirmes nada": a célula fica com o texto de build, que só convida a
- * abrir o painel. Um documento malformado nunca vira um 0 — "0 certificados
- * inesperados" a partir de lixo seria uma afirmação de segurança falsa.
+ * Each function returns a number ready to show or `null`. `null` means
+ * "claim nothing": the cell keeps the build-time text, which only invites
+ * opening the panel. A malformed document never becomes a 0 — "0 unexpected
+ * certificates" from junk would be a false security claim.
  */
 import { firewallActionClass } from './observability.js';
 
 const isCount = (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0;
 
 /**
- * Pedidos bloqueados ou desafiados pela firewall em 7 dias
+ * Requests blocked or challenged by the firewall in 7 days
  * (`/api/threat-intel` → `firewall7d.byAction: [{ key, count }]`).
  */
 export function firewallStopped(doc) {
@@ -29,10 +29,10 @@ export function firewallStopped(doc) {
 }
 
 /**
- * Certificados de emissor inesperado na janela da vigia de CT (`/api/ct` →
- * `summary: { total, unexpected }`). Sem nenhum certificado observado
- * (`total` 0: o crt.sh não respondeu ou a janela veio vazia) não há base
- * para dizer "0 inesperados", por isso devolve `null`.
+ * Certificates from an unexpected issuer in the CT watch window (`/api/ct` →
+ * `summary: { total, unexpected }`). With no certificate observed (`total`
+ * 0: crt.sh didn't answer or the window came back empty) there's no basis
+ * for saying "0 unexpected", so it returns `null`.
  */
 export function unexpectedCerts(doc) {
   const s = doc?.summary;
@@ -41,7 +41,7 @@ export function unexpectedCerts(doc) {
   return s.unexpected;
 }
 
-/** 1, 2, 5, 10, 20, 50, … — passos que se leem bem numa legenda. */
+/** 1, 2, 5, 10, 20, 50, … — steps that read well in a caption. */
 function* oneTwoFive() {
   for (let p = 1; ; p *= 10) {
     yield p;
@@ -50,23 +50,24 @@ function* oneTwoFive() {
   }
 }
 
-/** Período do pulso âmbar do hero, em segundos: legível entre estes limites. */
+/** Period of the hero's amber pulse, in seconds: readable between these limits. */
 export const PULSE_MIN_S = 3;
 export const PULSE_MAX_S = 15;
 
 /**
- * Pedidos travados em 7 dias (`firewallStopped`) → cadência do traço âmbar do
- * hero (NetworkTopology), para que o movimento siga o ritmo real da firewall:
+ * Requests stopped in 7 days (`firewallStopped`) → cadence of the hero's
+ * amber trace (NetworkTopology), so that the motion follows the firewall's
+ * real rhythm:
  *
- * - `perHour`: média por hora na janela (total / 168).
- * - Ritmo alto (um evento a cada ≤ PULSE_MAX_S s): tempo real, e cada pulso
- *   vale `eventsPerPulse` pedidos (1, 2, 5, 10, …) — o menor que dá um
- *   período ≥ PULSE_MIN_S. `speedup` = 1.
- * - Ritmo baixo: cada pulso é 1 pedido e o tempo corre `speedup` vezes mais
- *   depressa (1, 2, 5, 10, …) — o menor que dá um período ≤ PULSE_MAX_S.
+ * - `perHour`: hourly average over the window (total / 168).
+ * - High rate (one event every ≤ PULSE_MAX_S s): real time, and each pulse
+ *   is worth `eventsPerPulse` requests (1, 2, 5, 10, …) — the smallest that
+ *   gives a period ≥ PULSE_MIN_S. `speedup` = 1.
+ * - Low rate: each pulse is 1 request and time runs `speedup` times faster
+ *   (1, 2, 5, 10, …) — the smallest that gives a period ≤ PULSE_MAX_S.
  *
- * 0 pedidos → `{ perHour: 0, periodSec: null }` (o traço pára). Contagem
- * inválida → null (não se afirma nada, como em firewallStopped).
+ * 0 requests → `{ perHour: 0, periodSec: null }` (the trace stops). An
+ * invalid count → null (nothing is claimed, as in firewallStopped).
  */
 export function pulseCadence(stopped7d) {
   if (!isCount(stopped7d)) return null;
@@ -86,5 +87,5 @@ export function pulseCadence(stopped7d) {
       return { perHour, eventsPerPulse: 1, speedup: f, periodSec: round(secondsPerEvent / f) };
     }
   }
-  return null; // inalcançável: a sequência cresce sem limite
+  return null; // unreachable: the sequence grows without bound
 }

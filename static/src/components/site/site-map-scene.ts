@@ -1,16 +1,17 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Cena 3D de "O mapa ao vivo" (SiteMap.astro): a zona da Cloudflare (WAF,
-// Pages, Worker, KV), as APIs externas que o Worker lê, o GitHub que faz o
-// deploy e o sensor do honeypot à parte — em vista isométrica, com pedidos a
-// chegar (verde) e os travados pela firewall (vermelho) ao ritmo real.
+// 3D scene for "The live map" (SiteMap.astro): the Cloudflare zone (WAF,
+// Pages, Worker, KV), the external APIs the Worker reads, the GitHub that
+// deploys and the separate honeypot sensor — in isometric view, with
+// requests arriving (green) and those stopped by the firewall (red) at the
+// real rate.
 //
-// Importado de forma lazy (import()). Mesmas escolhas da cena do Homelab
-// (ADR 0025): geometria procedural, sem loaders, workers nem WASM; cores das
-// variáveis CSS, sem luzes. O ciclo de animação só corre com a secção no
-// ecrã, a aba visível e sem prefers-reduced-motion; parado, desenha-se uma
-// vez e a cada mudança.
+// Lazily imported (import()). Same choices as the Homelab scene (ADR 0025):
+// procedural geometry, no loaders, workers or WASM; colours from the CSS
+// variables, no lights. The animation loop only runs with the section on
+// screen, the tab visible and without prefers-reduced-motion; when stopped,
+// it draws once and on each change.
 import {
   BoxGeometry, BufferGeometry, Color, EdgesGeometry, Group, Line, LineBasicMaterial,
   LineDashedMaterial, LineSegments, Mesh, MeshBasicMaterial, OrthographicCamera, Scene,
@@ -74,7 +75,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     return { group: g, edges: lines.material as LineBasicMaterial };
   };
 
-  // A zona da Cloudflare: uma laje por baixo do que está dentro dela.
+  // The Cloudflare zone: a slab under what's inside it.
   const zone = outlined(10.4, 0.24, 7.6, color.zone, color.zoneEdge);
   zone.group.position.set(-0.4, -0.12, 0);
   scene.add(zone.group);
@@ -91,18 +92,18 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     top.set(n.id, new Vector3(n.pos[0], h + 0.35, n.pos[1]));
     ground.set(n.id, new Vector3(n.pos[0], 0.05, n.pos[1]));
   }
-  // O rótulo da zona.
+  // The zone's label.
   top.set('__zone', new Vector3(-4.6, 0.2, -3.4));
 
-  // LED de estado do Worker, em cima dele.
+  // The Worker's status LED, on top of it.
   const ledMat = new MeshBasicMaterial({ color: color.amber });
   const led = new Mesh(new SphereGeometry(0.16, 16, 12), ledMat);
   const w = opts.map.nodes.find((n) => n.id === 'worker');
   if (w) led.position.set(w.pos[0] + 0.55, w.size[1] + 0.18, w.pos[1] + 0.55);
   scene.add(led);
 
-  // Ligações: pedido (verde ténue), leitura e sistema remoto (tracejado),
-  // deploy (âmbar tracejado).
+  // Links: request (faint green), read and remote system (dashed), deploy
+  // (dashed amber).
   for (const e of opts.map.edges) {
     const a = ground.get(e.from);
     const b = ground.get(e.to);
@@ -115,7 +116,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     scene.add(line);
   }
 
-  // Pacotes: uma pool pequena, reutilizada.
+  // Packets: a small pool, reused.
   interface Packet { mesh: Mesh; mat: MeshBasicMaterial; path: Vector3[]; t: number; dur: number; stopAtWaf: boolean }
   const packets: Packet[] = [];
   const pool: Packet[] = [];
@@ -142,7 +143,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
   const toWorker = [lift(ground.get('visitor')), lift(ground.get('waf')), lift(ground.get('worker'))];
   const blocked = [lift(ground.get('visitor')), lift(ground.get('waf'))];
 
-  // Etiquetas (os próprios links da lista) por cima de cada objeto.
+  // Labels (the list's own links) over each object.
   let width = 0;
   let height = 0;
   const v = new Vector3();
@@ -173,8 +174,8 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     render();
   }
 
-  // Relógio da simulação. Pedidos verdes: um a cada 1,6 s (ilustrativos: o
-  // caminho, não uma contagem). Vermelhos: um por período da cadência real.
+  // Simulation clock. Green requests: one every 1.6 s (illustrative: the
+  // path, not a count). Red ones: one per period of the real cadence.
   let cadence: Cadence | null = null;
   let clock = 0;
   let nextGreen = 0;
@@ -201,7 +202,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
       const k = Math.min(legs - 1, Math.floor(e));
       p.mesh.position.lerpVectors(p.path[k], p.path[k + 1], e - k);
       if (p.t >= 1) {
-        // Chegou: o vermelho para na firewall, que acende por instantes.
+        // Arrived: the red one stops at the firewall, which lights up briefly.
         if (p.stopAtWaf && p.mat.opacity === 1) wafFlash = 0.35;
         p.mat.opacity = Math.max(0, 1 - (p.t - 1) * 4);
         if (p.mat.opacity <= 0) {

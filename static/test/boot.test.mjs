@@ -20,7 +20,7 @@ const full = {
   deploy: { commit: 'f7af941', ago: 'há 2 h' },
 };
 
-test('bootLines: visita normal — cinco factos verificados, por esta ordem', () => {
+test('bootLines: normal visit — five verified facts, in this order', () => {
   assert.deepEqual(bootLines(full, S).map((l) => [l.key, l.value, l.status]), [
     ['dns', '12 ms', 'ok'],
     ['tls', 'TLS 1.3 · HTTP/3 · LIS', 'ok'],
@@ -30,26 +30,26 @@ test('bootLines: visita normal — cinco factos verificados, por esta ordem', ()
   ]);
 });
 
-test('bootLines: um cabeçalho em falta é "warn", não "ok"', () => {
+test('bootLines: a missing header is "warn", not "ok"', () => {
   const l = bootLines({ ...full, headers: { present: 8, total: 9 } }, S).find((x) => x.key === 'headers');
   assert.deepEqual([l.value, l.status], ['8/9 ✗', 'warn']);
 });
 
-test('bootLines: DNS em cache e página pré-carregada dizem-no, sem inventar ms (nem DNSSEC)', () => {
+test('bootLines: cached DNS and a prerendered page say so, without inventing ms (nor DNSSEC)', () => {
   assert.equal(bootLines({ ...full, nav: { ...nav, dnsMs: 0, dnsCached: true } }, S)[0].value, 'em cache');
   assert.equal(bootLines({ ...full, nav: { ...nav, prerendered: true } }, S)[0].value, 'pré-carregada');
 });
 
-test('bootLines: sem Worker — o que não deu para verificar fica "indisponível"', () => {
+test('bootLines: no Worker — what could not be checked stays "unavailable"', () => {
   const lines = bootLines({ ...full, mirror: null, stoppedPerHour: null, headers: null, nav: null }, S);
   assert.deepEqual(lines.map((l) => [l.key, l.status]), [
     ['dns', 'na'], ['tls', 'na'], ['headers', 'na'], ['firewall', 'na'], ['deploy', 'ok'],
   ]);
-  // o protocolo da navegação sozinho ainda é um facto verificado
+  // the navigation protocol alone is still a verified fact
   assert.equal(bootLines({ ...full, mirror: null }, S)[1].value, 'HTTP/3');
 });
 
-test('bootLines: taxa inválida ou contagem total vazia não viram números', () => {
+test('bootLines: an invalid rate or an empty total count never become numbers', () => {
   for (const r of [NaN, -1, Infinity, '3']) {
     assert.equal(bootLines({ ...full, stoppedPerHour: r }, S)[3].status, 'na', String(r));
   }

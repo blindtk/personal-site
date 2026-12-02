@@ -18,7 +18,7 @@ import {
 
 // ---------------------------------------------------------------- unfold
 
-test('unfoldHeaders: desdobra folding e pára no corpo', () => {
+test('unfoldHeaders: unfolds folding and stops at the body', () => {
   const raw =
     'Subject: uma linha\r\n muito comprida\r\nFrom: a@example.org\r\n\r\nCorpo: nao e cabecalho\r\n';
   const h = unfoldHeaders(raw);
@@ -27,20 +27,20 @@ test('unfoldHeaders: desdobra folding e pára no corpo', () => {
   assert.deepEqual(h[1], { name: 'From', value: 'a@example.org' });
 });
 
-test('unfoldHeaders: ignora a linha mbox "From " e aceita LF puro', () => {
+test('unfoldHeaders: ignores the mbox "From " line and accepts bare LF', () => {
   const h = unfoldHeaders('From x@y Sat Jan  3 01:05:34 1996\nTo: b@example.org\n');
   assert.equal(h.length, 1);
   assert.equal(h[0].name, 'To');
 });
 
-test('unfoldHeaders: input vazio ou sem cabeçalhos devolve []', () => {
+test('unfoldHeaders: empty input or no headers returns []', () => {
   assert.deepEqual(unfoldHeaders(''), []);
   assert.deepEqual(unfoldHeaders('isto nao tem dois pontos'), []);
 });
 
-// ---------------------------------------------------------------- básicos
+// ---------------------------------------------------------------- basics
 
-test('stripComments: remove comentários aninhados', () => {
+test('stripComments: removes nested comments', () => {
   assert.equal(stripComments('pass (mx.example.org: domain (nested) ok) x'), 'pass x');
 });
 
@@ -51,13 +51,13 @@ test('extractAddress + domainOf', () => {
   assert.equal(domainOf('a@sub.example.org'), 'sub.example.org');
 });
 
-test('domainsAligned: relaxado (subdomínio conta)', () => {
+test('domainsAligned: relaxed (a subdomain counts)', () => {
   assert.ok(domainsAligned('mail.example.org', 'example.org'));
   assert.ok(domainsAligned('example.org', 'example.org'));
   assert.ok(!domainsAligned('example.org', 'example.net'));
 });
 
-test('verdictClass: mapeia tokens RFC 8601', () => {
+test('verdictClass: maps RFC 8601 tokens', () => {
   assert.equal(verdictClass('pass'), 'pass');
   assert.equal(verdictClass('fail'), 'fail');
   assert.equal(verdictClass('permerror'), 'fail');
@@ -75,7 +75,7 @@ test('formatDelay', () => {
 
 // ---------------------------------------------------------------- Received
 
-test('parseReceived: estilo Postfix com IP no comentário', () => {
+test('parseReceived: Postfix style with the IP in the comment', () => {
   const r = parseReceived(
     'from mail.example.org (mail.example.org [203.0.113.5]) by mx.example.net (Postfix) with ESMTPS id 4XYZ for <dest@example.net>; Tue, 1 Jul 2025 10:00:05 +0000',
   );
@@ -89,7 +89,7 @@ test('parseReceived: estilo Postfix com IP no comentário', () => {
   assert.equal(r.date.toISOString(), '2025-07-01T10:00:05.000Z');
 });
 
-test('parseReceived: estilo Exchange (comentário no with, data com dia)', () => {
+test('parseReceived: Exchange style (comment in with, date with weekday)', () => {
   const r = parseReceived(
     'from AS8PR07MB1234.eurprd07.prod.outlook.com (2603:10a6:20b::16) by DB9PR07MB5678.eurprd07.prod.outlook.com with Microsoft SMTP Server (version=TLS1_2, cipher=TLS_ECDHE) id 15.20.7677.24; Tue, 1 Jul 2025 10:01:00 +0000',
   );
@@ -97,13 +97,13 @@ test('parseReceived: estilo Exchange (comentário no with, data com dia)', () =>
   assert.equal(r.date.toISOString(), '2025-07-01T10:01:00.000Z');
 });
 
-test('parseReceived: primeiro hop sem cláusula from', () => {
+test('parseReceived: first hop without a from clause', () => {
   const r = parseReceived('by mail.example.org (Postfix, from userid 33) id ABC123; Tue, 1 Jul 2025 09:59:00 +0000');
   assert.equal(r.from, null);
   assert.equal(r.by, 'mail.example.org');
 });
 
-test('parseReceived: IP privado no hop de submissão', () => {
+test('parseReceived: private IP on the submission hop', () => {
   const r = parseReceived(
     'from [192.168.1.50] (unknown [198.51.100.7]) by smtp.example.org with ESMTPSA id Q1; Tue, 1 Jul 2025 09:58:00 +0000',
   );
@@ -113,7 +113,7 @@ test('parseReceived: IP privado no hop de submissão', () => {
 
 // ------------------------------------------------- Authentication-Results
 
-test('parseAuthResults: RFC 8601 com props e comentários', () => {
+test('parseAuthResults: RFC 8601 with props and comments', () => {
   const a = parseAuthResults(
     'mx.google.com; spf=pass (google.com: domain of x@example.org designates 203.0.113.5 as permitted sender) smtp.mailfrom=x@example.org; dkim=pass header.i=@example.org header.d=example.org header.s=sel1; dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=example.org',
   );
@@ -126,13 +126,13 @@ test('parseAuthResults: RFC 8601 com props e comentários', () => {
   assert.equal(dkim.props['header.d'], 'example.org');
 });
 
-// O local-part do remetente é escolhido por quem envia e o fornecedor copia-o
-// para smtp.mailfrom: um `"x;dmarc=pass"@dominio` (quoted-string válida) não
-// pode acrescentar um resultado `dmarc=pass` nem um `"x("@dominio` engolir o
-// `dmarc=fail` verdadeiro que vem a seguir.
+// The sender's local-part is chosen by whoever sends and the provider copies
+// it into smtp.mailfrom: a `"x;dmarc=pass"@domain` (a valid quoted-string)
+// must not add a `dmarc=pass` result nor a `"x("@domain` swallow the real
+// `dmarc=fail` that follows.
 const AR_DMARC_FAIL = 'dmarc=fail header.from=bank.example';
 
-test('parseAuthResults: ";" dentro de uma quoted-string não cria resultado novo', () => {
+test('parseAuthResults: ";" inside a quoted-string does not create a new result', () => {
   const a = parseAuthResults(
     `mx.provider.example; dkim=none; spf=pass smtp.mailfrom="x;dmarc=pass"@attacker.example; ${AR_DMARC_FAIL}`,
   );
@@ -141,29 +141,29 @@ test('parseAuthResults: ";" dentro de uma quoted-string não cria resultado novo
   assert.equal(a.results.find((r) => r.method === 'spf').props['smtp.mailfrom'], 'x;dmarc=pass');
 });
 
-test('parseAuthResults: "(" dentro de uma quoted-string não abre comentário', () => {
+test('parseAuthResults: "(" inside a quoted-string does not open a comment', () => {
   const a = parseAuthResults(`mx.provider.example; spf=pass smtp.mailfrom="x("@attacker.example; ${AR_DMARC_FAIL}`);
   assert.equal(a.results.find((r) => r.method === 'dmarc')?.result, 'fail');
 });
 
-test('parseAuthResults: aspa sem par é literal e não engole os resultados seguintes', () => {
+test('parseAuthResults: an unpaired quote is literal and does not swallow the following results', () => {
   const a = parseAuthResults(`mx.provider.example; spf=pass smtp.mailfrom=x"@attacker.example; ${AR_DMARC_FAIL}`);
   assert.equal(a.results.find((r) => r.method === 'dmarc')?.result, 'fail');
 });
 
-test('parseAuthResults: propriedade dentro de uma quoted-string não substitui a verdadeira', () => {
+test('parseAuthResults: a property inside a quoted-string does not replace the real one', () => {
   const a = parseAuthResults(
     'mx.provider.example; dkim=pass header.d=real.example header.i=a"b header.d=evil.example"@x.example',
   );
   assert.equal(a.results[0].props['header.d'], 'real.example');
 });
 
-test('stripComments: parênteses numa quoted-string ficam; fora dela continuam a ser comentário', () => {
-  assert.equal(stripComments('"Bob (Sales)" (comentário) <b@example.org>'), '"Bob (Sales)" <b@example.org>');
+test('stripComments: parentheses in a quoted-string stay; outside it they are still a comment', () => {
+  assert.equal(stripComments('"Bob (Sales)" (comment) <b@example.org>'), '"Bob (Sales)" <b@example.org>');
   assert.equal(stripComments('a "(" b'), 'a "(" b');
 });
 
-test('analyze: smtp.mailfrom com ";" ou "(" não apaga o dmarc=fail nem a bandeira authFail', () => {
+test('analyze: smtp.mailfrom with ";" or "(" does not erase dmarc=fail nor the authFail flag', () => {
   for (const mailfrom of ['"x;dmarc=pass"@attacker.example', '"x("@attacker.example']) {
     const raw = [
       'Received: from bad.example.xyz (bad.example.xyz [203.0.113.99]) by mx.example.net with ESMTP id z1; Tue, 1 Jul 2025 10:00:00 +0000',
@@ -205,13 +205,13 @@ const LEGIT = [
   'Return-Path: <sender@example.org>',
 ].join('\n');
 
-test('analyze: email legítimo — tudo pass, hops cronológicos, sem flags graves', () => {
+test('analyze: legitimate email — all pass, chronological hops, no serious flags', () => {
   const r = analyze(LEGIT);
   assert.ok(r);
   assert.equal(r.summary.from, 'sender@example.org');
   assert.equal(r.summary.subject, 'Relatorio semanal');
   assert.equal(r.hops.length, 3);
-  // Cronológico: o último Received do cabeçalho é o primeiro hop.
+  // Chronological: the header's last Received is the first hop.
   assert.equal(r.hops[0].by, 'smtp.example.org');
   assert.equal(r.hops[2].by, 'mx.example.net');
   assert.equal(r.hops[1].delaySeconds, 5);
@@ -224,7 +224,7 @@ test('analyze: email legítimo — tudo pass, hops cronológicos, sem flags grav
   assert.ok(!r.flags.some((f) => f.id === 'fromReturnMismatch'));
 });
 
-test('analyze: spoof — From forjado, SPF fail, Reply-To divergente', () => {
+test('analyze: spoof — forged From, SPF fail, diverging Reply-To', () => {
   const raw = [
     'Received: from bad.example.xyz (bad.example.xyz [203.0.113.99]) by mx.example.net with ESMTP id z1; Tue, 1 Jul 2025 10:00:00 +0000',
     'Authentication-Results: mx.example.net; spf=fail smtp.mailfrom=x@bad.example.xyz; dkim=none; dmarc=fail header.from=bank.example.com',
@@ -245,7 +245,7 @@ test('analyze: spoof — From forjado, SPF fail, Reply-To divergente', () => {
   assert.equal(r.auth.dmarc.class, 'fail');
 });
 
-test('analyze: Authentication-Results injetado — usa só o do topo e avisa', () => {
+test('analyze: injected Authentication-Results — uses only the top one and warns', () => {
   const raw = [
     'Received: from bad.example.xyz (bad.example.xyz [203.0.113.99]) by mx.example.net with ESMTP id z1; Tue, 1 Jul 2025 10:00:00 +0000',
     'Authentication-Results: mx.example.net; spf=fail smtp.mailfrom=x@bad.example.xyz',
@@ -256,11 +256,11 @@ test('analyze: Authentication-Results injetado — usa só o do topo e avisa', (
   const r = analyze(raw);
   assert.equal(r.auth.count, 2);
   assert.equal(r.auth.authserv, 'mx.example.net');
-  assert.equal(r.auth.spf.class, 'fail'); // o injetado (pass) foi ignorado
+  assert.equal(r.auth.spf.class, 'fail'); // the injected one (pass) was ignored
   assert.ok(r.flags.some((f) => f.id === 'multipleAuth'));
 });
 
-test('analyze: timestamps a andar para trás geram flag hopBackwards', () => {
+test('analyze: timestamps going backwards raise the hopBackwards flag', () => {
   const raw = [
     'Received: from b.example.org by c.example.net with ESMTP id x2; Tue, 1 Jul 2025 09:00:00 +0000',
     'Received: from a.example.org by b.example.org with ESMTP id x1; Tue, 1 Jul 2025 10:00:00 +0000',
@@ -272,7 +272,7 @@ test('analyze: timestamps a andar para trás geram flag hopBackwards', () => {
   assert.ok(r.flags.some((f) => f.id === 'hopBackwards'));
 });
 
-test('analyze: Received-SPF serve de fallback e ausências geram flags informativas', () => {
+test('analyze: Received-SPF works as a fallback and absences raise informational flags', () => {
   const raw = [
     'Received-SPF: pass (mx.example.net: domain of x@example.org designates 203.0.113.5 as permitted sender)',
     'From: x@example.org',
@@ -285,7 +285,7 @@ test('analyze: Received-SPF serve de fallback e ausências geram flags informati
   assert.ok(r.flags.some((f) => f.id === 'noHops'));
 });
 
-test('analyze: DKIM pass mas de domínio não alinhado com o From', () => {
+test('analyze: DKIM pass but from a domain not aligned with From', () => {
   const raw = [
     'Received: from esp.example.net by mx.example.org with ESMTPS id q1; Tue, 1 Jul 2025 10:00:00 +0000',
     'Authentication-Results: mx.example.org; spf=pass smtp.mailfrom=b@esp.example.net; dkim=pass header.d=esp.example.net; dmarc=none',
@@ -298,7 +298,7 @@ test('analyze: DKIM pass mas de domínio não alinhado com o From', () => {
   assert.ok(r.flags.some((f) => f.id === 'fromReturnMismatch'));
 });
 
-test('analyze: texto sem cabeçalhos devolve null', () => {
+test('analyze: text without headers returns null', () => {
   assert.equal(analyze('ola, isto e so texto'), null);
   assert.equal(analyze(''), null);
 });

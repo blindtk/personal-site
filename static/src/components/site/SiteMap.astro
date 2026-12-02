@@ -2,21 +2,21 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "O mapa ao vivo" (Visão geral de Este site): os componentes reais do
- * sistema — a zona da Cloudflare (WAF, Pages, Worker, KV), as APIs que o
- * Worker lê, o GitHub que faz o deploy, o sensor do honeypot à parte — e,
- * em 3D, os pedidos a chegar e os que a firewall trava, ao ritmo real.
+ * "The live map" (This site Overview): the system's real components — the
+ * Cloudflare zone (WAF, Pages, Worker, KV), the APIs the Worker reads, the
+ * GitHub that deploys, the separate honeypot sensor — and, in 3D, the
+ * requests arriving and those the firewall stops, at the real rate.
  *
- * Camadas:
- *   1. Sem JS / sem WebGL / ecrã estreito: a lista de componentes, cada um
- *      com a sua página (links normais). É o mesmo mapa, em texto.
- *   2. Ecrã largo com WebGL: a lista passa a ser os rótulos da cena 3D
- *      (os mesmos <a>, posicionados por cima do canvas, focáveis por ordem).
- *      O three.js descarrega-se (import()) quando a secção se aproxima.
- *      Em ecrãs estreitos, só com o botão "Ver em 3D".
- *   3. Com prefers-reduced-motion: a cena desenha-se parada.
- * O hero da home transforma-se nesta caixa na transição de página
- * (data-vt="site-map", /view-transitions.css). Dados: scripts/site-map.js.
+ * Layers:
+ *   1. No JS / no WebGL / narrow screen: the list of components, each with
+ *      its page (normal links). It's the same map, in text.
+ *   2. Wide screen with WebGL: the list becomes the 3D scene's labels (the
+ *      same <a>, positioned over the canvas, focusable in order). three.js
+ *      is downloaded (import()) when the section nears. On narrow screens,
+ *      only with the "View in 3D" button.
+ *   3. With prefers-reduced-motion: the scene is drawn still.
+ * The home page hero turns into this box on the page transition
+ * (data-vt="site-map", /view-transitions.css). Data: scripts/site-map.js.
  */
 import { API_BASE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -99,14 +99,14 @@ const strings = {
     let worker: 'ok' | 'down' | 'pending' = 'pending';
     let cadence: { periodSec: number | null; speedup: number | null } | null = null;
 
-    // Estado do Worker (o mesmo /api/health da secção Estado: um pedido só).
+    // Worker status (the same /api/health as the Status section: only one request).
     fetchJsonOnce(`${api}/api/health`).then(() => 'ok' as const, () => 'down' as const).then((state: 'ok' | 'down') => {
       worker = state;
       root.querySelector('[data-worker]')!.textContent = state === 'ok' ? S.workerOk : S.workerDown;
       root.querySelector('.sm-status')!.setAttribute('data-state', state);
       scene?.setWorker(state);
     });
-    // Ritmo real dos pedidos travados (o mesmo cálculo do traço da home).
+    // Real rate of stopped requests (the same computation as the home page trace).
     fetchJsonOnce(`${api}/api/threat-intel`).then((doc: unknown) => {
       const c = pulseCadence(firewallStopped(doc));
       if (!c || c.periodSec === null) return;
@@ -149,8 +149,8 @@ const strings = {
 
     if (hasGl) {
       if (wide.matches) {
-        // Ecrã largo: o mapa 3D é o objetivo da página — carrega quando a
-        // secção se aproxima, sem clique.
+        // Wide screen: the 3D map is the page's goal — it loads when the
+        // section nears, with no click.
         const io = new IntersectionObserver(([e]) => {
           if (!e.isIntersecting) return;
           io.disconnect();
@@ -202,7 +202,7 @@ const strings = {
     color: var(--muted);
   }
 
-  /* Com a cena 3D: a mesma lista vira rótulos por cima do canvas. */
+  /* With the 3D scene: the same list becomes labels over the canvas. */
   .sm-canvas {
     display: block;
     width: 100%;
@@ -229,7 +229,7 @@ const strings = {
     border-color: var(--border);
   }
   .sm-stage.is-3d .sm-desc {
-    /* Fica para leitores de ecrã; no 3D só o nome é visível. */
+    /* Kept for screen readers; in 3D only the name is visible. */
     position: absolute;
     width: 1px;
     height: 1px;

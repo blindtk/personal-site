@@ -7,82 +7,84 @@ import sitemap from '@astrojs/sitemap';
 import { SITE_URL } from './src/config.ts';
 
 export default defineConfig({
-  // Domínio de produção: muda em src/config.ts (SITE_URL), não aqui.
+  // Production domain: change it in src/config.ts (SITE_URL), not here.
   site: SITE_URL,
   markdown: {
-    // O Shiki (highlighter por defeito) emite estilos inline nos blocos de
-    // código, incompatíveis com a CSP estrita. O Prism gera classes CSS —
-    // sem impacto visual agora (nenhuma página renderizada tem blocos de
-    // código; o blog está escondido) e, quando o blog voltar, os blocos
-    // estilizam-se por classes no global.css.
+    // Shiki (the default highlighter) emits inline styles in code blocks,
+    // incompatible with the strict CSP. Prism generates CSS classes — no
+    // visual impact today (no rendered page has code blocks; the blog is
+    // hidden) and, when the blog comes back, the blocks are styled through
+    // classes in global.css.
     syntaxHighlight: 'prism',
   },
-  // Content-Security-Policy: ficheiro estático em public/_headers, sem
-  // 'unsafe-inline' em script-src/style-src. Zero <script>/<style> inline no
-  // site inteiro — por isso 'self' basta, sem hashes para gerar nem manter,
-  // e o header fica constante (~395 caracteres), sem teto que possa crescer
-  // com mais páginas ou ferramentas.
+  // Content-Security-Policy: a static file in public/_headers, without
+  // 'unsafe-inline' in script-src/style-src. Zero inline <script>/<style>
+  // across the whole site — so 'self' is enough, with no hashes to generate
+  // or maintain, and the header stays constant (~395 characters), with no
+  // ceiling that could grow with more pages or tools.
   //
-  // O "zero inline" é garantido por DOIS levers, não é automático:
-  //   - build.inlineStylesheets: 'never' (abaixo) — todo o CSS vira
-  //     <link rel="stylesheet"> externo.
-  //   - vite.build.assetsInlineLimit: 0 (abaixo) — todo o <script> hoisted
-  //     vira <script src="/_astro/…"> externo. SEM isto, o Astro inlina
-  //     scripts pequenos num <script> sem src (o mirror, o ticker, os
-  //     painéis da Segurança…), que ficariam BLOQUEADOS por script-src
-  //     'self' — foi esse o bug que partiu os painéis quando se tentou o
-  //     zero-inline sem este lever.
+  // "Zero inline" is guaranteed by TWO levers, it isn't automatic:
+  //   - build.inlineStylesheets: 'never' (below) — all CSS becomes an
+  //     external <link rel="stylesheet">.
+  //   - vite.build.assetsInlineLimit: 0 (below) — every hoisted <script>
+  //     becomes an external <script src="/_astro/…">. WITHOUT it, Astro
+  //     inlines small scripts into a <script> without src (the mirror, the
+  //     ticker, the Security panels…), which script-src 'self' would BLOCK —
+  //     that was the bug that broke the panels when zero-inline was tried
+  //     without this lever.
   //
-  // Já usámos o security.csp do Astro (hashes SHA-256 por <script>/<style>
-  // inline, um <meta> por página, header derivado no build). Abandonado:
-  // esse mecanismo combina o script/estilo partilhado de cada página com o
-  // específico dela num único bloco inline por página — o nº de hashes
-  // cresce com o nº de *combinações* página×script, não com o nº de scripts
-  // reais. Ao fim de ~50 páginas a união ultrapassava os 2000 caracteres por
-  // linha do _headers do Cloudflare Pages, e o Pages descartava o header
-  // inteiro (CSP ausente em produção). Externalizar tudo resolve na raiz.
+  // We used to use Astro's security.csp (SHA-256 hashes per inline
+  // <script>/<style>, one <meta> per page, a header derived at build time).
+  // Abandoned: that mechanism merges each page's shared script/style with its
+  // specific one into a single inline block per page — the number of hashes
+  // grows with the number of page×script *combinations*, not with the number
+  // of real scripts. After ~50 pages the union went past the 2000 characters
+  // per line of Cloudflare Pages' _headers, and Pages dropped the whole
+  // header (no CSP in production). Externalising everything fixes it at the
+  // root.
   //
-  // A fonte de verdade da CSP é agora só static/public/_headers.
+  // The CSP's source of truth is now static/public/_headers alone.
   //
-  // Endurecimentos mantidos (ver esse ficheiro para a lista completa):
-  //   - object-src/base-uri 'none': sem plugins nem <base> injetável.
-  //   - frame-src/worker-src 'none': o site não embebe iframes nem cria
-  //     workers — fechado explicitamente em vez de herdar default-src 'self'.
-  //   - form-action 'none': o único <form> (SubnetCalc) faz preventDefault e
-  //     nunca submete — nada navega, por isso 'none' em vez de 'self'.
-  //   - require-trusted-types-for 'script' + trusted-types 'none': todo o JS
-  //     constrói DOM via createElement + textContent (zero innerHTML/eval).
-  //   - img-src inclui blob: (a par de 'self'): o painel EXIF
-  //     (ferramentas/exif) pré-visualiza a imagem carregada via
-  //     URL.createObjectURL — sempre gerado pela própria página a partir de
-  //     um File/Blob local, nunca um URL remoto, por isso não abre a
-  //     política a imagens de terceiros.
+  // Hardening kept (see that file for the full list):
+  //   - object-src/base-uri 'none': no plugins and no injectable <base>.
+  //   - frame-src/worker-src 'none': the site embeds no iframes and creates no
+  //     workers — closed explicitly instead of inheriting default-src 'self'.
+  //   - form-action 'none': the only <form> (SubnetCalc) calls preventDefault
+  //     and never submits — nothing navigates, so 'none' instead of 'self'.
+  //   - require-trusted-types-for 'script' + trusted-types 'none': all JS
+  //     builds the DOM via createElement + textContent (zero innerHTML/eval).
+  //   - img-src includes blob: (alongside 'self'): the EXIF panel
+  //     (ferramentas/exif) previews the loaded image via
+  //     URL.createObjectURL — always generated by the page itself from a
+  //     local File/Blob, never a remote URL, so it doesn't open the policy to
+  //     third-party images.
   build: {
-    // 'auto' (omissão do Astro) inlina CSS pequeno num <style> por página —
-    // cada combinação de componentes gera um bloco de conteúdo diferente.
-    // 'never' força sempre um <link rel="stylesheet"> externo, coberto por
-    // 'self' (ver a nota do lever acima).
+    // 'auto' (Astro's default) inlines small CSS into a <style> per page —
+    // each component combination produces a different content block. 'never'
+    // always forces an external <link rel="stylesheet">, covered by 'self'
+    // (see the lever note above).
     inlineStylesheets: 'never',
   },
   vite: {
-    // O par de inlineStylesheets: 'never' para JS. Sem isto o Astro inlina
-    // scripts hoisted pequenos (mirror, ticker, painéis) num <script>
-    // sem src, que script-src 'self' bloquearia. Com 0, tudo vira ficheiro
-    // externo em /_astro/, coberto por 'self'. (Também externaliza pequenos
-    // assets que seriam data: URIs — irrelevante aqui, o site não os tem.)
+    // The JS counterpart of inlineStylesheets: 'never'. Without it Astro
+    // inlines small hoisted scripts (mirror, ticker, panels) into a <script>
+    // without src, which script-src 'self' would block. With 0, everything
+    // becomes an external file in /_astro/, covered by 'self'. (It also
+    // externalises small assets that would be data: URIs — irrelevant here,
+    // the site has none.)
     build: {
       assetsInlineLimit: 0,
-      // Mantém os comentários de licença (/*! … @license … */) das
-      // bibliotecas de terceiros servidas ao visitante (hoje só o GSAP, no
-      // chunk lazy de /este-site/): o minificador apaga-os por omissão e a
-      // licença do GSAP, como a MIT, pede que o aviso de copyright siga com
-      // o código. Ver docs/adr/0025-motion-without-widening-the-csp.md.
+      // Keeps the license comments (/*! … @license … */) of the third-party
+      // libraries served to the visitor (e.g. three.js in the Homelab 3D
+      // chunk): the minifier removes them by default, and licenses such as
+      // MIT ask for the copyright notice to travel with the code. See
+      // docs/adr/0025-motion-without-widening-the-csp.md.
       rolldownOptions: { output: { comments: { legal: true } } },
-      // O único chunk acima dos 500 kB por omissão é o three.js da cena 3D do
-      // Homelab (~534 kB min, ~131 kB gz), descarregado só quando o visitante
-      // carrega em "Ver em 3D". O limite fica logo acima dele, para que
-      // qualquer outro chunk que cresça (ou um three.js maior, num PR do
-      // Renovate) continue a dar aviso no build.
+      // The only chunk above the default 500 kB is three.js for the Homelab
+      // 3D scene (~534 kB min, ~131 kB gz), downloaded only when the visitor
+      // clicks "View in 3D". The limit sits just above it, so any other chunk
+      // that grows (or a bigger three.js, in a Renovate PR) still triggers a
+      // build warning.
       chunkSizeWarningLimit: 550,
     },
   },
@@ -95,17 +97,17 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      // As rotas PT/EN têm slugs traduzidos (ex.: /sobre/ vs /en/about/),
-      // não o mesmo caminho com prefixo — por isso não se usa a opção i18n
-      // do sitemap (que assume paths espelhados) para não gerar hreflang
-      // errado. O <link rel="alternate" hreflang> já é feito à mão no
-      // BaseLayout, por página.
+      // The PT/EN routes have translated slugs (e.g. /sobre/ vs /en/about/),
+      // not the same path with a prefix — so the sitemap's i18n option
+      // (which assumes mirrored paths) isn't used, to avoid generating wrong
+      // hreflang. The <link rel="alternate" hreflang> is done by hand in
+      // BaseLayout, per page.
       filter: (page) => !page.endsWith('/404/') && !page.endsWith('/404'),
-      // lastmod global = data do build. Não há tracking de mtime por
-      // página; isto sinaliza pelo menos que o sitemap foi gerado de
-      // fresco em cada deploy, em vez de não ter lastmod nenhum.
-      // Com SOURCE_DATE_EPOCH (release.yml) usa a data do commit, para o
-      // build ser reprodutível — mesma regra do builtAt em build-info.ts.
+      // Global lastmod = the build date. There's no per-page mtime tracking;
+      // this at least signals that the sitemap was freshly generated on each
+      // deploy, instead of having no lastmod at all.
+      // With SOURCE_DATE_EPOCH (release.yml) it uses the commit date, so the
+      // build is reproducible — the same rule as builtAt in build-info.ts.
       lastmod: /^\d+$/.test(process.env.SOURCE_DATE_EPOCH ?? '')
         ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000)
         : new Date(),
