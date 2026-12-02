@@ -53,6 +53,11 @@ jobs:
       # `--ignore-scripts` "por engano".
       - run: npm ci --ignore-scripts
 
+      # Norma de código (CONTRIBUTING.md, "Coding standards"): regras
+      # recomendadas do ESLint para a lógica pura e os testes; os .astro
+      # ficam para o `npm run check` (tsconfig strict) abaixo.
+      - run: npm run lint
+
       - run: npm run build
 
       # Verificação de tipos (Astro + TypeScript) — `npm run build` transpila
@@ -64,6 +69,9 @@ jobs:
       # referenciadas do objeto errado (dict.security em vez de dict.evidence).
       - run: npm run check
 
+      # `npm run test` também mede a cobertura (node --test
+      # --experimental-test-coverage) e falha abaixo de 90% das linhas ou
+      # 80% dos ramos dos módulos que os testes carregam.
       # Lógica pura (SubnetCalc, EXIF, MD5, encoding, password, …) já
       # tinha testes escritos (node --test) que nenhum workflow corria — só
       # o pull_request_template.md pedia ao humano que confirmasse à mão.
@@ -103,6 +111,9 @@ jobs:
       # precisam de scripts de instalação — só `wrangler dev`/`deploy` reais
       # precisam (o binário do workerd), e esses correm fora do CI.
       - run: npm ci --ignore-scripts
+
+      # Mesma norma de código do job `build` (eslint.config.mjs próprio).
+      - run: npm run lint
 
       # Lógica pura do Worker (sanitize, ratelimit, kvcap, firewall, …) e
       # os testes de integração do fetch() sem rede — mesma lacuna do job

@@ -49,10 +49,19 @@ function latestTag(): string {
   return tag.replace(/^v/, '');
 }
 
+// SOURCE_DATE_EPOCH (https://reproducible-builds.org/specs/source-date-epoch/):
+// quando definido (release.yml usa a data do commit), o build usa essa data
+// em vez do relógio — dois builds do mesmo commit dão o mesmo dist/, byte a
+// byte. Sem ele (dev, deploy da Cloudflare) fica a hora real do build.
+function buildDate(): Date {
+  const epoch = process.env.SOURCE_DATE_EPOCH;
+  return epoch && /^\d+$/.test(epoch) ? new Date(Number(epoch) * 1000) : new Date();
+}
+
 export const BUILD_INFO: BuildInfo = {
   version: latestTag() || (pkg as { version?: string }).version || '0.0.0',
   commit: git('rev-parse --short HEAD'),
   branch: git('rev-parse --abbrev-ref HEAD'),
   commitDate: git('log -1 --format=%cI', ''),
-  builtAt: new Date().toISOString(),
+  builtAt: buildDate().toISOString(),
 };

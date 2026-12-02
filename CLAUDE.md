@@ -23,6 +23,8 @@ poster) lands in `static/public/video/`, and the captions are content
 cd static
 npm run dev       # development
 npm run build     # production build (must pass with no errors before any PR)
+npm run lint      # ESLint (also in dynamic/worker/); a required CI check
+npm test          # node --test, fails below 90% lines / 80% branches coverage
 npm run preview   # serve the build locally
 ```
 

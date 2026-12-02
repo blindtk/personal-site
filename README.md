@@ -3,6 +3,7 @@
 [![ci](https://github.com/blindtk/personal-site/actions/workflows/ci.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/ci.yml)
 [![security](https://github.com/blindtk/personal-site/actions/workflows/security.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/blindtk/personal-site/badge)](https://securityscorecards.dev/viewer/?uri=github.com/blindtk/personal-site)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17394/badge)](https://www.bestpractices.dev/projects/17394)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17394/baseline)](https://www.bestpractices.dev/projects/17394)
 
 Daniel Malaco's personal site ([danielmala.co](https://danielmala.co)):
@@ -27,7 +28,7 @@ That scale is deliberate; see
 | `renovate.json5` | Dependency and action-digest updates |
 | `.coderabbit.yaml` | AI review instructions, per folder |
 | `osv-scanner.toml`, `.gitleaksignore`, `.pre-commit-config.yaml` | Scanner configuration and the local gitleaks hook |
-| `CLAUDE.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `LICENSE` | Repository conventions, how to contribute, who maintains it and holds access, the code's license |
+| `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, `LICENSE` | Repository conventions, how to contribute, the code of conduct, who maintains it and holds access, the code's license |
 
 ## Features
 
@@ -99,6 +100,8 @@ and the repository's conventions live in [`CLAUDE.md`](CLAUDE.md).
 - [`docs/threat-model.md`](docs/threat-model.md) — the living threat model, including "the site's own security claims" as a breakable asset (why every claim here is checked against the code)
 - [`docs/adr/`](docs/adr/) — every architecture decision, with what was rejected and why
 - [`docs/ci-cd.md`](docs/ci-cd.md) — CI/CD pipeline, stage by stage
+- [`docs/assurance-case.md`](docs/assurance-case.md) — why the security requirements are met: threat model, trust boundaries, design principles, weaknesses countered
+- [`docs/roadmap.md`](docs/roadmap.md) — what the project intends (and does not intend) to do next
 - [`docs/vulnerability-policy.md`](docs/vulnerability-policy.md) — what blocks a change or a release (SCA, SAST thresholds), exceptions and VEX
 - [`docs/secrets.md`](docs/secrets.md) — secrets inventory, storage, access and rotation
 - [`docs/releases.md`](docs/releases.md) — versioning, support window, and how to verify a release's signature

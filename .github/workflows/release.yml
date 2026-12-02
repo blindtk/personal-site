@@ -89,6 +89,14 @@ jobs:
           # raramente (só em tag/manual); a velocidade não compensa o risco.
           package-manager-cache: false
 
+      # Build reprodutível (https://reproducible-builds.org): a data do
+      # commit substitui o relógio no build (build-info.ts, sitemap) e nos
+      # tarballs (mtime fixo, ordem por nome, dono numérico, gzip -n sem
+      # timestamp) — reconstruir a mesma tag dá os mesmos bytes. Como
+      # verificar: docs/releases.md.
+      - name: Fixar SOURCE_DATE_EPOCH na data do commit
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
       # --ignore-scripts: mesma proteção do ci.yml (nenhuma dependência corre
       # postinstall arbitrário).
       - name: Build static/
@@ -97,7 +105,7 @@ jobs:
           npm ci --ignore-scripts
           npm run build
           npm test
-          tar -czf ../site-dist.tar.gz dist
+          tar --sort=name --mtime="@${SOURCE_DATE_EPOCH}" --owner=0 --group=0 --numeric-owner -cf - dist | gzip -n > ../site-dist.tar.gz
 
       # SBOM (CycloneDX) do que está de facto instalado — mesmo padrão do
       # security-supply-chain.yml, não uma ferramenta diferente.
@@ -114,7 +122,13 @@ jobs:
           npm ci --ignore-scripts
           npm test
           npx wrangler deploy --dry-run --outdir=worker-out
-          tar -czf ../../worker-bundle.tar.gz -C worker-out .
+          # O README.md que o wrangler gera traz a hora do build e o
+          # sourceRoot do mapa é o caminho absoluto da pasta: os dois
+          # tornariam o bundle irreprodutível, e nenhum é código do Worker.
+          rm -f worker-out/README.md
+          jq -c '.sourceRoot = ""' worker-out/index.js.map > worker-out/index.js.map.tmp
+          mv worker-out/index.js.map.tmp worker-out/index.js.map
+          tar --sort=name --mtime="@${SOURCE_DATE_EPOCH}" --owner=0 --group=0 --numeric-owner -cf - -C worker-out . | gzip -n > ../../worker-bundle.tar.gz
 
       - name: SBOM de dynamic/worker/
         working-directory: dynamic/worker

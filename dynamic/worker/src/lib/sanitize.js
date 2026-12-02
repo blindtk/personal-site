@@ -68,6 +68,7 @@ export function sanitizeText(input, maxLen = 160) {
     .toWellFormed()
     // remove caracteres de controlo (C0 + DEL + C1), incluindo \n e \t —
     // o C1 inclui o CSI (U+009B), que um terminal interpreta como ESC [
+    // eslint-disable-next-line no-control-regex -- remover controlos é o objetivo desta regex
     .replace(/[\x00-\x1F\x7F-\x9F]/g, ' ')
     // controlos bidi (LRM/RLM/ALM, embeddings/overrides, isolates): um
     // U+202E num path ou num user-agent da firewall inverte visualmente o

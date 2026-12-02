@@ -81,6 +81,32 @@ another repository, another workflow, a branch instead of a tag — means
 the asset was not produced by this project's release pipeline; do not
 trust it.
 
+## Reproducing a release
+
+Releases are built reproducibly: `release.yml` sets
+[`SOURCE_DATE_EPOCH`](https://reproducible-builds.org/specs/source-date-epoch/)
+to the commit's timestamp (used instead of the clock for the build date
+and the sitemap), and writes the tarballs with a fixed mtime, sorted
+names, numeric owners and `gzip -n`. Rebuilding the same tag with the
+same Node.js major version as `release.yml` produces byte-identical
+tarballs:
+
+```bash
+git clone https://github.com/blindtk/personal-site && cd personal-site
+git checkout v2026.12.xx            # the tag to check
+export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+(cd static && npm ci --ignore-scripts && npm run build &&
+  tar --sort=name --mtime="@${SOURCE_DATE_EPOCH}" --owner=0 --group=0 \
+      --numeric-owner -cf - dist | gzip -n > ../site-dist.tar.gz)
+sha256sum site-dist.tar.gz          # compare with the release asset
+```
+
+The Worker bundle follows the same steps as the "Empacotar dynamic/worker/"
+step of `release.yml` (dry-run build, drop wrangler's generated README,
+blank the source map's `sourceRoot`, same `tar | gzip -n`). Only releases
+cut after this was introduced are reproducible; earlier ones embedded the
+build time.
+
 The SBOMs describe the build inputs and are covered by the release itself
 (published by the same workflow run); the signed subjects are the two
 tarballs.

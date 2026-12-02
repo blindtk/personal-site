@@ -10,6 +10,7 @@ import { sanitizeForLog } from '../../.github/scripts/lib/log.mjs';
 test('sanitizeForLog: quebras de linha e controlos não deixam começar uma linha nova', () => {
   for (const nl of ['\n', '\r', '\r\n', '\x85', '\u2028', '\u2029', '\x1b[31m', '\x00']) {
     const out = sanitizeForLog(`ok${nl}::add-mask::segredo`);
+    // eslint-disable-next-line no-control-regex -- the test looks for control characters
     assert.ok(!/[\n\r\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(out), JSON.stringify(nl));
     assert.ok(!out.includes('::'), JSON.stringify(nl));
   }

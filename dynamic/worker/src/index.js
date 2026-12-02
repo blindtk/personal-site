@@ -592,7 +592,7 @@ export default {
       if (text === null) {
         return json({ error: 'payload_too_large' }, request, env, { status: 413 });
       }
-      let sample = null;
+      let sample;
       try {
         sample = normalizeVitals(JSON.parse(text));
       } catch {

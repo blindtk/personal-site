@@ -43,13 +43,34 @@ Open an [Issue](https://github.com/blindtk/personal-site/issues) with:
 **Security vulnerabilities never go in a public Issue** — follow the
 process in [`.github/SECURITY.md`](.github/SECURITY.md).
 
+## Coding standards
+
+- **JavaScript** (`static/src/scripts/`, `static/public/js/`,
+  `dynamic/worker/`, tests): [ESLint's recommended rules](https://eslint.org/docs/latest/rules/)
+  (`eslint.config.mjs` in `static/` and `dynamic/worker/`), run with
+  `npm run lint`.
+- **TypeScript and `.astro` components**: TypeScript **strict** mode
+  (`static/tsconfig.json` extends `astro/tsconfigs/strict`), checked with
+  `npm run check`.
+- **Project conventions**: [`CLAUDE.md`](CLAUDE.md) — pure logic in
+  DOM-free modules, thin PT/EN routes, all UI strings in `i18n/ui.ts`, CSS
+  custom properties instead of literal colours.
+- **Security rules**: Semgrep's JS/TS rules plus the custom DOM-XSS rules
+  in `.semgrep/`; workflows must pass zizmor and actionlint.
+
+All of these are enforced in CI as required checks (`lint` and `check` in
+the `build`/`worker` jobs of `ci.yml`, Semgrep/zizmor in `security.yml`);
+a pull request that breaks them cannot be merged.
+
 ## Tests are part of the change
 
 Any change that adds or alters behaviour — a new tool, a new Worker
 endpoint, a bug fix, a change to parsing, sanitizing, rate-limit or
 aggregation logic — **must add or update tests** in the automated suites
 (`node --test` in `static/` and `dynamic/worker/`), with known vectors as
-the standard of proof (see `CLAUDE.md`, "Writing tests"). A bug fix comes
+the standard of proof (see `CLAUDE.md`, "Writing tests").
+`npm test` also measures coverage and fails if the modules under test
+drop below **90% of lines or 80% of branches**. A bug fix comes
 with a test that fails without the fix. Pure content and copy changes need
 no new tests. The suites run in CI on every pull request (`ci.yml`, see
 [`docs/ci-cd.md`](docs/ci-cd.md)) and must pass before merge.
