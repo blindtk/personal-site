@@ -3,12 +3,17 @@
 # justificação e uma data de expiração (ignoreUntil) para forçar revisão.
 # Ligado ao workflow em .github/workflows/security.yml (--config).
 #
-# MAL-2026-10726 (falso positivo do feed ossf/malicious-packages para o
-# astro 7.1.0 — ver ossf/malicious-packages#1383) removido em 2026-08-07: o
-# osv-scanner passou a reportá-lo como "unused ignores" depois do astro
-# subir para 7.1.5 (o advisory já não bate certo com a versão instalada).
-
-[[IgnoredVulns]]
-id = "GHSA-ch52-4w7c-c8xp"
-ignoreUntil = 2026-11-03
-reason = "http-cache-semantics 4.2.0 (via astro 7.3.5), sem versão corrigida. O advisory afeta caches partilhadas que servem respostas a vários utilizadores; o astro só o usa na cache de imagens remotas durante o build, e este site não configura imagens remotas."
+# Cada entrada aqui tem de ter também uma declaração `not_affected` no
+# documento VEX (.github/vex.openvex.json) — o check-vex.mjs no job
+# osv-scanner falha o CI se faltar. Política completa:
+# docs/vulnerability-policy.md.
+#
+# Histórico (as declarações VEX ficam, para quem consome as SBOMs das
+# releases antigas):
+# - MAL-2026-10726 (falso positivo do feed ossf/malicious-packages para o
+#   astro 7.1.0 — ver ossf/malicious-packages#1383) removido em 2026-08-07:
+#   o osv-scanner passou a reportá-lo como "unused ignores" depois do astro
+#   subir para 7.1.5.
+# - GHSA-ch52-4w7c-c8xp (http-cache-semantics 4.2.0, via astro) removido em
+#   2026-12-02: o advisory foi retirado (withdrawn) e o lockfile já está na
+#   4.3.0; a exceção tinha expirado a 2026-11-03.

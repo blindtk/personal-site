@@ -10,6 +10,8 @@ Read [`CLAUDE.md`](CLAUDE.md): it defines the project's conventions (the
 monorepo's three areas — `content/`, `static/`, `dynamic/` —, the PT/EN
 bilingual rule, where UI strings live, etc.). A change that doesn't follow
 those conventions won't be accepted as-is, even if the logic is correct.
+Who maintains the project and how decisions are made:
+[`GOVERNANCE.md`](GOVERNANCE.md).
 
 ## Running it locally
 
@@ -41,10 +43,41 @@ Open an [Issue](https://github.com/blindtk/personal-site/issues) with:
 **Security vulnerabilities never go in a public Issue** — follow the
 process in [`.github/SECURITY.md`](.github/SECURITY.md).
 
+## Tests are part of the change
+
+Any change that adds or alters behaviour — a new tool, a new Worker
+endpoint, a bug fix, a change to parsing, sanitizing, rate-limit or
+aggregation logic — **must add or update tests** in the automated suites
+(`node --test` in `static/` and `dynamic/worker/`), with known vectors as
+the standard of proof (see `CLAUDE.md`, "Writing tests"). A bug fix comes
+with a test that fails without the fix. Pure content and copy changes need
+no new tests. The suites run in CI on every pull request (`ci.yml`, see
+[`docs/ci-cd.md`](docs/ci-cd.md)) and must pass before merge.
+
+## Sign off every commit (DCO)
+
+Every commit in a pull request must be signed off under the
+[Developer Certificate of Origin 1.1](https://developercertificate.org):
+by adding the line below, you certify that you wrote the change or
+otherwise have the right to submit it under the project's license.
+
+```
+Signed-off-by: Your Name <your.email@example.com>
+```
+
+`git commit -s` adds it for you; the name and email must match the
+commit's author. The `dco` check in `security.yml` verifies every commit
+of the PR and blocks the merge if one is missing — fix it with
+`git rebase --signoff origin/main` and force-push your branch. Commits
+made in GitHub's web interface are signed off automatically. Commits from
+GitHub Apps (Renovate, Dependabot, the catalog sync bot) are exempt: the
+maintainer's review and merge stands in for them.
+
 ## Proposing a change
 
 1. Fork the repository and create a branch from `main`.
-2. Make the change following `CLAUDE.md`'s conventions.
+2. Make the change following `CLAUDE.md`'s conventions, with tests (above)
+   and signed-off commits (`git commit -s`).
 3. Run `cd static && npm run build` — it has to pass with no errors or
    new warnings before you open the PR.
 4. If you touched `dynamic/worker/` or the tools in `/ferramentas/`, also

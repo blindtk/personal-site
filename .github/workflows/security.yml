@@ -61,6 +61,35 @@ jobs:
             --lockfile=./static/package-lock.json
             --lockfile=./dynamic/worker/package-lock.json
             --lockfile=./.clusterfuzzlite/package-lock.json
+      - name: VEX cobre todas as exceções
+        # Cada [[IgnoredVulns]] do osv-scanner.toml tem de ter uma declaração
+        # not_affected em .github/vex.openvex.json (OSPS-VM-04.02) — uma
+        # exceção sem VEX é uma supressão que ninguém fora do repo vê.
+        # Política: docs/vulnerability-policy.md.
+        run: node .github/scripts/check-vex.mjs
+
+  # Developer Certificate of Origin: cada commit que o PR traz tem de ter
+  # `Signed-off-by:` do próprio autor (`git commit -s`) — a declaração, commit
+  # a commit, de que o contribuidor tem direito a submetê-lo (OSPS-LE-01.01).
+  # Commits de GitHub Apps ([bot]) ficam isentos; ver check-dco.mjs e
+  # CONTRIBUTING.md. Só faz sentido em PRs (o push para main é o squash do
+  # PR, já verificado).
+  dco:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Sign-off em cada commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node .github/scripts/check-dco.mjs
 
   # Segredos committados (tokens Cloudflare, chaves privadas, …). Corre
   # sobre a história completa (fetch-depth: 0) para apanhar segredos

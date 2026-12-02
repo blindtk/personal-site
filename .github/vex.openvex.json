@@ -1,0 +1,45 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/blindtk/personal-site/blob/main/.github/vex.openvex.json",
+  "author": "blindtk (personal-site maintainer)",
+  "role": "Project maintainer",
+  "timestamp": "2026-12-02T00:00:00Z",
+  "version": 1,
+  "tooling": "Hand-maintained; every [[IgnoredVulns]] entry in osv-scanner.toml must have a not_affected statement here (enforced by .github/scripts/check-vex.mjs in security.yml).",
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "GHSA-ch52-4w7c-c8xp",
+        "description": "http-cache-semantics max-stale handling can disclose cross-user cached responses (advisory since withdrawn)"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/blindtk/personal-site",
+          "subcomponents": [
+            { "@id": "pkg:npm/http-cache-semantics@4.2.0" }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Pulled in by astro 7.3.5 at build time only, for its remote-image cache; this site configures no remote images and ships no shared HTTP cache, so the affected code never runs. Affects the build of releases up to v2026.11.14; static/package-lock.json has since moved to 4.3.0."
+    },
+    {
+      "vulnerability": {
+        "name": "MAL-2026-10726",
+        "description": "OpenSSF malicious-packages report against astro 7.1.0 (false positive, ossf/malicious-packages#1383)"
+      },
+      "products": [
+        {
+          "@id": "pkg:github/blindtk/personal-site",
+          "subcomponents": [
+            { "@id": "pkg:npm/astro@7.1.0" }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "False positive in the malicious-packages feed: the published astro 7.1.0 tarball contains no malicious code (ossf/malicious-packages#1383). Historical: astro was upgraded past 7.1.x in August 2026."
+    }
+  ]
+}

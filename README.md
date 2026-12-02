@@ -3,6 +3,7 @@
 [![ci](https://github.com/blindtk/personal-site/actions/workflows/ci.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/ci.yml)
 [![security](https://github.com/blindtk/personal-site/actions/workflows/security.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/blindtk/personal-site/badge)](https://securityscorecards.dev/viewer/?uri=github.com/blindtk/personal-site)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/17394/baseline)](https://www.bestpractices.dev/projects/17394)
 
 Daniel Malaco's personal site ([danielmala.co](https://danielmala.co)):
 interactive security tools and live, production-backed demonstrations of
@@ -19,14 +20,14 @@ That scale is deliberate; see
 | `static/` | The static site (Astro): every page, the 10 tools, the Lab; security headers in `static/public/_headers` |
 | `dynamic/` | The Cloudflare Worker backend (`dynamic/worker/`) and its decision log (`dynamic/PLAN.md`) |
 | `docs/` | Architecture, threat model, CI/CD, deploy, headers, DNS/TLS, and the ADRs (`docs/adr/`) |
-| `.github/` | Workflows, the scripts behind the production checks (`scripts/`), their expected values (`expected-headers.json`, `expected-dns.json`), `CODEOWNERS`, `SECURITY.md` and the PR template |
+| `.github/` | Workflows, the scripts behind the production checks (`scripts/`), their expected values (`expected-headers.json`, `expected-dns.json`), `CODEOWNERS`, `SECURITY.md`, the VEX document (`vex.openvex.json`) and the PR template |
 | `.semgrep/` | Custom Semgrep rules for DOM-XSS sinks in `.astro` components |
 | `media-src/` | Source of the rendered explainer videos (HyperFrames); offline only, never in CI — output goes to `static/public/video/` (ADR 0026) |
 | `.clusterfuzzlite/` | Fuzzing harness for the Worker's output sanitizers (Jazzer.js) |
 | `renovate.json5` | Dependency and action-digest updates |
 | `.coderabbit.yaml` | AI review instructions, per folder |
 | `osv-scanner.toml`, `.gitleaksignore`, `.pre-commit-config.yaml` | Scanner configuration and the local gitleaks hook |
-| `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE` | Repository conventions, how to contribute, the code's license |
+| `CLAUDE.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, `LICENSE` | Repository conventions, how to contribute, who maintains it and holds access, the code's license |
 
 ## Features
 
@@ -98,6 +99,9 @@ and the repository's conventions live in [`CLAUDE.md`](CLAUDE.md).
 - [`docs/threat-model.md`](docs/threat-model.md) — the living threat model, including "the site's own security claims" as a breakable asset (why every claim here is checked against the code)
 - [`docs/adr/`](docs/adr/) — every architecture decision, with what was rejected and why
 - [`docs/ci-cd.md`](docs/ci-cd.md) — CI/CD pipeline, stage by stage
+- [`docs/vulnerability-policy.md`](docs/vulnerability-policy.md) — what blocks a change or a release (SCA, SAST thresholds), exceptions and VEX
+- [`docs/secrets.md`](docs/secrets.md) — secrets inventory, storage, access and rotation
+- [`docs/releases.md`](docs/releases.md) — versioning, support window, and how to verify a release's signature
 - [`docs/cloudflare-deploy.md`](docs/cloudflare-deploy.md) — how deploy works (Pages + Workers Builds on push to `main`), incidents included
 - [`docs/security-headers.md`](docs/security-headers.md) — current header values, portable to nginx/Caddy
 - [`docs/dns-tls.md`](docs/dns-tls.md) — CAA, HTTPS redirect, HSTS preload, DNSSEC

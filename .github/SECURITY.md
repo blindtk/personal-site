@@ -12,13 +12,21 @@ Cloudflare Worker behind its security features (`dynamic/worker/`).
 
 Since this is a continuously-deployed site, **the only supported version is
 what's currently in production** — there are no older releases to maintain.
+Each tagged release stops receiving security updates the moment a newer
+one is published; fixes are never backported. See
+[`docs/releases.md`](../docs/releases.md), which also explains how to verify
+a release's signature.
 
 ## Reporting a vulnerability
 
 Report it **privately**, never in a public Issue (an Issue exposes the flaw
 to everyone before it's fixed):
 
-- Via the contact page: <https://danielmala.co/en/contact/>
+- Via GitHub's **private vulnerability reporting**:
+  <https://github.com/blindtk/personal-site/security/advisories/new>
+  (preferred — the report goes straight to the maintainer, the only
+  security contact; see [`GOVERNANCE.md`](../GOVERNANCE.md)).
+- Or via the contact page: <https://danielmala.co/en/contact/>
 
 See also the site's `security.txt`
 ([`/.well-known/security.txt`](https://danielmala.co/.well-known/security.txt)),
@@ -33,6 +41,20 @@ you'd assign it. A minimal proof of concept helps a lot.
 - You'll be kept in the loop on the fix and disclosure timing.
 - Coordinated disclosure is requested: give time to fix before going
   public. Good-faith research is welcome and will never be penalised.
+
+## Publishing vulnerabilities
+
+Every confirmed vulnerability in this project's code or deploy chain is
+published, once fixed, as a **GitHub Security Advisory** at
+<https://github.com/blindtk/personal-site/security/advisories> — what was
+affected, the impact, the fix and the reporter's credit (if they want it).
+The fix itself is listed in the next release's notes.
+
+Vulnerabilities in dependencies that do **not** affect this project are
+recorded as `not_affected` in the VEX document,
+[`.github/vex.openvex.json`](vex.openvex.json). The thresholds that block a
+change or a release are in
+[`docs/vulnerability-policy.md`](../docs/vulnerability-policy.md).
 
 ## Out of scope
 
