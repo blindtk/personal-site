@@ -46,7 +46,7 @@ dashboard/API credentials.
 ## Most likely attacks
 
 ### A1 — Rate limit disablement via write-budget exhaustion
-**Status: fixed on 2026-07-29** (see [ADR 0003](adr/0003-rate-limit-kv-vs-nativo.md)).
+**Status: fixed on 2026-07-29** (see [ADR 0003](adr/0003-rate-limit-kv-vs-native.md)).
 Original finding: with the global write cap (300/day) exhausted,
 `rateLimit()` kept returning `allowed: true` without persisting state —
 ~300 trivial requests would disable the entire route's rate limit until
@@ -109,7 +109,7 @@ only. Residual risks: account-level MFA, and a single human reviewer —
 the ruleset lets the admin merge their own PR without a second approval
 (direct pushes to `main` are blocked).
 Production deploy runs through Workers Builds, entirely outside GitHub
-Actions (see B3, [ADR 0011](adr/0011-sem-token-cloudflare-no-github-actions.md))
+Actions (see B3, [ADR 0011](adr/0011-no-cloudflare-token-in-github-actions.md))
 — finding H3 is the missing provenance and reviewer gate on that path,
 not a deploy token, since no deploy credential lives on the GitHub side
 at all. A deploy token would only become relevant if H3's remediation

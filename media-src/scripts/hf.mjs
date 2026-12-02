@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// node scripts/hf.mjs <comando> [args…] — corre a CLI do HyperFrames (a
-// versão fixada no package.json) em cada filme, com o ambiente de env.mjs.
-// Ex.: node scripts/hf.mjs check   ·   node scripts/hf.mjs snapshot --at 10
+// node scripts/hf.mjs <command> [args…] — runs the HyperFrames CLI (the
+// version pinned in package.json) on each film, with env.mjs's environment.
+// E.g.: node scripts/hf.mjs check   ·   node scripts/hf.mjs snapshot --at 10
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { FILMS, hfEnv } from './env.mjs';

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Ambiente comum a todas as chamadas à CLI do HyperFrames.
-// - Telemetria desligada sempre: a CLI envia contadores de uso por omissão.
-// - Sem conta HeyGen: nada aqui usa render na cloud, partilha ou modelos.
-// - Browser: o Chrome do sistema (HF_BROWSER ou /usr/bin/google-chrome),
-//   em vez de descarregar um.
+// Environment shared by every call to the HyperFrames CLI.
+// - Telemetry always off: the CLI sends usage counters by default.
+// - No HeyGen account: nothing here uses cloud rendering, sharing or models.
+// - Browser: the system Chrome (HF_BROWSER or /usr/bin/google-chrome),
+//   instead of downloading one.
 import { existsSync } from 'node:fs';
 
 export const FILMS = ['honeypot-pipeline', 'ci-pipeline'];

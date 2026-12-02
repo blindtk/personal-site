@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Renderiza os filmes e escreve os ficheiros finais em static/public/video/:
-//   <film>.mp4  — H.264, yuv420p, sem áudio, faststart (todos os browsers)
-//   <film>.webp — poster: o frame que já resume o diagrama (POSTER_AT)
-// Sem WebM/AV1: neste conteúdo (formas planas sobre fundo escuro) o AV1 saía
-// do mesmo tamanho que o H.264 (~200 KB por minuto), por isso um MP4 chega.
-// Precisa de Node 22+, FFmpeg com libx264 e libwebp, e um Chrome.
-// Nunca corre no CI do site (ver README.md).
+// Renders the films and writes the final files into static/public/video/:
+//   <film>.mp4  — H.264, yuv420p, no audio, faststart (every browser)
+//   <film>.webp — poster: the frame that already sums up the diagram
+//                 (POSTER_AT)
+// No WebM/AV1: for this content (flat shapes on a dark background) AV1 came
+// out the same size as H.264 (~200 KB per minute), so one MP4 is enough.
+// Needs Node 22+, FFmpeg with libx264 and libwebp, and Chrome.
+// Never runs in the site's CI (see README.md).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const outDir = at('../static/public/video');
 mkdirSync(at('out'), { recursive: true });
 mkdirSync(outDir, { recursive: true });
 
-// Segundo do frame usado como poster: o diagrama completo, legível parado.
+// Second of the frame used as poster: the full diagram, readable when still.
 const POSTER_AT = { 'honeypot-pipeline': 46, 'ci-pipeline': 14.5 };
 
 const run = (cmd, args, opts = {}) => {

@@ -12,7 +12,7 @@ recover. Both are the kind of task usually reached for a third-party
 Action.
 
 Every third-party Action is one more entry in the SHA-pinning discipline
-([ADR 0012](0012-baseline-de-hardening-github-actions.md)) — one more
+([ADR 0012](0012-github-actions-hardening-baseline.md)) — one more
 digest for Renovate to track, one more supply-chain dependency, for
 functionality the `gh` CLI (preinstalled on every GitHub-hosted runner)
 already provides directly.

@@ -76,7 +76,7 @@ export default defineConfig({
       // bibliotecas de terceiros servidas ao visitante (hoje só o GSAP, no
       // chunk lazy de /este-site/): o minificador apaga-os por omissão e a
       // licença do GSAP, como a MIT, pede que o aviso de copyright siga com
-      // o código. Ver docs/adr/0025-movimento-sem-alargar-a-csp.md.
+      // o código. Ver docs/adr/0025-motion-without-widening-the-csp.md.
       rolldownOptions: { output: { comments: { legal: true } } },
       // O único chunk acima dos 500 kB por omissão é o three.js da cena 3D do
       // Homelab (~534 kB min, ~131 kB gz), descarregado só quando o visitante

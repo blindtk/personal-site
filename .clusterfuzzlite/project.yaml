@@ -1,7 +1,7 @@
 language: javascript
-# libFuzzer é o único engine para JavaScript. Isto sozinho não impedia o
-# run_fuzzers de apanhar os wrappers do honggfuzz como alvos (vinham da
-# cópia de $SRC para $OUT/src com sanitizer: coverage) — isso resolve-se
-# no Dockerfile, ver o comentário do `RUN rm -rf $SRC/honggfuzz`.
+# libFuzzer is the only engine for JavaScript. This alone did not stop
+# run_fuzzers from picking up honggfuzz's wrappers as targets (they came
+# from the copy of $SRC to $OUT/src with sanitizer: coverage) — that is
+# solved in the Dockerfile, see the comment on `RUN rm -rf $SRC/honggfuzz`.
 fuzzing_engines:
   - libfuzzer

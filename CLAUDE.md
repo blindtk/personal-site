@@ -68,9 +68,13 @@ npm run preview   # serve the build locally
 - Aesthetic: dark, technical, sober, terminal-green accent (`--accent`) and
   amber (`--accent-2`) for the Lab/warnings. Mobile-first.
 - European Portuguese (not Brazilian) in all `content/` editorial copy —
-  the site's PT pages, blog posts, and page copy. Documentation in `docs/`,
-  `dynamic/PLAN.md`, `README.md` and this file are in English, because
-  the repository is public (see `README.md`'s Contributing section).
+  the site's PT pages, blog posts, and page copy, and in the PT strings of
+  `static/src/i18n/ui.ts`. **Everything else in the repository is in
+  English**, because it is public: documentation (`docs/`,
+  `dynamic/PLAN.md`, `README.md`, this file), code comments, test names,
+  error and log messages, workflow and config comments, issue and PR text,
+  and file names (route slugs like `/ferramentas/` are site content and
+  stay Portuguese).
 
 ## Writing tests
 

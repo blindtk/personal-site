@@ -1,8 +1,8 @@
-# Configuração da CodeRabbit — revisão de PR por IA (grátis em repositório
-# público). Ver a revisão de segurança de 2026-07-29 (não publicada), §4 "CodeRabbit —
-# Recommended": por omissão é verbosa e comenta em decisões de estilo já
-# tomadas ("Needs a .coderabbit.yaml to be tolerable") — este ficheiro é
-# essa calibração.
+# CodeRabbit configuration — AI pull request review (free on a public
+# repository). See the 2026-07-29 security review (not published), §4
+# "CodeRabbit — Recommended": by default it is verbose and comments on style
+# decisions already made ("Needs a .coderabbit.yaml to be tolerable") — this
+# file is that calibration.
 # yaml-language-server: $schema=https://storage.googleapis.com/coderabbit_public_assets/schema.v2.json
 
 language: "en-US"
@@ -17,8 +17,8 @@ reviews:
     drafts: false
 
   path_filters:
-    # conteúdo editorial (markdown/JSON), não código — regra do CLAUDE.md
-    # ("content/ nunca tem código")
+    # editorial content (markdown/JSON), not code — CLAUDE.md rule
+    # ("content/ never holds code")
     - "!content/**"
     - "!**/package-lock.json"
     - "!**/*.svg"
@@ -28,36 +28,34 @@ reviews:
   path_instructions:
     - path: "dynamic/worker/**"
       instructions: >
-        Worker Cloudflare com orçamento de escrita KV apertado (~1000/dia no
-        plano Free, ver dynamic/PLAN.md) e um princípio zero-PII estrito
-        (docs/threat-model.md, ADR 0004): nunca guardar IP nem qualquer
-        campo que possa identificar um visitante. Lógica pura em
-        src/lib/*.js precisa de testes em test/logic.test.mjs com vetores
-        conhecidos. Falha fechada (fail-closed), nunca aberta, em rate
-        limit e caps de escrita.
+        Cloudflare Worker with a tight KV write budget (~1000/day on the Free
+        plan, see dynamic/PLAN.md) and a strict zero-PII principle
+        (docs/threat-model.md, ADR 0004): never store an IP or any field
+        that could identify a visitor. Pure logic in src/lib/*.js needs
+        tests in test/logic.test.mjs with known vectors. Rate limits and
+        write caps fail closed, never open.
 
     - path: "static/src/scripts/**"
       instructions: >
-        Lógica pura das ferramentas em /ferramentas/ (sem DOM, testável em
-        Node) — precisa de testes com vetores conhecidos (CLAUDE.md,
-        secção "Ferramentas"). Sinks de DOM XSS (innerHTML, outerHTML,
-        document.write, insertAdjacentHTML) são proibidos — ver
-        .semgrep/astro-dom.yml.
+        Pure logic for the tools under /ferramentas/ (no DOM, testable in
+        Node) — needs tests with known vectors (CLAUDE.md, "Tools" section).
+        DOM XSS sinks (innerHTML, outerHTML, document.write,
+        insertAdjacentHTML) are forbidden — see .semgrep/astro-dom.yml.
 
     - path: ".github/workflows/**"
       instructions: >
-        Todas as actions pinadas por commit SHA (não por tag), permissions
-        mínimas por job (nada por omissão a nível de workflow), sem
-        pull_request_target nem workflow_run. Auditado por
-        `zizmor --min-severity medium` no próprio CI.
+        Every action pinned by commit SHA (not by tag), minimal permissions
+        per job (nothing by default at workflow level), no
+        pull_request_target or workflow_run. Audited by
+        `zizmor --min-severity medium` in CI itself.
 
     - path: "static/src/i18n/**"
       instructions: >
-        PT e EN têm de manter paridade de chaves — nunca adicionar uma
-        string só num idioma.
+        PT and EN must keep key parity — never add a string in only one
+        language.
 
     - path: "static/src/pages/**"
       instructions: >
-        Rotas finas por design (CLAUDE.md): 3 linhas, importam uma
-        componente de src/components/pages/ e passam lang. Lógica nunca
-        deve viver aqui.
+        Thin routes by design (CLAUDE.md): 3 lines, they import a component
+        from src/components/pages/ and pass lang. Logic must never live
+        here.

@@ -32,7 +32,7 @@ the threat model:
 | Internet → Cloudflare edge → Pages/Worker | Zone WAF, rate limits in the Worker, no client header trusted without validation (`sanitize.js`) |
 | Worker → upstream APIs (crt.sh, HIBP, Cloudflare GraphQL, RSS feeds) | Read-only calls with timeouts; every upstream value is sanitized before it reaches the browser (`sanitizeText`, `escapeHtml`, fuzzed in CI) |
 | Browser → Worker (`POST /api/vitals`) | Size cap, schema normalization, sampling cap and a sized KV write budget |
-| Developer → GitHub → Cloudflare deploy | Pull request + required checks ruleset, no deploy credential on GitHub ([ADR 0011](adr/0011-sem-token-cloudflare-no-github-actions.md)) |
+| Developer → GitHub → Cloudflare deploy | Pull request + required checks ruleset, no deploy credential on GitHub ([ADR 0011](adr/0011-no-cloudflare-token-in-github-actions.md)) |
 | npm registry → build | Lockfiles, `npm ci --ignore-scripts`, OSV-Scanner, registry signature checks, Renovate's release-age delay |
 
 ## Secure design principles applied

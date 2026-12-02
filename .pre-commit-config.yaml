@@ -1,12 +1,12 @@
-# Hooks locais de git — travam segredos ANTES de saírem da máquina
-# (o job gitleaks do CI volta a verificar; isto é a primeira linha).
+# Local git hooks — stop secrets BEFORE they leave the machine (the CI
+# gitleaks job checks again; this is the first line).
 #
-# Ativação (uma vez, na raiz do repo):
-#   pipx install pre-commit        # ou: pip install --user pre-commit
+# Enable once, at the repository root:
+#   pipx install pre-commit        # or: pip install --user pre-commit
 #   pre-commit install
 #
-# A partir daí o gitleaks corre automaticamente em cada `git commit`.
-# Para correr à mão sobre tudo: pre-commit run --all-files
+# From then on gitleaks runs automatically on every `git commit`.
+# To run it by hand over everything: pre-commit run --all-files
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
