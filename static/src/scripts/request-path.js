@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "O teu pedido, etapa a etapa" (/este-site/) — lógica pura, sem DOM.
 // Transforma o que o browser sabe sobre o pedido que trouxe esta página
 // (Navigation Timing, os cabeçalhos de um HEAD à mesma página, a resposta do

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Analisador de Content-Security-Policy — lógica pura, sem DOM nem rede, para
  * poder ser testada em Node. A componente CspLint.astro só faz a ligação ao

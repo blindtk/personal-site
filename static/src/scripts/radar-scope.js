@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Radar em varrimento (/radar/) — lógica pura, sem DOM. Posiciona cada item
 // do Radar (normalizeRadar) num disco: um setor por fonte, a distância ao
 // centro é a idade (o centro é agora) e o ângulo dentro do setor é estável

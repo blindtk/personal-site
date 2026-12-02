@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Codificação/descodificação Base64, URL e hex — UTF-8 aware, sem DOM.
  */

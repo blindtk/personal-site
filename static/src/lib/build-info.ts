@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Metadados de build/deploy — resolvidos UMA vez no build (SSG), a partir do
  * git e do package.json. Alimenta o painel "Estado" da Visão Geral (versão,

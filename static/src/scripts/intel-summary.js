@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Painel "O que o sensor viu" (página do projeto Threat Intel) — leitura pura
  * da resposta de /api/intel, sem DOM, testável em Node.

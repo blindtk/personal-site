@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Coding standard for dynamic/worker/ (CONTRIBUTING.md, "Coding standards"):
 // ESLint's recommended rules for the Worker and its tests.
 import js from '@eslint/js';

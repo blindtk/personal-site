@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 import type { Lang } from '../config';
 
 /** Mapa de rotas equivalentes entre idiomas (usado na nav e no seletor PT/EN). */

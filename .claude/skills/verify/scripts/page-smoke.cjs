@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Browser smoke over the built site (static/dist): serves it locally, opens
 // each route at desktop and mobile width, and fails on a JS error, a missing
 // local asset, horizontal scroll, or a route that does not answer 200.

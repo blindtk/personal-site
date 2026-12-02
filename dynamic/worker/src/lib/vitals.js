@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // RUM (Real User Monitoring) de Core Web Vitals — lógica pura e testável.
 // Recebe amostras {lcp,cls,inp,ttfb} de visitantes reais (medidas no browser
 // com PerformanceObserver, ver static/public/js/vitals.js) e acumula-as em

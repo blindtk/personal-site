@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Neutralises newlines/ANSI/control chars before printing data that comes from
 // outside the repo (HTTP responses, third-party APIs, DNS, testssl output):
 // without this, a forged value could inject a new line starting with `::` and

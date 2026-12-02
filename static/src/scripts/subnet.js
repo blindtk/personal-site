@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Cálculo de subnets IPv4 — lógica pura, sem DOM, para ser testável.
  */

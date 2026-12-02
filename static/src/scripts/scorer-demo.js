@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Classificador do star-organizer (página do projeto) — lógica pura, sem DOM.
 // Reproduz, para os exemplos de content/star-organizer-demo.json, o que
 // Category.score() e categorize() fazem em star_organizer.py: tópico = 3,

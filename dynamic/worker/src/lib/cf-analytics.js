@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Estado da zona Cloudflare (ao vivo) — painel da página Provas com métricas
 // reais desta zona e deste Worker, via GraphQL Analytics API da Cloudflare
 // (api.cloudflare.com/client/v4/graphql).

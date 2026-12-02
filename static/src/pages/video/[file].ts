@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // /video/<filme>.<pt|en>.vtt — as legendas dos vídeos, servidas como ficheiro
 // estático a partir de content/video/{pt,en}/<filme>.vtt (o texto editorial
 // vive em content/, não em public/). Gerado no build; validado com parseVtt,

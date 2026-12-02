@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Durable Object dos Core Web Vitals: um único objeto global ("global") que é
 // dono dos histogramas diários e do teto de amostras por dia.
 //

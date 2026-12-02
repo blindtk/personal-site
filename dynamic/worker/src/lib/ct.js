@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Vigia CT — monitorização dos logs públicos de Certificate Transparency
 // para o domínio do próprio site (via crt.sh). Qualquer certificado emitido
 // para o domínio — incluindo um que um atacante conseguisse emitir após um

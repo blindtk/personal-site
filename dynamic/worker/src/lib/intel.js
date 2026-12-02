@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Resumo do honeypot externo (repo honeypot-vps-infra, ADR 0019/0022) para o
  * painel "O que o sensor viu" da página do projeto Threat Intel.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Agregação da firewall da zona Cloudflare (snapshots diários fw:<dia> →
 // janela de 7 dias). Puro e testável — recebe os snapshots já lidos do KV e
 // devolve a forma que as páginas Cloudflare e Visão Geral consomem. Nunca vê

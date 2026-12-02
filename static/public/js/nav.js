@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Ficheiro estático servido tal-e-qual (fora do pipeline do Astro/Vite): faz
 // parte de todas as páginas, por isso fica em /js/ em vez de hoisted num
 // componente — evita ser recombinado com script específico de cada página

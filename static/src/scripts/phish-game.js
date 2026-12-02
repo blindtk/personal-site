@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * «Phishing ou legítimo?» — lógica do jogo, sem DOM, relógio e RNG injetáveis.
  */

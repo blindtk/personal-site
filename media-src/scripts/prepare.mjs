@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Prepara os filmes antes de um check ou render. Tudo o que o vídeo afirma
 // vem do repositório, não de texto escrito à mão:
 //   1. tokens.css — o bloco :root de static/src/styles/global.css (as cores

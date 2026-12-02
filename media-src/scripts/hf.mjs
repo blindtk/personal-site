@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // node scripts/hf.mjs <comando> [args…] — corre a CLI do HyperFrames (a
 // versão fixada no package.json) em cada filme, com o ambiente de env.mjs.
 // Ex.: node scripts/hf.mjs check   ·   node scripts/hf.mjs snapshot --at 10

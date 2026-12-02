@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Animação do diagrama de "O teu pedido, etapa a etapa" (RequestPath.astro).
 // Importado de forma lazy (import()) e só em desktop, sem reduced-motion e
 // quando a secção se aproxima do ecrã: quem não chega lá não descarrega o

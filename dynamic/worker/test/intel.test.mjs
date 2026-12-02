@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Testes do resumo do honeypot externo (lib/intel.js + rota /api/intel +
 // cron), sem rede: só fetch, KV e o relógio são simulados. A amostra em
 // fixtures/intel/ é o history.json real publicado pelo sensor em 2026-11-14

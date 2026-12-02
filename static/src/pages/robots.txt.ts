@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 import type { APIRoute } from 'astro';
 import { SITE_URL } from '../config';
 

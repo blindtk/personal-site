@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Radar — lógica pura (sem DOM) da página /radar/: valida o documento que o
 // Worker serve em /api/radar e separa-o pelos separadores Tudo/Alertas/
 // Notícias. O Worker já sanitiza tudo; isto é a segunda camada, do lado de

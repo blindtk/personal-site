@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Constelação de Projetos — lógica pura. Valida o grafo de
 // content/projects-graph.json contra os projetos que existem, e calcula o
 // traçado de cada ligação (uma curva suave entre dois nós).

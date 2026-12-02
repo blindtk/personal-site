@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Closes the detection → alert loop that was missing (discussed in a
 // security review, 2026-07-29): the threat-intel/CT/CF/vitals dashboards
 // are PULL only — they show data when someone deliberately opens the page,

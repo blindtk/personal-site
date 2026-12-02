@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // «O link verdadeiro» — lógica pura (sem DOM, sem rede), testável em Node.
 //
 // Núcleo: dado um URL e o domínio que o serviço realmente usa, dizer se o

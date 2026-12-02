@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Testes da lógica pura do Worker (node --test, sem rede nem Cloudflare).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

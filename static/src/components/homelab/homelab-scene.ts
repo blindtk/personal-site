@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Cena 3D do "Experimenta a regra" (HomelabFlow.astro): os quatro segmentos
 // à volta da firewall, em vista isométrica, e o caminho do pedido escolhido.
 // Importado de forma lazy (import()) só quando o visitante carrega em "Ver

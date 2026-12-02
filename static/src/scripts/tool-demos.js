@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Micro-demos do índice de Ferramentas — cada mosaico corre a lógica real
 // da ferramenta (os mesmos módulos que a página dela usa) com um vetor
 // conhecido, e mostra entrada → saída. Puro: sem DOM; o que vem do browser

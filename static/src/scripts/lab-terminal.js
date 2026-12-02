@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Motor do terminal do Lab — lógica pura (sem DOM) para ser testável em Node.
  *

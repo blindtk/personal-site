@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Avalia o JSON produzido pelo testssl.sh (--jsonfile, formato "flat" — ver
 // verify-tls.yml) e classifica cada achado pela severidade que o próprio
 // testssl.sh já atribui (CRITICAL/HIGH/MEDIUM/LOW/WARN/INFO/OK), em vez de

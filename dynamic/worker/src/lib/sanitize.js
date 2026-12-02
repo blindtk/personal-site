@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Sanitização e normalização de output derivado de fontes externas
 // (feeds CISA/NVD). Puro, sem dependências — testável em Node.
 // A regra do projeto: nada vindo de fora chega ao cliente sem passar por

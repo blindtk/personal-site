@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Galáxia de estrelas (/links/) — lógica pura, sem DOM. Dispõe as
 // categorias do catálogo como aglomerados que não se tocam (empacotamento
 // em espiral, determinístico) e, dentro de cada um, os repositórios num

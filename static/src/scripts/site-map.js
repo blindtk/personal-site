@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "O mapa ao vivo" (Este site) — os componentes reais do sistema, como em
 // docs/architecture.md, e para onde leva cada um. Dados puros, sem DOM: a
 // cena 3D (site-map-scene.ts) e a lista acessível (SiteMap.astro) leem daqui.

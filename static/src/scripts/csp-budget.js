@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Orçamento da CSP (página do projeto Este site) — lógica pura.
 // Porque é que o site não usa hashes: cada bloco inline precisa do seu
 // 'sha256-…' na CSP, e o Cloudflare Pages só aceita linhas de _headers até

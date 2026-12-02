@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Modo raio-X — lógica pura, sem DOM. Resume o que a página carregou, a
 // partir das entradas de Resource Timing (e da navegação), para o painel
 // "Raio-X desta página" e para as etiquetas de cada componente.

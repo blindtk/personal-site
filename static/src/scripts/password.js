@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Geração de passwords com CSPRNG (crypto.getRandomValues) — sem DOM.
  */

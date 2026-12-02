@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Verificador de passwords comprometidas por k-anonimato (Have I Been Pwned
 // range API). O cliente calcula o SHA-1 localmente e só envia os 5 primeiros
 // hex do hash; o Worker relaia a consulta ao HIBP e devolve os sufixos que

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Peças comuns aos jogos das ferramentas («O link verdadeiro», «Phishing ou
 // legítimo?»): baralhar e melhor pontuação. Sem DOM; o storage é injetado.
 

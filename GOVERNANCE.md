@@ -82,7 +82,8 @@ and merge.
 ## Review of changes
 
 Every change reaches `main` through a pull request that passes the
-required checks (`docs/ci-cd.md`). As a single-maintainer project, the
+required checks (`docs/ci-cd.md`) and is reviewed against the
+[code review standards](docs/code-review.md). As a single-maintainer project, the
 maintainer's own pull requests have no second human reviewer: the
 ruleset lets the admin role bypass the approval for pull requests only
 (never a direct push). The automated reviewers (CodeRabbit, Copilot)

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Galáxia de estrelas (/links/): o catálogo em canvas 2D, a partir dos
 // cartões que a página já tem (nada é duplicado). Importado com import()
 // quando a secção se aproxima. Passar por cima lê um repositório; clicar

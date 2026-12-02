@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Beacon de Core Web Vitals — first-party, mede no browser e envia UMA vez,
 // agregado, para POST /api/vitals (Worker). NÃO é um tracker: não há cookies,
 // nem ID de sessão, nem envio de URL/UA/IP — só quatro números (LCP/CLS/INP/

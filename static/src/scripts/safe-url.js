@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Política de URLs para dados que vêm de fora do código (catálogo gerado por
 // bot, frontmatter, JSON de links/certificados) e acabam em `href`. Pura e sem
 // DOM, para ser testada em Node com vetores reais.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "curl -sI" ao vivo nas Provas (/este-site/provas/#h-headers) — lógica pura.
 // Recebe os cabeçalhos que o browser obteve num HEAD à própria página e
 // devolve as linhas a mostrar, cada uma marcada contra o contrato de

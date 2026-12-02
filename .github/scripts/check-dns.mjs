@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Verifica a higiene DNS do domínio de produção (SPF, DMARC, CAA, DNSSEC)
 // contra o que está documentado em docs/dns-tls.md — fonte de verdade
 // versionada em .github/expected-dns.json, mesmo padrão do

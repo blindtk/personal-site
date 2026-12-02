@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Cap global de escritas ao KV por janela de tempo. Puro e testável — a
 // transição de estado vive aqui; o index guarda o contador no KV.
 //

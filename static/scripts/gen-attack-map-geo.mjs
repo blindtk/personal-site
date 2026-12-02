@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Gera static/src/data/attack-map-geo.json — os dados geográficos do globo de
 // ataques (/este-site/mapa-de-ataques/): centróides por país (ISO 3166-1 alfa-2) e a
 // máscara de terra em pontos. Corre-se À MÃO, só quando se quiser regenerar;

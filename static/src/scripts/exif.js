@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Leitura de metadados EXIF (JPEG/TIFF, RFC "Exif 2.3") — sem DOM, testável
 // com node --test. A remoção de metadados (canvas) vive no componente, que
 // é quem tem acesso ao DOM.

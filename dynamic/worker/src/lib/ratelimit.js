@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Rate limiting de janela fixa, puro e testável. O estado (contagem +
 // início da janela) é guardado pelo index na Cache API (KV só como
 // reserva); aqui está só a transição. A chave por-cliente é um hash

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Lógica pura (sem DOM, sem rede) da secção "Este Site" — formatação de
 // números/bytes, tempo relativo, GROUP BY local e escala de barras. Vive aqui
 // (e não dentro dos componentes) para poder ser testada em Node com vetores

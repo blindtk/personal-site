@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Ambiente comum a todas as chamadas à CLI do HyperFrames.
 // - Telemetria desligada sempre: a CLI envia contadores de uso por omissão.
 // - Sem conta HeyGen: nada aqui usa render na cloud, partilha ou modelos.

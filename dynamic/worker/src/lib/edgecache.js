@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Cache local do data center (Cache API, `caches.default`) — pura no sentido
 // de não saber nada do router: recebe o objeto de cache por parâmetro, para
 // os testes poderem passar um falso.

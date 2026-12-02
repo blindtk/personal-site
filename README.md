@@ -101,6 +101,7 @@ and the repository's conventions live in [`CLAUDE.md`](CLAUDE.md).
 - [`docs/adr/`](docs/adr/) — every architecture decision, with what was rejected and why
 - [`docs/ci-cd.md`](docs/ci-cd.md) — CI/CD pipeline, stage by stage
 - [`docs/assurance-case.md`](docs/assurance-case.md) — why the security requirements are met: threat model, trust boundaries, design principles, weaknesses countered
+- [`docs/code-review.md`](docs/code-review.md) — what every pull request is reviewed against
 - [`docs/roadmap.md`](docs/roadmap.md) — what the project intends (and does not intend) to do next
 - [`docs/vulnerability-policy.md`](docs/vulnerability-policy.md) — what blocks a change or a release (SCA, SAST thresholds), exceptions and VEX
 - [`docs/secrets.md`](docs/secrets.md) — secrets inventory, storage, access and rotation

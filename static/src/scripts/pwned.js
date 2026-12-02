@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Verificação de password comprometida por k-anonimato (Have I Been Pwned).
  * Toda a criptografia acontece aqui, no browser: a password é reduzida a

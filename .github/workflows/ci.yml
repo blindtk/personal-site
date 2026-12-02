@@ -53,6 +53,11 @@ jobs:
       # `--ignore-scripts` "por engano".
       - run: npm ci --ignore-scripts
 
+      # Cabeçalho SPDX (copyright + licença MIT) em cada ficheiro de código
+      # do repo — corre a partir da raiz, não de static/.
+      - run: node .github/scripts/check-spdx.mjs
+        working-directory: .
+
       # Norma de código (CONTRIBUTING.md, "Coding standards"): regras
       # recomendadas do ESLint para a lógica pura e os testes; os .astro
       # ficam para o `npm run check` (tsconfig strict) abaixo.

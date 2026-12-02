@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "Tenta partir isto" (Provas) — lógica pura, sem DOM. Cada tentativa de
 // ataque corre no browser de quem visita; aqui só se interpreta o que
 // aconteceu: o erro lançado (Trusted Types, eval) e/ou as violações de CSP

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Painel e etiquetas do modo raio-X (XRay.astro). Importado ao primeiro
 // clique. Tudo é construído com createElement/textContent (Trusted Types
 // 'none'); posições por CSSOM (style.left/top/width/height), que a CSP

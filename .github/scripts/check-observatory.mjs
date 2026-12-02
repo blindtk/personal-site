@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Queries the public Mozilla HTTP Observatory API
 // (observatory-api.mdn.mozilla.net) against production — a second grading
 // grid, independent from check-headers.mjs: the latter only confirms the

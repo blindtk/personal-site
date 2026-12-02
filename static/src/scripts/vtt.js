@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Legendas WebVTT dos vídeos (content/video/{pt,en}/*.vtt) — lógica pura.
 // O mesmo ficheiro serve três coisas: a faixa <track> do vídeo, a
 // transcrição em texto na página e os testes que garantem que PT e EN

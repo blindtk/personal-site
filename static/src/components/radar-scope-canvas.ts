@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Radar em varrimento (RadarPage): desenho em canvas 2D do que
 // scripts/radar-scope.js posiciona. Importado com import() depois de os
 // dados chegarem. Cores das variáveis CSS. O varrimento (uma volta em 6 s)

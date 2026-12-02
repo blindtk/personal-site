@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Globo "ataques na última hora" — dados GLOBAIS da Cloudflare Radar (não
 // ataques a este site). Endpoint: GET /radar/attacks/layer7/top/attacks, que
 // devolve os pares país de origem → país alvo dos ataques de camada 7

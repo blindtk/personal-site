@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Regressão do controlo de segurança mais frágil do site: a CSP de
 // public/_headers contra o HTML REALMENTE construído em dist/.
 //

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * MD5 em JavaScript puro (a Web Crypto API não implementa MD5).
  * Implementação standard (RFC 1321) a operar sobre Uint8Array.

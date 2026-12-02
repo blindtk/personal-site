@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Developer Certificate of Origin (https://developercertificate.org) check:
 // every commit a pull request adds must carry a `Signed-off-by:` trailer
 // for the commit's own author — the contributor's per-commit assertion that

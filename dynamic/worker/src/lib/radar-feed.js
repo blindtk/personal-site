@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Radar — notícias e alertas de cibersegurança agregados por RSS/Atom (e o
 // JSON do catálogo KEV da CISA). Só o cron busca os feeds; a rota pública
 // (/api/radar) serve o resultado já normalizado do KV e nunca vai à rede.

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Renderiza os filmes e escreve os ficheiros finais em static/public/video/:
 //   <film>.mp4  — H.264, yuv420p, sem áudio, faststart (todos os browsers)
 //   <film>.webp — poster: o frame que já resume o diagrama (POSTER_AT)

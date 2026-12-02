@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Faixa "prova ao vivo" da home — lógica pura (sem DOM), testável em Node.
  *

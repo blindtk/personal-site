@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPool, entropyBits, strengthKey, generatePassword, CHARSETS } from '../src/scripts/password.js';

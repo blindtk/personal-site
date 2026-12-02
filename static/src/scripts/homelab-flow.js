@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "Experimenta a regra" (projeto Homelab) — lógica pura, sem DOM.
 // Decide o que a firewall faz a um pedido entre dois segmentos, a partir da
 // política publicada em content/homelab-policy.json: só passa o que tem uma

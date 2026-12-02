@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Desenho do globo de ataques em canvas 2D — só a ligação ao DOM; a
 // matemática (projeção, arcos, espessura) está em scripts/attack-globe.js.
 // Importado de forma lazy pela AttackMapPage (import() quando o canvas se

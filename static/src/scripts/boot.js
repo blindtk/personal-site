@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // "Arranque verificado" da home — lógica pura, sem DOM. Transforma o que o
 // browser mediu (request-path.js, header-proof via checkHeaders, mirror,
 // firewall) nas linhas do arranque. Cada linha é um facto verificado nesta

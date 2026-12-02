@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Espelho (/api/mirror) — constrói a "vista do servidor" de um pedido: o que
 // qualquer servidor aprende sobre um visitante no handshake, antes de cookies
 // ou JavaScript. É o simétrico do honeypot (que mostra o que o site vê dos

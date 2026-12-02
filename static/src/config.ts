@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Configuração central do site.
  * Tudo o que é "sobre ti" muda AQUI e reflete-se em todo o site.

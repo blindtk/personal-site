@@ -32,6 +32,12 @@ Content rules (PT/EN pairs with the same filename, personal data only in
 file in `content/blog/pt/` and `content/blog/en/`, with `draft: true` until
 it's ready.
 
+## Good first issues
+
+Small, self-contained tasks for new contributors are labelled
+[`good first issue`](https://github.com/blindtk/personal-site/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+Comment on the issue before starting so work isn't duplicated.
+
 ## Reporting a bug
 
 Open an [Issue](https://github.com/blindtk/personal-site/issues) with:
@@ -57,6 +63,10 @@ process in [`.github/SECURITY.md`](.github/SECURITY.md).
   custom properties instead of literal colours.
 - **Security rules**: Semgrep's JS/TS rules plus the custom DOM-XSS rules
   in `.semgrep/`; workflows must pass zizmor and actionlint.
+- **License headers**: every source file starts with
+  `SPDX-FileCopyrightText: Copyright the personal-site contributors` and
+  `SPDX-License-Identifier: MIT` in a comment
+  (`.github/scripts/check-spdx.mjs`).
 
 All of these are enforced in CI as required checks (`lint` and `check` in
 the `build`/`worker` jobs of `ci.yml`, Semgrep/zizmor in `security.yml`);
@@ -120,7 +130,9 @@ maintainer's review and merge stands in for them.
    ```bash
    npx --yes -p @jazzer.js/core@4.0.0 jazzer .clusterfuzzlite/fuzz/sanitize_fuzz.js --sync -- -max_total_time=30 -dict=.clusterfuzzlite/fuzz/sanitize_fuzz.dict
    ```
-6. Open the Pull Request — the template
+6. Check your change against the [code review standards](docs/code-review.md)
+   — the same list the reviewer uses.
+7. Open the Pull Request — the template
    (`.github/pull_request_template.md`) guides what to include. CI
    (build, tests, static analysis) runs automatically; it has to pass
    before any merge.

@@ -1,4 +1,6 @@
 #!/bin/bash -eu
+# SPDX-FileCopyrightText: Copyright the personal-site contributors
+# SPDX-License-Identifier: MIT
 
 # package.json + package-lock.json (copiados de .clusterfuzzlite/ pelo
 # Dockerfile) fixam @jazzer.js/core e toda a árvore de dependências

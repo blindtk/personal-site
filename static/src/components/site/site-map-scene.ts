@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Cena 3D de "O mapa ao vivo" (SiteMap.astro): a zona da Cloudflare (WAF,
 // Pages, Worker, KV), as APIs externas que o Worker lê, o GitHub que faz o
 // deploy e o sensor do honeypot à parte — em vista isométrica, com pedidos a

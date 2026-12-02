@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Keeps the VEX document honest: every vulnerability the OSV-Scanner gate is
 // told to ignore (osv-scanner.toml, [[IgnoredVulns]]) must be declared
 // `not_affected`, with a justification, in .github/vex.openvex.json. An

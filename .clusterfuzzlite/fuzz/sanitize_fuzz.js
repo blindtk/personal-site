@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Alvo de fuzzing: as funções de dynamic/worker/src/lib/sanitize.js que
 // recebem texto de fora sem confiança prévia (paths e user-agents do
 // firewall, cabeçalhos cf-*). Não basta "não lança

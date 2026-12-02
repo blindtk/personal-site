@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Testes do Radar (lib/radar-feed.js + rota /api/radar + cron), sem rede:
 // só fetch, KV e o relógio são simulados. As amostras em fixtures/radar/ são
 // recortes de feeds reais (2026-10-29), não feeds escritos à mão.

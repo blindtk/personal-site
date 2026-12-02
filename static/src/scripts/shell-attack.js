@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Sessão SSH → ATT&CK (página do projeto Threat Intel) — lógica pura.
 // Uma versão simplificada da regra do sensor: cada técnica sai de um padrão
 // de comando claro; sem padrão claro, nenhuma técnica (nunca um palpite).

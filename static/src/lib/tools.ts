@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 /**
  * Lista de ferramentas: slug + kind (client/server), sem texto traduzido.
  * Fonte única para o índice de ferramentas e para os stats da Home — evita

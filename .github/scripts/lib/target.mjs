@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Target for the checks against production (headers, invariants,
 // Observatory), resolved from the constants in this module — never from data
 // read out of a file.

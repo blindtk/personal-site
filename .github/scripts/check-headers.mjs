@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+
 // Checks that production serves the expected security headers
 // (.github/expected-headers.json) and fails if any is missing or regressed.
 // Target, in order of priority:
