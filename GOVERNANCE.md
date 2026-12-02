@@ -65,16 +65,19 @@ In place today:
 
 - **Code and history** are public and mirrored by every clone; anyone can
   fork and continue the MIT-licensed code.
+- **Credential escrow.** The credentials for every account the project
+  depends on — GitHub (including its 2FA recovery codes), the Cloudflare
+  account and the domain — are kept in a secured password vault to which
+  a trusted family member has access. With them, that person can keep the site
+  and repository running, hand them to a successor, or archive the
+  project — closing issues, accepting changes and cutting a release
+  within a week does not require anyone to break into an account.
 - **How everything is wired** is documented here and in `docs/`
   (`cloudflare-deploy.md`, `secrets.md`, `releases.md`), so a successor
-  would not depend on unwritten knowledge.
+  does not depend on unwritten knowledge.
 
-**Not yet in place:** no one else can currently act on the repository,
-the Cloudflare account or the domain. The plan is to designate a GitHub
-**account successor** (Settings → Account → Successor) and give a
-trusted person **emergency access** to the infrastructure credentials
-through a password manager; this section will be updated when that is
-done.
+Optional next step: designating a GitHub **account successor**
+(Settings → Account → Successor) as a second, GitHub-native path.
 
 The project's bus factor is **1**: there is one person who can review
 and merge.
