@@ -1,0 +1,29 @@
+# Categorias das release notes geradas pelo GitHub (release.yml →
+# softprops/action-gh-release, generate_release_notes: true). Sem isto as
+# notas eram uma lista única "What's Changed"; com isto as mudanças de
+# segurança ficam numa secção própria (OSPS-BR-04.01: "descriptive log of
+# functional and security modifications"). A primeira categoria que bate
+# ganha, por isso Security vem primeiro.
+#   security     — Renovate (vulnerabilityAlerts), Dependabot security updates,
+#                  ou posto à mão num PR que corrige uma vulnerabilidade
+#   dependencies — Renovate/Dependabot de rotina
+changelog:
+  categories:
+    - title: Security
+      labels:
+        - security
+    - title: Features
+      labels:
+        - enhancement
+    - title: Fixes
+      labels:
+        - bug
+    - title: Dependencies
+      labels:
+        - dependencies
+        - npm
+        - github_actions
+        - github-actions
+    - title: Other changes
+      labels:
+        - '*'
