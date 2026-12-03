@@ -39,17 +39,38 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
   const compact = new Intl.NumberFormat(document.documentElement.lang || undefined, { notation: 'compact' });
   const css = getComputedStyle(document.documentElement);
   const v = (n: string) => css.getPropertyValue(n).trim();
-  const color = { ring: v('--border'), label: v('--muted'), text: v('--text'), sec: v('--accent'), ai: v('--accent-2'), other: v('--accent-3') };
+  const color = { bg: v('--bg'), ring: v('--border'), label: v('--muted'), text: v('--text'), sec: v('--accent'), ai: v('--accent-2'), other: v('--accent-3') };
   const family = (slug: string) => (slug.startsWith('security') ? color.sec : /^(ai|agent)/.test(slug) ? color.ai : color.other);
 
   let W = 0;
   let H = 0;
   let dpr = 1;
+  // Margens da vista geral; a de baixo é da legenda do tamanho, que assim
+  // não fica sobre as estrelas.
+  const PAD_TOP = 10;
+  const PAD_BOTTOM = 46;
   // Vista: centro (cx, cy) em unidades do layout e escala em px/unidade.
   const fitAll = () => {
     const w = bounds.maxX - bounds.minX;
     const h = bounds.maxY - bounds.minY;
-    return { cx: (bounds.minX + bounds.maxX) / 2, cy: (bounds.minY + bounds.maxY) / 2, k: Math.min((W - 24) / w, (H - 24) / h) };
+    const k = Math.min((W - 16) / w, (H - PAD_TOP - PAD_BOTTOM) / h);
+    // Centrado na faixa entre as margens (deslocado da do canvas).
+    return { cx: (bounds.minX + bounds.maxX) / 2, cy: (bounds.minY + bounds.maxY) / 2 - (PAD_TOP - PAD_BOTTOM) / 2 / k, k };
+  };
+  // Texto com contorno da cor do fundo: legível por cima das estrelas.
+  const halo = (text: string, x: number, y: number) => {
+    ctx!.lineJoin = 'round';
+    ctx!.lineWidth = 3.5;
+    ctx!.strokeStyle = color.bg;
+    ctx!.strokeText(text, x, y);
+    ctx!.fillText(text, x, y);
+  };
+  // Corta com reticências até caber em `max` px.
+  const fit = (text: string, max: number) => {
+    if (ctx!.measureText(text).width <= max) return text;
+    let t = text;
+    while (t.length > 1 && ctx!.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+    return `${t.trimEnd()}…`;
   };
   let view = { cx: 0, cy: 0, k: 1 };
   let focus = -1;
@@ -69,14 +90,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.strokeStyle = color.ring;
       ctx!.lineWidth = 1;
       ctx!.stroke();
-      if (r > 22) {
-        ctx!.fillStyle = color.label;
-        ctx!.font = `${focus === i ? 13 : 10}px ui-monospace, monospace`;
-        ctx!.textAlign = 'center';
-        ctx!.fillText(`${c.name} · ${c.count}`, x, y - r - 5);
-      }
     });
-    ctx!.textAlign = 'start';
     const zoom = Math.sqrt(view.k);
     for (const s of stars) {
       const [x, y] = toScreen(s.x, s.y);
@@ -96,6 +110,64 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.arc(x, y, r, 0, Math.PI * 2);
       ctx!.fill();
     }
+    // Nomes dos aglomerados, depois das estrelas e com contorno, para se
+    // lerem por cima delas. Vista geral: dentro do próprio aglomerado (nome
+    // e contagem em duas linhas), cortado ao diâmetro; os pequenos demais
+    // ficam sem nome e leem-se ao tocar. Aproximado: só o do foco, por cima
+    // (ou por baixo) do círculo, longe do botão de voltar.
+    type Box = [number, number, number, number];
+    const boxes: Box[] = [];
+    if (!reset.hidden) boxes.push([reset.offsetLeft - 4, reset.offsetTop - 4, reset.offsetLeft + reset.offsetWidth + 4, reset.offsetTop + reset.offsetHeight + 4]);
+    const free = (b: Box) => boxes.every(([x0, y0, x1, y1]) => b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1);
+    // Sem o prefixo da família ("Security · …"): a cor já o diz.
+    const short = (name: string) => name.replace(/^[^·]+·\s*/, '');
+    // Até duas linhas de `max` px; o resto, cortado com reticências.
+    const wrap = (text: string, max: number) => {
+      const words = text.split(' ');
+      let first = '';
+      while (words.length && ctx!.measureText(first ? `${first} ${words[0]}` : words[0]).width <= max) first = first ? `${first} ${words.shift()}` : words.shift()!;
+      if (!first) return [fit(text, max)];
+      return words.length ? [first, fit(words.join(' '), max)] : [first];
+    };
+    ctx!.globalAlpha = 1;
+    ctx!.textAlign = 'center';
+    if (focus === -1) {
+      for (const c of clusters) {
+        const [x, y] = toScreen(c.x, c.y);
+        const r = c.r * view.k;
+        if (r < 24) continue;
+        ctx!.font = '600 11px ui-monospace, monospace';
+        const name = wrap(short(c.name), r * 1.9);
+        if (name[0].endsWith('…') && name[0].length < 5) continue;
+        const top = y + 4 - (name.length * 13) / 2;
+        ctx!.fillStyle = color.text;
+        name.forEach((line, k) => halo(line, x, top + k * 13));
+        ctx!.font = '10px ui-monospace, monospace';
+        ctx!.fillStyle = color.label;
+        halo(String(c.count), x, top + name.length * 13);
+      }
+    } else {
+      const c = clusters[focus];
+      const [x, y] = toScreen(c.x, c.y);
+      const r = c.r * view.k;
+      ctx!.font = '13px ui-monospace, monospace';
+      const text = fit(`${short(c.name)} · ${c.count}`, W - 8);
+      const tw = ctx!.measureText(text).width;
+      const cx = (px: number) => Math.min(Math.max(4 + tw / 2, px), W - 4 - tw / 2);
+      const rb = reset.offsetTop + reset.offsetHeight;
+      // Por cima do círculo; senão por baixo; senão à direita do botão de
+      // voltar; em último caso, logo abaixo dele.
+      const tries: [number, number][] = [
+        [cx(x), y - r - 6], [cx(x), y + r + 15],
+        [cx(reset.offsetLeft + reset.offsetWidth + 10 + tw / 2), reset.offsetTop + reset.offsetHeight / 2 + 5],
+        [cx(x), rb + 18],
+      ];
+      const [tx, ty] = tries.find(([px, py]) => py - 13 >= 0 && py + 3 <= H - PAD_BOTTOM && free([px - tw / 2 - 2, py - 13, px + tw / 2 + 2, py + 3])) ?? tries[3];
+      boxes.push([tx - tw / 2 - 2, ty - 13, tx + tw / 2 + 2, ty + 3]);
+      ctx!.fillStyle = color.text;
+      halo(text, tx, ty);
+    }
+    ctx!.textAlign = 'start';
     // Legenda do tamanho, à escala atual (muda com a aproximação).
     ctx!.globalAlpha = 1;
     ctx!.font = '10px ui-monospace, monospace';
@@ -103,7 +175,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
     let lx = 12;
     const ly = H - 14;
     ctx!.fillStyle = color.label;
-    ctx!.fillText(figure.dataset.legend ?? '', lx, ly - 16);
+    halo(figure.dataset.legend ?? '', lx, ly - 16);
     for (const n of LEGEND) {
       const r = starSize(n, maxStars) * zoom;
       ctx!.fillStyle = color.label;
@@ -111,7 +183,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.arc(lx + r, ly, r, 0, Math.PI * 2);
       ctx!.fill();
       const label = `${compact.format(n)}★`;
-      ctx!.fillText(label, lx + 2 * r + 4, ly + 3.5);
+      halo(label, lx + 2 * r + 4, ly + 3.5);
       lx += 2 * r + 12 + ctx!.measureText(label).width;
     }
     // Aproximado: os nomes dos mais estrelados do aglomerado.
@@ -119,10 +191,20 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.globalAlpha = 1;
       ctx!.fillStyle = color.text;
       ctx!.font = '11px ui-monospace, monospace';
-      const top = stars.filter((s) => s.cluster === focus).sort((a, b) => b.repo.stars - a.repo.stars).slice(0, 8);
+      // Os mais estrelados primeiro; quem não tem espaço livre fica de fora.
+      let shown = 0;
+      const top = stars.filter((s) => s.cluster === focus).sort((a, b) => b.repo.stars - a.repo.stars);
       for (const s of top) {
+        if (shown === 8) break;
         const [x, y] = toScreen(s.x, s.y);
-        ctx!.fillText(s.repo.name.split('/').pop() ?? s.repo.name, x + 7, y + 4);
+        const name = s.repo.name.split('/').pop() ?? s.repo.name;
+        const tw = ctx!.measureText(name).width;
+        const tx = x + 7 + tw > W - 4 ? x - 7 - tw : x + 7;
+        const b: Box = [tx - 2, y - 8, tx + tw + 2, y + 6];
+        if (tx < 4 || !free(b)) continue;
+        boxes.push(b);
+        halo(name, tx, y + 4);
+        shown++;
       }
     }
     ctx!.globalAlpha = 1;
@@ -131,7 +213,9 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = figure.clientWidth;
-    H = Math.round(Math.min(Math.max(W * 0.62, 300), 600));
+    // Em ecrãs estreitos, mais alto que largo: os aglomerados ficam maiores
+    // e os nomes têm onde caber.
+    H = Math.round(Math.min(Math.max(W * (W < 600 ? 1.15 : 0.62), 300), 600));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.width = `${W}px`;
