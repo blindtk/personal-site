@@ -5,10 +5,14 @@
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/17394/baseline)](https://www.bestpractices.dev/projects/17394)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/blindtk/personal-site/badge)](https://securityscorecards.dev/viewer/?uri=github.com/blindtk/personal-site)
 
-<!-- Project health: CI, security checks, coverage, license -->
+<!-- Project health: CI and security checks -->
 [![ci](https://github.com/blindtk/personal-site/actions/workflows/ci.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/ci.yml)
 [![security](https://github.com/blindtk/personal-site/actions/workflows/security.yml/badge.svg)](https://github.com/blindtk/personal-site/actions/workflows/security.yml)
+
+<!-- Coverage -->
 [![codecov](https://codecov.io/gh/blindtk/personal-site/graph/badge.svg)](https://codecov.io/gh/blindtk/personal-site)
+
+<!-- License -->
 [![License: MIT](https://img.shields.io/github/license/blindtk/personal-site)](LICENSE)
 
 Daniel Malaco's personal site ([danielmala.co](https://danielmala.co)):
