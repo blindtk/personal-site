@@ -1,5 +1,5 @@
 {
-  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*; the homelab edges are the self-hosted runners that every workflow of honeypot-vps-infra and github-stars runs on). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
+  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*; the homelab edges are where honeypot-vps-infra and github-stars run their CI/CD). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
   "nodes": [
     {
       "id": "internet",
@@ -81,16 +81,16 @@
       "from": "homelab",
       "to": "threat-intel",
       "label": {
-        "pt": "runners do CI e do deploy",
-        "en": "CI and deploy runners"
+        "pt": "CI/CD",
+        "en": "CI/CD"
       }
     },
     {
       "from": "homelab",
       "to": "star-organizer",
       "label": {
-        "pt": "runners do CI e do catálogo",
-        "en": "CI and catalog runners"
+        "pt": "CI/CD",
+        "en": "CI/CD"
       }
     }
   ]

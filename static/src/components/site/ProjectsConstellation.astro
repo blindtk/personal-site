@@ -6,8 +6,7 @@
  * facto — só fluxos documentados (docs/intel-sync.md, docs/catalog-sync.md):
  * a Internet ataca o sensor, o sensor alimenta o resumo deste site, as
  * estrelas do GitHub alimentam o star-organizer, que gera o catálogo dos
- * Links; o homelab corre, nos seus runners self-hosted, o CI e o deploy
- * do sensor e o CI e a atualização do star-organizer. Dados em
+ * Links; o homelab corre o CI/CD do sensor e do star-organizer. Dados em
  * content/projects-graph.json, validados no build e nos testes.
  *
  * O desenho é SVG gerado no build — legível sem JS. As ligações
@@ -110,7 +109,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
   .cx-edge.e3 {
     stroke: color-mix(in srgb, var(--accent) 60%, var(--bg));
   }
-  /* homelab → projetos: infraestrutura (runners), não dados — âmbar */
+  /* homelab → projetos: infraestrutura (CI/CD), não dados — âmbar */
   .cx-edge.e4,
   .cx-edge.e5 {
     stroke: color-mix(in srgb, var(--accent-2) 50%, var(--bg));
