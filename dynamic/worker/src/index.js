@@ -24,7 +24,7 @@ import { normalizeVitals, vitalsStats } from './lib/vitals.js';
 import { vitalsDayKey } from './lib/vitals-counter.js';
 import { nextState, clientHash, dailySalt } from './lib/ratelimit.js';
 import { underCap } from './lib/kvcap.js';
-import { normalizePrefix, fetchRange } from './lib/pwned.js';
+import { normalizePrefix, fetchRange, relayFailureReason } from './lib/pwned.js';
 import { fetchCtWatch } from './lib/ct.js';
 import { fetchCfStats } from './lib/cf-analytics.js';
 import { fetchRadarAttacks } from './lib/radar-attacks.js';
@@ -650,9 +650,17 @@ export default {
         // 2026-09-25): the prefix is chosen by the client, so every new
         // prefix was a KV write outside any ceiling — ~300/day from a single
         // IP within the rate limit.
-        const data = await edgeCached(request, `pwned:${prefix}`, 86400, async () => ({
-          suffixes: await fetchRange(prefix, { timeoutMs: UPSTREAM_TIMEOUT_MS }),
-        }));
+        let data;
+        try {
+          data = await edgeCached(request, `pwned:${prefix}`, 86400, async () => ({
+            suffixes: await fetchRange(prefix, { timeoutMs: UPSTREAM_TIMEOUT_MS }),
+          }));
+        } catch (err) {
+          // Same 502 as the generic handler, plus a fixed reason code (no
+          // message, no prefix) so the failure can be diagnosed from the client.
+          console.error('request_failed', path, err?.stack ?? err?.message ?? String(err));
+          return json({ error: 'upstream_error', reason: relayFailureReason(err) }, request, env, { status: 502 });
+        }
         return json(data, request, env, { maxAge: 3600 });
       }
 
