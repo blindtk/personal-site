@@ -6,7 +6,7 @@
  * facto — só fluxos documentados (docs/intel-sync.md, docs/catalog-sync.md):
  * a Internet ataca o sensor, o sensor alimenta o resumo deste site, as
  * estrelas do GitHub alimentam o star-organizer, que gera o catálogo dos
- * Links. O homelab fica à parte (é a rede de casa). Dados em
+ * Links; o homelab corre o CI/CD do sensor e do star-organizer. Dados em
  * content/projects-graph.json, validados no build e nos testes.
  *
  * O desenho é SVG gerado no build — legível sem JS. As ligações
@@ -33,7 +33,6 @@ if (issues.length) throw new Error(`content/projects-graph.json: ${issues.join('
 const byId = Object.fromEntries(graph.nodes.map((n) => [n.id, n]));
 const nameOf = (n: (typeof graph.nodes)[number]) => ('project' in n && n.project ? titles[n.project] : n.label?.[lang]) ?? n.id;
 const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], byId[e.to]), text: e.label[lang] }));
-const apart = graph.apart as Record<string, { pt: string; en: string }>;
 ---
 
 <figure class="cx" id="constellation" data-xray="constellation">
@@ -58,7 +57,6 @@ const apart = graph.apart as Record<string, { pt: string; en: string }>;
         <a class="cx-node project" href={projectUrl(lang, project)}>
           <circle cx={n.x} cy={n.y} r="16" />
           <text x={n.x} y={n.y + 34} text-anchor="middle">{label}</text>
-          {apart[n.id] && <text class="cx-apart" x={n.x} y={n.y + 52} text-anchor="middle">{apart[n.id][lang]}</text>}
         </a>
       ) : (
         <g class="cx-node external">
@@ -73,7 +71,6 @@ const apart = graph.apart as Record<string, { pt: string; en: string }>;
     {edges.map((e) => (
       <li>{nameOf(byId[e.from])} → {nameOf(byId[e.to])}: {e.text}</li>
     ))}
-    {Object.entries(apart).map(([id, txt]) => <li>{nameOf(byId[id])}: {txt[lang]}</li>)}
   </ul>
 </figure>
 
@@ -111,6 +108,11 @@ const apart = graph.apart as Record<string, { pt: string; en: string }>;
   .cx-edge.e1,
   .cx-edge.e3 {
     stroke: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  }
+  /* homelab → projetos: infraestrutura (CI/CD), não dados — âmbar */
+  .cx-edge.e4,
+  .cx-edge.e5 {
+    stroke: color-mix(in srgb, var(--accent-2) 50%, var(--bg));
   }
   .cx-edge.e0 {
     stroke: color-mix(in srgb, var(--danger) 55%, var(--bg));
@@ -153,8 +155,7 @@ const apart = graph.apart as Record<string, { pt: string; en: string }>;
   .cx-node.external circle {
     stroke-dasharray: 3 3;
   }
-  .cx-node.external text,
-  .cx-apart {
+  .cx-node.external text {
     fill: var(--muted);
     font-size: 11px;
   }
@@ -190,8 +191,7 @@ const apart = graph.apart as Record<string, { pt: string; en: string }>;
     .cx-node text {
       font-size: 22px;
     }
-    .cx-node.external text,
-    .cx-apart {
+    .cx-node.external text {
       display: none;
     }
   }

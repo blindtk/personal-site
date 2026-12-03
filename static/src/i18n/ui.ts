@@ -761,7 +761,7 @@ export const ui = {
       firewall: 'firewall',
     },
     projects: {
-      constellationCaption: 'Como os projetos se ligam de facto: o sensor alimenta o resumo deste site, o star-organizer gera o catálogo dos Links, o homelab fica à parte. Clica num projeto para o abrir.',
+      constellationCaption: 'Como os projetos se ligam de facto: o sensor alimenta o resumo deste site, o star-organizer gera o catálogo dos Links, e o homelab corre o CI/CD de ambos. Clica num projeto para o abrir.',
       // Animações das páginas de projeto (components/projects/).
       scorer: {
         title: 'Como escolhe a categoria, ao vivo',
@@ -2086,7 +2086,7 @@ export const ui = {
       firewall: 'firewall',
     },
     projects: {
-      constellationCaption: 'How the projects really connect: the sensor feeds this site\'s summary, star-organizer builds the Links catalog, the homelab stays apart. Click a project to open it.',
+      constellationCaption: 'How the projects really connect: the sensor feeds this site\'s summary, star-organizer builds the Links catalog, and the homelab runs CI/CD for both. Click a project to open it.',
       // Project page animations (components/projects/).
       scorer: {
         title: 'How it picks a category, live',
