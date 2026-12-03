@@ -1,5 +1,5 @@
 {
-  "_comment": "Structured part of the About page (the prose stays in content/pages/{sobre,about}.md). 'line' picks the colour of the career line: school, rail, offense, defense. 'start' is YYYY-MM and feeds the years counter; 'country' (ISO 3166-1 alpha-2) feeds the countries counter. In a detail text, {link} is replaced by the detail's link. A skill's optional 'ring' is a shorter label for its ring, when the area name does not fit the arc.",
+  "_comment": "Structured part of the About page (the prose stays in content/pages/{sobre,about}.md). 'line' picks the colour of the career line: school, rail, offense, defense. 'start' is YYYY-MM and feeds the years counter; 'country' (ISO 3166-1 alpha-2) feeds the countries counter. In a detail text, {link} is replaced by the detail's link. A skill's optional 'ring' is a shorter label for its ring, when the area name does not fit the arc. 'company' is the name the career map lights up when the train reaches the station; 'at' is [lat, lon] of the project (without it the map uses the country's centroid).",
   "whoami": {
     "where": {
       "pt": "Porto, PT · Ascendi",
@@ -44,6 +44,8 @@
         "en": "Jan 2017 → Dec 2018"
       },
       "org": "Altran / Thales",
+      "company": "Thales",
+      "at": [25.29, 51.53],
       "role": {
         "pt": "Junior Consultant · Network Engineer",
         "en": "Junior Consultant · Network Engineer"
@@ -99,6 +101,8 @@
         "en": "Jan 2017 → Dec 2018"
       },
       "org": "Altran / Thales",
+      "company": "Thales",
+      "at": [-23.96, -46.33],
       "role": {
         "pt": "Junior Consultant · Network Engineer",
         "en": "Junior Consultant · Network Engineer"
@@ -154,6 +158,8 @@
         "en": "Jan 2019 → Feb 2020"
       },
       "org": "Efacec",
+      "company": "Efacec",
+      "at": [55.4, 10.4],
       "role": {
         "pt": "Systems Engineer",
         "en": "Systems Engineer"
@@ -219,6 +225,8 @@
         "en": "Jan 2019 → Feb 2020"
       },
       "org": "Efacec",
+      "company": "Efacec",
+      "at": [60.39, 5.32],
       "role": {
         "pt": "Systems Engineer",
         "en": "Systems Engineer"
@@ -284,6 +292,7 @@
         "en": "Feb 2020 → Sep 2020"
       },
       "org": "Hardsecure",
+      "company": "Hardsecure",
       "role": {
         "pt": "Cyber Security Engineer",
         "en": "Cyber Security Engineer"
@@ -349,6 +358,8 @@
         "en": "Nov 2020 → present"
       },
       "org": "Ascendi",
+      "company": "Ascendi",
+      "at": [41.15, -8.61],
       "role": {
         "pt": "Information Security Engineer",
         "en": "Information Security Engineer"

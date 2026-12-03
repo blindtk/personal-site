@@ -15,6 +15,7 @@
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { splitLink } from '../../scripts/about.js';
+import CareerMap from './CareerMap.astro';
 import about from '../../../../content/about.json';
 import awards from '../../../../content/awards.json';
 
@@ -40,6 +41,8 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     {(['rail', 'offense', 'defense'] as const).map((l) => <li data-line={l}>{s.lines[l]}</li>)}
   </ul>
 
+  <div class="metro-layout">
+  <CareerMap />
   <div class="metro">
     <div class="metro-fill" aria-hidden="true"><span class="train"></span></div>
     <ol class="stations">
@@ -89,6 +92,7 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
       })}
     </ol>
   </div>
+  </div>
 </section>
 
 <script>
@@ -128,6 +132,10 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
       defense: css.getPropertyValue('--accent').trim(),
     };
     root.classList.add('anim');
+    const layout = root.closest('.metro-layout');
+    layout?.classList.add('anim');
+    const marks = [...(layout?.querySelectorAll<SVGElement>('.career-map [data-st]') ?? [])];
+    const nowAt = layout?.querySelector<HTMLElement>('.now-at');
 
     // Dot offsets (from the first dot) and the line's length; the fill is a
     // gradient with a hard stop where each segment's colour changes — the
@@ -159,6 +167,17 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
       train.style.transform = `translateY(${tip}px)`;
       const n = stationsReached(p, length, offsets);
       items.forEach((it, i) => it.classList.toggle('on', i < n));
+      // The map: every station reached is lit; the latest one pulses.
+      for (const m of marks) {
+        const i = Number(m.dataset.st);
+        m.classList.toggle('on', i < n);
+        m.classList.toggle('now', i === n - 1);
+      }
+      if (nowAt) {
+        const cur = marks.filter((m) => m.dataset.company && Number(m.dataset.st) < n).pop();
+        nowAt.textContent = cur?.dataset.company ?? '';
+        if (cur?.dataset.line) nowAt.dataset.line = cur.dataset.line;
+      }
       train.classList.toggle('arrived', p >= 1);
     };
     const onScroll = () => {
@@ -201,6 +220,38 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
   [data-line='offense'] { --c: var(--accent-2); }
   [data-line='defense'] { --c: var(--accent); }
 
+  /* The map: beside the line on wide screens (sticky, it stays in view while
+     the train travels); on phones a small minimap pinned to the bottom
+     right corner while the line is on screen. The negative margin takes it
+     out of the flow so the cards keep the full width. */
+  .metro-layout { position: relative; }
+  .metro-layout > :global(.career-map) {
+    position: sticky;
+    z-index: 3;
+    top: calc(100dvh - 8.6rem - 0.8rem);
+    width: 9.5rem;
+    height: 8.6rem;
+    margin: 0 0 -8.6rem auto;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+  @media (min-width: 960px) {
+    .metro-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      gap: 1.4rem;
+      align-items: start;
+    }
+    .metro-layout > :global(.career-map) {
+      grid-column: 2;
+      grid-row: 1;
+      top: calc(var(--nav-h) + 1.5rem);
+      width: auto;
+      height: auto;
+      margin: 0;
+      box-shadow: none;
+    }
+    .metro { grid-column: 1; grid-row: 1; }
+  }
   .metro {
     --rail-x: 0.95rem;
     --dot-y: 1.05rem;

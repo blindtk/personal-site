@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   aboutIssues, yearsWorking, countriesWorked, splitLink, lineProgress, stationsReached, initials, monogram,
+  landCells, project, mapPoints,
 } from '../src/scripts/about.js';
 
 const about = JSON.parse(readFileSync(new URL('../../content/about.json', import.meta.url), 'utf8'));
@@ -136,4 +137,47 @@ test('monogram: 7 rows of equal width, two chars per cell, unknown letters skipp
   // The D's top row is ink-ink-ink-ink-blank.
   assert.match(rows[0].slice(0, 10), /^[01]{8} {2}$/);
   assert.deepEqual(monogram('??'), []);
+});
+
+test('aboutIssues: map coordinates must be [lat, lon] in range', () => {
+  for (const bad of [[51.53, 25.29, 0], [95, 10], [10, -181], ['25', 51], [Number.NaN, 0]]) {
+    const d = clone();
+    d.stations[1].at = bad;
+    assert.deepEqual(aboutIssues(d), ['station 1 (doha): at must be [lat, lon] in degrees'], String(bad));
+  }
+  const d = clone();
+  d.stations[1].company = '';
+  assert.deepEqual(aboutIssues(d), ['station 1 (doha): company must be a non-empty string']);
+});
+
+const geo = JSON.parse(readFileSync(new URL('../src/data/attack-map-geo.json', import.meta.url), 'utf8'));
+const box = { west: -62, east: 66, north: 72, south: -34 };
+
+test('landCells: real land, real sea, and nothing outside the box', () => {
+  const cells = landCells(geo, box);
+  const has = (lat, lon) => cells.some(([a, o]) => a === lat && o === lon);
+  // Cell centres sit on odd degrees (2° grid): Portugal and Qatar are land,
+  // the mid-Atlantic and the Mediterranean off Sicily are not.
+  assert.ok(has(41, -7), 'northern Portugal');
+  assert.ok(has(25, 51), 'Qatar');
+  assert.ok(!has(41, -31), 'Atlantic');
+  assert.ok(!has(35, 17), 'Ionian Sea');
+  assert.ok(cells.every(([lat, lon]) => lat <= 72 && lat >= -34 && lon >= -62 && lon <= 66));
+});
+
+test('project: box corners map to the canvas corners', () => {
+  assert.deepEqual(project([72, -62], box, 640, 530), [0, 0]);
+  assert.deepEqual(project([-34, 66], box, 640, 530), [640, 530]);
+  assert.deepEqual(project([19, 2], box, 640, 530), [320, 265]);
+});
+
+test('mapPoints: one label per company cluster, school and unplaceable stations left out', () => {
+  const pts = mapPoints(about.stations, geo.centroids);
+  assert.deepEqual(pts.map((p) => [p.company, p.label]), [
+    ['Thales', true], ['Thales', true], ['Efacec', true], ['Efacec', false], ['Hardsecure', true], ['Ascendi', true],
+  ]);
+  // Hardsecure has no `at`: it falls back to Portugal's centroid.
+  assert.deepEqual(pts[4].at, geo.centroids.PT);
+  assert.deepEqual(pts.map((p) => p.index), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(mapPoints([{ line: 'rail', company: 'X', country: 'ZZ' }], geo.centroids), []);
 });
