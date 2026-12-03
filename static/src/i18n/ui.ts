@@ -836,6 +836,32 @@ export const ui = {
       more: 'Relatório completo e feed em intel.danielmala.co',
       unavailable: 'Resumo ao vivo indisponível: o Worker não respondeu ou o sensor não publicou nos últimos dias.',
     },
+    aboutPage: {
+      terminal: 'whoami — ssh porto',
+      stats: {
+        years: 'anos a trabalhar em redes e segurança',
+        countries: 'países com projetos',
+        ctfs: 'CTFs vencidos, 1.º lugar',
+        certs: 'certificações e formações',
+      },
+      career: {
+        title: 'Percurso',
+        intro: 'Uma linha, sete estações. Desce a página e o comboio segue; toca numa estação para ver o detalhe.',
+        lines: { school: 'formação', rail: 'redes IP em ferrovia', offense: 'o lado de quem ataca', defense: 'defesa' },
+        more: 'detalhe',
+      },
+      skills: {
+        title: 'Competências',
+        intro: 'Defesa em profundidade: cada anel é uma camada que opero. Os pontos vermelhos são tentativas paradas no anel que as apanha.',
+        center: 'dados',
+        layers: 'Camadas de defesa',
+        also: 'E à volta delas',
+      },
+      frameworks: {
+        title: 'Referenciais',
+        depth: { applied: 'aplicado', reference: 'referência', context: 'enquadramento' },
+      },
+    },
     awards: {
       title: 'CTFs vencidos',
       intro: '1.º lugar, com foto e coin como prova. Nada escrito à mão.',
@@ -2160,6 +2186,32 @@ export const ui = {
       note: 'Aggregates only: no IP address passes through this site. The Worker reads the sensor’s daily archive every 6 hours.',
       more: 'Full report and feed at intel.danielmala.co',
       unavailable: 'Live summary unavailable: the Worker did not answer, or the sensor has not published in the last few days.',
+    },
+    aboutPage: {
+      terminal: 'whoami — ssh porto',
+      stats: {
+        years: 'years working in networks and security',
+        countries: 'countries with projects',
+        ctfs: 'CTFs won, 1st place',
+        certs: 'certifications and courses',
+      },
+      career: {
+        title: 'Experience',
+        intro: 'One line, seven stations. Scroll down and the train follows; tap a station for the detail.',
+        lines: { school: 'education', rail: 'IP networks on rail', offense: 'the attacker’s side', defense: 'defence' },
+        more: 'detail',
+      },
+      skills: {
+        title: 'Skills',
+        intro: 'Defence in depth: each ring is a layer I operate. The red dots are attempts stopped at the ring that catches them.',
+        center: 'data',
+        layers: 'Layers of defence',
+        also: 'And around them',
+      },
+      frameworks: {
+        title: 'Frameworks',
+        depth: { applied: 'applied', reference: 'reference', context: 'context' },
+      },
     },
     awards: {
       title: 'CTFs won',

@@ -9,6 +9,12 @@ import { routes } from '../../i18n/routes';
 // content/ is the source of truth (see CLAUDE.md): the photos/coins are the
 // proof, not hand-written text — the images live in static/public/awards/.
 import awards from '../../../../content/awards.json';
+import about from '../../../../content/about.json';
+import { aboutIssues } from '../../scripts/about.js';
+import AboutHero from '../about/AboutHero.astro';
+import CareerLine from '../about/CareerLine.astro';
+import DefenseRings from '../about/DefenseRings.astro';
+import FrameworkDepth from '../about/FrameworkDepth.astro';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -19,6 +25,9 @@ const other: Lang = lang === 'pt' ? 'en' : 'pt';
 const entry = await getEntry('pages', lang === 'pt' ? 'sobre' : 'about');
 if (!entry) throw new Error(`Missing about page content for lang "${lang}" in content/pages/`);
 const { Content } = await render(entry);
+// A typo in content/about.json fails the build instead of drawing a broken page.
+const issues = aboutIssues(about);
+if (issues.length > 0) throw new Error(`content/about.json: ${issues.join('; ')}`);
 
 type Award = { event: string; org: string; year: number; image: string; width: number; height: number; note: Record<Lang, string> };
 const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
@@ -26,11 +35,15 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
 
 <BaseLayout lang={lang} title={dict.nav.about} altUrl={routes.about[other]} active="about">
   <div class="page-head">
-    <h1>{entry.data.title}</h1>
+    <h1 class="glitch" data-text={entry.data.title}>{entry.data.title}</h1>
   </div>
+  <AboutHero lang={lang} />
   <article class="prose about-prose">
     <Content />
   </article>
+  <CareerLine lang={lang} />
+  <DefenseRings lang={lang} />
+  <FrameworkDepth lang={lang} />
 
   <section aria-labelledby="h-awards">
     <div class="section-title">
@@ -40,6 +53,7 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     <div class="grid grid-2 awards-grid">
       {items.map((item) => (
         <figure class="card award-card">
+          <span class="ribbon mono" aria-hidden="true">#1</span>
           <img
             src={item.image}
             width={item.width}
@@ -60,15 +74,115 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
   </section>
 </BaseLayout>
 
+<script>
+  // Prose highlights sweep in once, when they come into view.
+  const prose = document.querySelector<HTMLElement>('.about-prose');
+  if (prose && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    prose.classList.add('anim');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    }, { threshold: 1, rootMargin: '0px 0px -15% 0px' });
+    for (const m of prose.querySelectorAll('mark')) io.observe(m);
+  }
+
+  // Awards: the card tilts towards the pointer and a light follows it. Mouse
+  // and pen only (a finger would fight the scroll) and only with motion allowed.
+  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    for (const card of document.querySelectorAll<HTMLElement>('.award-card')) {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${((0.5 - y) * 10).toFixed(2)}deg`);
+        card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+        card.classList.add('tilt');
+      });
+      card.addEventListener('pointerleave', () => card.classList.remove('tilt'));
+    }
+  }
+</script>
+
 <style>
   .awards-grid {
     margin-top: 1rem;
   }
   .award-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 0;
     overflow: hidden;
+    transition: transform 0.2s ease-out;
+  }
+  .award-card.tilt { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .award-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.12), transparent 45%);
+  }
+  .award-card.tilt::after { opacity: 1; }
+  .ribbon {
+    position: absolute;
+    z-index: 1;
+    top: 0.9rem;
+    right: -2.6rem;
+    transform: rotate(35deg);
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.15rem 3rem;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.4);
+  }
+  /* Key sentences of the prose (<mark> in the markdown): a green underlay
+     that sweeps in when the sentence scrolls into view (JS + motion). */
+  .about-prose :global(mark) {
+    color: inherit;
+    padding: 0 0.1em;
+    background: linear-gradient(var(--accent-dim), var(--accent-dim)) no-repeat 0 100% / 100% 100%;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .about-prose:global(.anim) :global(mark) {
+    background-size: 0% 100%;
+    box-shadow: none;
+    transition: background-size 1.1s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s 0.9s;
+  }
+  .about-prose:global(.anim) :global(mark.on) {
+    background-size: 100% 100%;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  /* The title glitches for a fraction of a second every few seconds. */
+  .glitch { position: relative; }
+  @media (prefers-reduced-motion: no-preference) {
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .glitch::before { color: var(--accent-3); animation: glitch-a 6s steps(1) infinite; }
+    .glitch::after { color: var(--danger); animation: glitch-b 6s steps(1) infinite; }
+  }
+  @keyframes glitch-a {
+    0%, 94%, 100% { opacity: 0; }
+    95% { opacity: 0.8; clip-path: inset(15% 0 55% 0); transform: translate(-3px, 0); }
+    97% { opacity: 0.8; clip-path: inset(55% 0 15% 0); transform: translate(3px, 0); }
+  }
+  @keyframes glitch-b {
+    0%, 94%, 100% { opacity: 0; }
+    95% { opacity: 0.8; clip-path: inset(60% 0 10% 0); transform: translate(3px, 0); }
+    97% { opacity: 0.8; clip-path: inset(10% 0 60% 0); transform: translate(-3px, 0); }
   }
   .award-card img {
     width: 100%;

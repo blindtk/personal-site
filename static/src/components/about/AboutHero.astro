@@ -1,0 +1,326 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+/**
+ * About → top of the page: an ASCII monogram, a `whoami` terminal that types
+ * itself and four counters derived from the data (content/about.json,
+ * awards.json, certs.json), over a faint drifting network.
+ *
+ * Progressive enhancement: the HTML holds the final state (text typed,
+ * counters at their value). With JS and motion allowed the terminal types
+ * and the counters count; if the script never runs, a CSS fallback reveals
+ * the terminal after a few seconds. The monogram and the terminal are
+ * decorative (aria-hidden): the prose right below says the same.
+ */
+import { SITE, type Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import { initials, monogram, yearsWorking, countriesWorked } from '../../scripts/about.js';
+import about from '../../../../content/about.json';
+import awards from '../../../../content/awards.json';
+import certs from '../../../../content/certs.json';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).aboutPage;
+
+const art = monogram(initials(SITE.name)).join('\n');
+const lines: [string, string, 'v' | 'a'][] = [
+  ['role', SITE.role[lang], 'v'],
+  ['where', about.whoami.where[lang], 'v'],
+  ['path', about.whoami.path[lang], 'v'],
+  ['focus', about.whoami.focus[lang], 'a'],
+];
+const stats = [
+  { n: yearsWorking(about.stations, new Date()), label: s.stats.years, tone: '' },
+  { n: countriesWorked(about.stations), label: s.stats.countries, tone: '' },
+  { n: awards.items.length, label: s.stats.ctfs, tone: 'amber' },
+  { n: certs.items.length, label: s.stats.certs, tone: '' },
+];
+---
+
+<section class="about-hero">
+  <canvas class="hero-net" aria-hidden="true"></canvas>
+  <div class="hero-grid">
+    <div class="avatar" aria-hidden="true">
+      <span class="avatar-ring"></span>
+      <pre class="avatar-art">{art}</pre>
+    </div>
+    <div class="term mono" aria-hidden="true">
+      <div class="term-bar"><i></i><i></i><i></i><span>{s.terminal}</span></div>
+      <div class="term-body">
+        <p class="term-line"><span class="g">$ whoami</span></p>
+        {lines.map(([k, v, tone]) => (
+          <p class="term-line"><span class="k">{k.padEnd(8)}</span><span class={tone}>{v}</span></p>
+        ))}
+        <p class="term-line"><span class="g">$ </span><span class="cursor"></span></p>
+      </div>
+    </div>
+  </div>
+  <dl class="about-stats">
+    {stats.map((st) => (
+      <div class:list={['hero-stat', st.tone]}>
+        <dt>{st.label}</dt>
+        <dd class="mono" data-count={st.n}>{st.n}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.about-hero');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  if (root && motion) {
+    root.classList.add('typing');
+    typeTerminal(root);
+    countUp(root);
+    drawNetwork(root.querySelector<HTMLCanvasElement>('.hero-net'));
+  } else {
+    root?.classList.add('typed');
+  }
+
+  // Retypes each line's text, segment by segment, then shows the next line.
+  function typeTerminal(el: HTMLElement) {
+    const rows = [...el.querySelectorAll<HTMLElement>('.term-line')];
+    const segs = rows.map((r) => [...r.querySelectorAll<HTMLElement>('span:not(.cursor)')].map((sp) => ({ sp, text: sp.textContent ?? '' })));
+    for (const row of segs) for (const { sp } of row) sp.textContent = '';
+    el.classList.add('typed');
+    let r = 0;
+    let s = 0;
+    let c = 0;
+    const tick = () => {
+      const row = segs[r];
+      if (!row) return;
+      rows[r].classList.add('shown');
+      const seg = row[s];
+      if (!seg) { r++; s = 0; c = 0; setTimeout(tick, 160); return; }
+      seg.sp.textContent = seg.text.slice(0, ++c);
+      if (c >= seg.text.length) { s++; c = 0; }
+      setTimeout(tick, 16);
+    };
+    setTimeout(tick, 350);
+  }
+
+  // Counters climb from 0 to their value (ease-out, ~1.2 s).
+  function countUp(el: HTMLElement) {
+    for (const dd of el.querySelectorAll<HTMLElement>('[data-count]')) {
+      const n = Number(dd.dataset.count);
+      if (!Number.isFinite(n)) continue;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / 1200);
+        dd.textContent = String(Math.round(n * (1 - (1 - p) ** 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+
+  // Faint drifting nodes joined when close: paused off screen and in background tabs.
+  function drawNetwork(canvas: HTMLCanvasElement | null) {
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3ddc84';
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    let w = 0;
+    let h = 0;
+    let pts: { x: number; y: number; vx: number; vy: number }[] = [];
+    const size = () => {
+      w = canvas.width = Math.round(canvas.offsetWidth * dpr);
+      h = canvas.height = Math.round(canvas.offsetHeight * dpr);
+      const n = Math.round(Math.min(40, (w * h) / (dpr * dpr * 9000)));
+      pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.3 * dpr, vy: (Math.random() - 0.5) * 0.3 * dpr }));
+    };
+    size();
+    new ResizeObserver(size).observe(canvas);
+    const reach = 110 * dpr;
+    let visible = true;
+    let raf = 0;
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+      }
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = dpr;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+          if (d >= reach) continue;
+          ctx.globalAlpha = 0.22 * (1 - d / reach);
+          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = accent;
+      for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.6 * dpr, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    };
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(canvas);
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>
+
+<style>
+  .about-hero {
+    position: relative;
+    margin: -1rem 0 2rem;
+    padding: 0.5rem 0 0;
+  }
+  .hero-net {
+    position: absolute;
+    inset: -1rem -1rem auto;
+    height: 100%;
+    width: calc(100% + 2rem);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    gap: 1.4rem;
+    align-items: center;
+  }
+  @media (min-width: 640px) {
+    .hero-grid { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; }
+  }
+
+  .avatar {
+    position: relative;
+    width: 9rem;
+    height: 9rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 14%, var(--bg)), var(--bg) 70%);
+  }
+  .avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 0, color-mix(in srgb, var(--accent) 16%, transparent) 50%, transparent 54%);
+    background-size: 100% 10px;
+    pointer-events: none;
+  }
+  .avatar-ring {
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .avatar-art {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 8px;
+    line-height: 9px;
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+    white-space: pre;
+  }
+
+  .term {
+    background: var(--bg-raise);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 0.85rem;
+    box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.7rem;
+    background: var(--bg-raise-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .term-bar i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .term-bar span {
+    margin-left: 0.5rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+  .term-body { padding: 0.8rem 1rem; }
+  .term-line {
+    margin: 0;
+    min-height: 1.5em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text);
+  }
+  .term-line .g { color: var(--accent); }
+  .term-line .k { color: var(--muted); }
+  .term-line .a { color: var(--accent-2); }
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: -0.15em;
+    background: var(--accent);
+  }
+
+  .about-stats {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 1.6rem 0 0;
+  }
+  @media (min-width: 640px) {
+    .about-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .hero-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    background: var(--bg-raise);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem 1rem;
+  }
+  .hero-stat dd {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat.amber dd { color: var(--accent-2); }
+  .hero-stat dt {
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    margin-top: 0.25rem;
+  }
+
+  /* With JS and motion: lines are hidden until typed. Without the script,
+     the fallback animation shows them anyway after 4 s. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .about-hero:not(.typed) .term-line {
+      visibility: hidden;
+      animation: term-fallback 0s 4s forwards;
+    }
+    .about-hero.typing .term-line:not(.shown) { visibility: hidden; }
+    .cursor { animation: blink 1s steps(1) infinite; }
+    .avatar-ring { animation: avatar-spin 40s linear infinite; }
+    .avatar::after { animation: scan 2.6s linear infinite; }
+  }
+  @keyframes term-fallback { to { visibility: visible; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes avatar-spin { to { transform: rotate(360deg); } }
+  @keyframes scan { from { background-position: 0 -10px; } to { background-position: 0 10px; } }
+</style>
