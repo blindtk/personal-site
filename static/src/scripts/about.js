@@ -47,8 +47,6 @@ export function aboutIssues(data) {
     for (const k of ['period', 'place', 'summary']) if (!bilingual(s?.[k])) issues.push(`${at}: ${k} needs pt and en`);
     if (s?.role !== undefined && !bilingual(s.role)) issues.push(`${at}: role needs pt and en`);
     if (typeof s?.org !== 'string' || s.org === '') issues.push(`${at}: missing org`);
-    if (s?.company !== undefined && (typeof s.company !== 'string' || s.company === '')) issues.push(`${at}: company must be a non-empty string`);
-    if (s?.at !== undefined && !validLatLon(s.at)) issues.push(`${at}: at must be [lat, lon] in degrees`);
     for (const [j, d] of (Array.isArray(s?.details) ? s.details : []).entries()) {
       if (!bilingual(d?.label) || !bilingual(d?.text)) { issues.push(`${at} detail ${j}: label and text need pt and en`); continue; }
       const marks = [count(d.text.pt, LINK), count(d.text.en, LINK)];
@@ -175,59 +173,4 @@ export function monogram(text) {
   return GLYPHS.A.map((_, r) => glyphs
     .map((g, gi) => [...g[r]].map((bit, c) => (bit === '1' ? ((r + c + gi) % 2 ? '10' : '01') : '  ')).join(''))
     .join('  '));
-}
-
-// ---------- Career map ----------
-
-const validLatLon = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n))
-  && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180;
-
-/**
- * Land cells of the Natural Earth grid (src/data/attack-map-geo.json: a
- * bitmap of `cols`×`rows` cells of `step` degrees, row 0 at the north pole,
- * column 0 at 180°W) whose centre falls inside `box` ({ west, east, north,
- * south }, degrees). Returns their centres as [lat, lon].
- */
-export function landCells({ land, cols, rows, step }, box) {
-  const bytes = Uint8Array.from(atob(land), (ch) => ch.charCodeAt(0));
-  const out = [];
-  for (let r = 0; r < rows; r++) {
-    const lat = 90 - step / 2 - r * step;
-    if (lat > box.north || lat < box.south) continue;
-    for (let c = 0; c < cols; c++) {
-      const lon = -180 + step / 2 + c * step;
-      if (lon < box.west || lon > box.east) continue;
-      const i = r * cols + c;
-      if ((bytes[i >> 3] >> (i & 7)) & 1) out.push([lat, lon]);
-    }
-  }
-  return out;
-}
-
-/** Equirectangular projection of [lat, lon] into a `width`×`height` box covering `box`. */
-export function project([lat, lon], box, width, height) {
-  return [
-    ((lon - box.west) / (box.east - box.west)) * width,
-    ((box.north - lat) / (box.north - box.south)) * height,
-  ];
-}
-
-/**
- * The map's points: one per working station with a company, in station
- * order, at the project's `at` or else the country's centroid. `label` is
- * true for the first point of each company cluster — a company's points
- * closer than `near` degrees share one label (Efacec's Odense and Bergen),
- * far ones get their own (Thales in Doha and in Santos). Stations with
- * neither `at` nor a known centroid are left out rather than guessed.
- */
-export function mapPoints(stations, centroids, near = 15) {
-  const points = [];
-  stations.forEach((s, index) => {
-    if (s.line === 'school' || !s.company) return;
-    const at = s.at ?? centroids[s.country];
-    if (!validLatLon(at)) return;
-    const label = !points.some((p) => p.company === s.company && Math.hypot(p.at[0] - at[0], p.at[1] - at[1]) < near);
-    points.push({ index, company: s.company, line: s.line, at, label });
-  });
-  return points;
 }
