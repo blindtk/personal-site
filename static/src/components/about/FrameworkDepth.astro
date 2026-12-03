@@ -1,0 +1,113 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+/**
+ * About → frameworks with their depth of use (content/about.json →
+ * frameworks). Three levels only — applied, reference, context — drawn as a
+ * meter of 3, 2 or 1 segments: no invented percentages. The segments fill
+ * in when the list scrolls into view (JS + motion); otherwise they are
+ * simply drawn full.
+ */
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import { DEPTHS } from '../../scripts/about.js';
+import about from '../../../../content/about.json';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).aboutPage.frameworks;
+type Depth = 'applied' | 'reference' | 'context';
+const rows = about.frameworks as { name: string; depth: Depth; where: { pt: string; en: string } }[];
+const level = (d: Depth) => DEPTHS.length - DEPTHS.indexOf(d);
+---
+
+<section aria-labelledby="h-frameworks">
+  <div class="section-title"><h2 id="h-frameworks">{s.title}</h2></div>
+  <p class="fw-intro">{about.frameworksText.intro[lang]}</p>
+  <ul class="fw">
+    {rows.map((f) => (
+      <li class="fw-row" data-depth={f.depth}>
+        <span class="fw-name mono">{f.name}</span>
+        <span class="meter" aria-hidden="true">
+          {[1, 2, 3].map((n) => <i class:list={{ full: n <= level(f.depth) }}></i>)}
+        </span>
+        <span class="fw-depth mono">{s.depth[f.depth]}</span>
+        <p class="fw-where">{f.where[lang]}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="fw-note">{about.frameworksText.note[lang]}</p>
+</section>
+
+<script>
+  const list = document.querySelector<HTMLElement>('ul.fw');
+  if (list && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    list.classList.add('anim');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      list.classList.add('on');
+      io.disconnect();
+    }, { threshold: 0.25 });
+    io.observe(list);
+  }
+</script>
+
+<style>
+  .fw-intro, .fw-note { color: var(--muted); }
+  .fw-intro { margin: 0 0 1.1rem; }
+  .fw-note { font-size: 0.85rem; margin: 1rem 0 0; }
+  .fw {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  [data-depth='applied'] { --c: var(--accent); }
+  [data-depth='reference'] { --c: var(--accent-3); }
+  [data-depth='context'] { --c: var(--accent-2); }
+  .fw-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'name depth' 'meter meter' 'where where';
+    gap: 0.35rem 0.8rem;
+    align-items: center;
+    background: var(--bg-raise);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.9rem;
+  }
+  @media (min-width: 960px) {
+    .fw-row {
+      grid-template-columns: 12.5rem 8rem 7.5rem minmax(0, 1fr);
+      grid-template-areas: 'name meter depth where';
+    }
+  }
+  .fw-name { grid-area: name; font-size: 0.86rem; font-weight: 600; }
+  .fw-depth { grid-area: depth; font-size: 0.7rem; color: var(--c); text-transform: uppercase; letter-spacing: 0.08em; }
+  .fw-where { grid-area: where; margin: 0; color: var(--muted); font-size: 0.86rem; }
+  .meter {
+    grid-area: meter;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+  }
+  .meter i {
+    height: 0.45rem;
+    border-radius: 2px;
+    background: var(--bg-raise-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .meter i.full {
+    background: var(--c);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  .anim .meter i.full {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .anim.on .meter i.full { transform: none; }
+  .anim.on .meter i:nth-child(2) { transition-delay: 0.25s; }
+  .anim.on .meter i:nth-child(3) { transition-delay: 0.5s; }
+</style>

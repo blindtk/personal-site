@@ -1,0 +1,205 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+/**
+ * About → skills as defence in depth (content/about.json → skills). The
+ * four layers I operate are rings around the data, outermost first; the
+ * rest (resilience, languages, platforms) is listed beside them.
+ *
+ * The SVG is drawn here, at build time. With JS and motion allowed, red
+ * dots (attempts) come in from outside and stop at a ring, which flashes,
+ * and that layer's row lights up. Decorative: the list says it all.
+ */
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import about from '../../../../content/about.json';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).aboutPage.skills;
+
+type Skill = { layer?: string; ring?: { pt: string; en: string }; area: { pt: string; en: string }; detail: { pt: string; en: string } };
+const skills = about.skills as Skill[];
+const layers = skills.filter((k) => k.layer);
+const others = skills.filter((k) => !k.layer);
+const R = [188, 146, 104, 62];
+---
+
+<section aria-labelledby="h-skills">
+  <div class="section-title"><h2 id="h-skills">{s.title}</h2></div>
+  <p class="skills-intro">{s.intro}</p>
+  <div class="rings-wrap">
+    <svg class="rings" viewBox="-215 -215 430 430" aria-hidden="true">
+      {layers.map((k, i) => (
+        <g class="ring" data-layer={k.layer}>
+          <circle r={R[i]} class:list={['ring-line', { dashed: i % 2 === 1 }]} />
+          <path id={`ring-path-${k.layer}`} d={`M ${-R[i]} 0 A ${R[i]} ${R[i]} 0 0 1 ${R[i]} 0`} fill="none" />
+          <text class="ring-label"><textPath href={`#ring-path-${k.layer}`} startOffset="50%" text-anchor="middle">{(k.ring ?? k.area)[lang].toUpperCase()}</textPath></text>
+        </g>
+      ))}
+      <circle r="26" class="core" />
+      <text class="core-label" text-anchor="middle" dy="4">{s.center}</text>
+      <g class="shots"></g>
+    </svg>
+    <div>
+      <h3 class="list-title mono">{s.layers}</h3>
+      <ul class="layer-list">
+        {layers.map((k) => (
+          <li data-layer={k.layer}><strong class="mono">{k.area[lang]}</strong> <span>{k.detail[lang]}</span></li>
+        ))}
+      </ul>
+      <h3 class="list-title mono">{s.also}</h3>
+      <ul class="layer-list others">
+        {others.map((k) => (
+          <li><strong class="mono">{k.area[lang]}</strong> <span>{k.detail[lang]}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('svg.rings');
+  if (svg && matchMedia('(prefers-reduced-motion: no-preference)').matches) run(svg);
+
+  function run(root: SVGSVGElement) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const shots = root.querySelector('.shots');
+    const rings = [...root.querySelectorAll<SVGCircleElement>('.ring-line')];
+    const rows = [...document.querySelectorAll<HTMLElement>('.layer-list li[data-layer]')];
+    if (!shots || rings.length === 0) return;
+    const radii = rings.map((c) => Number(c.getAttribute('r')));
+    const START = 225;
+
+    const fire = () => {
+      const layer = Math.floor(Math.random() * radii.length);
+      const stop = radii[layer];
+      const angle = Math.random() * Math.PI * 2;
+      const [cx, cy] = [Math.cos(angle), Math.sin(angle)];
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('r', '4.5');
+      dot.setAttribute('class', 'shot');
+      shots.append(dot);
+      const t0 = performance.now();
+      const dur = 700 + (START - stop) * 4;
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const r = START - (START - stop) * p;
+        dot.setAttribute('cx', String(cx * r));
+        dot.setAttribute('cy', String(cy * r));
+        if (p < 1) { requestAnimationFrame(step); return; }
+        dot.remove();
+        const flash = document.createElementNS(NS, 'circle');
+        flash.setAttribute('class', 'flash');
+        flash.setAttribute('cx', String(cx * stop));
+        flash.setAttribute('cy', String(cy * stop));
+        flash.setAttribute('r', '5');
+        flash.dataset.layer = rings[layer].parentElement?.dataset.layer ?? '';
+        shots.append(flash);
+        flash.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(4.4)', opacity: 0 }], { duration: 600, easing: 'ease-out' })
+          .finished.then(() => flash.remove(), () => flash.remove());
+        const row = rows[layer];
+        row?.classList.add('hit');
+        setTimeout(() => row?.classList.remove('hit'), 550);
+      };
+      requestAnimationFrame(step);
+    };
+
+    let timer = 0;
+    const sync = (visible: boolean) => {
+      clearInterval(timer);
+      if (visible && !document.hidden) timer = window.setInterval(fire, 700);
+    };
+    let inView = false;
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(inView); }).observe(root);
+    document.addEventListener('visibilitychange', () => sync(inView));
+  }
+</script>
+
+<style>
+  .skills-intro { color: var(--muted); margin: 0 0 1.2rem; }
+  .rings-wrap {
+    display: grid;
+    gap: 1.4rem;
+    align-items: center;
+  }
+  @media (min-width: 760px) {
+    .rings-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+  }
+  .rings {
+    display: block;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0 auto;
+  }
+  [data-layer='perimeter'] { --c: var(--accent-3); }
+  [data-layer='identity'] { --c: var(--accent-4); }
+  [data-layer='endpoint'] { --c: var(--accent-2); }
+  [data-layer='detection'] { --c: var(--accent); }
+  .ring-line {
+    fill: none;
+    stroke: var(--c);
+    stroke-opacity: 0.6;
+    stroke-width: 2;
+  }
+  .ring-line.dashed { stroke-dasharray: 6 6; }
+  .ring-label {
+    fill: var(--c);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+  .core {
+    fill: var(--accent-dim);
+    stroke: var(--accent);
+  }
+  .core-label {
+    fill: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .rings :global(.shot) { fill: var(--danger); }
+  .rings :global(.flash) {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .list-title {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin: 0 0 0.5rem;
+  }
+  .list-title::before { content: none; }
+  .layer-list + .list-title { margin-top: 1.2rem; }
+  .layer-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .layer-list li {
+    background: var(--bg-raise);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c, var(--border-strong));
+    border-radius: var(--radius);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
+    transition: transform 0.25s, background-color 0.25s;
+  }
+  .layer-list strong {
+    color: var(--c, var(--text));
+    font-weight: 600;
+    margin-right: 0.3rem;
+  }
+  .layer-list span { color: var(--muted); }
+  .layer-list li.hit {
+    transform: translateX(6px);
+    background: var(--bg-raise-2);
+  }
+</style>

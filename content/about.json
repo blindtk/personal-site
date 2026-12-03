@@ -1,0 +1,566 @@
+{
+  "_comment": "Structured part of the About page (the prose stays in content/pages/{sobre,about}.md). 'line' picks the colour of the career line: school, rail, offense, defense. 'start' is YYYY-MM and feeds the years counter; 'country' (ISO 3166-1 alpha-2) feeds the countries counter. In a detail text, {link} is replaced by the detail's link. A skill's optional 'ring' is a shorter label for its ring, when the area name does not fit the arc.",
+  "whoami": {
+    "where": {
+      "pt": "Porto, PT · Ascendi",
+      "en": "Porto, PT · Ascendi"
+    },
+    "path": {
+      "pt": "redes → ataque → defesa",
+      "en": "networks → offense → defense"
+    },
+    "focus": {
+      "pt": "NGFW · SIEM · EDR · IAM · IR",
+      "en": "NGFW · SIEM · EDR · IAM · IR"
+    }
+  },
+  "stations": [
+    {
+      "id": "feup",
+      "line": "school",
+      "start": "2009-09",
+      "period": {
+        "pt": "2009 → 2016",
+        "en": "2009 → 2016"
+      },
+      "org": "FEUP",
+      "country": "PT",
+      "place": {
+        "pt": "Mestrado em Engenharia Eletrotécnica e de Computadores",
+        "en": "MSc in Electrical and Computer Engineering"
+      },
+      "summary": {
+        "pt": "Faculdade de Engenharia da Universidade do Porto, com especialização em Redes e Serviços de Comunicação.",
+        "en": "Faculty of Engineering, University of Porto, specialising in Communication Networks and Services."
+      },
+      "details": []
+    },
+    {
+      "id": "doha",
+      "line": "rail",
+      "start": "2017-01",
+      "period": {
+        "pt": "jan 2017 → dez 2018",
+        "en": "Jan 2017 → Dec 2018"
+      },
+      "org": "Altran / Thales",
+      "role": {
+        "pt": "Junior Consultant · Network Engineer",
+        "en": "Junior Consultant · Network Engineer"
+      },
+      "country": "QA",
+      "place": {
+        "pt": "Metro de Doha",
+        "en": "Doha Metro"
+      },
+      "summary": {
+        "pt": "Redes IP e BBRS, o WiFi móvel que acompanha os comboios.",
+        "en": "IP networks and BBRS, the mobile WiFi that travels with the trains."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "projeto do metro de Doha, construído de raiz.",
+            "en": "the Doha Metro project, built from scratch."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "desenho, instalação e comissionamento das redes IP e do sistema BBRS, o WiFi móvel que acompanha os comboios.",
+            "en": "design, installation and commissioning of the IP networks and the BBRS system, the mobile WiFi that travels with the trains."
+          }
+        },
+        {
+          "label": {
+            "pt": "Tecnologias",
+            "en": "Technologies"
+          },
+          "text": {
+            "pt": "redes IP, BBRS, ambientes ferroviários e de metro.",
+            "en": "IP networks, BBRS, rail and metro environments."
+          }
+        }
+      ]
+    },
+    {
+      "id": "santos",
+      "line": "rail",
+      "start": "2017-01",
+      "period": {
+        "pt": "jan 2017 → dez 2018",
+        "en": "Jan 2017 → Dec 2018"
+      },
+      "org": "Altran / Thales",
+      "role": {
+        "pt": "Junior Consultant · Network Engineer",
+        "en": "Junior Consultant · Network Engineer"
+      },
+      "country": "BR",
+      "place": {
+        "pt": "VLT Santos",
+        "en": "VLT Santos"
+      },
+      "summary": {
+        "pt": "A mesma stack ferroviária de Doha num VLT urbano.",
+        "en": "The same rail stack as Doha in an urban light-rail system."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "projeto do VLT (veículo leve sobre trilhos) de Santos.",
+            "en": "the Santos VLT (light rail) project."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "desenho, instalação e comissionamento das redes IP e do BBRS.",
+            "en": "design, installation and commissioning of the IP networks and BBRS."
+          }
+        },
+        {
+          "label": {
+            "pt": "Resultado",
+            "en": "Outcome"
+          },
+          "text": {
+            "pt": "a mesma stack ferroviária de Doha adaptada a um sistema urbano de VLT.",
+            "en": "the same rail stack as Doha, adapted to an urban light-rail system."
+          }
+        }
+      ]
+    },
+    {
+      "id": "odense",
+      "line": "rail",
+      "start": "2019-01",
+      "period": {
+        "pt": "jan 2019 → fev 2020",
+        "en": "Jan 2019 → Feb 2020"
+      },
+      "org": "Efacec",
+      "role": {
+        "pt": "Systems Engineer",
+        "en": "Systems Engineer"
+      },
+      "country": "DK",
+      "place": {
+        "pt": "Odense Letbane",
+        "en": "Odense Letbane"
+      },
+      "summary": {
+        "pt": "Rede IP e segurança, do desenho ao comissionamento.",
+        "en": "IP network and security, from design to commissioning."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "projeto do metro ligeiro de Odense.",
+            "en": "the Odense light metro project."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "desenho, instalação e comissionamento das redes IP e da segurança.",
+            "en": "design, installation and commissioning of the IP networks and security."
+          }
+        },
+        {
+          "label": {
+            "pt": "Método",
+            "en": "Method"
+          },
+          "text": {
+            "pt": "requisitos de sistema, documentos de desenho e instalação, staging em laboratório, procedimentos de teste e comissionamento.",
+            "en": "system requirements, design and installation documents, lab staging, test procedures and commissioning."
+          }
+        },
+        {
+          "label": {
+            "pt": "Resultado",
+            "en": "Outcome"
+          },
+          "text": {
+            "pt": "a rede IP e a camada de segurança passaram do desenho ao comissionamento, com staging em laboratório, testes e entrega documentada à equipa de operação.",
+            "en": "the IP network and security layer went from design to commissioning, with lab staging, testing and a documented handover to the operations team."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bergen",
+      "line": "rail",
+      "start": "2019-01",
+      "period": {
+        "pt": "jan 2019 → fev 2020",
+        "en": "Jan 2019 → Feb 2020"
+      },
+      "org": "Efacec",
+      "role": {
+        "pt": "Systems Engineer",
+        "en": "Systems Engineer"
+      },
+      "country": "NO",
+      "place": {
+        "pt": "Bergen D42",
+        "en": "Bergen D42"
+      },
+      "summary": {
+        "pt": "Troço D42 do metro ligeiro, pronto a entrar em serviço.",
+        "en": "Section D42 of the light metro, ready to enter service."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "projeto do metro ligeiro de Bergen, troço D42.",
+            "en": "the Bergen light metro project, section D42."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "desenho, instalação e comissionamento das redes IP e da segurança.",
+            "en": "design, installation and commissioning of the IP networks and security."
+          }
+        },
+        {
+          "label": {
+            "pt": "Método",
+            "en": "Method"
+          },
+          "text": {
+            "pt": "o mesmo de Odense, dos requisitos de sistema ao comissionamento.",
+            "en": "the same as Odense, from system requirements to commissioning."
+          }
+        },
+        {
+          "label": {
+            "pt": "Resultado",
+            "en": "Outcome"
+          },
+          "text": {
+            "pt": "desenho, instalação e comissionamento do troço D42 documentados a partir dos requisitos de sistema, prontos para a linha entrar em serviço.",
+            "en": "design, installation and commissioning of section D42 documented from the system requirements, ready for the line to enter service."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hardsecure",
+      "line": "offense",
+      "start": "2020-02",
+      "period": {
+        "pt": "fev 2020 → set 2020",
+        "en": "Feb 2020 → Sep 2020"
+      },
+      "org": "Hardsecure",
+      "role": {
+        "pt": "Cyber Security Engineer",
+        "en": "Cyber Security Engineer"
+      },
+      "country": "PT",
+      "place": {
+        "pt": "Cyber Security Engineer",
+        "en": "Cyber Security Engineer"
+      },
+      "summary": {
+        "pt": "NGFW e testes de intrusão internos: as redes vistas por quem ataca.",
+        "en": "NGFW and internal penetration tests: networks seen by the attacker."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "implementação de firewalls e testes de intrusão internos.",
+            "en": "firewall deployments and internal penetration tests."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "instalação, configuração e suporte de NGFW.",
+            "en": "installing, configuring and supporting NGFW."
+          }
+        },
+        {
+          "label": {
+            "pt": "Tecnologias",
+            "en": "Technologies"
+          },
+          "text": {
+            "pt": "NGFW, scanning e enumeração de redes.",
+            "en": "NGFW, network scanning and enumeration."
+          }
+        },
+        {
+          "label": {
+            "pt": "Resultado",
+            "en": "Outcome"
+          },
+          "text": {
+            "pt": "vulnerabilidades encontradas nas redes antes de serem exploradas.",
+            "en": "vulnerabilities found in networks before they could be exploited."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ascendi",
+      "line": "defense",
+      "start": "2020-11",
+      "period": {
+        "pt": "nov 2020 → presente",
+        "en": "Nov 2020 → present"
+      },
+      "org": "Ascendi",
+      "role": {
+        "pt": "Information Security Engineer",
+        "en": "Information Security Engineer"
+      },
+      "country": "PT",
+      "place": {
+        "pt": "Information Security Engineer",
+        "en": "Information Security Engineer"
+      },
+      "summary": {
+        "pt": "Segurança da infraestrutura rodoviária: do controlo ao evento que ele apanha.",
+        "en": "Security of road infrastructure: from the control to the event it catches."
+      },
+      "details": [
+        {
+          "label": {
+            "pt": "Contexto",
+            "en": "Context"
+          },
+          "text": {
+            "pt": "segurança da infraestrutura rodoviária da Ascendi, em Portugal.",
+            "en": "security of Ascendi's road infrastructure, in Portugal."
+          }
+        },
+        {
+          "label": {
+            "pt": "Papel",
+            "en": "Role"
+          },
+          "text": {
+            "pt": "desenho, implementação e operação da arquitetura de segurança da informação; gestão de pedidos e incidentes em ITSM.",
+            "en": "designing, deploying and operating the information security architecture; handling requests and incidents in ITSM."
+          }
+        },
+        {
+          "label": {
+            "pt": "Tecnologias",
+            "en": "Technologies"
+          },
+          "text": {
+            "pt": "NGFW, AV/EDR, análise de vulnerabilidades, SIEM, IAM, WAF e gateway de email (SEG).",
+            "en": "NGFW, AV/EDR, vulnerability assessment, SIEM, IAM, WAF and email gateway (SEG)."
+          }
+        },
+        {
+          "label": {
+            "pt": "No dia a dia",
+            "en": "Day to day"
+          },
+          "text": {
+            "pt": "manter seguras as redes, os sistemas e as aplicações com políticas e procedimentos, detetar ameaças e vulnerabilidades e pôr em prática os controlos que as mitigam, a partir da monitorização e da análise de eventos de segurança.",
+            "en": "keeping networks, systems and applications secure through policies and procedures, detecting threats and vulnerabilities, and putting in place the controls that mitigate them, based on monitoring and analysis of security events."
+          }
+        },
+        {
+          "label": {
+            "pt": "Referência externa",
+            "en": "External reference"
+          },
+          "text": {
+            "pt": "a Fortinet publicou um {link} que descreve a infraestrutura de segurança que ajudei a construir. O artigo cita o Head of IT e não me nomeia, mas fiz parte da equipa que fez esse trabalho.",
+            "en": "Fortinet published a {link} that describes the security infrastructure I helped build. The article quotes the Head of IT and does not name me, but I was part of the team behind that work."
+          },
+          "link": {
+            "href": "https://www.fortinet.com/customers/ascendi",
+            "text": {
+              "pt": "caso de estudo sobre a Ascendi",
+              "en": "case study on Ascendi"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "layer": "perimeter",
+      "area": {
+        "pt": "Perímetro",
+        "en": "Perimeter"
+      },
+      "detail": {
+        "pt": "NGFW, WAF, Security Email Gateway (SEG)",
+        "en": "NGFW, WAF, Security Email Gateway (SEG)"
+      }
+    },
+    {
+      "layer": "identity",
+      "area": {
+        "pt": "Identidade",
+        "en": "Identity"
+      },
+      "detail": {
+        "pt": "IAM, Active Directory",
+        "en": "IAM, Active Directory"
+      }
+    },
+    {
+      "layer": "endpoint",
+      "area": {
+        "pt": "Endpoint",
+        "en": "Endpoint"
+      },
+      "detail": {
+        "pt": "Antivírus (AV), Endpoint Detection & Response (EDR)",
+        "en": "Antivirus (AV), Endpoint Detection & Response (EDR)"
+      }
+    },
+    {
+      "layer": "detection",
+      "area": {
+        "pt": "Deteção e resposta",
+        "en": "Detection and response"
+      },
+      "detail": {
+        "pt": "SIEM, análise de vulnerabilidades (VA), testes de intrusão",
+        "en": "SIEM, vulnerability assessment (VA), penetration testing"
+      },
+      "ring": {
+        "pt": "Deteção",
+        "en": "Detection"
+      }
+    },
+    {
+      "area": {
+        "pt": "Resiliência",
+        "en": "Resilience"
+      },
+      "detail": {
+        "pt": "Business Continuity Planning (BCP)",
+        "en": "Business Continuity Planning (BCP)"
+      }
+    },
+    {
+      "area": {
+        "pt": "Linguagens",
+        "en": "Languages"
+      },
+      "detail": {
+        "pt": "Python, Bash, PowerShell, Golang, C/C++",
+        "en": "Python, Bash, PowerShell, Golang, C/C++"
+      }
+    },
+    {
+      "area": {
+        "pt": "Plataformas",
+        "en": "Platforms"
+      },
+      "detail": {
+        "pt": "Linux, Windows, AWS, Azure, Rapid7 InsightVM, ServiceNow",
+        "en": "Linux, Windows, AWS, Azure, Rapid7 InsightVM, ServiceNow"
+      }
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "MITRE ATT&CK",
+      "depth": "applied",
+      "where": {
+        "pt": "Mapear a cobertura de deteção e estruturar a análise de incidentes.",
+        "en": "Mapping detection coverage and structuring incident analysis."
+      }
+    },
+    {
+      "name": "CIS Controls & Benchmarks",
+      "depth": "applied",
+      "where": {
+        "pt": "Base para o hardening de sistemas e equipamentos de rede, e para verificar configurações.",
+        "en": "Basis for hardening systems and network equipment, and for checking configurations."
+      }
+    },
+    {
+      "name": "OWASP Top 10",
+      "depth": "applied",
+      "where": {
+        "pt": "Vocabulário comum para classificar o que a análise de vulnerabilidades e os testes internos encontram, e para afinar regras de WAF.",
+        "en": "Common vocabulary for classifying what vulnerability assessments and internal tests find, and for tuning WAF rules."
+      }
+    },
+    {
+      "name": "ISO 27001",
+      "depth": "reference",
+      "where": {
+        "pt": "Base para as políticas e procedimentos de segurança e para organizar os controlos técnicos por domínio.",
+        "en": "Basis for the security policies and procedures, and for organising technical controls by domain."
+      }
+    },
+    {
+      "name": "CISA CPG",
+      "depth": "reference",
+      "where": {
+        "pt": "Termo de comparação para priorizar os controlos de base em infraestrutura crítica.",
+        "en": "Point of comparison for prioritising baseline controls in critical infrastructure."
+      }
+    },
+    {
+      "name": "NIS2",
+      "depth": "context",
+      "where": {
+        "pt": "Enquadramento regulatório do setor em que trabalho, a infraestrutura crítica de transportes. Orienta as prioridades de controlo e de reporte.",
+        "en": "Regulatory context of the sector I work in, critical transport infrastructure. It shapes control and reporting priorities."
+      }
+    }
+  ],
+  "frameworksText": {
+    "intro": {
+      "pt": "Uso estes referenciais como ferramentas de trabalho: para estruturar decisões, priorizar controlos e falar a mesma língua que auditores, fornecedores e reguladores. Cada linha diz onde entra no trabalho e com que profundidade.",
+      "en": "I use these frameworks as working tools: to structure decisions, prioritise controls and speak the same language as auditors, vendors and regulators. Each row says where it comes into the work and at what depth."
+    },
+    "note": {
+      "pt": "Aplicado quer dizer uso corrente nos controlos que opero. Referência quer dizer que o consulto no desenho e na priorização, sem um processo formal associado. Enquadramento é o contexto regulatório do setor, não um programa que eu conduza. Nenhuma linha quer dizer certificação, auditoria formal ou conformidade declarada.",
+      "en": "Applied means in regular use in controls I operate. Reference means I consult it during design and prioritisation, with no formal process attached. Context is the sector's regulatory backdrop, not a programme I run. No row implies certification, formal audit or declared compliance."
+    }
+  }
+}
