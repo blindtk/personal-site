@@ -9,6 +9,7 @@ import { t } from '../../i18n/ui';
 import { routes, blogPostUrl, toolUrl, projectUrl } from '../../i18n/routes';
 import { TOOLS, toolGroup, type ToolGroup } from '../../lib/tools';
 import ToolTile from '../tools/ToolTile.astro';
+import ProjectMark from '../ProjectMark.astro';
 import { siteCsp } from '../../lib/tool-csp';
 import { BUILD_INFO } from '../../lib/build-info';
 
@@ -180,10 +181,10 @@ import BootSequence from '../site/BootSequence.astro';
         <a class="more" href={routes.projects[lang]}>{dict.home.allProjects} →</a>
       </div>
       <ol class="proj-index">
-        {projects.map((project, i) => (
+        {projects.map((project) => (
           <li>
             <a href={projectUrl(lang, project.id.slice(3))}>
-              <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <ProjectMark slug={project.id.slice(3)} />
               <span class="body">
                 <span class="name" data-vt={`proj-${project.id.slice(3)}`}>{project.data.title}</span>
                 <span class="desc">{project.data.description}</span>

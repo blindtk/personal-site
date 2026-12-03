@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, projectUrl } from '../../i18n/routes';
+import ProjectMark from '../ProjectMark.astro';
 import ProjectsConstellation from '../site/ProjectsConstellation.astro';
 
 interface Props { lang: Lang }
@@ -30,11 +31,11 @@ const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}
   <ProjectsConstellation lang={lang} />
 
   <div class="grid grid-2">
-    {entries.map((entry, i) => {
+    {entries.map((entry) => {
       const slug = entry.id.slice(3);
       return (
         <div class="card">
-          <span class="idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <ProjectMark slug={slug} />
           <h2 data-vt={`proj-${slug}`}><a class="stretch" href={projectUrl(lang, slug)}>{entry.data.title}</a></h2>
           <p>{entry.data.description}</p>
           <div class="meta">
@@ -67,16 +68,14 @@ const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}
     flex-direction: column;
     transition: border-color 0.15s ease, transform 0.15s ease;
   }
-  /* The same number as the Home index: the Home lists, here it goes
-     deeper, but project 02 is 02 in both places. */
-  .idx {
-    font-family: var(--mono);
-    font-size: 1.6rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--faint);
-    margin-bottom: 0.7rem;
-    transition: color 0.15s;
+  /* The same mark as the Home index (ProjectMark.astro): the Home lists,
+     here it goes deeper, but a project carries the same mark in both. */
+  .card :global(.glyph) {
+    width: 2.4rem;
+    height: 2.4rem;
+    margin-bottom: 0.8rem;
+    font-size: 1.35rem;
+    transition: border-color 0.15s;
   }
   /* Whole card clickable (the title link stretches over it), without
      nesting links: the actions (code, panel) sit on top, with z-index. */
@@ -91,11 +90,11 @@ const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}
     border-color: var(--accent);
     transform: translateY(-2px);
   }
-  .card:has(.stretch:hover) .idx, .card:has(.stretch:focus-visible) .idx {
-    color: var(--accent);
+  .card:has(.stretch:hover) :global(.glyph), .card:has(.stretch:focus-visible) :global(.glyph) {
+    border-color: var(--accent);
   }
   @media (prefers-reduced-motion: reduce) {
-    .card, .idx { transition: none; }
+    .card, .card :global(.glyph) { transition: none; }
     .card:has(.stretch:hover) { transform: none; }
   }
   .card-links {
