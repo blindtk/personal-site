@@ -26,6 +26,9 @@ Quatro coletores lado a lado, cada um com o nome que tem no feed:
 - **`ports` — as portas de serviços cloud** que os scanners mais procuram
   (Redis, Docker, Elasticsearch…): regista o primeiro pedido e segura a
   ligação em silêncio, como um serviço real que espera que o cliente fale.
+  Sem emular o protocolo, compara tudo o que o cliente envia com uma lista
+  fechada de tentativas de exploração conhecidas (um `CONFIG SET` no
+  Redis, um contentor criado na API do Docker…).
 - **`tarpit` — um tarpit SSH**: nunca chega ao banner do protocolo. Vai
   enviando linhas de lixo, uma de cada vez, e é sempre o cliente que desiste
   primeiro.
@@ -40,8 +43,9 @@ STIX 2.1 e o relatório em HTML. Pelo caminho:
   o que o atacante escreve, por isso cada padrão (`curl … | sh`, `chmod +x`,
   `crontab`, mineradores, leitura de `.ssh/id_rsa`…) mapeia para a técnica
   que lhe corresponde. Sem padrão claro, não há técnica: nunca um palpite.
-- **Enriquecimento com regras explícitas**: dez fontes (RDAP, AbuseIPDB,
-  GreyNoise, ThreatFox, OTX, Shodan, ANY.RUN…), cada uma com o que pode e
+- **Enriquecimento com regras explícitas**: listas locais (Spamhaus DROP,
+  saídas Tor) e mais de uma dúzia de serviços (RDAP, AbuseIPDB, GreyNoise,
+  ThreatFox, OTX, Shodan, ANY.RUN…), cada um com o que pode e
   não pode concluir. O Shodan, por exemplo, nunca decide se um IP é
   malicioso. Um desacordo resolve-se pela fiabilidade de cada fonte, e o
   que falta diz que falta.
@@ -53,7 +57,9 @@ STIX 2.1 e o relatório em HTML. Pelo caminho:
 - **Dossiês que agrupam comportamento, não pessoas**: endereços ligados
   pelos mesmos hashes (uma chave SSH reutilizada, os mesmos artefactos)
   ficam juntos, publicados como inferência que o leitor pode rejeitar,
-  sem nomes de campanha nem de atores.
+  sem nomes de campanha nem de atores. Só se nomeia uma campanha quando
+  o que se viu corresponde ao que investigação já publicada descreve, e
+  essa campanha tem página própria, com as fontes.
 
 ## Privacidade e retenção
 
@@ -62,9 +68,13 @@ botnet. A base legal é interesse legítimo (RGPD, art. 6.º, n.º 1, al. f)),
 com salvaguardas: um endereço sai da publicação ao fim de 75 dias sem nova
 deteção e da base de dados ao fim de 365; endereços privados e reservados
 nunca entram; um IP visto uma única vez de forma passiva não é publicado.
-Pares utilizador/password só são publicados quando vêm de pelo menos 5 ASN
-**e** 5 redes /24 diferentes, ao longo de pelo menos 3 dias. Sem dados de
-ASN, falha fechado e não publica nada.
+Pares utilizador/password do SSH só são publicados quando vêm de pelo
+menos 5 ASN **e** 5 redes /24 diferentes, ao longo de pelo menos 3 dias.
+Sem dados de ASN, falha fechado e não publica nada. Os logins escritos nos
+formulários falsos do labirinto web são poucos demais para esse teste e
+publicam-se sem ele, mas uma password que pareça real (8 ou mais
+caracteres, 3 tipos de carácter, fora da lista de passwords comuns) é
+retida.
 
 ## Operação
 
