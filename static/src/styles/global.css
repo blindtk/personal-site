@@ -21,8 +21,8 @@
   --accent-dim: rgba(61, 220, 132, 0.12);
   --accent-2: #f5b544;
   --accent-3: #4aa8ff;
-  /* Quarta cor de série (o coletor tarpit no esquema do sensor): 7,5:1 sobre
-     --bg, mas usada como cor de dados, não de texto corrido. */
+  /* Fourth series colour (the tarpit collector in the sensor diagram): 7.5:1
+     on --bg, but used as a data colour, not for running text. */
   --accent-4: #b48cff;
   --danger: #f26d6d;
 
