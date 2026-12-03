@@ -1,10 +1,10 @@
 {
-  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
+  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*; the homelab edges are the self-hosted runners that every workflow of honeypot-vps-infra and github-stars runs on). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
   "nodes": [
     {
       "id": "internet",
-      "x": 140,
-      "y": 60,
+      "x": 130,
+      "y": 45,
       "label": {
         "pt": "Internet: scanners e bots",
         "en": "Internet: scanners and bots"
@@ -13,19 +13,19 @@
     {
       "id": "threat-intel",
       "project": "threat-intel",
-      "x": 320,
-      "y": 110
+      "x": 390,
+      "y": 95
     },
     {
       "id": "este-site",
       "project": "este-site",
-      "x": 540,
-      "y": 180
+      "x": 690,
+      "y": 175
     },
     {
       "id": "github",
-      "x": 140,
-      "y": 270,
+      "x": 130,
+      "y": 300,
       "label": {
         "pt": "As minhas estrelas no GitHub",
         "en": "My GitHub stars"
@@ -34,14 +34,14 @@
     {
       "id": "star-organizer",
       "project": "star-organizer",
-      "x": 320,
+      "x": 390,
       "y": 255
     },
     {
       "id": "homelab",
       "project": "homelab",
-      "x": 650,
-      "y": 60
+      "x": 130,
+      "y": 170
     }
   ],
   "edges": [
@@ -76,12 +76,22 @@
         "pt": "catálogo dos Links, por PR de um bot",
         "en": "the Links catalog, via a bot PR"
       }
+    },
+    {
+      "from": "homelab",
+      "to": "threat-intel",
+      "label": {
+        "pt": "runners do CI e do deploy",
+        "en": "CI and deploy runners"
+      }
+    },
+    {
+      "from": "homelab",
+      "to": "star-organizer",
+      "label": {
+        "pt": "runners do CI e do catálogo",
+        "en": "CI and catalog runners"
+      }
     }
-  ],
-  "apart": {
-    "homelab": {
-      "pt": "à parte: a rede de casa",
-      "en": "apart: the home network"
-    }
-  }
+  ]
 }
