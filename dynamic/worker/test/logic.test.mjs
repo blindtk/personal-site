@@ -1895,6 +1895,23 @@ test('fetchRange: above the ceiling it fails instead of truncating silently (exa
   }
 });
 
+test('pwned-range: a 502 carries a fixed reason code, never the raw error', async () => {
+  const orig = globalThis.fetch;
+  const call = async (impl, ip) => {
+    globalThis.fetch = impl;
+    const res = await runFetch(fakeRequest('/api/pwned-range?prefix=ABCDE', { ip }), { KV: fakeKV(), RATE_SALT: 'sal' });
+    return [res.status, (await res.json()).reason];
+  };
+  try {
+    assert.deepEqual(await call(async () => ({ ok: false, status: 403 }), '203.0.113.81'), [502, 'hibp_status_403']);
+    assert.deepEqual(await call(async () => { throw Object.assign(new Error('x'), { name: 'TimeoutError' }); }, '203.0.113.82'), [502, 'hibp_timeout']);
+    // an unknown error must not leak its message
+    assert.deepEqual(await call(async () => { throw new Error('secret internal detail'); }, '203.0.113.83'), [502, 'hibp_fetch_failed']);
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
 test('edgeKey: the request scheme and port do not change the key (a single rate-limit bucket per host)', () => {
   const k = edgeKey('https://danielmala.co/api/mirror', 'rl:mirror:abc');
   assert.equal(edgeKey('https://danielmala.co:8443/api/mirror?x=1', 'rl:mirror:abc'), k);

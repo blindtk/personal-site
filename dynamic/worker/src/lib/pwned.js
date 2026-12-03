@@ -46,7 +46,22 @@ export function parseRanges(text, limit = 2000) {
   return out;
 }
 
-const RANGE_URL = 'https://api.pwnedpasswords.com/range/';
+/**
+ * Maps a fetchRange failure to a fixed, non-sensitive reason code the route
+ * returns next to its 502, so a failure can be told apart from the browser
+ * without the Worker's logs. Only a closed set of values ever comes out:
+ * never an error message, URL or stack.
+ */
+export function relayFailureReason(err) {
+  const msg = typeof err?.message === 'string' ? err.message : '';
+  const status = /^hibp_status_(\d{3})$/.exec(msg);
+  if (status) return msg;
+  if (msg === 'hibp_range_too_large' || msg === 'hibp_range_empty') return msg;
+  if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return 'hibp_timeout';
+  return 'hibp_fetch_failed';
+}
+
+const RANGE_URL ='https://api.pwnedpasswords.com/range/';
 
 // Ceiling on entries accepted from an HIBP response. A real range has
 // hundreds to a few thousand lines (and the corpus only grows); going past
