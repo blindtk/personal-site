@@ -13,15 +13,22 @@ feed.
 
 ## What runs on the sensor
 
-- **Emulated SSH access**: a fully emulated shell, never a real one, that
-  records what the attacker types. The bait credentials in the fake
-  filesystem are generated at each install and are never stored in the
+Four collectors side by side, each under the name it has in the feed:
+
+- **`access` — emulated SSH access**: a fully emulated shell, never a real
+  one, that records what the attacker types. The bait credentials in the
+  fake filesystem are generated at each install and are never stored in the
   repository.
-- **An HTTP maze**: endless generated text with links that only lead to more
-  text, to trap crawlers and scanners. It is capped on connections, bytes and
-  time, so the sensor isn't the one that runs out first.
-- **Logging and tarpits** on the services scanners look for most: it holds
-  the connection by dripping a banner instead of refusing it.
+- **`web` — an HTTP maze**: endless generated text with links that only lead
+  to more text, to trap crawlers and scanners. It is capped on connections,
+  bytes and time, so the sensor isn't the one that runs out first.
+- **`ports` — the cloud-service ports** scanners look for most (Redis,
+  Docker, Elasticsearch…): it logs the first request and holds the
+  connection in silence, like a real service waiting for the client to
+  speak.
+- **`tarpit` — an SSH tarpit**: it never gets to the protocol banner. It
+  keeps sending junk lines, one at a time, and the client always gives up
+  first.
 
 ## From log to feed
 

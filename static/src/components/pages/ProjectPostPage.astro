@@ -8,6 +8,7 @@ import HomelabFlow from '../homelab/HomelabFlow.astro';
 import VideoExplainer from '../site/VideoExplainer.astro';
 import ScorerDemo from '../projects/ScorerDemo.astro';
 import ShellAttack from '../projects/ShellAttack.astro';
+import SensorCollectors from '../projects/SensorCollectors.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
@@ -52,6 +53,7 @@ const slug = project.id.slice(3);
   </article>
   {showHomelabFlow && <HomelabFlow lang={lang} />}
   {slug === 'star-organizer' && <ScorerDemo lang={lang} />}
+  {showIntel && <SensorCollectors lang={lang} />}
   {showIntel && <ShellAttack lang={lang} />}
   {showIntel && (
     <section aria-labelledby="h-video">

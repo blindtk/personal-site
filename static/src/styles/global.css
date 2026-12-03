@@ -21,6 +21,9 @@
   --accent-dim: rgba(61, 220, 132, 0.12);
   --accent-2: #f5b544;
   --accent-3: #4aa8ff;
+  /* Quarta cor de série (o coletor tarpit no esquema do sensor): 7,5:1 sobre
+     --bg, mas usada como cor de dados, não de texto corrido. */
+  --accent-4: #b48cff;
   --danger: #f26d6d;
 
   --mono: ui-monospace, 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo,
