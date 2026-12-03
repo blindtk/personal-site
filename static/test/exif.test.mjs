@@ -7,12 +7,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseExif, gpsToDecimal, formatExposure } from '../src/scripts/exif.js';
 
-// Fixture gerada com piexif (ver o script que a criou): Make/Model/GPS
-// conhecidos, para verificar a extração byte a byte contra valores exatos.
+// Fixture generated with piexif (see the script that created it): known
+// Make/Model/GPS, to check the extraction byte by byte against exact values.
 const fixturePath = fileURLToPath(new URL('./fixtures/exif-sample.jpg', import.meta.url));
 const sampleBytes = new Uint8Array(readFileSync(fixturePath));
 
-test('parseExif: lê tags 0th e Exif SubIFD de um JPEG real', () => {
+test('parseExif: reads 0th and Exif SubIFD tags from a real JPEG', () => {
   const tags = parseExif(sampleBytes);
   assert.ok(tags);
   assert.equal(tags.make, 'TESTCAM');
@@ -30,7 +30,7 @@ test('parseExif: lê tags 0th e Exif SubIFD de um JPEG real', () => {
   assert.equal(tags.pixelYDimension, 12);
 });
 
-test('parseExif: GPS IFD presente com lat/lon/alt em bruto', () => {
+test('parseExif: GPS IFD present with raw lat/lon/alt', () => {
   const tags = parseExif(sampleBytes);
   assert.ok(tags.gps);
   assert.equal(tags.gps.latRef, 'N');
@@ -38,7 +38,7 @@ test('parseExif: GPS IFD presente com lat/lon/alt em bruto', () => {
   assert.equal(tags.gps.alt, 15);
 });
 
-test('gpsToDecimal: converte DMS para decimal e aplica o sinal do ref', () => {
+test('gpsToDecimal: converts DMS to decimal and applies the ref sign', () => {
   const tags = parseExif(sampleBytes);
   const dec = gpsToDecimal(tags.gps);
   assert.ok(Math.abs(dec.lat - 37.7749) < 1e-3);
@@ -46,23 +46,23 @@ test('gpsToDecimal: converte DMS para decimal e aplica o sinal do ref', () => {
   assert.equal(dec.altitude, 15);
 });
 
-test('gpsToDecimal: sem GPS IFD devolve null', () => {
+test('gpsToDecimal: no GPS IFD returns null', () => {
   assert.equal(gpsToDecimal(null), null);
   assert.equal(gpsToDecimal({}), null);
 });
 
-test('gpsToDecimal: coordenadas não finitas (racional /0) devolvem null', () => {
+test('gpsToDecimal: non-finite coordinates (rational /0) return null', () => {
   assert.equal(gpsToDecimal({ lat: [NaN, 0, 0], lon: [1, 2, 3] }), null);
   assert.equal(gpsToDecimal({ lat: [1, 2, 3], lon: [Infinity, 0, 0] }), null);
 });
 
-test('parseExif: não-JPEG devolve null', () => {
+test('parseExif: non-JPEG returns null', () => {
   assert.equal(parseExif(new Uint8Array([0, 1, 2, 3])), null);
   assert.equal(parseExif(new Uint8Array()), null);
 });
 
-test('parseExif: JPEG sem segmento Exif devolve null', () => {
-  // SOI + APP0 (JFIF, sem Exif) + EOI — JPEG válido, mas sem metadados.
+test('parseExif: JPEG without an Exif segment returns null', () => {
+  // SOI + APP0 (JFIF, no Exif) + EOI — a valid JPEG, but with no metadata.
   const bytes = new Uint8Array([
     0xff, 0xd8,
     0xff, 0xe0, 0x00, 0x10, ...Array(14).fill(0),
@@ -71,7 +71,7 @@ test('parseExif: JPEG sem segmento Exif devolve null', () => {
   assert.equal(parseExif(bytes), null);
 });
 
-test('formatExposure: frações curtas vs. segundos inteiros', () => {
+test('formatExposure: short fractions vs. whole seconds', () => {
   assert.equal(formatExposure(1 / 250), '1/250s');
   assert.equal(formatExposure(2), '2s');
   assert.equal(formatExposure(0), null);

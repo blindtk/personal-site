@@ -11,7 +11,7 @@ It's the obvious choice — one line, maintained upstream.
 That reusable workflow, internally, uses `actions/download-artifact` and
 `github/codeql-action/upload-sarif`, both pinned by *tag*, not by commit
 SHA, on the reusable workflow's own side. This repository's action
-allowlist and its "SHA pin required" rule ([ADR 0012](0012-baseline-de-hardening-github-actions.md))
+allowlist and its "SHA pin required" rule ([ADR 0012](0012-github-actions-hardening-baseline.md))
 would reject those transitive, tag-pinned dependencies outright — the CI
 run would fail before ever scanning anything.
 
@@ -37,5 +37,5 @@ otherwise reject.
   public, there was a second reason to avoid the reusable workflow — SARIF
   upload to Security → Code scanning required GitHub Advanced Security,
   unavailable on a private repo. That stopped applying once the repo went
-  public ([ADR 0009](0009-repositorio-publico.md)); `security-codeql.yml`
+  public ([ADR 0009](0009-public-repository.md)); `security-codeql.yml`
   and `security-scorecard.yml` now publish SARIF directly.

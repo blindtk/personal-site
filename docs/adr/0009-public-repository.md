@@ -28,7 +28,7 @@ rules — detection, not a guarantee that no secret was ever committed.
 **History preserved in full** — no squash, no rewrite, no restarting
 in another repository: the 132 PRs show the actual process of finding and
 fixing mistakes (e.g. the rate limit's fail-open → fail-closed fix,
-[ADR 0003](0003-rate-limit-kv-vs-nativo.md)), which is more persuasive
+[ADR 0003](0003-rate-limit-kv-vs-native.md)), which is more persuasive
 than any single-origin clean code.
 
 ## Consequences

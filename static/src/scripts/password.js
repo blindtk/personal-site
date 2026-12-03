@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Geração de passwords com CSPRNG (crypto.getRandomValues) — sem DOM.
+ * Password generation with a CSPRNG (crypto.getRandomValues) — no DOM.
  */
 
 export const CHARSETS = {
@@ -24,7 +24,7 @@ export function buildPool({ lower, upper, digits, symbols, noAmbiguous }) {
   return pool;
 }
 
-/** Índice aleatório uniforme em [0, max) com rejection sampling (sem viés de módulo). */
+/** Uniform random index in [0, max) with rejection sampling (no modulo bias). */
 function randomIndex(max) {
   const limit = Math.floor(0xffffffff / max) * max;
   const buf = new Uint32Array(1);
@@ -44,13 +44,13 @@ export function generatePassword(pool, length) {
   return out;
 }
 
-/** Entropia teórica em bits: length × log2(|pool|). */
+/** Theoretical entropy in bits: length × log2(|pool|). */
 export function entropyBits(poolSize, length) {
   if (poolSize <= 1) return 0;
   return Math.round(length * Math.log2(poolSize));
 }
 
-/** Classifica a entropia: chaves usadas pelo dicionário i18n. */
+/** Rates the entropy: keys used by the i18n dictionary. */
 export function strengthKey(bits) {
   if (bits < 45) return 'weak';
   if (bits < 70) return 'ok';

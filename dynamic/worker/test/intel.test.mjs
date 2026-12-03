@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Testes do resumo do honeypot externo (lib/intel.js + rota /api/intel +
-// cron), sem rede: só fetch, KV e o relógio são simulados. A amostra em
-// fixtures/intel/ é o history.json real publicado pelo sensor em 2026-11-14
-// (só agregados por dia; licença CC0).
+// Tests for the external honeypot summary (lib/intel.js + the /api/intel
+// route + the cron), with no network: only fetch, KV and the clock are
+// mocked. The sample in fixtures/intel/ is the real history.json published by
+// the sensor on 2026-11-14 (per-day aggregates only; CC0 licence).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ async function run(fn) {
 
 // ---------- summarizeHistory ----------
 
-test('history.json real: último dia, sessões dos 7 dias e técnicas por contagem', () => {
+test('real history.json: last day, 7-day sessions and techniques by count', () => {
   const s = summarizeHistory(JSON.parse(HISTORY), NOW);
   assert.equal(s.ok, true);
   assert.equal(s.day, '2026-11-14');
@@ -70,12 +70,12 @@ test('history.json real: último dia, sessões dos 7 dias e técnicas por contag
   ]);
   assert.equal(s.techniques.length, INTEL_MAX_TECHNIQUES);
   assert.deepEqual(s.campaigns, ['bashlite', 'komari', 'mirai', 'outlaw', 'panchan', 'redtail']);
-  // 10 dias no arquivo: só os 7 últimos (08 a 14) contam para a janela
+  // 10 days in the archive: only the last 7 (08 to 14) count for the window
   assert.equal(s.sessionDays, 7);
   assert.equal(s.deltaDays, 6);
 });
 
-test('janela de 7 dias: o dia a exatamente 7 dias do último fica de fora', () => {
+test('7-day window: the day exactly 7 days before the last one is left out', () => {
   const doc = {
     days: [
       day('2026-11-07', { sessions_started: 1000, addresses: 10 }),
@@ -89,32 +89,32 @@ test('janela de 7 dias: o dia a exatamente 7 dias do último fica de fora', () =
   assert.equal(s.deltaDays, 6);
 });
 
-test('sessões: linhas antigas sem sessions_started não contam como 0', () => {
+test('sessions: old rows without sessions_started do not count as 0', () => {
   const s = summarizeHistory({ days: [day('2026-11-13'), day('2026-11-14')] }, NOW);
   assert.equal(s.sessions7d, null);
   assert.equal(s.sessionDays, 0);
 });
 
-test('um só dia: sem variação inventada', () => {
+test('a single day: no made-up change', () => {
   const s = summarizeHistory({ days: [day('2026-11-14')] }, NOW);
   assert.equal(s.addressesDelta, null);
 });
 
-test('frescura: o último dia vale até 3 dias depois de começar, nem um ms mais', () => {
+test('freshness: the last day is valid until 3 days after it starts, not one ms more', () => {
   const doc = { days: [day('2026-11-14')] };
   const limit = Date.parse('2026-11-14T00:00:00Z') + INTEL_MAX_AGE_MS + DAY;
   assert.equal(summarizeHistory(doc, limit).ok, true);
   assert.deepEqual(summarizeHistory(doc, limit + 1), { ok: false, error: 'stale' });
 });
 
-test('um dia no futuro (relógio do sensor adiantado) não é publicado', () => {
+test('a day in the future (sensor clock ahead) is not published', () => {
   const doc = { days: [day('2026-11-15')] };
   assert.deepEqual(summarizeHistory(doc, NOW), { ok: false, error: 'future_day' });
-  // à meia-noite UTC em ponto o dia já começou
+  // at exactly UTC midnight the day has already started
   assert.equal(summarizeHistory(doc, Date.parse('2026-11-15T00:00:00Z')).ok, true);
 });
 
-test('documento de erro, vazio ou sem contagem de endereços: sem resumo', () => {
+test('error document, empty, or without an address count: no summary', () => {
   for (const doc of [null, 'x', {}, { days: 'x' }, { days: [] }, { days: [{ day: '14/11/2026', addresses: 1 }] }, { days: [{ day: '2026-02-31', addresses: 1 }] }]) {
     assert.deepEqual(summarizeHistory(doc, NOW), { ok: false, error: 'no_days' }, JSON.stringify(doc));
   }
@@ -123,7 +123,7 @@ test('documento de erro, vazio ou sem contagem de endereços: sem resumo', () =>
   }
 });
 
-test('técnicas e campanhas: só ids ATT&CK e slugs passam — um endereço nunca sai', () => {
+test('techniques and campaigns: only ATT&CK ids and slugs pass — an address never leaves', () => {
   const doc = {
     days: [day('2026-11-14', {
       techniques: { T1110: 5, 'T1110.001': 9, 't1110': 3, 'T11': 4, '203.0.113.7': 99, T1059: '7', T1105: 0, T1082: -2 },
@@ -136,16 +136,16 @@ test('técnicas e campanhas: só ids ATT&CK e slugs passam — um endereço nunc
   assert.doesNotMatch(JSON.stringify(s), /203\.0\.113\.7/);
 });
 
-test('contagens opcionais inválidas ficam null em vez de 0', () => {
+test('invalid optional counts become null instead of 0', () => {
   const s = summarizeHistory({ days: [day('2026-11-14', { artifacts: '83', usernames: -1, addresses_not_scanners: 101 })] }, NOW);
   assert.equal(s.artifacts, null);
   assert.equal(s.usernames, null);
-  assert.equal(s.addressesNotScanners, null); // maior que o total: incoerente
+  assert.equal(s.addressesNotScanners, null); // larger than the total: inconsistent
 });
 
 // ---------- fetchIntelSummary ----------
 
-test('fetch: usa a primeira fonte; com 403 nela cai para a segunda', async () => {
+test('fetch: uses the first source; on a 403 there it falls back to the second', async () => {
   const seen = [];
   const s = await withFetch(async (url) => {
     seen.push(url);
@@ -156,7 +156,7 @@ test('fetch: usa a primeira fonte; com 403 nela cai para a segunda', async () =>
   assert.equal(s.fetched, '2026-11-14T13:00:00.000Z');
 });
 
-test('fetch: um redirect não é seguido e conta como falha', async () => {
+test('fetch: a redirect is not followed and counts as a failure', async () => {
   let redirectMode;
   const s = await withFetch(async (_url, init) => {
     redirectMode = init.redirect;
@@ -166,7 +166,7 @@ test('fetch: um redirect não é seguido e conta como falha', async () => {
   assert.deepEqual(s, { ok: false, error: 'http_302,http_302' });
 });
 
-test('fetch: JSON inválido e rede em baixo dão { ok: false }, não lançam', async () => {
+test('fetch: invalid JSON and a network outage give { ok: false }, they do not throw', async () => {
   const s = await withFetch(async (url) => {
     if (url === INTEL_SOURCES[0]) return jsonRes('<html>challenge</html>');
     throw new TypeError('network');
@@ -174,11 +174,11 @@ test('fetch: JSON inválido e rede em baixo dão { ok: false }, não lançam', a
   assert.deepEqual(s, { ok: false, error: 'bad_json,fetch_failed' });
 });
 
-// ---------- rota e cron ----------
+// ---------- route and cron ----------
 
-test('/api/intel: serve o resumo do KV sem ir buscar nada; sem resumo dá { ok: false }', async () => {
+test('/api/intel: serves the summary from KV without fetching anything; without one it gives { ok: false }', async () => {
   const env = { KV: fakeKV() };
-  const noFetch = async () => { throw new Error('a rota não pode fazer fetch'); };
+  const noFetch = async () => { throw new Error('the route must not fetch'); };
   const empty = await withFetch(noFetch, () => run((ctx) => worker.fetch(fakeRequest('/api/intel'), env, ctx)));
   assert.deepEqual(await empty.json(), { ok: false });
 
@@ -196,12 +196,13 @@ const intelOnly = (calls) => async (url) => {
   return jsonRes(HISTORY);
 };
 
-// O cron usa o relógio real e a amostra é de 2026-11-14: sem relógio fixo, a
-// partir de 2026-11-17 o resumo passa a 'stale' e estes testes falham por
-// causa da data, não do código. O relógio é a fronteira; fixa-se aqui.
+// The cron uses the real clock and the sample is from 2026-11-14: without a
+// fixed clock, from 2026-11-17 on the summary turns 'stale' and these tests
+// fail because of the date, not the code. The clock is the edge; it is
+// pinned here.
 const atSampleDay = (t) => t.mock.timers.enable({ apis: ['Date'], now: NOW });
 
-test('cron: sem resumo guardado, recolhe e grava com TTL de 3 dias', async (t) => {
+test('cron: with no stored summary, it collects and stores with a 3-day TTL', async (t) => {
   atSampleDay(t);
   const env = { KV: fakeKV() };
   const calls = [];
@@ -211,7 +212,7 @@ test('cron: sem resumo guardado, recolhe e grava com TTL de 3 dias', async (t) =
   assert.deepEqual(env.KV.opts.get('intel:summary'), { expirationTtl: 3 * 86400 });
 });
 
-test('cron: resumo com menos de 6 h não é pedido de novo; às 6 h em ponto é', async (t) => {
+test('cron: a summary under 6 h old is not fetched again; at exactly 6 h it is', async (t) => {
   atSampleDay(t);
   for (const [ageMs, expected] of [[6 * 3600_000 - 1000, 0], [6 * 3600_000, 1]]) {
     const env = { KV: fakeKV() };
@@ -223,7 +224,7 @@ test('cron: resumo com menos de 6 h não é pedido de novo; às 6 h em ponto é'
   }
 });
 
-test('cron: sensor em baixo mantém o último resumo bom', async () => {
+test('cron: a sensor outage keeps the last good summary', async () => {
   const env = { KV: fakeKV() };
   const prev = JSON.stringify({ ok: true, day: '2026-11-13', addresses: 9, fetched: '2026-11-13T00:00:00.000Z' });
   env.KV.store.set('intel:summary', prev);

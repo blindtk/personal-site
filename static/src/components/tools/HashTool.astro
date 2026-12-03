@@ -75,10 +75,10 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 
   async function run() {
     const rows = results.querySelectorAll<HTMLElement>('.hash-row');
-    // Limpa o resultado anterior ANTES de calcular: se o cálculo falhar (MD5
-    // recusa entradas ≥ 2 GiB; o WebCrypto também pode rejeitar), os hashes e o
-    // destaque "match" do ficheiro anterior não podem ficar visíveis ao lado do
-    // nome do novo.
+    // Clear the previous result BEFORE computing: if the computation fails
+    // (MD5 refuses inputs ≥ 2 GiB; WebCrypto can also reject), the previous
+    // file's hashes and "match" highlight must not stay visible next to the
+    // new one's name.
     for (const row of rows) {
       row.querySelector('.val')!.textContent = '';
       row.classList.remove('match');
@@ -108,7 +108,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   }
 
   document.getElementById('hash-generate')!.addEventListener('click', run);
-  // limpar o outro input quando um é usado, para ficar claro qual é a fonte
+  // clear the other input when one is used, so it's clear which is the source
   fileInput.addEventListener('change', () => {
     if (fileInput.files?.length) input.value = '';
     fileNameEl.textContent = fileInput.files?.[0]?.name ?? strings.noFileChosen;
@@ -126,8 +126,8 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 </script>
 
 <style>
-  /* Visualmente escondido mas continua no fluxo de acessibilidade/tab —
-     o botão .btn e o span de nome de ficheiro é que ficam visíveis. */
+  /* Visually hidden but still in the accessibility/tab flow — the .btn
+     button and the file name span are what stay visible. */
   .sr-only {
     position: absolute;
     width: 1px;

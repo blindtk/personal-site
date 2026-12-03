@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Leitura de metadados EXIF (JPEG/TIFF, RFC "Exif 2.3") — sem DOM, testável
-// com node --test. A remoção de metadados (canvas) vive no componente, que
-// é quem tem acesso ao DOM.
+// EXIF metadata reading (JPEG/TIFF, "Exif 2.3" spec) — no DOM, testable
+// with node --test. Metadata removal (canvas) lives in the component, which
+// is what has access to the DOM.
 
 const TAGS_0TH = {
   0x010f: 'make',
@@ -38,7 +38,7 @@ const TAGS_GPS = {
   0x1d: 'dateStamp',
 };
 
-// Tamanho em bytes de cada valor, por tipo TIFF (secção 4.6.2 da spec Exif).
+// Size in bytes of each value, by TIFF type (section 4.6.2 of the Exif spec).
 const TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8 };
 
 export const ORIENTATION_LABELS = {
@@ -65,8 +65,8 @@ function readIfd(view, tiffStart, ifdOffsetAbs, little, tagMap) {
     const typeSize = TYPE_SIZE[type] || 1;
     const totalSize = typeSize * numValues;
     const valueField = entryOffset + 8;
-    // Valores que cabem em 4 bytes ficam inline; os restantes são um offset
-    // (relativo ao início do bloco TIFF) para os dados reais.
+    // Values that fit in 4 bytes are inline; the rest are an offset
+    // (relative to the start of the TIFF block) to the real data.
     const dataAbs = totalSize <= 4 ? valueField : tiffStart + get32(valueField);
     const name = tagMap[tag];
     if (!name) continue;
@@ -95,8 +95,8 @@ function readIfd(view, tiffStart, ifdOffsetAbs, little, tagMap) {
 }
 
 /**
- * Extrai os metadados EXIF de um JPEG. `bytes` é o ficheiro completo.
- * Devolve `null` se não for JPEG ou não tiver segmento APP1 Exif.
+ * Extracts the EXIF metadata from a JPEG. `bytes` is the whole file.
+ * Returns `null` if it isn't a JPEG or has no APP1 Exif segment.
  * @returns {{
  *   make?: string, model?: string, orientation?: number, software?: string,
  *   dateTime?: string, dateTimeOriginal?: string, dateTimeDigitized?: string,
@@ -117,7 +117,7 @@ export function parseExif(bytes) {
   while (offset < view.byteLength - 4) {
     if (view.getUint8(offset) !== 0xff) break;
     const marker = view.getUint8(offset + 1);
-    if (marker === 0xd9 || marker === 0xda) break; // EOI ou SOS: acabaram os APPn
+    if (marker === 0xd9 || marker === 0xda) break; // EOI or SOS: no more APPn
     const size = view.getUint16(offset + 2);
     if (marker === 0xe1) {
       const id = String.fromCharCode(...bytes.slice(offset + 4, offset + 8));
@@ -144,20 +144,20 @@ export function parseExif(bytes) {
   return null;
 }
 
-/** Graus/minutos/segundos (formato GPS EXIF) para grau decimal. */
+/** Degrees/minutes/seconds (EXIF GPS format) to decimal degrees. */
 function dms(arr) {
   return arr[0] + arr[1] / 60 + arr[2] / 3600;
 }
 
-/** Converte a GPS IFD crua em `{ lat, lon, altitude }` decimal, ou `null`. */
+/** Converts the raw GPS IFD into decimal `{ lat, lon, altitude }`, or `null`. */
 export function gpsToDecimal(gps) {
   if (!gps || !gps.lat || !gps.lon) return null;
   let lat = dms(gps.lat);
   if (gps.latRef === 'S') lat = -lat;
   let lon = dms(gps.lon);
   if (gps.lonRef === 'W') lon = -lon;
-  // Racionais com denominador 0 (ficheiro malformado) dão NaN/Infinity —
-  // sem coordenadas válidas não há GPS a mostrar nem link de mapa a montar.
+  // Rationals with denominator 0 (malformed file) give NaN/Infinity —
+  // without valid coordinates there's no GPS to show nor a map link to build.
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const result = { lat, lon, altitude: null };
   if (typeof gps.alt === 'number') {

@@ -1,40 +1,40 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Sanitização e normalização de output derivado de fontes externas
-// (feeds CISA/NVD). Puro, sem dependências — testável em Node.
-// A regra do projeto: nada vindo de fora chega ao cliente sem passar por
-// aqui. O frontend ainda renderiza via textContent (nunca innerHTML), mas
-// isto é a defesa em profundidade do lado do servidor.
+// Sanitisation and normalisation of output derived from outside sources
+// (feeds, upstream APIs). Pure, no dependencies — testable in Node. The
+// project rule: nothing from outside reaches the client without going
+// through here. The frontend still renders via textContent (never
+// innerHTML), but this is the server-side defence in depth.
 
 /**
- * Normaliza um código de país ISO-3166-1 alpha-2 (ex.: cf-ipcountry).
- * Só aceita exatamente duas letras A-Z; qualquer outra coisa (incluindo
- * 'T1' do Tor, cabeçalhos forjados, ou valores vazios) vira 'XX'. É
- * defesa em profundidade: mesmo que o cabeçalho chegasse manipulado (só
- * possível fora da Cloudflare), nunca entra lixo nos buckets.
+ * Normalises an ISO-3166-1 alpha-2 country code (e.g. cf-ipcountry). Only
+ * accepts exactly two A-Z letters; anything else (including Tor's 'T1',
+ * forged headers, or empty values) becomes 'XX'. Defence in depth: even if
+ * the header arrived tampered with (only possible outside Cloudflare), no
+ * junk ever enters the buckets.
  */
 export function normalizeCountry(input) {
   return typeof input === 'string' && /^[A-Za-z]{2}$/.test(input) ? input.toUpperCase() : 'XX';
 }
 
 /**
- * Normaliza um ASN para inteiro positivo dentro do espaço válido
- * (1..4_294_967_294, 32-bit) ou null. Duas fontes com tipos diferentes:
- *   · `request.cf.asn` (o pedido em si, ex.: /api/mirror) — número;
- *   · `clientAsn` do `firewallEventsAdaptive` (GraphQL da Cloudflare) —
- *     **string** de dígitos.
- * Só se aceitava número, por isso o `firewallDetailBreakdown` descartava
- * TODOS os ASNs do firewall: em produção, cada snapshot diário `fw:<dia>`
- * ficou gravado com `byAsn: {}`, e as tabelas de redes do painel (24h na
- * tab Cloudflare, 7d nas Tendências) nunca mostraram uma linha vinda da
- * Cloudflare. Aceita-se agora a string de dígitos, com a mesma validação.
+ * Normalises an ASN to a positive integer within the valid space
+ * (1..4_294_967_294, 32-bit) or null. Two sources with different types:
+ *   · `request.cf.asn` (the request itself, e.g. /api/mirror) — a number;
+ *   · `clientAsn` from `firewallEventsAdaptive` (Cloudflare's GraphQL) — a
+ *     **string** of digits.
+ * Only numbers used to be accepted, so `firewallDetailBreakdown` dropped
+ * ALL of the firewall's ASNs: in production, every daily `fw:<day>` snapshot
+ * was stored with `byAsn: {}`, and the panel's network tables (24 h on the
+ * Cloudflare tab, 7 d on Trends) never showed a row from Cloudflare. The
+ * digit string is now accepted, with the same validation.
  */
 export function normalizeAsn(input) {
   let value = input;
   if (typeof value === 'string') {
     const trimmed = value.trim();
-    // Só dígitos: um "AS32613" ou "" não é um ASN válido para persistir.
+    // Digits only: an "AS32613" or "" is not a valid ASN to persist.
     if (!/^\d+$/.test(trimmed)) return null;
     value = Number.parseInt(trimmed, 10);
   }
@@ -42,15 +42,15 @@ export function normalizeAsn(input) {
   return value >= 1 && value <= 4_294_967_294 ? value : null;
 }
 
-/** Escapa os cinco caracteres perigosos em contexto HTML. */
+/** Escapes the five dangerous characters in an HTML context. */
 export function escapeHtml(str) {
-  // `detect-replaceall-sanitization` pede DOMPurify/sanitize-html: não se
-  // aplica — isto não é limpeza de HTML por lista de tags permitidas, é o
-  // escape completo dos cinco caracteres (`&` primeiro, logo sem duplo-escape).
-  // O Worker não tem DOM nem HTML de terceiros para higienizar, e meter uma
-  // biblioteca de sanitização no bundle seria mais superfície, não menos.
-  // `no-replaceall` avisa que `replaceAll` falta em browsers antigos: este
-  // ficheiro só corre no workerd (V8 recente) e no Node dos testes.
+  // `detect-replaceall-sanitization` asks for DOMPurify/sanitize-html: it
+  // doesn't apply — this isn't allowlist-based HTML cleaning, it's the full
+  // escape of the five characters (`&` first, so no double escaping). The
+  // Worker has no DOM or third-party HTML to clean, and putting a
+  // sanitisation library in the bundle would add surface, not remove it.
+  // `no-replaceall` warns that `replaceAll` is missing in old browsers: this
+  // file only runs in workerd (recent V8) and in the tests' Node.
   // nosemgrep: javascript.audit.detect-replaceall-sanitization, javascript.lang.correctness.no-replaceall
   return String(str)
     .replaceAll('&', '&amp;')
@@ -61,29 +61,29 @@ export function escapeHtml(str) {
 }
 
 /**
- * Texto plano seguro: remove caracteres de controlo e os sinais de tag,
- * colapsa espaços e trunca. Nunca devolve markup nem UTF-16 malformado.
+ * Safe plain text: removes control characters and tag signs, collapses
+ * whitespace and truncates. Never returns markup or malformed UTF-16.
  */
 export function sanitizeText(input, maxLen = 160) {
   if (typeof input !== 'string') return '';
   const cleaned = input
-    // surrogates soltos (JSON de fora pode trazê-los) viram U+FFFD
+    // lone surrogates (outside JSON can carry them) become U+FFFD
     .toWellFormed()
-    // remove caracteres de controlo (C0 + DEL + C1), incluindo \n e \t —
-    // o C1 inclui o CSI (U+009B), que um terminal interpreta como ESC [
-    // eslint-disable-next-line no-control-regex -- remover controlos é o objetivo desta regex
+    // remove control characters (C0 + DEL + C1), including \n and \t —
+    // C1 includes CSI (U+009B), which a terminal reads as ESC [
+    // eslint-disable-next-line no-control-regex -- removing control characters is this regex's purpose
     .replace(/[\x00-\x1F\x7F-\x9F]/g, ' ')
-    // controlos bidi (LRM/RLM/ALM, embeddings/overrides, isolates): um
-    // U+202E num path ou num user-agent da firewall inverte visualmente o
-    // resto do texto no painel. São invisíveis, por isso saem sem espaço.
+    // bidi controls (LRM/RLM/ALM, embeddings/overrides, isolates): a U+202E
+    // in a firewall path or user-agent visually reverses the rest of the text
+    // in the panel. They are invisible, so they're removed without a space.
     .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
-    // tira sinais de tag por precaução (o texto legítimo não os tem)
+    // strip tag signs as a precaution (legitimate text doesn't have them)
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   if (cleaned.length <= maxLen) return cleaned;
   let cut = cleaned.slice(0, maxLen - 1);
-  // não partir um par de surrogates (emoji e afins) ao meio
+  // don't split a surrogate pair (emoji and the like) in half
   if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1);
   return `${cut}…`;
 }

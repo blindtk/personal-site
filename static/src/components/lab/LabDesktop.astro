@@ -12,7 +12,7 @@ import HashTool from '../tools/HashTool.astro';
 import PasswordGen from '../tools/PasswordGen.astro';
 import EmailHeaderTool from '../tools/EmailHeaderTool.astro';
 import { SITE } from '../../config';
-// content/ é a fonte de verdade; JSON importado diretamente (ver CLAUDE.md).
+// content/ is the source of truth; JSON imported directly (see CLAUDE.md).
 import attackData from '../../../../content/attack.json';
 
 interface Props { lang: Lang }
@@ -24,7 +24,7 @@ const aboutEntry = await getEntry('pages', lang === 'pt' ? 'sobre' : 'about');
 if (!aboutEntry) throw new Error('Missing about content for lab');
 const { Content: AboutContent } = await render(aboutEntry);
 
-// Catálogo (slim) para o comando `stars` do terminal.
+// Catalogue (slim) for the terminal's `stars` command.
 const catalog = getCatalog();
 const slimCatalog = {
   totalRepos: catalog.totalRepos,
@@ -35,7 +35,7 @@ const slimCatalog = {
   })),
 };
 
-// Projetos reais para o comando `projetos` / `ls projetos` do terminal.
+// Real projects for the terminal's `projetos` / `ls projetos` command.
 const projectEntries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 const projects = projectEntries.map((e) => ({
@@ -44,7 +44,7 @@ const projects = projectEntries.map((e) => ({
   url: projectUrl(lang, e.id.slice(3)),
 }));
 
-// Cobertura ATT&CK (só as técnicas acesas) para o comando `attack`.
+// ATT&CK coverage (only the lit techniques) for the `attack` command.
 const coveredTechniques = attackData.tactics.flatMap((tac) =>
   tac.techniques
     .filter((te) => te.level)
@@ -57,8 +57,8 @@ const attackSummary = {
   techniques: coveredTechniques,
 };
 
-// Último commit (build-time, best-effort) para o comando `provas` — o mesmo
-// facto verificável servido na página /provas. Sem clone git, fica null.
+// Latest commit (build time, best effort) for the `provas` command — the
+// same verifiable fact served on the /provas page. Without a git clone, it stays null.
 let evidence: { commitShort: string } | null = null;
 try {
   const full = execSync('git rev-parse HEAD', {
@@ -124,7 +124,7 @@ const windows = [
       ))}
     </div>
 
-    {/* ---- janelas ---- */}
+    {/* ---- windows ---- */}
     <div class="win closed" data-win="terminal">
       <div class="win-bar"><span class="wt">>_ terminal</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
@@ -189,7 +189,7 @@ const windows = [
 </div>
 
 <style>
-  /* ---- fallback mobile ---- */
+  /* ---- mobile fallback ---- */
   .lab-mobile { display: none; }
   .lab-mobile .intro { color: var(--muted); max-width: 42rem; }
   @media (max-width: 900px) {
@@ -230,9 +230,9 @@ const windows = [
     bottom: 14px;
     display: flex;
     flex-direction: column;
-    /* Em desks baixos (portáteis) os 8 ícones não cabem numa coluna —
-       com wrap passam para uma 2.ª coluna em vez de ficarem cortados
-       (o .desk tem overflow: hidden). */
+    /* On short desks (laptops) the 8 icons don't fit in one column — with
+       wrap they move to a 2nd column instead of being cut off (.desk has
+       overflow: hidden). */
     flex-wrap: wrap;
     align-content: flex-start;
     gap: 0.5rem 0.6rem;
@@ -268,7 +268,7 @@ const windows = [
     word-break: break-word;
   }
 
-  /* ---- janelas ---- */
+  /* ---- windows ---- */
   .win {
     position: absolute;
     display: flex;
@@ -286,10 +286,10 @@ const windows = [
   .win.closed { display: none; }
   .win.focused { border-color: var(--accent); }
 
-  /* Geometria inicial de cada janela (antes era style="…" inline; movida
-     para aqui para ser compatível com a CSP estrita — sem inline styles.
-     O arrasto/redimensionamento em JS lê offsetLeft/Width e escreve via
-     .style em runtime, o que a CSP não bloqueia). */
+  /* Initial geometry of each window (it used to be an inline style="…";
+     moved here to be compatible with the strict CSP — no inline styles. The
+     drag/resize in JS reads offsetLeft/Width and writes via .style at
+     runtime, which the CSP doesn't block). */
   .win[data-win="terminal"]  { width: 660px; height: 420px; left: 220px; top: 24px; }
   .win[data-win="subnets"]   { width: 560px; height: 520px; left: 120px; top: 48px; }
   .win[data-win="hashes"]    { width: 600px; height: 560px; left: 160px; top: 72px; }
@@ -464,7 +464,7 @@ const windows = [
     }
     let zTop = 10;
 
-    // ---------- gestor de janelas ----------
+    // ---------- window manager ----------
     function focusWin(win: HTMLElement) {
       zTop += 1;
       win.style.zIndex = String(zTop);
@@ -475,11 +475,11 @@ const windows = [
       return tbItems.querySelector(`button[data-task="${id}"]`);
     }
 
-    // Ao abrir/reabrir uma janela, o foco de teclado tem de entrar nela —
-    // senão fica preso no ícone/botão da taskbar que a abriu. O terminal
-    // vai sempre para o input; as restantes vão para o 1.º controlo focável
-    // do corpo da janela (input/textarea/select/botão/link), com o botão
-    // fechar como último recurso (janela sem nada focável).
+    // On opening/reopening a window, keyboard focus has to move into it —
+    // otherwise it stays stuck on the taskbar icon/button that opened it. The
+    // terminal always goes to the input; the others go to the 1st focusable
+    // control in the window body (input/textarea/select/button/link), with
+    // the close button as a last resort (a window with nothing focusable).
     function focusWinContent(win: HTMLElement) {
       if (win.dataset.win === 'terminal') {
         termInput.focus();
@@ -507,7 +507,7 @@ const windows = [
             focusWin(win);
             focusWinContent(win);
           } else if (win.classList.contains('focused')) {
-            win.classList.add('closed'); // minimizar
+            win.classList.add('closed'); // minimise
             btn.classList.remove('active');
             return;
           } else {
@@ -548,7 +548,7 @@ const windows = [
         focusWin(win);
       });
 
-      // arrastar pela barra de título
+      // drag by the title bar
       const bar = win.querySelector<HTMLElement>('.win-bar')!;
       bar.addEventListener('pointerdown', (e) => {
         if ((e.target as HTMLElement).closest('button')) return;
@@ -570,7 +570,7 @@ const windows = [
         bar.addEventListener('pointerup', up);
       });
 
-      // redimensionar pelo canto
+      // resize from the corner
       const grip = win.querySelector<HTMLElement>('.win-resize')!;
       grip.addEventListener('pointerdown', (e) => {
         e.preventDefault();
@@ -594,10 +594,10 @@ const windows = [
       icon.addEventListener('click', () => openWin(icon.dataset.open!));
     }
 
-    // ---------- relógio ----------
+    // ---------- clock ----------
     const clock = document.getElementById('tb-clock')!;
-    // Locale da página e não a do browser: com `[]` a página PT mostrava
-    // "12:48 AM" num browser em inglês. 24h nos dois idiomas, como um terminal.
+    // The page's locale and not the browser's: with `[]` the PT page showed
+    // "12:48 AM" in an English browser. 24h in both languages, like a terminal.
     const clockLocale = document.documentElement.lang === 'pt' ? 'pt-PT' : 'en-GB';
     function tick() {
       clock.textContent = new Date().toLocaleTimeString(clockLocale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -653,7 +653,7 @@ const windows = [
       if (e.target === desk) openWin('terminal');
     });
 
-    // arranque: terminal aberto
+    // boot: terminal open
     openWin('terminal');
   }
 </script>

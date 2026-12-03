@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Cena 3D do "Experimenta a regra" (HomelabFlow.astro): os quatro segmentos
-// à volta da firewall, em vista isométrica, e o caminho do pedido escolhido.
-// Importado de forma lazy (import()) só quando o visitante carrega em "Ver
-// em 3D": quem não carrega não descarrega o three.js.
+// 3D scene for "Try the rule" (HomelabFlow.astro): the four segments around
+// the firewall, in isometric view, and the path of the chosen request.
+// Lazily imported (import()) only when the visitor clicks "View in 3D":
+// whoever doesn't click doesn't download three.js.
 //
-// Escolhas que mantêm a CSP atual (docs/adr/0025): geometria procedural,
-// sem loaders de glTF, sem Draco/KTX2 (workers) nem WASM; cores planas
-// (MeshBasicMaterial, sem luzes) lidas das variáveis CSS. Não há ciclo de
-// render: desenha-se quando algo muda e durante as animações curtas.
+// Choices that keep the current CSP (docs/adr/0025): procedural geometry,
+// no glTF loaders, no Draco/KTX2 (workers) nor WASM; flat colours
+// (MeshBasicMaterial, no lights) read from the CSS variables. There's no
+// render loop: it draws when something changes and during the short animations.
 import {
   BoxGeometry, BufferGeometry, Color, EdgesGeometry, Group, Line, LineBasicMaterial,
   LineSegments, Mesh, MeshBasicMaterial, OrthographicCamera, Scene, SphereGeometry,
@@ -27,7 +27,7 @@ interface Options {
   still: () => boolean;
 }
 
-// Posições no plano (x, z): a firewall ao centro, os segmentos à volta.
+// Positions on the plane (x, z): the firewall at the centre, the segments around it.
 const RING = 3.4;
 const SLOTS: [number, number][] = [[-RING, 0], [0, -RING], [RING, 0], [0, RING]];
 
@@ -69,11 +69,11 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     return { group: g, lines };
   };
 
-  // Firewall: uma laje larga e baixa, a cor âmbar das zonas de controlo.
+  // Firewall: a wide, low slab, in the amber colour of the control zones.
   const fw = outlined(new BoxGeometry(2.4, 0.4, 2.4), color.firewall, color.firewallEdge);
   scene.add(fw.group);
 
-  // Segmentos, cada um ligado à firewall (e só a ela).
+  // Segments, each connected to the firewall (and only to it).
   const centers = new Map<string, Vector3>();
   const segEdges = new Map<string, LineBasicMaterial>();
   opts.segments.slice(0, SLOTS.length).forEach((id, i) => {
@@ -90,7 +90,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     scene.add(link);
   });
 
-  // Caminho do pedido e o "pacote".
+  // The request's path and the "packet".
   const pathMat = new LineBasicMaterial({ color: color.allow });
   const path = new Line(new BufferGeometry(), pathMat);
   scene.add(path);
@@ -99,8 +99,8 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
   packet.visible = false;
   scene.add(packet);
 
-  // Rótulos em HTML por cima do canvas (texto de verdade, nítido), mas
-  // aria-hidden: a escolha e o resultado já estão nos controlos e no texto.
+  // HTML labels over the canvas (real, crisp text), but aria-hidden: the
+  // choice and the result are already in the controls and in the text.
   const labels = new Map<string, HTMLElement>();
   const addLabel = (key: string, text: string) => {
     const el = document.createElement('span');
@@ -139,13 +139,13 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     render();
   }
 
-  // Animações curtas por rAF; nada corre quando não há nada a mudar.
+  // Short animations through rAF; nothing runs when there's nothing to change.
   let raf = 0;
   function animate(duration: number, step: (t: number) => void, done?: () => void) {
     cancelAnimationFrame(raf);
     const start = performance.now();
     const tick = (now: number) => {
-      // O carimbo do rAF é o início do frame e pode ser anterior a `start`.
+      // The rAF timestamp is the start of the frame and can be earlier than `start`.
       const t = Math.max(0, Math.min(1, (now - start) / duration));
       step(t);
       render();
@@ -193,8 +193,8 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
         render();
         return;
       }
-      // O pacote percorre o caminho; se for negado, pára na firewall e ela
-      // acende a vermelho. Explicação, por isso pode passar dos 300 ms.
+      // The packet travels the path; if denied, it stops at the firewall and
+      // the firewall lights up red. It's an explanation, so it may exceed 300 ms.
       const legs = points.length - 1;
       animate(700 * legs, (t) => {
         const e = easeOut(t) * legs;

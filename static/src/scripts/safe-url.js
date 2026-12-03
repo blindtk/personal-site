@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Política de URLs para dados que vêm de fora do código (catálogo gerado por
-// bot, frontmatter, JSON de links/certificados) e acabam em `href`. Pura e sem
-// DOM, para ser testada em Node com vetores reais.
+// URL policy for data that comes from outside the code (bot-generated
+// catalogue, frontmatter, links/certificates JSON) and ends up in `href`. Pure
+// and DOM-free, so it can be tested in Node with real vectors.
 //
-// Porquê: `z.url()` aceita qualquer esquema (inclui `javascript:`), e o que
-// hoje impede que isso execute é a CSP (`script-src 'self'` + Trusted Types) —
-// um cabeçalho que já deixou de ser servido em produção numa altura (ver o
-// histórico de static/public/_headers). A política tem de valer no build, não
-// só no browser.
+// Why: `z.url()` accepts any scheme (including `javascript:`), and what stops
+// that from executing today is the CSP (`script-src 'self'` + Trusted Types) —
+// a header that, at one point, stopped being served in production (see the
+// history of static/public/_headers). The policy has to hold at build time,
+// not only in the browser.
 
-/** true se `value` é um URL https sem credenciais embebidas (`https://a@b`). */
+/** true if `value` is an https URL with no embedded credentials (`https://a@b`). */
 export function isHttpsUrl(value) {
   if (typeof value !== 'string') return false;
   try {
@@ -22,14 +22,14 @@ export function isHttpsUrl(value) {
   }
 }
 
-/** true se `value` é exatamente https://github.com/<dono>/<repo> (sem caminho, query ou fragmento). */
+/** true if `value` is exactly https://github.com/<owner>/<repo> (no path, query or fragment). */
 export function isGithubRepoUrl(value) {
   return typeof value === 'string' && /^https:\/\/github\.com\/[^/\s?#@]+\/[^/\s?#@]+$/.test(value);
 }
 
-/** Lança, com a origem e o URL, se algum dos `urls` não for https. */
+/** Throws, with the source and the URL, if any of the `urls` isn't https. */
 export function assertHttpsUrls(urls, source) {
   for (const url of urls) {
-    if (!isHttpsUrl(url)) throw new Error(`${source}: URL não-https ou inválido: ${JSON.stringify(url)}`);
+    if (!isHttpsUrl(url)) throw new Error(`${source}: non-https or invalid URL: ${JSON.stringify(url)}`);
   }
 }

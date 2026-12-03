@@ -1,36 +1,37 @@
-# Pinado por digest (era :latest flutuante — falha o Pinned-Dependencies do
-# OpenSSF Scorecard, e sem pin um rebuild upstream podia mudar o comportamento
-# do fuzzer sem nenhuma alteração deste repo). Renovate segue o digest a
-# partir daqui (dockerfile manager, incluído em config:recommended).
+# Pinned by digest (it used to be a floating :latest — that fails the
+# OpenSSF Scorecard's Pinned-Dependencies, and without a pin an upstream
+# rebuild could change the fuzzer's behaviour with no change in this repo).
+# Renovate tracks the digest from here (dockerfile manager, included in
+# config:recommended).
 FROM gcr.io/oss-fuzz-base/base-builder-javascript@sha256:cdf6ee33dd590903eb6e223c8541b509a8ad38725cbf874e14d99ae8500e64b7
 
-# Só copiamos o que os harnesses precisam (lib/ com as funções puras a
-# fuzzar, e os próprios harnesses) — não o monorepo inteiro. A estrutura
-# relativa replica o repo real (dynamic/worker/... e .clusterfuzzlite/fuzz/
-# ficam nos mesmos caminhos uns dos outros), para os imports em fuzz/*.js
-# funcionarem sem alterações entre o teste local (node --test/jazzer direto
-# no repo) e o build aqui dentro do container.
+# Only copy what the harnesses need (lib/ with the pure functions to fuzz,
+# and the harnesses themselves) — not the whole monorepo. The relative
+# layout mirrors the real repo (dynamic/worker/... and .clusterfuzzlite/fuzz/
+# sit at the same paths relative to each other), so the imports in
+# fuzz/*.js work unchanged between a local run (node --test / jazzer
+# straight in the repo) and the build inside this container.
 COPY dynamic/worker/package.json $SRC/repo/dynamic/worker/package.json
 COPY dynamic/worker/src/lib $SRC/repo/dynamic/worker/src/lib
 COPY .clusterfuzzlite/fuzz $SRC/repo/.clusterfuzzlite/fuzz
 
-# package.json/package-lock.json na raiz do "repo" sintético (não dentro de
-# .clusterfuzzlite/): é onde o compile_javascript_fuzzer espera encontrar
-# node_modules/@jazzer.js/core depois do `npm ci` no build.sh. O
-# "type": "module" aqui já cobre .clusterfuzzlite/fuzz/*.js por herança
-# (nearest ancestor package.json), tal como dynamic/worker/package.json
-# cobre dynamic/worker/src/lib/*.js.
+# package.json/package-lock.json at the root of the synthetic "repo" (not
+# inside .clusterfuzzlite/): that is where compile_javascript_fuzzer
+# expects node_modules/@jazzer.js/core after build.sh's `npm ci`. The
+# "type": "module" here already covers .clusterfuzzlite/fuzz/*.js through
+# the nearest ancestor package.json, just as dynamic/worker/package.json
+# covers dynamic/worker/src/lib/*.js.
 COPY .clusterfuzzlite/package.json $SRC/repo/package.json
 COPY .clusterfuzzlite/package-lock.json $SRC/repo/package-lock.json
 COPY .clusterfuzzlite/build.sh $SRC/
 
-# Com sanitizer: coverage (o único aceite para JS, ver ci-fuzzing.yml), o
-# compile do OSS-Fuzz copia o $SRC inteiro para $OUT/src depois do
-# build.sh, para os relatórios de cobertura. O $SRC da imagem base traz o
-# honggfuzz, cujos wrappers de compilador (hfuzz_cc/hfuzz-clang, …)
-# contêm a string LLVMFuzzerTestOneInput — o run_fuzzers apanhava-os como
-# alvos e "crashavam" sempre (execvp('clang'): No such file or directory).
-# Com libFuzzer (o único engine para JS) o honggfuzz não é usado.
+# With sanitizer: coverage (the only one accepted for JS, see
+# ci-fuzzing.yml), OSS-Fuzz's compile step copies all of $SRC to $OUT/src
+# after build.sh, for the coverage reports. The base image's $SRC ships
+# honggfuzz, whose compiler wrappers (hfuzz_cc/hfuzz-clang, …) contain the
+# string LLVMFuzzerTestOneInput — run_fuzzers picked them up as targets and
+# they always "crashed" (execvp('clang'): No such file or directory). With
+# libFuzzer (the only engine for JS) honggfuzz is not used.
 RUN rm -rf $SRC/honggfuzz
 
 WORKDIR $SRC/repo

@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Galáxia de estrelas (/links/): o catálogo em canvas 2D, a partir dos
-// cartões que a página já tem (nada é duplicado). Importado com import()
-// quando a secção se aproxima. Passar por cima lê um repositório; clicar
-// numa estrela abre-o; clicar num aglomerado aproxima-o e filtra a lista
-// por essa categoria (os mesmos botões de filtro da página). Sem ciclo de
-// animação: desenha a cada interação; a aproximação dura 450 ms (instantânea
-// com prefers-reduced-motion).
+// Star galaxy (/links/): the catalogue on a 2D canvas, from the cards the
+// page already has (nothing is duplicated). Imported with import() when the
+// section nears. Hovering reads a repository; clicking a star opens it;
+// clicking a cluster zooms into it and filters the list by that category
+// (the page's same filter buttons). No animation loop: it draws on each
+// interaction; the zoom lasts 450 ms (instant with
+// prefers-reduced-motion).
 import { layoutGalaxy, nearestStar, clusterAt, starSize } from '../scripts/galaxy.js';
 
 type Repo = { name: string; url: string; stars: number; desc: string };
@@ -45,19 +45,19 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
   let W = 0;
   let H = 0;
   let dpr = 1;
-  // Margens da vista geral; a de baixo é da legenda do tamanho, que assim
-  // não fica sobre as estrelas.
+  // Overview margins; the bottom one is for the size legend, so it does not
+  // sit over the stars.
   const PAD_TOP = 10;
   const PAD_BOTTOM = 46;
-  // Vista: centro (cx, cy) em unidades do layout e escala em px/unidade.
+  // View: centre (cx, cy) in layout units and scale in px/unit.
   const fitAll = () => {
     const w = bounds.maxX - bounds.minX;
     const h = bounds.maxY - bounds.minY;
     const k = Math.min((W - 16) / w, (H - PAD_TOP - PAD_BOTTOM) / h);
-    // Centrado na faixa entre as margens (deslocado da do canvas).
+    // Centred in the band between the margins (offset from the canvas's).
     return { cx: (bounds.minX + bounds.maxX) / 2, cy: (bounds.minY + bounds.maxY) / 2 - (PAD_TOP - PAD_BOTTOM) / 2 / k, k };
   };
-  // Texto com contorno da cor do fundo: legível por cima das estrelas.
+  // Text outlined in the background colour: readable over the stars.
   const halo = (text: string, x: number, y: number) => {
     ctx!.lineJoin = 'round';
     ctx!.lineWidth = 3.5;
@@ -65,7 +65,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
     ctx!.strokeText(text, x, y);
     ctx!.fillText(text, x, y);
   };
-  // Corta com reticências até caber em `max` px.
+  // Truncates with an ellipsis until it fits in `max` px.
   const fit = (text: string, max: number) => {
     if (ctx!.measureText(text).width <= max) return text;
     let t = text;
@@ -98,7 +98,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       const dim = !(focus === -1 || focus === s.cluster);
       const r = Math.max(0.8, s.s * zoom * (s === hover ? 1.8 : 1));
       ctx!.fillStyle = family(clusters[s.cluster].slug);
-      // Os muito estrelados (≥ 10 mil) brilham: um halo à volta.
+      // The heavily starred (≥ 10 thousand) glow: a halo around them.
       if (s.repo.stars >= 10_000 && !dim) {
         ctx!.globalAlpha = 0.16;
         ctx!.beginPath();
@@ -110,18 +110,18 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       ctx!.arc(x, y, r, 0, Math.PI * 2);
       ctx!.fill();
     }
-    // Nomes dos aglomerados, depois das estrelas e com contorno, para se
-    // lerem por cima delas. Vista geral: dentro do próprio aglomerado (nome
-    // e contagem em duas linhas), cortado ao diâmetro; os pequenos demais
-    // ficam sem nome e leem-se ao tocar. Aproximado: só o do foco, por cima
-    // (ou por baixo) do círculo, longe do botão de voltar.
+    // Cluster names, after the stars and outlined, so they read on top of
+    // them. Overview: inside the cluster itself (name and count on two
+    // lines), cut to the diameter; those too small get no name and are read
+    // on tap. Zoomed in: only the focused one, above (or below) the circle,
+    // away from the back button.
     type Box = [number, number, number, number];
     const boxes: Box[] = [];
     if (!reset.hidden) boxes.push([reset.offsetLeft - 4, reset.offsetTop - 4, reset.offsetLeft + reset.offsetWidth + 4, reset.offsetTop + reset.offsetHeight + 4]);
     const free = (b: Box) => boxes.every(([x0, y0, x1, y1]) => b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1);
-    // Sem o prefixo da família ("Security · …"): a cor já o diz.
+    // Without the family prefix ("Security · …"): the colour already says it.
     const short = (name: string) => name.replace(/^[^·]+·\s*/, '');
-    // Até duas linhas de `max` px; o resto, cortado com reticências.
+    // Up to two lines of `max` px; the rest truncated with an ellipsis.
     const wrap = (text: string, max: number) => {
       const words = text.split(' ');
       let first = '';
@@ -155,8 +155,8 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       const tw = ctx!.measureText(text).width;
       const cx = (px: number) => Math.min(Math.max(4 + tw / 2, px), W - 4 - tw / 2);
       const rb = reset.offsetTop + reset.offsetHeight;
-      // Por cima do círculo; senão por baixo; senão à direita do botão de
-      // voltar; em último caso, logo abaixo dele.
+      // Above the circle; else below; else right of the back button; as a
+      // last resort, just below it.
       const tries: [number, number][] = [
         [cx(x), y - r - 6], [cx(x), y + r + 15],
         [cx(reset.offsetLeft + reset.offsetWidth + 10 + tw / 2), reset.offsetTop + reset.offsetHeight / 2 + 5],
@@ -168,7 +168,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       halo(text, tx, ty);
     }
     ctx!.textAlign = 'start';
-    // Legenda do tamanho, à escala atual (muda com a aproximação).
+    // Size legend, at the current scale (changes with the zoom).
     ctx!.globalAlpha = 1;
     ctx!.font = '10px ui-monospace, monospace';
     ctx!.textAlign = 'start';
@@ -186,12 +186,12 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
       halo(label, lx + 2 * r + 4, ly + 3.5);
       lx += 2 * r + 12 + ctx!.measureText(label).width;
     }
-    // Aproximado: os nomes dos mais estrelados do aglomerado.
+    // Zoomed in: the names of the cluster's most starred.
     if (focus !== -1) {
       ctx!.globalAlpha = 1;
       ctx!.fillStyle = color.text;
       ctx!.font = '11px ui-monospace, monospace';
-      // Os mais estrelados primeiro; quem não tem espaço livre fica de fora.
+      // Most-starred first; whoever has no free space is left out.
       let shown = 0;
       const top = stars.filter((s) => s.cluster === focus).sort((a, b) => b.repo.stars - a.repo.stars);
       for (const s of top) {
@@ -213,8 +213,8 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = figure.clientWidth;
-    // Em ecrãs estreitos, mais alto que largo: os aglomerados ficam maiores
-    // e os nomes têm onde caber.
+    // On narrow screens, taller than wide: the clusters get bigger and the
+    // names have room to fit.
     H = Math.round(Math.min(Math.max(W * (W < 600 ? 1.15 : 0.62), 300), 600));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -242,7 +242,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
     anim = requestAnimationFrame(tick);
   }
 
-  // Filtro da lista: os botões que a página já tem.
+  // List filter: the buttons the page already has.
   const chip = (slug: string) => document.querySelector<HTMLButtonElement>(`.catalog-filters .filter-chip[data-cat="${CSS.escape(slug)}"]`);
   function focusCluster(i: number) {
     focus = i;

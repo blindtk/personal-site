@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Legendas WebVTT dos vídeos (content/video/{pt,en}/*.vtt) — lógica pura.
-// O mesmo ficheiro serve três coisas: a faixa <track> do vídeo, a
-// transcrição em texto na página e os testes que garantem que PT e EN
-// estão sincronizados.
+// WebVTT captions for the videos (content/video/{pt,en}/*.vtt) — pure logic.
+// The same file serves three things: the video's <track>, the text
+// transcript on the page and the tests that make sure PT and EN are in
+// sync.
 
 const TIME = /^(?:(\d{2,}):)?(\d{2}):(\d{2})\.(\d{3})$/;
 
-/** "00:01:02.500" ou "01:02.500" → segundos; formato inválido → null. */
+/** "00:01:02.500" or "01:02.500" → seconds; invalid format → null. */
 export function vttTime(s) {
   const m = TIME.exec(typeof s === 'string' ? s.trim() : '');
   if (!m) return null;
@@ -18,12 +18,12 @@ export function vttTime(s) {
 }
 
 /**
- * Texto WebVTT → [{ start, end, text }]. Só o necessário para estes
- * ficheiros: cabeçalho WEBVTT, blocos separados por linha vazia, um
- * identificador opcional, a linha de tempos (definições de posição depois
- * dos tempos são ignoradas) e o texto (linhas juntas por espaço). Lança um
- * erro em vez de devolver cues truncadas: um ficheiro malformado deve
- * partir o build, não aparecer meio vazio no site.
+ * WebVTT text → [{ start, end, text }]. Only what these files need: WEBVTT
+ * header, blocks separated by a blank line, an optional identifier, the
+ * timing line (position settings after the timings are ignored) and the
+ * text (lines joined by a space). Throws an error instead of returning
+ * truncated cues: a malformed file should break the build, not show up
+ * half-empty on the site.
  */
 export function parseVtt(text) {
   if (typeof text !== 'string') throw new Error('vtt: not a string');
@@ -48,7 +48,7 @@ export function parseVtt(text) {
   return cues;
 }
 
-/** Segundos → "0:07" / "1:02" para a transcrição. */
+/** Seconds → "0:07" / "1:02" for the transcript. */
 export function clock(seconds) {
   const s = Math.floor(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

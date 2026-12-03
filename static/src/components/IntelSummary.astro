@@ -2,13 +2,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "O que o sensor viu": resumo agregado do honeypot externo na página do
- * projeto Threat Intel. Lê /api/intel (Worker), que por sua vez recolhe o
- * history.json do sensor de 6 em 6 horas — ver dynamic/PLAN.md. Sem Worker
- * ou sem resumo fica o texto de build, com a ligação ao painel completo.
+ * "What the sensor saw": aggregated summary of the external honeypot on the
+ * Threat Intel project page. Reads /api/intel (Worker), which in turn
+ * collects the sensor's history.json every 6 hours — see dynamic/PLAN.md.
+ * Without the Worker or without a summary the build-time text stays, with
+ * the link to the full panel.
  *
- * As barras são <svg><rect width=…> (atributos de apresentação, não estilos
- * inline) e todo o texto entra por textContent: a CSP não é tocada.
+ * The bars are <svg><rect width=…> (presentation attributes, not inline
+ * styles) and all text goes in through textContent: the CSP isn't touched.
  */
 import attackData from '../../../content/attack.json';
 import { API_BASE, SITE, type Lang } from '../config';
@@ -20,8 +21,8 @@ const { lang } = Astro.props;
 const dict = t(lang);
 const s = dict.intel;
 
-// Técnicas da minha matriz ATT&CK (id base → nome): dá nome às técnicas que
-// o sensor vê e marca as que digo cobrir.
+// Techniques from my ATT&CK matrix (base id → name): names the techniques
+// the sensor sees and marks the ones I say I cover.
 const matrix = Object.fromEntries(
   (attackData.tactics as { techniques: { id: string; name: string }[] }[]).flatMap((tac) =>
     tac.techniques.map((tech) => [tech.id, tech.name] as const),
@@ -147,7 +148,7 @@ const jsStrings = {
       if (!res.ok || !(res.headers.get('content-type') ?? '').includes('application/json')) return;
       data = normalizeIntel(await res.json());
     } catch {
-      return; // sem Worker: fica o texto de build
+      return; // no Worker: the build-time text stays
     }
     if (!data) return;
 
@@ -224,8 +225,8 @@ const jsStrings = {
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  /* As linhas são criadas por script, por isso os seletores são :global
-     (mesmo padrão dos gráficos do painel Cloudflare). */
+  /* The rows are created by script, so the selectors are :global (same
+     pattern as the Cloudflare panel's charts). */
   .intel-rows :global(li) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Metadados de build/deploy — resolvidos UMA vez no build (SSG), a partir do
- * git e do package.json. Alimenta o painel "Estado" da Visão Geral (versão,
- * commit, branch, quando foi feito o deploy). Tudo degrada para valores
- * seguros: se o git não existir no ambiente de build (ex.: tarball sem .git),
- * cai para 'unknown' em vez de rebentar o build.
+ * Build/deploy metadata — resolved ONCE at build time (SSG), from git and
+ * package.json. Feeds the Overview's "Status" panel (version, commit, branch,
+ * when the deploy happened). Everything degrades to safe values: if git
+ * isn't available in the build environment (e.g. a tarball without .git), it
+ * falls back to 'unknown' instead of breaking the build.
  *
- * Só corre no servidor/build — NUNCA é enviado lógica de git para o cliente;
- * o resultado é um objeto estático embebido no HTML.
+ * Only runs on the server/at build time — git logic is NEVER sent to the
+ * client; the result is a static object embedded in the HTML.
  */
 import { execSync } from 'node:child_process';
-// Vite resolve o import de JSON no build (mesmo padrão dos imports de
-// content/*.json noutras páginas) — robusto ao contexto de bundling, ao
-// contrário de ler o ficheiro por import.meta.url.
+// Vite resolves the JSON import at build time (same pattern as the
+// content/*.json imports on other pages) — robust to the bundling context,
+// unlike reading the file via import.meta.url.
 import pkg from '../../package.json';
 
 function git(args: string, fallback = 'unknown'): string {
@@ -31,17 +31,18 @@ export interface BuildInfo {
   version: string;
   commit: string;
   branch: string;
-  /** ISO 8601 do último commit (proxy da fonte do deploy). */
+  /** ISO 8601 of the last commit (a proxy for the deploy's source). */
   commitDate: string;
-  /** ISO 8601 do momento do build (proxy do deploy). */
+  /** ISO 8601 of the build moment (a proxy for the deploy). */
   builtAt: string;
 }
 
-// A versão é a última tag `v*` (as releases são tags manuais, ver
-// release.yml); o package.json fica de fallback para builds sem git ou sem
-// acesso às tags. O `v` inicial é acrescentado na página. Lista-se por
-// ordem de versão em vez de `git describe`: o clone do deploy é superficial
-// e não alcança a tag pelo histórico, nem sequer a traz — daí o fetch.
+// The version is the latest `v*` tag (releases are manual tags, see
+// release.yml); package.json is the fallback for builds without git or
+// without access to the tags. The leading `v` is added on the page. Tags are
+// listed in version order instead of `git describe`: the deploy's clone is
+// shallow and doesn't reach the tag through history, nor even fetch it —
+// hence the fetch.
 function latestTag(): string {
   const list = () => git(`tag -l "v*" --sort=-v:refname`, '').split('\n')[0];
   let tag = list();
@@ -53,9 +54,10 @@ function latestTag(): string {
 }
 
 // SOURCE_DATE_EPOCH (https://reproducible-builds.org/specs/source-date-epoch/):
-// quando definido (release.yml usa a data do commit), o build usa essa data
-// em vez do relógio — dois builds do mesmo commit dão o mesmo dist/, byte a
-// byte. Sem ele (dev, deploy da Cloudflare) fica a hora real do build.
+// when set (release.yml uses the commit date), the build uses that date
+// instead of the clock — two builds of the same commit give the same dist/,
+// byte for byte. Without it (dev, the Cloudflare deploy) it stays the real
+// build time.
 function buildDate(): Date {
   const epoch = process.env.SOURCE_DATE_EPOCH;
   return epoch && /^\d+$/.test(epoch) ? new Date(Number(epoch) * 1000) : new Date();

@@ -2,12 +2,12 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Vigia CT — painel da página Segurança que mostra as emissões de
- * certificados para o próprio domínio, vindas dos logs públicos de
- * Certificate Transparency via GET /api/ct (Worker em dynamic/worker/).
- * Mesmo padrão dos outros painéis "requer servidor": fallback visível por
- * omissão, painel só aparece quando a API responde; rendering sempre via
- * textContent.
+ * CT watch — Security page panel that shows the certificate issuances for
+ * the domain itself, from the public Certificate Transparency logs via
+ * GET /api/ct (Worker in dynamic/worker/).
+ * Same pattern as the other "requires server" panels: fallback visible by
+ * default, the panel only shows up when the API answers; rendering always
+ * via textContent.
  */
 import { API_BASE, type Lang } from '../config';
 import { t } from '../i18n/ui';
@@ -38,7 +38,7 @@ const jsStrings = {
   <p class="hp-fallback" id="ctw-fallback">{c.unavailable}</p>
 
   <div id="ctw-body" hidden>
-    <!-- ---------- Ciclo de vida do certificado ativo (D4) ---------- -->
+    <!-- ---------- Life cycle of the active certificate (D4) ---------- -->
     <div class="ctw-lifecycle" id="ctw-lifecycle" hidden>
       <div class="section-title"><h3 id="ctw-lifecycle-title">{c.lifecycleTitle}</h3></div>
       <div class="stats-grid ctw-lifecycle-stats">
@@ -106,10 +106,10 @@ const jsStrings = {
     document.getElementById(id)!.textContent = value;
   };
 
-  // Abaixo deste nº de dias, o aviso antecipado acende — o único painel do
-  // site que avisa de algo ANTES de acontecer, não só regista o que já
-  // aconteceu (a renovação automática do Let's Encrypt corre por volta dos
-  // 30 dias antes de expirar; 14 dá margem para reagir se falhar).
+  // Below this number of days, the early warning lights up — the only panel
+  // on the site that warns of something BEFORE it happens, not just records
+  // what already happened (Let's Encrypt's automatic renewal runs around 30
+  // days before expiry; 14 leaves room to react if it fails).
   const LIFECYCLE_WARN_DAYS = 14;
 
   function renderLifecycle(certs: any[], domain: string) {
@@ -188,7 +188,7 @@ const jsStrings = {
       setText('ctw-names', String(s.nameCount ?? 0));
 
       const alarmed = (s.unexpected ?? 0) > 0;
-      // stat e banner mudam para âmbar quando há emissões fora da allowlist
+      // stat and banner turn amber when there are issuances outside the allowlist
       document.getElementById('ctw-stat-unexpected')!.classList.toggle('amber', alarmed);
       const banner = document.getElementById('ctw-banner')!;
       banner.classList.toggle('alert', alarmed);
@@ -202,8 +202,8 @@ const jsStrings = {
       document.getElementById('ctw-fallback')!.hidden = true;
       document.getElementById('ctw-body')!.hidden = false;
     } catch {
-      // Sem Worker publicado, o HTML já nasce neste estado (fallback visível,
-      // painel escondido) — nada a mudar, evita o salto de layout.
+      // Without a deployed Worker, the HTML already starts in this state
+      // (fallback visible, panel hidden) — nothing to change, avoids the layout jump.
     }
   }
 

@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// "Experimenta a regra" (projeto Homelab) — lógica pura, sem DOM.
-// Decide o que a firewall faz a um pedido entre dois segmentos, a partir da
-// política publicada em content/homelab-policy.json: só passa o que tem uma
-// regra explícita; o resto é negado por omissão. A cena 3D e a interface
-// vivem em src/components/homelab/.
+// "Try the rule" (Homelab project) — pure logic, no DOM.
+// Decides what the firewall does to a request between two segments, from
+// the policy published in content/homelab-policy.json: only what has an
+// explicit rule passes; the rest is denied by default. The 3D scene and the
+// interface live in src/components/homelab/.
 
 const own = (o, k) => o !== null && typeof o === 'object' && Object.hasOwn(o, k);
 
 /**
- * Problemas de forma na política (lista vazia = válida): ids repetidos ou
- * inválidos, regras que apontam para segmentos que não existem, `default`
- * que não seja "deny". Usado no build e nos testes, para que um erro no JSON
- * falhe alto em vez de mostrar um "passa" errado.
+ * Shape problems in the policy (empty list = valid): repeated or invalid
+ * ids, rules pointing to segments that don't exist, a `default` that isn't
+ * "deny". Used in the build and in the tests, so that a mistake in the JSON
+ * fails loudly instead of showing a wrong "allowed".
  */
 export function policyIssues(policy) {
   const issues = [];
@@ -34,12 +34,12 @@ export function policyIssues(policy) {
 }
 
 /**
- * Pedido de `from` para `to` →
- *   { verdict: 'allow', rule }  — há uma regra explícita (a primeira que casa);
- *   { verdict: 'deny', rule: null } — não há: deny all por omissão;
- *   { verdict: 'same' }   — o mesmo segmento (não é um caminho entre segmentos);
- *   { verdict: 'invalid' } — segmento desconhecido ou política inválida.
- * Uma regra com `to: "*"` cobre qualquer destino; `from` nunca é coringa.
+ * Request from `from` to `to` →
+ *   { verdict: 'allow', rule }  — there's an explicit rule (the first that matches);
+ *   { verdict: 'deny', rule: null } — there isn't: deny all by default;
+ *   { verdict: 'same' }   — the same segment (not a path between segments);
+ *   { verdict: 'invalid' } — unknown segment or invalid policy.
+ * A rule with `to: "*"` covers any destination; `from` is never a wildcard.
  *
  * @returns {{ verdict: 'allow' | 'deny' | 'same' | 'invalid', rule: object | null }}
  */

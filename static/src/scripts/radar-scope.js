@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Radar em varrimento (/radar/) — lógica pura, sem DOM. Posiciona cada item
-// do Radar (normalizeRadar) num disco: um setor por fonte, a distância ao
-// centro é a idade (o centro é agora) e o ângulo dentro do setor é estável
-// (hash do link), para que o mesmo alerta fique no mesmo sítio entre visitas.
+// Sweeping radar (/radar/) — pure logic, no DOM. Places each Radar item
+// (normalizeRadar) on a disc: one sector per source, the distance from the
+// centre is the age (the centre is now) and the angle inside the sector is
+// stable (hash of the link), so the same alert stays in the same spot
+// between visits.
 
 const DAY = 86_400_000;
 
-/** FNV-1a de 32 bits → [0, 1). Determinístico, sem dependências. */
+/** 32-bit FNV-1a → [0, 1). Deterministic, no dependencies. */
 export function hashUnit(s) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
@@ -26,9 +27,9 @@ export function hashUnit(s) {
  * @returns {{ sectors: { name: string, type: string, start: number, end: number }[],
  *             blips: { x: number, y: number, r: number, angle: number, ageDays: number, item: object }[],
  *             older: number }}
- * Ângulos em radianos a partir das 12h, no sentido dos ponteiros; x/y no
- * disco unitário (y para baixo, como no canvas). Itens futuros ficam no
- * centro (idade 0); mais velhos que `days` contam em `older` e ficam fora.
+ * Angles in radians from 12 o'clock, clockwise; x/y on the unit disc (y
+ * pointing down, as on the canvas). Future items stay at the centre (age 0);
+ * those older than `days` count in `older` and are left out.
  */
 export function scopeBlips(items, sources, now, { days = 30 } = {}) {
   const list = Array.isArray(sources) ? sources : [];
@@ -51,7 +52,7 @@ export function scopeBlips(items, sources, now, { days = 30 } = {}) {
   return { sectors, blips, older };
 }
 
-/** O ponto mais perto de (x, y) — coordenadas do disco — até `max`, ou null. */
+/** The nearest point to (x, y) — disc coordinates — within `max`, or null. */
 export function nearestBlip(blips, x, y, max) {
   let best = null;
   let bestD = max * max;

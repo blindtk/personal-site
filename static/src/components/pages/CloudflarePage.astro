@@ -61,9 +61,9 @@ const jsStrings = {
         <Widget title={s.wFirewallAsns} tone="warn"><div id="cf-fw-asns"><Skeleton rows={4} /></div></Widget>
       </div>
 
-      {/* Mitigação por dia e firewall por ação lado a lado: a mesma janela de
-         7 dias vista de dois ângulos. Sozinho a toda a largura, o gráfico
-         ficava limitado a 44rem e deixava meio widget vazio. */}
+      {/* Mitigation per day and firewall per action side by side: the same
+         7-day window seen from two angles. Alone at full width, the chart
+         was capped at 44rem and left half the widget empty. */}
       <div class="split-grid an-mt">
         <Widget title={s.tiDailyTitle} tone="warn" meta={s.windowNote}>
           <div id="cf-daily"><Skeleton block /></div>
@@ -94,7 +94,7 @@ const jsStrings = {
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  // ---------- Barras horizontais (mesma lógica do antigo Analytics/Perímetro) ----------
+  // ---------- Horizontal bars (same logic as the old Analytics/Perimeter) ----------
   function renderBars(
     id: string,
     rows: { label: string; value: number; tone?: string; display?: string }[],
@@ -136,8 +136,8 @@ const jsStrings = {
     host.append(list);
   }
 
-  // Nome do país por extenso (a API só dá o código ISO); "T1" é o código da
-  // Cloudflare para Tor, que não é uma região válida para o Intl.
+  // Full country name (the API only gives the ISO code); "T1" is
+  // Cloudflare's code for Tor, which isn't a valid region for Intl.
   const regionNames = (() => {
     try { return new Intl.DisplayNames([locale], { type: 'region' }); } catch { return null; }
   })();
@@ -187,7 +187,7 @@ const jsStrings = {
     host.append(cap);
   }
 
-  // ---------- Cloudflare (ameaças à zona, /api/cf-stats) ----------
+  // ---------- Cloudflare (threats to the zone, /api/cf-stats) ----------
   async function loadCfThreats() {
     try {
       const res = await fetch(`${base}/api/cf-stats`, { headers: { accept: 'application/json' } });
@@ -209,9 +209,9 @@ const jsStrings = {
         S.countriesEmpty,
       );
 
-      // Detalhe por URL/user-agent/ASN — vem do dataset CRU
-      // firewallEventsAdaptive (dataset amostrado): nunca IP, mesmo esse
-      // campo estando disponível na fonte.
+      // Detail by URL/user-agent/ASN — comes from the RAW
+      // firewallEventsAdaptive dataset (a sampled dataset): never IP, even
+      // though that field is available in the source.
       renderBars('cf-fw-paths', bars(zone.firewallByPath ?? [], 'key', 'count', 'warn'), S.firewallEmpty);
       renderBars('cf-fw-uas', bars(zone.firewallByUserAgent ?? [], 'key', 'count', 'warn'), S.firewallEmpty);
       renderBars(
@@ -230,11 +230,11 @@ const jsStrings = {
       document.getElementById('cf-fallback')!.hidden = true;
       document.getElementById('cf-body')!.hidden = false;
     } catch {
-      // Sem Worker: fica o fallback já pintado.
+      // No Worker: the already-painted fallback stays.
     }
   }
 
-  // ---------- Mitigação por dia + firewall por ação/origem (/api/threat-intel) ----------
+  // ---------- Mitigation per day + firewall per action/origin (/api/threat-intel) ----------
   const dayFmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
   function renderDailyBars(daily: any[]) {
@@ -356,7 +356,7 @@ const jsStrings = {
       const d = await res.json();
       const fw = d.firewall7d ?? {};
       renderDailyBars(Array.isArray(fw.daily) ? fw.daily : []);
-      // Tom por CLASSE de ação, não âmbar para tudo.
+      // Tone per action CLASS, not amber for everything.
       renderBars(
         'cf-fwaction',
         (fw.byAction ?? []).map((r: any) => ({
@@ -367,7 +367,7 @@ const jsStrings = {
         S.firewallEmpty,
       );
     } catch {
-      // Sem Worker/dados: fica o fallback já pintado no widget-container.
+      // No Worker/data: the fallback already painted in the widget-container stays.
     }
   }
 
@@ -388,10 +388,10 @@ const jsStrings = {
   @media (min-width: 960px) {
     .split-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   }
-  /* O SVG diário (viewBox 620) encolhe para ~0,4× num telemóvel e os rótulos
-     de 9 unidades ficavam com ~3,6px. O texto está em unidades do viewBox:
-     duplicá-lo aqui compensa a escala (7 colunas de ~80 unidades cabem
-     "28/09" a 18). :global porque o SVG é criado pelo script. */
+  /* The daily SVG (viewBox 620) shrinks to ~0.4× on a phone and the
+     9-unit labels ended up ~3.6px. The text is in viewBox units: doubling it
+     here offsets the scale (7 columns of ~80 units fit "28/09" at 18).
+     :global because the SVG is created by the script. */
   @media (max-width: 40rem) {
     #cf-daily :global(.chart-lbl),
     #cf-daily :global(.chart-val) { font-size: 18px; }

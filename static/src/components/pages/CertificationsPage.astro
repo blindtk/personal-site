@@ -5,8 +5,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
-// content/ é a fonte de verdade (ver CLAUDE.md): os badges vêm daqui; o estado
-// (válido/expirado) é derivado no build a partir das datas, não escrito à mão.
+// content/ is the source of truth (see CLAUDE.md): the badges come from here;
+// the status (valid/expired) is derived at build time from the dates, not hand-written.
 import certs from '../../../../content/certs.json';
 import { assertHttpsUrls } from '../../scripts/safe-url.js';
 
@@ -16,7 +16,7 @@ const dict = t(lang);
 const c = dict.certs;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
-// href de dados que não são código: só https (a CSP não deve ser a única barreira).
+// href from data that isn't code: https only (the CSP shouldn't be the only barrier).
 assertHttpsUrls(certs.items.flatMap((i) => ('url' in i && i.url ? [i.url] : [])), 'content/certs.json');
 
 type Cert = { name: string; full?: string; issuer: string; group: string; expires?: string; issued?: string; url?: string; verified?: boolean };
@@ -25,8 +25,8 @@ const monthFmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-US', { mo
 const fmt = (iso: string) => monthFmt.format(new Date(`${iso}T00:00:00Z`));
 const now = new Date();
 
-// Estado calculado no build: expira → compara com agora; só emissão → "emitido";
-// sem qualquer data (ex.: formação sem validade registada) → sem selo.
+// Status computed at build time: expires → compared with now; issue date only
+// → "issued"; no date at all (e.g. training with no recorded validity) → no badge.
 function statusOf(item: Cert): { kind: 'valid' | 'expired' | 'issued'; label: string } | null {
   if (item.expires) {
     const expired = new Date(`${item.expires}T00:00:00Z`) < now;
@@ -128,9 +128,9 @@ const groups = certs.groups
   .cert-links a { color: var(--accent); text-decoration: none; }
   .cert-links a:hover { text-decoration: underline; }
 
-  /* Prosa (nomes de certs), não valores curtos: quebra por palavra.
-     vertical-align: top (não middle) — em nomes com 2-3 linhas o selo de
-     estado ficava a flutuar a meio da célula em vez de alinhado ao nome. */
+  /* Prose (cert names), not short values: breaks by word.
+     vertical-align: top (not middle) — on names with 2-3 lines the status
+     badge floated in the middle of the cell instead of aligned with the name. */
   .certs-table td {
     vertical-align: top;
     word-break: normal;
@@ -145,13 +145,13 @@ const groups = certs.groups
     color: var(--muted);
     margin-top: 0.15rem;
   }
-  /* Larguras fixas: cada grupo é uma tabela à parte, e com layout automático
-     a coluna do emissor saltava de posição de tabela para tabela. */
+  /* Fixed widths: each group is a separate table, and with automatic layout
+     the issuer column jumped position from table to table. */
   .certs-table { table-layout: fixed; }
   .cert-issuer { white-space: nowrap; color: var(--muted); width: 12rem; }
   .cert-status { white-space: nowrap; text-align: right; width: 11rem; }
 
-  .badge.cert-valid { /* verde-terminal por omissão (.badge) — credencial ativa */ }
+  .badge.cert-valid { /* terminal green by default (.badge) — active credential */ }
   .badge.cert-expired {
     color: var(--danger);
     background: rgba(242, 109, 109, 0.08);
@@ -166,7 +166,7 @@ const groups = certs.groups
   @media (max-width: 560px) {
     .cert-full { font-size: 0.72rem; }
     .cert-issuer { display: none; }
-    /* sem a coluna do emissor não há nada a alinhar entre tabelas */
+    /* without the issuer column there's nothing to align between tables */
     .certs-table { table-layout: auto; }
   }
 </style>

@@ -2,15 +2,15 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "O teu pedido, etapa a etapa" (Visão geral de Este site): o caminho do
- * pedido que trouxe esta página, cada etapa com um valor medido nele.
+ * "Your request, step by step" (This site Overview): the path of the request
+ * that brought this page, each step with a value measured on it.
  *
- * O conteúdo é a lista de etapas, em HTML, legível sem JS. O JS preenche os
- * valores deste pedido (Navigation Timing, um HEAD à mesma página, o
- * /api/mirror) e marca a etapa em que estás. O diagrama (só em ecrãs largos)
- * é aria-hidden e repete o que a lista diz; a animação dele (tweens SVG,
- * request-path-anim.ts) só se descarrega em desktop, sem reduced-motion e
- * quando a secção se aproxima. A lógica pura está em
+ * The content is the list of steps, in HTML, readable without JS. The JS
+ * fills in this request's values (Navigation Timing, a HEAD to the same
+ * page, /api/mirror) and marks the step you're at. The diagram (wide screens
+ * only) is aria-hidden and repeats what the list says; its animation (SVG
+ * tweens, request-path-anim.ts) is only downloaded on desktop, without
+ * reduced-motion and when the section nears. The pure logic is in
  * src/scripts/request-path.js.
  */
 import { readFileSync } from 'node:fs';
@@ -25,8 +25,8 @@ const { lang } = Astro.props;
 const p = t(lang).site.path;
 const st = p.steps;
 
-// Fontes de verdade já usadas pelos workflows de produção: o contrato de
-// cabeçalhos (verify-headers) e a política DNS (verify-dns).
+// Sources of truth already used by the production workflows: the header
+// contract (verify-headers) and the DNS policy (verify-dns).
 const readRepoJson = (path: string) =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`../../../../${path}`, import.meta.url)), 'utf8'));
 const contract = readRepoJson('.github/expected-headers.json').headers as Record<string, string[]>;
@@ -51,8 +51,8 @@ const jsStrings = {
   workerDown: p.workerDown,
 };
 
-// A ordem das etapas (data-step) é a dos traços do diagrama (data-beam) e
-// dos nós (data-lit-at). Ver request-path-anim.ts.
+// The order of the steps (data-step) is that of the diagram's traces
+// (data-beam) and nodes (data-lit-at). See request-path-anim.ts.
 ---
 
 <section
@@ -179,7 +179,7 @@ const jsStrings = {
     };
     const ms = (n: number) => `${n} ${S.ms}`;
 
-    // 1) O que o browser já sabe — sem pedidos.
+    // 1) What the browser already knows — no requests.
     const nav = navPhases(performance.getEntriesByType('navigation')[0]);
     if (nav) {
       const special = nav.prerendered ? S.prerendered : nav.fromCache ? S.fromCache : null;
@@ -191,7 +191,7 @@ const jsStrings = {
       set('ttfb', special ?? ms(nav.ttfbMs));
     }
 
-    // 2) Pedidos à rede só para quem chega perto da secção.
+    // 2) Network requests only for whoever gets close to the section.
     async function measure() {
       for (const k of ['colo', 'cache', 'headers', 'rtt', 'workerTls', 'workerColo']) set(k, S.pending);
       try {
@@ -225,8 +225,8 @@ const jsStrings = {
       }
     }
 
-    // 3) Etapa atual: a que atravessa a faixa do meio do ecrã. Só muda uma
-    // classe (a lista) e, em desktop com movimento, o diagrama animado.
+    // 3) Current step: the one crossing the middle band of the screen. Only
+    // a class changes (the list) and, on desktop with motion, the animated diagram.
     const steps = [...root.querySelectorAll<HTMLElement>('.rp-step')];
     const svg = root.querySelector<SVGSVGElement>('.rp-svg');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -259,17 +259,17 @@ const jsStrings = {
       if (still.matches || !wide.matches || !svg) return;
       try {
         const { mountPathAnimation } = await import('./request-path-anim');
-        // A preferência pode ter mudado enquanto o módulo descarregava.
+        // The preference may have changed while the module was downloading.
         if (still.matches) return;
         anim = mountPathAnimation(svg);
         if (current >= 0) anim.go(current);
       } catch {
-        // Sem animação, o diagrama fica completo (estado do CSS).
+        // Without animation, the diagram stays complete (the CSS state).
       }
     }, { rootMargin: '300px 0px' });
     near.observe(root);
 
-    // Movimento reduzido ligado a meio: o diagrama passa ao estado completo.
+    // Reduced motion turned on midway: the diagram goes to the complete state.
     still.addEventListener('change', () => {
       if (still.matches && svg) {
         anim = null;
@@ -294,8 +294,8 @@ const jsStrings = {
     margin: 0;
     padding: 0;
   }
-  /* Linha de metro à esquerda, como o percurso da home: em ecrãs estreitos
-     é o único diagrama. */
+  /* Metro line on the left, like the home page's path: on narrow screens
+     it's the only diagram. */
   .rp-step {
     position: relative;
     padding: 0 0 1.6rem 1.6rem;
@@ -380,7 +380,7 @@ const jsStrings = {
     }
   }
 
-  /* Diagrama: só onde há largura para estar ao lado do texto. */
+  /* Diagram: only where there's width to sit beside the text. */
   .rp-figure {
     display: none;
     margin: 0;
@@ -417,8 +417,8 @@ const jsStrings = {
   .rp-beams [data-beam='5'] {
     stroke: var(--accent-2);
   }
-  /* Sem animação montada (sem JS, reduced-motion, ecrã estreito, módulo que
-     falhou) os nós estão todos acesos: o diagrama completo, não vazio. */
+  /* With no animation mounted (no JS, reduced-motion, narrow screen, a
+     module that failed) the nodes are all lit: the full diagram, not empty. */
   .rp-node {
     fill: var(--accent);
     stroke: var(--bg);

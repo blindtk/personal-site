@@ -21,7 +21,7 @@ import { ui } from '../src/i18n/ui.ts';
 
 const require = createRequire(import.meta.url);
 
-// PRNG determinístico (mulberry32) para as rondas serem reproduzíveis.
+// Deterministic PRNG (mulberry32) so the rounds are reproducible.
 function seeded(seed) {
   let a = seed;
   return () => {
@@ -32,13 +32,13 @@ function seeded(seed) {
   };
 }
 
-// ---------- Parser: destino real ----------
+// ---------- Parser: real destination ----------
 
-test('parseUrl: o destino é o que vem depois do @, não o nome que o precede', () => {
+test('parseUrl: the destination is what comes after the @, not the name before it', () => {
   const p = parseUrl('https://cgd.pt@evil.example/');
   assert.equal(p.hostname, 'evil.example');
   assert.equal(p.hasUserinfo, true);
-  // utilizador:palavra-passe, com «porta» falsa no utilizador
+  // user:password, with a fake «port» in the user
   const q = parseUrl('https://cgd.pt:443@evil.example:8443/a');
   assert.equal(q.hostname, 'evil.example');
   assert.equal(q.hasUserinfo, true);
@@ -46,23 +46,23 @@ test('parseUrl: o destino é o que vem depois do @, não o nome que o precede', 
   assert.equal(classify('https://cgd.pt:443@evil.example:8443/a', 'cgd.pt'), 'userinfo');
 });
 
-test('classify: «\\» antes do @ NÃO é userinfo (o browser trata-o como «/», o destino é cgd.pt)', () => {
-  // Quem fizesse split por «@» no texto cru acusava um link que vai mesmo para cgd.pt.
+test('classify: «\\» before the @ is NOT userinfo (the browser treats it as «/», the destination is cgd.pt)', () => {
+  // Splitting the raw text on «@» would flag a link that really goes to cgd.pt.
   assert.equal(parseUrl('https://cgd.pt\\@evil.example/').hostname, 'cgd.pt');
   assert.equal(classify('https://cgd.pt\\@evil.example/', 'cgd.pt'), 'legit');
 });
 
-test('classify: userinfo é recusado mesmo com o host certo', () => {
+test('classify: userinfo is refused even with the right host', () => {
   assert.equal(classify('https://utilizador@www.cgd.pt/', 'cgd.pt'), 'userinfo');
 });
 
-test('parseUrl: maiúsculas, ponto final, porta e formas unicode equivalentes normalizam para o mesmo host', () => {
+test('parseUrl: uppercase, trailing dot, port and equivalent unicode forms normalise to the same host', () => {
   for (const url of [
     'HTTPS://WWW.CGD.PT./entrar',
     'https://www.cgd.pt:8443/entrar',
     'https://www.cgd.pt:443/entrar',
-    'https://ｗｗｗ.ｃｇｄ.pt/entrar', // largura total: o browser normaliza para ascii
-    'https://www.cgd。pt/entrar', // ponto ideográfico
+    'https://ｗｗｗ.ｃｇｄ.pt/entrar', // full width: the browser normalises to ascii
+    'https://www.cgd。pt/entrar', // ideographic full stop
     'https://www.%63gd.pt/entrar',
   ]) {
     const p = parseUrl(url);
@@ -71,13 +71,13 @@ test('parseUrl: maiúsculas, ponto final, porta e formas unicode equivalentes no
   }
 });
 
-test('classify: «%2e» no host é um ponto real (cgd.pt%2eevil.example vai para evil.example)', () => {
+test('classify: «%2e» in the host is a real dot (cgd.pt%2eevil.example goes to evil.example)', () => {
   const url = 'https://cgd.pt%2eevil.example/';
   assert.equal(parseUrl(url).hostname, 'cgd.pt.evil.example');
   assert.equal(classify(url, 'cgd.pt'), 'subdomain');
 });
 
-test('parseUrl: IPs em qualquer notação são IP, não um nome', () => {
+test('parseUrl: IPs in any notation are IP, not a name', () => {
   assert.equal(classify('http://203.0.113.45/ctt', 'ctt.pt'), 'ip');
   assert.equal(classify('https://0x7f.1/', 'ctt.pt'), 'ip'); // → 127.0.0.1
   assert.equal(classify('https://3395723527/', 'ctt.pt'), 'ip'); // decimal → 202.102.161.7
@@ -85,13 +85,13 @@ test('parseUrl: IPs em qualquer notação são IP, não um nome', () => {
   assert.equal(parseUrl('https://3395723527/').hostname, '202.102.161.7');
 });
 
-test('parseUrl: o que não é um URL web completo falha fechado (null / invalid)', () => {
+test('parseUrl: anything that is not a complete web URL fails closed (null / invalid)', () => {
   for (const bad of [
     'javascript:alert(1)',
     'data:text/html,x',
     'ftp://cgd.pt/',
-    'cgd.pt:443/x', // lido como esquema «cgd.pt:»
-    'www.cgd.pt', // sem esquema
+    'cgd.pt:443/x', // read as scheme «cgd.pt:»
+    'www.cgd.pt', // no scheme
     '//www.cgd.pt/',
     'https://a..b/',
     'https://exa mple.pt/',
@@ -106,46 +106,46 @@ test('parseUrl: o que não é um URL web completo falha fechado (null / invalid)
   }
 });
 
-test('classify: domínio esperado inválido é erro de programação, não «sem relação»', () => {
-  assert.throws(() => classify('https://cgd.pt/', 'não é um domínio'), RangeError);
+test('classify: an invalid expected domain is a programming error, not «unrelated»', () => {
+  assert.throws(() => classify('https://cgd.pt/', 'not a domain'), RangeError);
   assert.throws(() => classify('https://cgd.pt/', '203.0.113.1'), RangeError);
 });
 
-// ---------- Domínio registável ----------
+// ---------- Registrable domain ----------
 
-test('registável: sufixos de vários rótulos (gov.pt) não deixam qualquer *.gov.pt passar por Finanças', () => {
+test('registrable: multi-label suffixes (gov.pt) do not let any *.gov.pt pass for Finanças', () => {
   const finan = 'portaldasfinancas.gov.pt';
   assert.equal(parseUrl('https://www.portaldasfinancas.gov.pt/').registrable, finan);
   assert.equal(classify('https://sitfiscal.portaldasfinancas.gov.pt/', finan), 'legit');
-  // Com «últimos dois rótulos» o registável de ambos seria gov.pt.
+  // With «last two labels» the registrable domain of both would be gov.pt.
   assert.notEqual(classify('https://outro-organismo.gov.pt/', finan), 'legit');
   assert.notEqual(classify('https://www.gov.pt/', finan), 'legit');
 });
 
-test('registável: nome.github.io é de «nome» (cgd.pt.github.io não é da CGD nem do github.io)', () => {
+test('registrable: name.github.io belongs to «name» (cgd.pt.github.io belongs neither to CGD nor to github.io)', () => {
   const p = parseUrl('https://cgd.pt.github.io/');
   assert.equal(p.registrable, 'pt.github.io');
   assert.deepEqual(p.subLabels, ['cgd']);
   assert.equal(classify('https://cgd.pt.github.io/', 'cgd.pt'), 'subdomain');
 });
 
-test('classify: o fim do domínio é comparado por rótulos, não por texto (notcgd.pt != cgd.pt)', () => {
+test('classify: the end of the domain is compared by labels, not by text (notcgd.pt != cgd.pt)', () => {
   for (const url of ['https://notcgd.pt/', 'https://xcgd.pt/', 'https://cgd.pt.example/', 'https://www.cgd.ptx/']) {
     assert.notEqual(classify(url, 'cgd.pt'), 'legit', url);
   }
 });
 
-// ---------- Classificação dos truques ----------
+// ---------- Trick classification ----------
 
-test('classify: um vetor por truque, com os exemplos reais', () => {
+test('classify: one vector per trick, with the real examples', () => {
   const vectors = [
     ['https://www.cgd.pt/', 'cgd.pt', 'legit'],
     ['https://cgd.pt.login-seguro.example/', 'cgd.pt', 'subdomain'],
     ['https://cgd.login-seguro.example/', 'cgd.pt', 'subdomain'],
     ['https://cgd-pt.example/', 'cgd.pt', 'typosquat'],
     ['https://seguro-cgd.example/', 'cgd.pt', 'typosquat'],
-    ['https://www.paypa1.com/', 'paypal.com', 'typosquat'], // 1 no lugar de l
-    ['https://www.paypall.com/', 'paypal.com', 'typosquat'], // letra a mais
+    ['https://www.paypa1.com/', 'paypal.com', 'typosquat'], // 1 instead of l
+    ['https://www.paypall.com/', 'paypal.com', 'typosquat'], // an extra letter
     ['https://rnicrosoftonline.com/', 'microsoftonline.com', 'typosquat'], // rn → m
     ['https://www.cgd.top/', 'cgd.pt', 'tld'],
     ['https://www.portaldasfinancas.top/', 'portaldasfinancas.gov.pt', 'tld'],
@@ -161,55 +161,55 @@ test('classify: um vetor por truque, com os exemplos reais', () => {
   }
 });
 
-test('classify: precedência — o truque mais grave ganha quando há vários', () => {
-  // encurtador cujo caminho menciona a marca: é o encurtador que esconde o destino
+test('classify: precedence — the most serious trick wins when there are several', () => {
+  // a shortener whose path mentions the brand: it is the shortener that hides the destination
   assert.equal(classify('https://bit.ly/cgd', 'cgd.pt'), 'shortener');
-  // IP com a marca no caminho
+  // IP with the brand in the path
   assert.equal(classify('https://203.0.113.9/cgd.pt', 'cgd.pt'), 'ip');
-  // @ com marca certa antes e punycode depois
+  // @ with the right brand before and punycode after
   assert.equal(classify('https://cgd.pt@xn--pple-43d.com/', 'cgd.pt'), 'userinfo');
 });
 
-test('classify: um domínio sem relação não é acusado de typosquatting', () => {
-  // 'sapo' vs 'cgd', 'cinema' vs 'ctt': distância e substrings não podem disparar em nomes distintos
+test('classify: an unrelated domain is not flagged as typosquatting', () => {
+  // 'sapo' vs 'cgd', 'cinema' vs 'ctt': distance and substrings must not fire on distinct names
   assert.equal(classify('https://www.sapo.pt/', 'cgd.pt'), 'other');
   assert.equal(classify('https://www.cinema.pt/', 'ctt.pt'), 'other');
 });
 
 // ---------- Punycode ----------
 
-test('punycodeDecode: vetores RFC 3492 e IDN reais', () => {
+test('punycodeDecode: RFC 3492 vectors and real IDNs', () => {
   assert.equal(punycodeDecode('egbpdaj6bu4bxfgehfvwxn'), 'ليهمابتكلموشعربي؟'); // RFC 3492 (A)
-  assert.equal(punycodeDecode('pple-43d'), 'аpple'); // «а» cirílico
+  assert.equal(punycodeDecode('pple-43d'), 'аpple'); // Cyrillic «а»
   assert.equal(punycodeDecode('bcher-kva'), 'bücher');
   assert.equal(toUnicodeHost('xn--pple-43d.com'), 'аpple.com');
   assert.equal(toUnicodeHost('www.xn--bcher-kva.example'), 'www.bücher.example');
 });
 
-test('punycodeDecode: concorda com o domainToUnicode do Node em IDN reais', () => {
+test('punycodeDecode: agrees with domainToUnicode from Node on real IDNs', () => {
   for (const host of ['münchen.de', 'portaldasfinanças.com', 'пример.рф', '日本語.jp', 'xn--pple-43d.com']) {
     const ascii = new URL(`https://${host}/`).hostname;
     assert.equal(toUnicodeHost(ascii), domainToUnicode(ascii), host);
   }
 });
 
-test('punycodeDecode: entrada malformada falha fechada, sem exceção nem ciclo infinito', () => {
+test('punycodeDecode: malformed input fails closed, with no exception nor infinite loop', () => {
   for (const bad of ['!!', 'zzzzzzzzzzzzzzzzzzzz', 'abé-cd', '9999999999999999']) {
     assert.equal(punycodeDecode(bad), null, bad);
   }
-  // o rótulo inválido fica como está em vez de desaparecer
+  // the invalid label stays as it is instead of disappearing
   assert.equal(toUnicodeHost('xn--!!.example'), 'xn--!!.example');
 });
 
-test('nonAsciiChars: aponta o código e o alfabeto do carácter enganador', () => {
+test('nonAsciiChars: points out the code and the script of the misleading character', () => {
   assert.deepEqual(nonAsciiChars('аpple.com'), [{ char: 'а', code: 'U+0430', script: 'cyrillic' }]);
   assert.deepEqual(nonAsciiChars('gіthub.com'), [{ char: 'і', code: 'U+0456', script: 'cyrillic' }]);
   assert.deepEqual(nonAsciiChars('portaldasfinanças'), [{ char: 'ç', code: 'U+00E7', script: 'latin' }]);
-  assert.deepEqual(nonAsciiChars('ααα'), [{ char: 'α', code: 'U+03B1', script: 'greek' }]); // sem repetidos
+  assert.deepEqual(nonAsciiChars('ααα'), [{ char: 'α', code: 'U+03B1', script: 'greek' }]); // no repeats
   assert.deepEqual(nonAsciiChars('apple.com'), []);
 });
 
-test('ponta a ponta: аpple.com (a cirílico) vira xn--pple-43d.com e lê-se de volta', () => {
+test('end to end: аpple.com (Cyrillic a) becomes xn--pple-43d.com and reads back', () => {
   const raw = 'https://аpple.com/';
   assert.notEqual(raw, 'https://apple.com/');
   const p = parseUrl(raw);
@@ -218,7 +218,7 @@ test('ponta a ponta: аpple.com (a cirílico) vira xn--pple-43d.com e lê-se de 
   assert.equal(toUnicodeHost(p.hostname), 'аpple.com');
 });
 
-// ---------- Rondas ----------
+// ---------- Rounds ----------
 
 const scenario = {
   id: 't',
@@ -229,7 +229,7 @@ const scenario = {
   decoys: ['https://cgd.pt.evil.example/', 'https://www.cgd-pt.example/', 'https://www.cgd.top/'],
 };
 
-test('buildRound: o índice da resposta aponta para o link legítimo depois de baralhar', () => {
+test('buildRound: the answer index points to the legitimate link after shuffling', () => {
   for (let seed = 1; seed <= 200; seed++) {
     const r = buildRound(scenario, seeded(seed));
     assert.equal(r.options.length, 4);
@@ -238,22 +238,22 @@ test('buildRound: o índice da resposta aponta para o link legítimo depois de b
   }
 });
 
-test('buildRound: a ordem varia (não serve sempre a mesma posição)', () => {
+test('buildRound: the order varies (does not always serve the same position)', () => {
   const positions = new Set();
   for (let seed = 1; seed <= 200; seed++) positions.add(buildRound(scenario, seeded(seed)).answer);
   assert.deepEqual([...positions].sort(), [0, 1, 2, 3]);
 });
 
-test('buildRound: recusa cenários com zero ou dois links legítimos', () => {
-  // isco que afinal é um subdomínio do domínio verdadeiro → duas respostas certas
+test('buildRound: refuses scenarios with zero or two legitimate links', () => {
+  // a decoy that turns out to be a subdomain of the real domain → two right answers
   const two = { ...scenario, decoys: ['https://app.cgd.pt/', ...scenario.decoys.slice(1)] };
-  assert.throws(() => buildRound(two), /2 links legítimos/);
-  // legítimo com erro de escrita → nenhuma resposta certa
+  assert.throws(() => buildRound(two), /2 legitimate links/);
+  // legitimate with a typo → no right answer
   const none = { ...scenario, legit: 'http://www.cgd.pt/' };
-  assert.throws(() => buildRound(none), /0 links legítimos/);
+  assert.throws(() => buildRound(none), /0 legitimate links/);
 });
 
-test('pickRounds: cenários distintos, todos usados quando count == tamanho do banco', () => {
+test('pickRounds: distinct scenarios, all used when count == bank size', () => {
   const pool = Array.from({ length: 12 }, (_, i) => ({ ...scenario, id: `s${i}` }));
   for (const seed of [1, 2, 3]) {
     const rounds = pickRounds(pool, 12, seeded(seed));
@@ -263,7 +263,7 @@ test('pickRounds: cenários distintos, todos usados quando count == tamanho do b
   assert.equal(new Set(ten.map((r) => r.id)).size, ROUNDS);
 });
 
-test('pickRounds: extremos do gerador aleatório (0 e quase 1) não produzem rondas em falta', () => {
+test('pickRounds: random generator extremes (0 and almost 1) do not produce missing rounds', () => {
   const pool = Array.from({ length: 12 }, (_, i) => ({ ...scenario, id: `s${i}` }));
   for (const rng of [() => 0, () => 0.9999999999]) {
     const rounds = pickRounds(pool, 12, rng);
@@ -272,15 +272,15 @@ test('pickRounds: extremos do gerador aleatório (0 e quase 1) não produzem ron
   }
 });
 
-test('pickRounds: pedir mais rondas do que cenários é erro (não repete cenários)', () => {
+test('pickRounds: asking for more rounds than scenarios is an error (does not repeat scenarios)', () => {
   const pool = Array.from({ length: 5 }, (_, i) => ({ ...scenario, id: `s${i}` }));
   assert.equal(pickRounds(pool, 5, seeded(1)).length, 5);
   assert.throws(() => pickRounds(pool, 6, seeded(1)), RangeError);
 });
 
-// ---------- Pontuação e armazenamento ----------
+// ---------- Scoring and storage ----------
 
-test('rate: fronteiras exatas dos escalões (10, 8, 5)', () => {
+test('rate: exact tier boundaries (10, 8, 5)', () => {
   assert.equal(rate(10, 10), 'perfect');
   assert.equal(rate(9, 10), 'good');
   assert.equal(rate(8, 10), 'good');
@@ -290,31 +290,31 @@ test('rate: fronteiras exatas dos escalões (10, 8, 5)', () => {
   assert.equal(rate(0, 10), 'low');
 });
 
-// ---------- Conteúdo real (content/link-game) ----------
+// ---------- Real content (content/link-game) ----------
 
 const pt = require('../../content/link-game/pt/scenarios.json');
 const en = require('../../content/link-game/en/scenarios.json');
 
-test('conteúdo: PT e EN têm os mesmos cenários, URLs e truques (só o texto muda)', () => {
+test('content: PT and EN have the same scenarios, URLs and tricks (only the text changes)', () => {
   assert.deepEqual(en.map((s) => s.id), pt.map((s) => s.id));
   for (const [i, p] of pt.entries()) {
     const e = en[i];
     assert.equal(e.domain, p.domain, p.id);
     assert.equal(e.legit, p.legit, p.id);
     assert.deepEqual(e.decoys, p.decoys, p.id);
-    assert.notEqual(e.prompt, p.prompt, `${p.id}: prompt EN igual ao PT (por traduzir?)`);
-    assert.notEqual(e.note, p.note, `${p.id}: nota EN igual à PT (por traduzir?)`);
+    assert.notEqual(e.prompt, p.prompt, `${p.id}: EN prompt equal to PT (untranslated?)`);
+    assert.notEqual(e.note, p.note, `${p.id}: EN note equal to PT (untranslated?)`);
   }
 });
 
-test('conteúdo: há cenários que cheguem para um jogo e os ids são únicos', () => {
-  assert.ok(pt.length >= ROUNDS, `${pt.length} cenários < ${ROUNDS} rondas`);
+test('content: there are enough scenarios for a game and the ids are unique', () => {
+  assert.ok(pt.length >= ROUNDS, `${pt.length} scenarios < ${ROUNDS} rounds`);
   assert.equal(new Set(pt.map((s) => s.id)).size, pt.length);
 });
 
-test('conteúdo: cada cenário tem 1 link legítimo + 3 iscos, e cada isco usa o truque declarado', () => {
+test('content: each scenario has 1 legitimate link + 3 decoys, and each decoy uses the declared trick', () => {
   for (const s of pt) {
-    assert.equal(classify(s.legit, s.domain), 'legit', `${s.id}: o legítimo não é legítimo`);
+    assert.equal(classify(s.legit, s.domain), 'legit', `${s.id}: the legitimate one is not legitimate`);
     assert.equal(s.decoys.length, 3, s.id);
     for (const d of s.decoys) {
       assert.equal(classify(d.url, s.domain), d.trick, `${s.id}: ${d.url}`);
@@ -327,34 +327,34 @@ test('conteúdo: cada cenário tem 1 link legítimo + 3 iscos, e cada isco usa o
   }
 });
 
-test('conteúdo: os iscos são ASCII (punycode já aplicado) e os homógrafos descodificam para Unicode', () => {
-  // Se o texto mostrado trouxesse o carácter cirílico cru, o isco ficaria visualmente
-  // idêntico ao legítimo e a ronda seria impossível de decidir.
+test('content: decoys are ASCII (punycode already applied) and homographs decode to Unicode', () => {
+  // If the displayed text carried the raw Cyrillic character, the decoy would
+  // look identical to the legitimate one and the round would be impossible to decide.
   for (const s of pt) {
     for (const u of [s.legit, ...s.decoys.map((d) => d.url)]) {
       assert.match(u, /^[\x20-\x7e]+$/, `${s.id}: ${u}`);
     }
     for (const d of s.decoys.filter((x) => x.trick === 'homograph')) {
       const host = parseUrl(d.url).hostname;
-      assert.ok(nonAsciiChars(toUnicodeHost(host)).length > 0, `${s.id}: punycode inválido em ${host}`);
+      assert.ok(nonAsciiChars(toUnicodeHost(host)).length > 0, `${s.id}: invalid punycode in ${host}`);
     }
   }
 });
 
-test('conteúdo: todos os truques anunciados aparecem em vários cenários', () => {
+test('content: every announced trick appears in several scenarios', () => {
   const count = Object.fromEntries(TRICKS.map((t) => [t, 0]));
   for (const s of pt) for (const d of s.decoys) count[d.trick]++;
-  for (const t of TRICKS) assert.ok(count[t] >= 3, `${t}: só ${count[t]} cenário(s)`);
+  for (const t of TRICKS) assert.ok(count[t] >= 3, `${t}: only ${count[t]} scenario(s)`);
 });
 
-test('ui: PT e EN têm texto para todos os truques e as mesmas chaves', () => {
+test('ui: PT and EN have text for every trick and the same keys', () => {
   const keys = (o) => Object.keys(o).sort();
   for (const lang of ['pt', 'en']) {
     const g = ui[lang].tools['link-game'];
     for (const t of [...TRICKS, 'legit', 'other']) {
-      assert.ok(g.tricks[t]?.name && g.tricks[t]?.text, `${lang}: falta o truque ${t}`);
+      assert.ok(g.tricks[t]?.name && g.tricks[t]?.text, `${lang}: trick ${t} is missing`);
     }
-    assert.equal(g.rules.length, 3, `${lang}: são 3 regras`);
+    assert.equal(g.rules.length, 3, `${lang}: there are 3 rules`);
     for (const r of ['perfect', 'good', 'ok', 'low']) assert.ok(g.rating[r], `${lang}: rating ${r}`);
   }
   assert.deepEqual(keys(ui.en.tools['link-game']), keys(ui.pt.tools['link-game']));

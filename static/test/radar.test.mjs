@@ -10,13 +10,13 @@ const SOURCES = [
   { id: 'the-record', name: 'The Record', type: 'news', lang: 'en', ok: false },
 ];
 
-test('normalizeRadar: um { error } (429/502) ou lixo dá listas vazias, não lança', () => {
+test('normalizeRadar: an { error } (429/502) or junk gives empty lists, does not throw', () => {
   for (const doc of [{ error: 'rate_limited' }, null, 'x', { sources: 'x', items: {} }]) {
     assert.deepEqual(normalizeRadar(doc), { generated: null, sources: [], items: [] });
   }
 });
 
-test('normalizeRadar: itens sem fonte conhecida, sem https ou sem data não chegam ao DOM', () => {
+test('normalizeRadar: items with no known source, no https or no date never reach the DOM', () => {
   const { items } = normalizeRadar({
     generated: '2026-10-29T23:30:00.000Z',
     sources: SOURCES,

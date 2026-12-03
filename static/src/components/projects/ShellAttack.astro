@@ -2,13 +2,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Do que o atacante escreve à técnica ATT&CK" (projeto Threat Intel, PT e EN).
- * Uma sessão de exemplo no shell emulado: cada comando escreve-se, e as
- * técnicas que mostra aparecem ao lado e acendem a sua tática na mini-matriz.
- * Sem JS ou com movimento reduzido: a sessão inteira, já classificada.
- * O espaço é o do estado final (as linhas por vir ficam invisíveis, não
- * ausentes): não há salto de layout. Pausa fora do ecrã.
- * Lógica pura e testada: scripts/shell-attack.js.
+ * "From what the attacker types to the ATT&CK technique" (Threat Intel
+ * project, PT and EN). A sample session in the emulated shell: each command
+ * types itself out, and the techniques it shows appear alongside and light
+ * up their tactic in the mini-matrix.
+ * Without JS or with reduced motion: the whole session, already classified.
+ * The space is that of the final state (the lines still to come are
+ * invisible, not absent): there's no layout jump. Pauses off screen.
+ * Pure, tested logic: scripts/shell-attack.js.
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -92,7 +93,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
         line.classList.remove('sh-wait');
         line.classList.add('sh-cursor');
         const cmd = cmds[i];
-        // Cerca de 0,8 s por comando, seja qual for o comprimento.
+        // About 0.8 s per command, whatever its length.
         const per = Math.max(12, Math.min(40, 800 / cmd.length));
         for (let k = 1; k <= cmd.length; k++) {
           code.textContent = cmd.slice(0, k);
@@ -202,8 +203,8 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
     background: var(--accent-2);
     transition: background-color 0.3s, color 0.3s, opacity 0.3s;
   }
-  /* Durante a sessão, as técnicas por ver ficam apagadas e acendem quando
-     um comando as mostra; fora dela (e sem JS) estão todas acesas. */
+  /* During the session, the techniques not yet seen are dimmed and light up
+     when a command shows them; outside it (and without JS) they're all lit. */
   .sh-playing .sh-cell:not(.sh-lit) {
     opacity: 0.3;
     color: var(--accent-2);

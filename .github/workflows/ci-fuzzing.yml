@@ -1,37 +1,36 @@
-# ClusterFuzzLite (Jazzer.js) sobre sanitizeText()/escapeHtml()
-# (dynamic/worker/src/lib/sanitize.js) — os sanitizadores clássicos de
-# output derivado de fontes externas, e a única fronteira de confiança do
-# Worker que ainda faz sentido fuzzar (o outro harness, sobre o recetor de
-# relatórios CSP, foi removido junto com esse pipeline — ver
-# dynamic/PLAN.md). Ao contrário das ferramentas client-side de
-# /ferramentas/ (sem rede, sem fronteira de confiança real), esta função
-# processa bytes vindos de fora sem confiança prévia — daí ser o alvo.
+# ClusterFuzzLite (Jazzer.js) over sanitizeText()/escapeHtml()
+# (dynamic/worker/src/lib/sanitize.js) — the classic sanitisers for output
+# derived from outside sources, and the only Worker trust boundary that
+# still makes sense to fuzz (the other harness, over the CSP report
+# receiver, was removed along with that pipeline — see dynamic/PLAN.md).
+# Unlike the client-side tools in /ferramentas/ (no network, no real trust
+# boundary), this function processes untrusted bytes from outside — hence
+# the target.
 #
-# Curto (60-120s): o objetivo é o Scorecard reconhecer a integração de
-# fuzzing, não substituir os testes com vetores conhecidos já existentes
-# (node --test).
+# Short (60-120 s): the goal is for Scorecard to recognise the fuzzing
+# integration, not to replace the existing known-vector tests (node --test).
 #
-# Semanal + à mão. Esteve só em workflow_dispatch enquanto falhava sempre,
-# por duas causas, ambas resolvidas em .clusterfuzzlite/
-# (2026-10-01, reproduzidas localmente com as mesmas imagens):
-# 1. sanitizer: coverage faz o compile do OSS-Fuzz copiar $SRC para
-#    $OUT/src, incluindo o honggfuzz da imagem base; o run_fuzzers
-#    apanhava os wrappers hfuzz_cc/* como alvos, que "crashavam" sempre
-#    (execvp('clang'): No such file or directory). O Dockerfile apaga
-#    $SRC/honggfuzz antes do compile.
-# 2. O Jazzer.js 4.0.0 traz o addon nativo compilado contra glibc 2.38, e
-#    a imagem do run_fuzzers (Ubuntu 20.04) só tinha 2.31 — o harness real
-#    nem arrancava ("GLIBC_2.32 not found"). Ficou fixado no 2.1.0 até as
-#    imagens passarem a Ubuntu 24.04 (glibc 2.39, 2026-12); agora usa o
-#    4.0.0 (ver build.sh e #211).
-# O cron voltou depois de 4 execuções manuais verdes seguidas (runs #2–#5,
+# Weekly + by hand. It was workflow_dispatch only while it always failed,
+# for two reasons, both fixed in .clusterfuzzlite/ (2026-10-01, reproduced
+# locally with the same images):
+# 1. sanitizer: coverage makes OSS-Fuzz's compile copy $SRC to $OUT/src,
+#    including the base image's honggfuzz; run_fuzzers picked up the
+#    hfuzz_cc/* wrappers as targets, which always "crashed"
+#    (execvp('clang'): No such file or directory). The Dockerfile deletes
+#    $SRC/honggfuzz before compiling.
+# 2. Jazzer.js 4.0.0 ships its native addon built against glibc 2.38, and
+#    the run_fuzzers image (Ubuntu 20.04) only had 2.31 — the real harness
+#    didn't even start ("GLIBC_2.32 not found"). It stayed pinned to 2.1.0
+#    until the images moved to Ubuntu 24.04 (glibc 2.39, 2026-12); it now
+#    uses 4.0.0 (see build.sh and #211).
+# The cron came back after 4 green manual runs in a row (runs #2–#5,
 # 2026-10-01).
 
 name: ci-fuzzing
 
 on:
   schedule:
-    # Domingo de madrugada — fora da janela dos outros crons semanais.
+    # Early Sunday morning — outside the other weekly crons' window.
     - cron: '20 4 * * 0'
   workflow_dispatch: {}
 
@@ -53,33 +52,33 @@ jobs:
         uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
         with:
           language: javascript
-          # Jazzer.js corre em cima do V8/Node, não código nativo — não há
-          # instrumentação ASan possível. O script de compile do OSS-Fuzz só
-          # aceita 'coverage' ou 'none' para language: javascript (falha com
-          # "cannot be fuzzed with sanitizers" para qualquer outro valor —
-          # visto na 1.ª execução em produção, run #1 de 2026-08-01), mas o
-          # próprio wrapper desta action só reconhece
-          # address/memory/undefined/coverage como SANITIZER válido (rejeita
-          # 'none' com "Invalid Configuration" — visto na 2.ª execução,
-          # workflow_dispatch manual). 'coverage' é o único valor aceite por
-          # ambas as camadas.
+          # Jazzer.js runs on V8/Node, not native code — no ASan
+          # instrumentation is possible. OSS-Fuzz's compile script only
+          # accepts 'coverage' or 'none' for language: javascript (it fails
+          # with "cannot be fuzzed with sanitizers" for any other value —
+          # seen on the 1st production run, run #1 on 2026-08-01), but this
+          # action's own wrapper only recognises
+          # address/memory/undefined/coverage as a valid SANITIZER (it
+          # rejects 'none' with "Invalid Configuration" — seen on the 2nd
+          # run, a manual workflow_dispatch). 'coverage' is the only value
+          # both layers accept.
           sanitizer: coverage
 
-      - name: Correr fuzzers
+      - name: Run fuzzers
         id: run
         uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # Mesma linguagem do build_fuzzers (o default desta action é
-          # c++). O sanitizer fica no default (address) de propósito: aqui
-          # só nomeia a pasta dos artefactos e as opções do libFuzzer, que o
-          # Jazzer.js ignora — e 'coverage' neste passo liga caminhos do
-          # modo de cobertura do ClusterFuzzLite que nunca foram testados
-          # com este harness.
+          # Same language as build_fuzzers (this action defaults to c++).
+          # The sanitizer stays at the default (address) on purpose: here it
+          # only names the artifacts folder and the libFuzzer options, which
+          # Jazzer.js ignores — and 'coverage' in this step turns on
+          # ClusterFuzzLite coverage-mode paths that were never tested with
+          # this harness.
           language: javascript
           # 1 harness (sanitize_fuzz).
           fuzz-seconds: 120
           mode: 'batch'
-          # Sem output-sarif: o SARIF não era enviado para lado nenhum (o
-          # job só tem contents: read). Um crash já falha o job e fica nos
-          # artefactos da execução.
+          # No output-sarif: the SARIF wasn't sent anywhere (the job only has
+          # contents: read). A crash already fails the job and stays in the
+          # run's artifacts.

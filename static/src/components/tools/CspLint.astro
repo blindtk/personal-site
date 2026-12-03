@@ -11,10 +11,10 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools.csp;
 
-// A CSP que este site serve de facto, lida no build de public/_headers (a
-// fonte única do cabeçalho): o botão "a CSP deste site" analisa a política
-// real, não uma cópia que pudesse ficar para trás. Sem a linha, o build
-// falha — nunca um exemplo no lugar dela.
+// The CSP this site actually serves, read at build time from public/_headers
+// (the header's single source): the "this site's CSP" button analyses the
+// real policy, not a copy that could fall behind. Without the line, the build
+// fails — never an example in its place.
 const siteCsp = readFileSync(fileURLToPath(new URL('../../../public/_headers', import.meta.url)), 'utf8')
   .split('\n')
   .map((line) => line.trim())
@@ -23,8 +23,8 @@ const siteCsp = readFileSync(fileURLToPath(new URL('../../../public/_headers', i
   .trim();
 if (!siteCsp) throw new Error('public/_headers: linha Content-Security-Policy em falta');
 
-// Strings que o JS precisa em runtime (mensagens + rótulos), passadas via
-// data-strings para não duplicar o dicionário no bundle.
+// Strings the JS needs at runtime (messages + labels), passed via
+// data-strings so the dictionary isn't duplicated in the bundle.
 const jsStrings = {
   findings: s.findings,
   verdict: s.verdict,
@@ -41,8 +41,9 @@ const jsStrings = {
   siteCsp,
 };
 
-// Render inicial no build (função pura, sem DOM) — a análise do exemplo já
-// nasce visível, sem salto de layout nem depender do primeiro paint do JS.
+// Initial render at build time (pure function, no DOM) — the example's
+// analysis is visible from the start, with no layout shift nor depending on
+// the JS's first paint.
 const initial = analyzeCsp(s.exampleWeak);
 const tone = /^A/.test(initial.grade) ? 'good' : /^[BC]/.test(initial.grade) ? 'mid' : 'bad';
 const lines = initial.findings.map((f) => ({ level: f.level, text: fillMessage(f, s.findings) }));

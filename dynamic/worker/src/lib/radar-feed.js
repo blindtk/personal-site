@@ -1,47 +1,47 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Radar — notícias e alertas de cibersegurança agregados por RSS/Atom (e o
-// JSON do catálogo KEV da CISA). Só o cron busca os feeds; a rota pública
-// (/api/radar) serve o resultado já normalizado do KV e nunca vai à rede.
+// Radar — cybersecurity news and alerts aggregated from RSS/Atom (and CISA's
+// KEV catalogue JSON). Only the cron fetches the feeds; the public route
+// (/api/radar) serves the already-normalised result from KV and never goes to
+// the network.
 //
-// Sem dependências: um leitor de XML mínimo (sem DOM, sem entidades
-// declaradas no DTD — logo sem "billion laughs") que só extrai o que o Radar
-// mostra: título, link e data de cada item. Tudo o que vem de fora passa por
-// aqui antes de chegar ao KV: texto sem HTML nem controlos (sanitizeText),
-// links só https:, datas válidas e não futuras. O frontend renderiza na mesma
-// com textContent — isto é a defesa do lado do servidor.
+// No dependencies: a minimal XML reader (no DOM, no entities declared in the
+// DTD — so no "billion laughs") that only extracts what Radar shows: each
+// item's title, link and date. Everything from outside goes through here
+// before reaching KV: text without HTML or controls (sanitizeText), https:
+// links only, valid and non-future dates. The frontend still renders with
+// textContent — this is the server-side defence.
 //
-// Como o resto do Worker: as funções de PARSE (puras, testáveis) estão
-// separadas das de FETCH (rede).
+// Like the rest of the Worker: the PARSE functions (pure, testable) are
+// separate from the FETCH ones (network).
 
 import { sanitizeText } from './sanitize.js';
 
 export const MAX_TITLE_LEN = 160;
 export const MAX_URL_LEN = 2048;
-// Itens guardados por fonte e no total. 8 fontes × 10 = 80: uma fonte muito
-// prolífica (Dark Reading publica 50 de cada vez) não empurra os alertas,
-// que saem com menos frequência, para fora da lista.
+// Items kept per source and in total. 8 sources × 10 = 80: one very prolific
+// source (Dark Reading publishes 50 at a time) doesn't push the alerts, which
+// come out less often, off the list.
 export const MAX_ITEMS_PER_SOURCE = 10;
 export const MAX_ITEMS = 80;
-// Teto de itens lidos de um documento antes de ordenar: o feed do CNCS vem do
-// mais antigo para o mais recente (~350 itens), por isso não se pode parar
-// nos primeiros N — mas um feed hostil com milhões de itens também não.
+// Ceiling on items read from a document before sorting: CNCS's feed comes
+// oldest first (~350 items), so we can't stop at the first N — but a hostile
+// feed with millions of items can't be read in full either.
 export const MAX_PARSE_ITEMS = 2000;
-// Folga para relógios de publicadores adiantados; acima disto a data é
-// tratada como inválida (um item "do futuro" ficava preso no topo).
+// Slack for publishers whose clocks run ahead; beyond this the date is
+// treated as invalid (an item "from the future" would stay stuck on top).
 export const FUTURE_SKEW_MS = 3600_000;
 
 const DEFAULT_MAX_BYTES = 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 8000;
 
 /**
- * Fontes confirmadas (2026-10-29). Fora: ENISA — o site novo descontinuou os
- * feeds RSS (página de imprensa da própria ENISA) e os URLs antigos dão 404.
- * `maxBytes` por fonte: o feed do CNCS traz todos os alertas desde 2016 com o
- * corpo inteiro (~1,7 MB, do mais antigo para o mais recente — cortar cedo
- * perdia justamente os novos); o KEV (~1,8 MB) vem do mais recente para o mais
- * antigo, por isso chegam os primeiros 64 KiB (~35 entradas).
+ * Sources confirmed (2026-10-29). Out: ENISA — the new site discontinued the
+ * RSS feeds (ENISA's own press page) and the old URLs return 404. `maxBytes`
+ * per source: CNCS's feed carries every alert since 2016 with the full body
+ * (~1.7 MB, oldest first — cutting early lost exactly the new ones); the KEV
+ * (~1.8 MB) comes newest first, so the first 64 KiB (~35 entries) are enough.
  */
 export const RADAR_SOURCES = [
   { id: 'cncs', name: 'CNCS', type: 'alert', lang: 'pt', format: 'xml', url: 'https://www.cncs.gov.pt/docs/alertas-seguranca/feed-rss/index.xml', maxBytes: 4 * 1024 * 1024 },
@@ -54,10 +54,10 @@ export const RADAR_SOURCES = [
   { id: 'darkreading', name: 'Dark Reading', type: 'news', lang: 'en', format: 'xml', url: 'https://www.darkreading.com/rss.xml' },
 ];
 
-// ---------- entidades e texto ----------
+// ---------- entities and text ----------
 
-// Entidades com nome que aparecem nos feeds reais (o CNCS escreve o
-// português todo assim: &atilde;, &ccedil;…). Uma desconhecida fica como está.
+// Named entities that appear in the real feeds (CNCS writes all its
+// Portuguese that way: &atilde;, &ccedil;…). An unknown one is left as is.
 const NAMED_ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
   aacute: 'á', agrave: 'à', acirc: 'â', atilde: 'ã', auml: 'ä',
@@ -72,8 +72,9 @@ const NAMED_ENTITIES = {
 };
 
 /**
- * Descodifica entidades numéricas (&#233; &#xE9;) e as com nome acima. Um
- * code point inválido (0, surrogate, > U+10FFFF) vira U+FFFD em vez de lançar.
+ * Decodes numeric entities (&#233; &#xE9;) and the named ones above. An
+ * invalid code point (0, surrogate, > U+10FFFF) becomes U+FFFD instead of
+ * throwing.
  */
 export function decodeEntities(str) {
   return String(str).replace(/&(#[xX][0-9a-fA-F]{1,8}|#\d{1,8}|[a-zA-Z][a-zA-Z0-9]{1,15});/g, (m, body) => {
@@ -88,14 +89,14 @@ export function decodeEntities(str) {
   });
 }
 
-/** Remove tags HTML (e comentários) de um texto, deixando um espaço no lugar. */
+/** Removes HTML tags (and comments) from a text, leaving a space in their place. */
 export function stripHtml(str) {
   return String(str).replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?[a-zA-Z][^>]*>/g, ' ');
 }
 
 /**
- * Conteúdo cru de um elemento XML → string: as secções CDATA ficam
- * literais, o resto tem as entidades XML descodificadas. É o "valor" do nó.
+ * Raw content of an XML element → string: CDATA sections stay literal, the
+ * rest has its XML entities decoded. It is the node's "value".
  */
 function xmlValue(raw) {
   let out = '';
@@ -113,19 +114,20 @@ function xmlValue(raw) {
 }
 
 /**
- * Título de um item → texto plano. O valor do nó é muitas vezes HTML (Atom
- * `type="html"`, ou CDATA com `&amp;` duplamente codificado, como o do Dark
- * Reading): tiram-se as tags, descodifica-se mais uma vez e sanitiza-se
- * (controlos, bidi, `<>` que sobrem, truncatura em MAX_TITLE_LEN).
+ * An item's title → plain text. The node's value is often HTML (Atom
+ * `type="html"`, or CDATA with a double-encoded `&amp;`, like Dark
+ * Reading's): tags are stripped, it's decoded once more and sanitised
+ * (controls, bidi, leftover `<>`, truncation at MAX_TITLE_LEN).
  */
 export function cleanTitle(raw) {
   return sanitizeText(decodeEntities(stripHtml(xmlValue(raw))), MAX_TITLE_LEN);
 }
 
 /**
- * Valida um link: só `https:` absoluto, sem credenciais, até MAX_URL_LEN.
- * Tudo o resto — `javascript:`, `data:`, `http:`, relativo, lixo — dá null.
- * Devolve a forma normalizada pelo parser de URL (o que o browser abriria).
+ * Validates a link: absolute `https:` only, no credentials, up to
+ * MAX_URL_LEN. Everything else — `javascript:`, `data:`, `http:`, relative,
+ * junk — gives null. Returns the URL parser's normalised form (what the
+ * browser would open).
  */
 export function safeHttpsUrl(input) {
   if (typeof input !== 'string') return null;
@@ -142,35 +144,35 @@ export function safeHttpsUrl(input) {
 }
 
 /**
- * Domínio de uma fonte para validar os links dos seus itens: o host do URL do
- * feed sem um `www.` à frente (o CNCS liga para dyn.cncs.gov.pt).
+ * A source's domain for validating its items' links: the feed URL's host
+ * without a leading `www.` (CNCS links to dyn.cncs.gov.pt).
  */
 export function sourceHost(feedUrl) {
   return new URL(feedUrl).hostname.replace(/^www\./, '');
 }
 
 /**
- * O link (já validado por safeHttpsUrl) é do domínio da fonte ou de um
- * subdomínio dele? Um feed comprometido ou sequestrado não consegue assim
- * meter num site de segurança links para outro domínio (phishing).
+ * Is the link (already validated by safeHttpsUrl) on the source's domain or a
+ * subdomain of it? This way a compromised or hijacked feed can't slip links
+ * to another domain (phishing) into a security site.
  */
 export function linkOnHost(url, host) {
   const h = new URL(url).hostname;
   return h === host || h.endsWith(`.${host}`);
 }
 
-// ---------- datas ----------
+// ---------- dates ----------
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-// Zonas por nome que os feeds usam de facto. O RFC 822 só define as dos EUA
-// (e o Date.parse do V8 só conhece essas): o CERT-EU publica em "CEST", que
-// o Date.parse transformava em NaN.
+// Named zones the feeds actually use. RFC 822 only defines the US ones (and
+// V8's Date.parse only knows those): CERT-EU publishes in "CEST", which
+// Date.parse turned into NaN.
 const ZONES = {
   GMT: 0, UT: 0, UTC: 0, Z: 0, WET: 0, WEST: 60, BST: 60, CET: 60, CEST: 120, EET: 120, EEST: 180,
   EST: -300, EDT: -240, CST: -360, CDT: -300, MST: -420, MDT: -360, PST: -480, PDT: -420,
 };
 
-/** Data RFC 822/1123 do RSS ("Fri, 23 Oct 2026 16:36:26 CEST") → epoch ms ou null. */
+/** RSS RFC 822/1123 date ("Fri, 23 Oct 2026 16:36:26 CEST") → epoch ms or null. */
 export function parseRfc822(input) {
   if (typeof input !== 'string') return null;
   const m = input.trim().match(
@@ -191,19 +193,19 @@ export function parseRfc822(input) {
   const [d, h, min, sec] = [Number(dd), Number(hh), Number(mi), Number(ss)];
   if (d < 1 || d > 31 || h > 23 || min > 59 || sec > 60) return null;
   const ms = Date.UTC(Number(yyyy), month, d, h, min, sec) - offsetMin * 60_000;
-  // 31 Feb passa no regex mas o Date.UTC rola para março: recusa-se.
+  // 31 Feb passes the regex but Date.UTC rolls over to March: refuse it.
   if (new Date(ms + offsetMin * 60_000).getUTCDate() !== d) return null;
   return ms;
 }
 
-/** Data ISO 8601 / RFC 3339 do Atom (e do KEV, só a data) → epoch ms ou null. */
+/** Atom ISO 8601 / RFC 3339 date (and KEV's, date only) → epoch ms or null. */
 export function parseIsoDate(input) {
   if (typeof input !== 'string') return null;
   const s = input.trim();
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/i);
   if (!m) return null;
   const [, y, mo, d, h = '00', mi = '00', sec = '00', tz = 'Z'] = m;
-  // Sem fuso → UTC (determinístico, não depende do fuso de quem corre).
+  // No zone → UTC (deterministic, independent of the runner's timezone).
   const zone = tz.toUpperCase() === 'Z' ? 'Z' : `${tz.slice(0, 3)}:${tz.slice(-2)}`;
   const ms = Date.parse(`${y}-${mo}-${d}T${h}:${mi}:${sec}${zone}`);
   if (!Number.isFinite(ms)) return null;
@@ -211,16 +213,16 @@ export function parseIsoDate(input) {
   return ms;
 }
 
-/** Qualquer das duas formas; null se inválida ou mais no futuro do que FUTURE_SKEW_MS. */
+/** Either form; null if invalid or further in the future than FUTURE_SKEW_MS. */
 export function parseFeedDate(input, now) {
   const ms = parseRfc822(input) ?? parseIsoDate(input);
   if (ms === null || ms > now + FUTURE_SKEW_MS) return null;
   return ms;
 }
 
-// ---------- leitor de XML mínimo ----------
+// ---------- minimal XML reader ----------
 
-/** Índice do `>` que fecha a tag aberta em `lt`, saltando valores entre aspas. -1 se truncada. */
+/** Index of the `>` closing the tag opened at `lt`, skipping quoted values. -1 if truncated. */
 function tagEnd(xml, lt) {
   let quote = '';
   for (let i = lt + 1; i < xml.length; i++) {
@@ -232,7 +234,7 @@ function tagEnd(xml, lt) {
   return -1;
 }
 
-/** Atributos de uma tag (`href="…"`) → objeto, valores com entidades descodificadas. */
+/** A tag's attributes (`href="…"`) → object, values with entities decoded. */
 function parseAttrs(src) {
   const attrs = {};
   for (const m of src.matchAll(/([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
@@ -242,17 +244,18 @@ function parseAttrs(src) {
 }
 
 /**
- * Posição de `</name>` a partir de `from`, saltando CDATA e comentários. -1
- * se não existe (XML truncado). `memo` guarda as próximas posições de
- * CDATA/comentário entre chamadas sobre o mesmo documento (`from` só avança).
+ * Position of `</name>` from `from`, skipping CDATA and comments. -1 if it
+ * doesn't exist (truncated XML). `memo` keeps the next CDATA/comment
+ * positions between calls over the same document (`from` only moves forward).
  */
 function findClose(xml, name, from, memo) {
   const close = `</${name}`;
   let i = from;
-  // As próximas posições de CDATA/comentário só se recalculam quando `i` as
-  // ultrapassa (e -1, "não há mais", é definitivo): procurá-las de novo em
-  // cada fecho varria o resto do documento por cada item — O(n²), ~90 ms de
-  // CPU no feed do CNCS, quando o plano Free dá 10 ms por invocação.
+  // The next CDATA/comment positions are only recomputed once `i` passes them
+  // (and -1, "there are no more", is final): searching for them again at
+  // every closing tag scanned the rest of the document for every item —
+  // O(n²), ~90 ms of CPU on CNCS's feed, when the Free plan gives 10 ms per
+  // invocation.
   for (;;) {
     const c = xml.indexOf(close, i);
     if (c < 0) return -1;
@@ -273,10 +276,11 @@ function findClose(xml, name, from, memo) {
 }
 
 /**
- * Percorre os elementos `<name …>` de `xml` (sem descer num elemento do mesmo
- * nome dentro de outro), saltando CDATA e comentários — um `<item>` escrito
- * dentro da descrição em CDATA não é um item. Um elemento sem fecho (XML
- * truncado) termina a iteração: os completos antes dele ficam.
+ * Walks the `<name …>` elements of `xml` (without descending into a
+ * same-named element inside another), skipping CDATA and comments — an
+ * `<item>` written inside a CDATA description is not an item. An element
+ * without a closing tag (truncated XML) ends the iteration: the complete ones
+ * before it are kept.
  */
 export function* elements(xml, name, limit = Infinity) {
   const open = `<${name}`;
@@ -322,7 +326,7 @@ export function* elements(xml, name, limit = Infinity) {
 
 const first = (xml, name) => elements(xml, name, 1).next().value ?? null;
 
-/** Link de uma entrada Atom: o `rel="alternate"` (ou sem rel), não o `self`/`enclosure`. */
+/** An Atom entry's link: the `rel="alternate"` one (or no rel), not `self`/`enclosure`. */
 function atomLink(inner) {
   for (const el of elements(inner, 'link', 20)) {
     const rel = (el.attrs.rel ?? 'alternate').toLowerCase();
@@ -332,20 +336,20 @@ function atomLink(inner) {
 }
 
 /**
- * Documento RSS 2.0 ou Atom → os `limit` itens válidos mais recentes,
- * [{ t, u, d }] do mais recente para o mais antigo. Itens sem título, sem
- * link https: (ou, com `host`, com link fora desse domínio — ver
- * linkOnHost) ou sem data válida (inválida, ausente, futura) caem — o Radar
- * ordena por data e um item sem ela não tem onde ficar.
+ * RSS 2.0 or Atom document → the `limit` most recent valid items,
+ * [{ t, u, d }] newest first. Items without a title, without an https: link
+ * (or, with `host`, with a link outside that domain — see linkOnHost) or
+ * without a valid date (invalid, missing, future) are dropped — Radar sorts
+ * by date and an item without one has nowhere to go.
  *
- * Em duas passagens: primeiro só a data de cada item (barato), depois título
- * e link apenas dos mais recentes até haver `limit` válidos. O feed do CNCS
- * traz ~350 alertas desde 2016 e só os 10 mais novos chegam ao Radar —
- * limpar os outros todos era CPU gasta para nada.
+ * In two passes: first only each item's date (cheap), then title and link
+ * only for the most recent ones until there are `limit` valid ones. CNCS's
+ * feed carries ~350 alerts since 2016 and only the 10 newest reach Radar —
+ * cleaning all the others was CPU spent for nothing.
  */
 export function parseFeed(xml, now = Date.now(), limit = MAX_ITEMS_PER_SOURCE, host = null) {
   if (typeof xml !== 'string') return [];
-  // Atom tem <feed> na raiz; RSS 2.0 tem <rss>/<channel>. Só o cabeçalho conta.
+  // Atom has <feed> at the root; RSS 2.0 has <rss>/<channel>. Only the header counts.
   const head = xml.slice(0, 4096);
   const isAtom = /<feed[\s>]/.test(head) && !/<(rss|channel)[\s>]/.test(head);
   const dated = [];
@@ -378,11 +382,11 @@ export function parseFeed(xml, now = Date.now(), limit = MAX_ITEMS_PER_SOURCE, h
 const CVE_RE = /^CVE-\d{4}-\d{4,7}$/;
 
 /**
- * Catálogo KEV da CISA (JSON) → [{ t, u, d }]. Aceita o documento truncado
- * pelo teto de bytes: em vez de JSON.parse do catálogo inteiro (~1,8 MB, CPU
- * que o plano Free não tem), lê-se cada objeto de `vulnerabilities` à vez —
- * são planos (sem chavetas aninhadas) — e o último, cortado a meio, cai.
- * O link é a página do CVE no NVD, construída a partir de um cveID validado.
+ * CISA's KEV catalogue (JSON) → [{ t, u, d }]. Accepts the document truncated
+ * by the byte ceiling: instead of JSON.parse of the whole catalogue (~1.8 MB,
+ * CPU the Free plan doesn't have), each object of `vulnerabilities` is read
+ * in turn — they are flat (no nested braces) — and the last one, cut in half,
+ * is dropped. The link is the CVE's NVD page, built from a validated cveID.
  */
 export function parseKev(text, now = Date.now()) {
   if (typeof text !== 'string') return [];
@@ -409,19 +413,19 @@ export function parseKev(text, now = Date.now()) {
   return out;
 }
 
-// ---------- agregação ----------
+// ---------- aggregation ----------
 
 const byDateDesc = (a, b) => b.d - a.d || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0);
 
 /**
- * Junta os resultados de cada fonte no documento guardado no KV:
+ * Merges each source's results into the document stored in KV:
  *   { generated, sources: [{ id, name, type, lang, ok }], items: [{ t, u, s, d }] }
- * `results[i]` é a lista de itens da fonte i, ou null se falhou. Uma fonte
- * conta como ok só se deu pelo menos um item válido; se não, ficam os seus
- * itens de `prev` (o documento anterior no KV, revalidados). Por fonte, os
- * MAX_ITEMS_PER_SOURCE mais recentes; no total, deduplicado por URL (fica a
- * ocorrência mais recente) e cortado em MAX_ITEMS, do mais recente para o
- * mais antigo. `d` sai como ISO 8601.
+ * `results[i]` is source i's item list, or null if it failed. A source only
+ * counts as ok if it produced at least one valid item; otherwise its items
+ * from `prev` (the previous document in KV, revalidated) are kept. Per
+ * source, the MAX_ITEMS_PER_SOURCE most recent; overall, deduplicated by URL
+ * (the most recent occurrence wins) and cut at MAX_ITEMS, newest first. `d`
+ * comes out as ISO 8601.
  */
 export function buildRadar(sources, results, now = Date.now(), prev = null) {
   const seen = new Set();
@@ -432,9 +436,9 @@ export function buildRadar(sources, results, now = Date.now(), prev = null) {
     if (Array.isArray(results[i]) && results[i].length > 0) {
       list = [...results[i]].sort(byDateDesc);
     } else {
-      // Fonte em baixo: mantém os itens que tinha na recolha anterior (a
-      // fonte aparece na mesma como `ok: false`), em vez de a apagar do
-      // Radar por uma falha de 30 min.
+      // Source down: keep the items it had on the previous collection (the
+      // source still appears, as `ok: false`), instead of wiping it from
+      // Radar over a 30-minute failure.
       list = prevItems
         .filter((it) => it?.s === src.id)
         .map((it) => ({ t: sanitizeText(it.t, MAX_TITLE_LEN), u: safeHttpsUrl(it.u), d: Date.parse(it.d) }))
@@ -461,12 +465,12 @@ export function buildRadar(sources, results, now = Date.now(), prev = null) {
   };
 }
 
-// ---------- rede ----------
+// ---------- network ----------
 
 /**
- * Corpo da resposta como texto, lido até `maxBytes` no máximo: depois disso
- * a leitura é cancelada (o resto nem chega a ser descarregado) e devolve-se o
- * que entrou — os parsers aguentam um documento cortado a meio.
+ * The response body as text, read up to `maxBytes` at most: after that the
+ * read is cancelled (the rest isn't even downloaded) and whatever came in is
+ * returned — the parsers cope with a document cut in half.
  */
 export async function readCapped(res, maxBytes) {
   const reader = res.body?.getReader?.();
@@ -492,37 +496,40 @@ export async function readCapped(res, maxBytes) {
   return out + decoder.decode();
 }
 
-/** Busca e faz parse de uma fonte. Lança em erro de rede, timeout ou status ≠ 2xx. */
+/** Fetches and parses one source. Throws on a network error, timeout or status ≠ 2xx. */
 export async function fetchSource(src, { now = Date.now(), timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const res = await fetch(src.url, {
     headers: {
-      // UA honesto: com um "Mozilla/5.0" a imitar um browser, o BleepingComputer
-      // e a SecurityWeek respondem com o desafio da Cloudflare em vez do feed.
+      // An honest UA: with a "Mozilla/5.0" pretending to be a browser,
+      // BleepingComputer and SecurityWeek answer with Cloudflare's challenge
+      // instead of the feed.
       'user-agent': 'personal-site-worker (radar; +https://danielmala.co/radar/)',
       accept: src.format === 'kev'
         ? 'application/json'
         : 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5',
     },
     signal: AbortSignal.timeout(timeoutMs),
-    // URLs fixos e de confiança: um redirect não é esperado, e segui-lo levava
-    // o pedido para fora da lista acima. Se um feed mudar de sítio, a fonte
-    // aparece em baixo no painel — o sinal para atualizar o URL aqui. Não é
-    // 'error': o workerd rejeita esse valor ("won't be implemented since it
-    // does not make sense at the edge"), o que derrubava as 8 fontes. Com
-    // 'manual' a resposta 3xx chega cá, e `res.ok` é falso para ela.
+    // Fixed, trusted URLs: a redirect isn't expected, and following it would
+    // take the request outside the list above. If a feed moves, the source
+    // shows as down in the panel — the signal to update the URL here. Not
+    // 'error': workerd rejects that value ("won't be implemented since it
+    // does not make sense at the edge"), which took down all 8 sources. With
+    // 'manual' the 3xx response comes back here, and `res.ok` is false for
+    // it.
     redirect: 'manual',
   });
   if (!res.ok) throw new Error(`radar_status_${res.status}`);
   const text = await readCapped(res, src.maxBytes ?? DEFAULT_MAX_BYTES);
-  // O KEV não precisa: o link é construído aqui (NVD), não vem do feed.
+  // KEV doesn't need it: the link is built here (NVD), it doesn't come from the feed.
   return src.format === 'kev'
     ? parseKev(text, now)
     : parseFeed(text, now, MAX_ITEMS_PER_SOURCE, sourceHost(src.url));
 }
 
 /**
- * Busca todas as fontes em paralelo, cada uma com o seu timeout: uma fonte em
- * baixo (ou lenta, ou com lixo) fica com `ok: false` e não derruba as outras.
+ * Fetches every source in parallel, each with its own timeout: a source that
+ * is down (or slow, or returns junk) gets `ok: false` and doesn't take the
+ * others down.
  */
 export async function collectRadar(sources = RADAR_SOURCES, { now = Date.now(), timeoutMs, prev = null } = {}) {
   const settled = await Promise.allSettled(sources.map((src) => fetchSource(src, { now, timeoutMs })));

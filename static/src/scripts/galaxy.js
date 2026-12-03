@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Galáxia de estrelas (/links/) — lógica pura, sem DOM. Dispõe as
-// categorias do catálogo como aglomerados que não se tocam (empacotamento
-// em espiral, determinístico) e, dentro de cada um, os repositórios num
-// padrão de girassol (filotaxia), os mais estrelados ao centro.
+// Star galaxy (/links/) — pure logic, no DOM. Lays out the catalogue's
+// categories as clusters that don't touch (deterministic spiral packing)
+// and, inside each one, the repositories in a sunflower pattern
+// (phyllotaxis), the most starred at the centre.
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
@@ -25,7 +25,7 @@ export function layoutGalaxy(categories, { unit = 6, gap = 18 } = {}) {
     const r = unit * Math.sqrt(c.repos.length) * 1.15 + 8;
     let x = 0;
     let y = 0;
-    // Espiral de Arquimedes a partir do centro: o primeiro sítio livre.
+    // Archimedean spiral from the centre: the first free spot.
     for (let t = 0; placed.length; t += 0.05) {
       x = 6 * t * Math.cos(t);
       y = 6 * t * Math.sin(t);
@@ -55,11 +55,11 @@ export const STAR_MIN = 0.9;
 export const STAR_MAX = 5.5;
 
 /**
- * Raio (unidades do layout) de um repositório com `stars` estrelas, quando o
- * mais estrelado do catálogo tem `maxStars`. Escala logarítmica (de 2 a
- * 500 mil estrelas não cabe numa linear), com expoente 1,4 para abrir o
- * topo: 100 estrelas ≈ 2, 10 mil ≈ 3,6, o máximo = 5,5. O raio máximo cabe
- * entre vizinhos do girassol (≈ 12 unidades): as estrelas não se tocam.
+ * Radius (layout units) of a repository with `stars` stars, when the most
+ * starred in the catalogue has `maxStars`. Logarithmic scale (2 to 500
+ * thousand stars doesn't fit a linear one), with exponent 1.4 to open up the
+ * top: 100 stars ≈ 2, 10 thousand ≈ 3.6, the maximum = 5.5. The maximum
+ * radius fits between sunflower neighbours (≈ 12 units): stars don't touch.
  */
 export function starSize(stars, maxStars) {
   const top = Math.log10(Math.max(1, maxStars) + 1);
@@ -67,7 +67,7 @@ export function starSize(stars, maxStars) {
   return STAR_MIN + (STAR_MAX - STAR_MIN) * f ** 1.4;
 }
 
-/** Estrela mais perto de (x, y) até `max` (unidades do layout), ou null. */
+/** Nearest star to (x, y) within `max` (layout units), or null. */
 export function nearestStar(stars, x, y, max) {
   let best = null;
   let bestD = max * max;
@@ -78,9 +78,9 @@ export function nearestStar(stars, x, y, max) {
   return best;
 }
 
-/** Aglomerado que contém (x, y), ou -1. */
+/** Cluster containing (x, y), or -1. */
 export function clusterAt(clusters, x, y) {
-  // 1e-9: um ponto exatamente na borda conta (a subtração em vírgula
-  // flutuante pode pô-lo uns ulps fora).
+  // 1e-9: a point exactly on the edge counts (floating-point subtraction
+  // can put it a few ulps outside).
   return clusters.findIndex((c) => Math.hypot(c.x - x, c.y - y) <= c.r + 1e-9);
 }

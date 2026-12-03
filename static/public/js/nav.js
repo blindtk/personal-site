@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Ficheiro estático servido tal-e-qual (fora do pipeline do Astro/Vite): faz
-// parte de todas as páginas, por isso fica em /js/ em vez de hoisted num
-// componente — evita ser recombinado com script específico de cada página
-// num único bloco inline (era isso que fazia script-src crescer por página).
+// A static file served as is (outside the Astro/Vite pipeline): it is part
+// of every page, so it lives in /js/ instead of being hoisted in a component
+// — that avoids it being merged with each page's specific script into a
+// single inline block (that is what made script-src grow per page).
 const toggle = document.querySelector('.nav-toggle');
 const links = document.getElementById('nav-links');
 const label = toggle?.querySelector('.nav-toggle-label');
@@ -16,10 +16,11 @@ toggle?.addEventListener('click', () => {
   if (icon) icon.textContent = open ? '×' : '≡';
 });
 
-// Fecha o dropdown "Segurança" ao clicar fora dele (o <details> nativo
-// só fecha ao clicar de novo no <summary>) ou com Escape a partir de
-// dentro dele — o <details> nativo também não trata Escape sozinho, e sem
-// isto um utilizador de teclado só o fecha voltando a tab até ao summary.
+// Closes the "Security" dropdown on an outside click (the native <details>
+// only closes on another click on the <summary>) or with Escape from inside
+// it — the native <details> doesn't handle Escape on its own either, and
+// without this a keyboard user can only close it by tabbing back to the
+// summary.
 document.querySelectorAll('.nav-security details').forEach((d) => {
   document.addEventListener('click', (e) => {
     if (d.open && !d.contains(e.target)) d.open = false;
@@ -32,11 +33,11 @@ document.querySelectorAll('.nav-security details').forEach((d) => {
   });
 });
 
-// Scroll horizontal por setas nos contentores .table-scroll (CSP Lint,
-// Violações CSP, Vigia CT, Cloudflare, cadeia de entrega/resumo de
-// cabeçalhos de email): têm tabindex="0" para serem alcançáveis por
-// tab, mas as setas do teclado não rolam overflow:auto por omissão em
-// todos os browsers — sem isto, ficam focáveis mas inúteis.
+// Horizontal scrolling with the arrow keys in the .table-scroll containers
+// (CSP Lint, CT watch, Cloudflare, email header delivery chain/summary): they
+// have tabindex="0" to be reachable by tab, but the keyboard arrows don't
+// scroll overflow:auto by default in every browser — without this, they'd be
+// focusable but useless.
 document.querySelectorAll('.table-scroll[tabindex]').forEach((el) => {
   el.addEventListener('keydown', (e) => {
     const step = 80;

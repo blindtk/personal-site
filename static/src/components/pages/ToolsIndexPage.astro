@@ -15,13 +15,13 @@ const dict = t(lang);
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
 const tools = TOOLS.map((tool) => ({ ...tool, group: toolGroup(tool), ...dict.tools[tool.slug] }));
-// Três grupos, pela pergunta que interessa a quem visita: os meus dados saem
-// do browser? Os jogos à parte (também client-side), porque se usam de outra
-// maneira: treino, não utilitário.
+// Three groups, by the question that matters to the visitor: does my data
+// leave the browser? The games apart (also client-side), because they're
+// used differently: training, not a utility.
 const GROUPS: ToolGroup[] = ['client', 'server', 'game'];
 const groups = GROUPS.map((id) => ({ id, ...dict.tools.groups[id], tools: tools.filter((x) => x.group === id) }));
 const badge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
-// A demo do analisador de CSP analisa a CSP que este site envia (public/_headers).
+// The CSP analyser demo analyses the CSP this site sends (public/_headers).
 const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', import.meta.url)), 'utf8')
   .split('\n').find((l) => l.trim().startsWith('Content-Security-Policy:'))
   ?.split('Content-Security-Policy:')[1].trim() ?? '';
@@ -33,8 +33,8 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
     <p class="intro">{dict.tools.intro}</p>
   </div>
 
-  {/* O mesmo mosaico de glifos da Home, em três grupos (onde corre cada
-     ferramenta), cada um com o seu pictograma de fluxo e a sua cor. */}
+  {/* The same glyph mosaic as the Home, in three groups (where each tool
+     runs), each with its own flow pictogram and colour. */}
   <div class="tool-groups" id="tool-demos" data-csp={csp} data-words={JSON.stringify(dict.tools.demoWords)} data-xray="toolDemos" data-xray-chunk="tool-demos">
     {groups.map((g) => (
       <section class={`tool-group g-${g.id}`} aria-labelledby={`tg-${g.id}`}>
@@ -64,8 +64,8 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
               <span class="glyph" aria-hidden="true">{tool.glyph}</span>
               <h3 class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</h3>
               <span class="desc">{tool.desc}</span>
-              {/* Micro-demo: a lógica real da ferramenta com um vetor conhecido
-                 (scripts/tool-demos.js). Espaço reservado: não há salto de layout. */}
+              {/* Micro-demo: the tool's real logic with a known vector
+                 (scripts/tool-demos.js). Reserved space: no layout jump. */}
               <span class="demo mono" data-demo={tool.slug} aria-hidden="true"></span>
               <span class={`kind badge g-${tool.group}`}>{badge(tool.group)}</span>
             </a>
@@ -79,9 +79,9 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
 </BaseLayout>
 
 <script>
-  // Cada mosaico corre a sua demo uma vez: ao passar o rato ou focar (com
-  // rato), ou quando entra no ecrã (toque). O módulo com a lógica das
-  // ferramentas só se descarrega na primeira demo.
+  // Each tile runs its demo once: on mouse hover or focus (with a mouse),
+  // or when it enters the screen (touch). The module with the tools' logic
+  // is only downloaded on the first demo.
   const root = document.getElementById('tool-demos');
   if (root) {
     const words = JSON.parse(root.dataset.words ?? '{}');
@@ -143,8 +143,8 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
     margin: 0;
     line-height: 1.3;
   }
-  /* Badge sempre no fundo do mosaico: na mesma fila ficam alinhados mesmo
-     com descrições de 1 e de 3 linhas. */
+  /* Badge always at the bottom of the tile: in the same row they line up
+     even with 1-line and 3-line descriptions. */
   .tool-tiles-index a {
     grid-template-rows: auto auto 1fr auto auto;
   }
@@ -188,7 +188,7 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
     background: currentColor;
     vertical-align: 0.1em;
   }
-  /* Grupos: só no browser em 3×2; servidor e jogos lado a lado (2 + 2). */
+  /* Groups: browser only in 3×2; server and games side by side (2 + 2). */
   .tool-groups {
     display: grid;
     gap: 2.2rem 1.6rem;
@@ -236,7 +236,7 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
   .tg-pkt { fill: var(--g); }
   .tg-play, .tg-lock { fill: none; stroke: var(--g); stroke-width: 1.6; stroke-linejoin: round; }
   .tg-play { fill: color-mix(in srgb, var(--g) 25%, transparent); }
-  /* A cor do grupo: no pictograma, no glifo e no contorno ao passar. */
+  /* The group's colour: in the pictogram, the glyph and the outline on hover. */
   .g-client { --g: var(--accent); }
   .g-server { --g: var(--accent-2); }
   .g-game { --g: var(--accent-3); }
@@ -244,7 +244,7 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
   .tool-group .tool-tiles-index a { border-top: 2px solid color-mix(in srgb, var(--g) 55%, var(--border)); }
   .tool-group .tool-tiles-index a:hover,
   .tool-group .tool-tiles-index a:focus-visible { border-color: var(--g); }
-  /* O pacote vai e volta entre o browser e o Worker. */
+  /* The packet goes back and forth between the browser and the Worker. */
   @media (prefers-reduced-motion: no-preference) {
     .tg-pkt { animation: tg-pkt 1.8s ease-in-out infinite alternate; }
   }

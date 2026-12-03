@@ -1,21 +1,21 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Tweens mínimos sobre requestAnimationFrame — o pouco que a animação do
-// caminho do pedido (request-path-anim.ts) usava do GSAP, sem a dependência
-// (licença "no charge" da GSAP, não OSI — docs/vulnerability-policy.md).
-// Anima números, não CSS: quem chama aplica o valor a atributos SVG, que não
-// passam pela CSP de estilos. Sem DOM aqui: raf/caf/now são injetáveis para
-// testar em Node.
+// Minimal tweens over requestAnimationFrame — the little the request path
+// animation (request-path-anim.ts) used from GSAP, without the dependency
+// (GSAP's "no charge" licence, not OSI — docs/vulnerability-policy.md).
+// Animates numbers, not CSS: the caller applies the value to SVG
+// attributes, which don't go through the style CSP. No DOM here:
+// raf/caf/now are injectable for testing in Node.
 
-/** Ease-out de potência n: power2.out = easeOut(2), power3.out = easeOut(3). */
+/** Power-n ease-out: power2.out = easeOut(2), power3.out = easeOut(3). */
 export const easeOut = (power) => (t) => 1 - (1 - t) ** power;
 
 /**
- * Interpola de `from` a `to` em `duration` segundos. `onUpdate(v)` corre já
- * com `from` (como o immediateRender do GSAP) e depois a cada frame; o
- * último valor é exatamente `to`. Devolve cancel(): pára sem chamar
- * onComplete.
+ * Interpolates from `from` to `to` over `duration` seconds. `onUpdate(v)`
+ * runs immediately with `from` (like GSAP's immediateRender) and then every
+ * frame; the last value is exactly `to`. Returns cancel(): stops without
+ * calling onComplete.
  */
 export function tween({
   from,
@@ -53,8 +53,8 @@ export function tween({
 }
 
 /**
- * Um tween vivo por chave (o killTweensOf do GSAP): começar outro na mesma
- * chave cancela o anterior.
+ * One live tween per key (GSAP's killTweensOf): starting another on the same
+ * key cancels the previous one.
  */
 export function createTweens(env = {}) {
   const live = new Map();

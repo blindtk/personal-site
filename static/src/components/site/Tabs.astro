@@ -2,13 +2,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Tabs acessíveis, sem framework — para dividir os dashboards (ex.: Analytics
- * em Overview/Traffic/Threat Intel/…). O consumidor passa a lista de tabs e coloca
- * o conteúdo de cada uma num slot com o nome do id (`<div slot="overview">`).
+ * Accessible tabs, no framework — to split the dashboards (e.g. Analytics
+ * into Overview/Traffic/Threat Intel/…). The consumer passes the tab list and
+ * puts each one's content in a slot named after the id (`<div slot="overview">`).
  *
- * A11y: role tablist/tab/tabpanel, aria-selected e navegação por setas
- * (wiring no script). Sem JS, a 1.ª tab fica visível e as outras escondidas —
- * degradação graciosa, mesmo padrão dos restantes ilhéus do site.
+ * A11y: role tablist/tab/tabpanel, aria-selected and arrow-key navigation
+ * (wiring in the script). Without JS, the 1st tab is visible and the others
+ * hidden — graceful degradation, same pattern as the site's other islands.
  */
 interface TabDef {
   id: string;
@@ -16,9 +16,9 @@ interface TabDef {
 }
 interface Props {
   tabs: TabDef[];
-  /** id da tab ativa por omissão (senão, a primeira). */
+  /** id of the tab active by default (otherwise, the first). */
   initial?: string;
-  /** rótulo acessível do tablist. */
+  /** accessible label for the tablist. */
   label: string;
 }
 const { tabs, initial, label } = Astro.props;
@@ -65,8 +65,8 @@ const active = initial && tabs.some((t) => t.id === initial) ? initial : tabs[0]
     border-bottom: 1px solid var(--border);
     margin-bottom: 1.1rem;
     scrollbar-width: thin;
-    /* Fica visível ao rolar páginas longas (Analytics). Cola por baixo da nav
-       fixa (--nav-h) com fundo opaco para o conteúdo não transparecer. */
+    /* Stays visible when scrolling long pages (Analytics). Sticks under the
+       fixed nav (--nav-h) with an opaque background so the content doesn't show through. */
     position: sticky;
     top: var(--nav-h);
     z-index: 30;
@@ -102,9 +102,9 @@ const active = initial && tabs.some((t) => t.id === initial) ? initial : tabs[0]
 </style>
 
 <script>
-  // Progressive enhancement: liga cliques + navegação por setas. Só corre para
-  // os blocos [data-tabs] presentes; várias instâncias na mesma página são
-  // independentes.
+  // Progressive enhancement: wires up clicks + arrow-key navigation. Only
+  // runs for the [data-tabs] blocks present; several instances on the same
+  // page are independent.
   for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));

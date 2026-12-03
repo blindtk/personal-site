@@ -2,17 +2,17 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Experimenta a regra" (projeto Homelab, PT e EN): escolhe origem e destino
- * de um pedido entre dois segmentos e vê o que a firewall faz, segundo a
- * política publicada (content/homelab-policy.json).
+ * "Try the rule" (Homelab project, PT and EN): pick the origin and the
+ * destination of a request between two segments and see what the firewall
+ * does, according to the published policy (content/homelab-policy.json).
  *
- * Camadas, da mais barata para a mais cara:
- *   1. Sem JS: a explicação em texto (o artigo acima) e uma nota.
- *   2. Com JS: dois grupos de rádio nativos e o resultado em texto
- *      (aria-live) — a demonstração inteira, sem 3D.
- *   3. Opt-in: "Ver em 3D" descarrega o three.js (import()) e mostra a cena
- *      (homelab-scene.ts). Sem WebGL, fica a camada 2.
- * A decisão é pura e testada: src/scripts/homelab-flow.js.
+ * Layers, from cheapest to most expensive:
+ *   1. No JS: the explanation in text (the article above) and a note.
+ *   2. With JS: two native radio groups and the result in text
+ *      (aria-live) — the whole demonstration, without 3D.
+ *   3. Opt-in: "View in 3D" downloads three.js (import()) and shows the
+ *      scene (homelab-scene.ts). Without WebGL, layer 2 stays.
+ * The decision is pure and tested: src/scripts/homelab-flow.js.
  */
 import { t } from '../../i18n/ui';
 import type { Lang } from '../../config';
@@ -181,7 +181,7 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
   .hf-result[data-verdict='deny'] {
     border-left-color: var(--danger);
   }
-  /* .btn define display, que se sobrepõe ao [hidden] do browser. */
+  /* .btn sets display, which overrides the browser's [hidden]. */
   .hf-3d[hidden] {
     display: none;
   }
@@ -197,7 +197,7 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
     display: block;
     width: 100%;
   }
-  /* Rótulos criados pelo módulo da cena (fora do âmbito do Astro). */
+  /* Labels created by the scene module (outside Astro's scope). */
   .hf-stage :global(.hf-label) {
     position: absolute;
     left: 0;

@@ -1,12 +1,13 @@
-# Categorias das release notes geradas pelo GitHub (release.yml →
-# softprops/action-gh-release, generate_release_notes: true). Sem isto as
-# notas eram uma lista única "What's Changed"; com isto as mudanças de
-# segurança ficam numa secção própria (OSPS-BR-04.01: "descriptive log of
-# functional and security modifications"). A primeira categoria que bate
-# ganha, por isso Security vem primeiro.
-#   security     — Renovate (vulnerabilityAlerts), Dependabot security updates,
-#                  ou posto à mão num PR que corrige uma vulnerabilidade
-#   dependencies — Renovate/Dependabot de rotina
+# Categories for the release notes GitHub generates (release.yml →
+# softprops/action-gh-release, generate_release_notes: true). Without this
+# the notes were a single "What's Changed" list; with it, security changes
+# get a section of their own (OSPS-BR-04.01: "descriptive log of functional
+# and security modifications"). The first matching category wins, so
+# Security comes first.
+#   security     — Renovate (vulnerabilityAlerts), Dependabot security
+#                  updates, or added by hand to a PR that fixes a
+#                  vulnerability
+#   dependencies — routine Renovate/Dependabot updates
 changelog:
   categories:
     - title: Security

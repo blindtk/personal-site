@@ -49,7 +49,7 @@ obviously necessary:
   weekly digest-update PR instead of updating silently; this is the
   entire point (an unreviewed silent update is what SHA pinning exists to
   prevent).
-- This baseline is what makes [ADR 0011](0011-sem-token-cloudflare-no-github-actions.md)'s
+- This baseline is what makes [ADR 0011](0011-no-cloudflare-token-in-github-actions.md)'s
   absence of a deploy credential meaningful — hardening a pipeline that
   holds no high-value secret is good hygiene; hardening one that *does*
   (once H3 closes and a deploy token exists) becomes load-bearing.

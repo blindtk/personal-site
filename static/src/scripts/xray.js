@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Modo raio-X — lógica pura, sem DOM. Resume o que a página carregou, a
-// partir das entradas de Resource Timing (e da navegação), para o painel
-// "Raio-X desta página" e para as etiquetas de cada componente.
+// X-ray mode — pure logic, no DOM. Summarises what the page loaded, from
+// the Resource Timing entries (and the navigation), for the "X-ray of this
+// page" panel and for each component's labels.
 
 const TYPE = {
   script: 'js', link: 'css', css: 'css', img: 'img', image: 'img', video: 'media', audio: 'media',
   track: 'media', fetch: 'data', xmlhttprequest: 'data', beacon: 'data', font: 'font',
 };
 
-/** Bytes de uma entrada: os transferidos, ou o corpo se veio da cache. */
+/** An entry's bytes: those transferred, or the body if it came from cache. */
 function bytesOf(e) {
   const t = Number(e.transferSize);
   const body = Number(e.encodedBodySize);
@@ -19,12 +19,12 @@ function bytesOf(e) {
 }
 
 /**
- * Entradas (PerformanceResourceTiming e a PerformanceNavigationTiming da
- * página) → { count, bytes, cachedCount, byType: {js, css, img, media,
- * data, font, doc, other}, origins, thirdParty }. `origin` é a da página;
- * qualquer outra origem conta como terceiro (num site só same-origin, a
- * lista tem de vir vazia — é isso que o painel mostra). URLs blob:/data:
- * não são origens de rede e ficam de fora.
+ * Entries (PerformanceResourceTiming and the page's
+ * PerformanceNavigationTiming) → { count, bytes, cachedCount, byType: {js,
+ * css, img, media, data, font, doc, other}, origins, thirdParty }. `origin`
+ * is the page's; any other origin counts as third party (on a same-origin
+ * only site, the list must come back empty — that's what the panel shows).
+ * blob:/data: URLs aren't network origins and are left out.
  */
 export function summarizeResources(entries, origin) {
   const byType = { doc: 0, js: 0, css: 0, img: 0, media: 0, data: 0, font: 0, other: 0 };
@@ -54,11 +54,11 @@ export function summarizeResources(entries, origin) {
 }
 
 /**
- * Bytes dos ficheiros cujo nome começa por um dos `names` (o nome do chunk
- * antes do hash: "request-path-anim" casa com
- * /_astro/request-path-anim.CyDGbwz7.js; um caminho que começa por "/"
- * casa pelo pathname exato, ex. "/video/ci-pipeline.mp4"). null se nenhum
- * foi carregado — é assim que o painel distingue "carregado" de "ainda não".
+ * Bytes of the files whose name starts with one of `names` (the chunk name
+ * before the hash: "request-path-anim" matches
+ * /_astro/request-path-anim.CyDGbwz7.js; a path starting with "/" matches
+ * the exact pathname, e.g. "/video/ci-pipeline.mp4"). null if none was
+ * loaded — that's how the panel tells "loaded" from "not yet".
  */
 export function chunkBytes(entries, names) {
   let found = false;
@@ -79,7 +79,7 @@ export function chunkBytes(entries, names) {
   return found ? total : null;
 }
 
-/** Bytes → "12,3 KB" / "1,2 MB" no idioma da página. */
+/** Bytes → "12,3 KB" / "1,2 MB" in the page's language. */
 export function formatBytes(bytes, locale) {
   const nf = (d) => new Intl.NumberFormat(locale, { maximumFractionDigits: d });
   if (bytes >= 1024 * 1024) return `${nf(1).format(bytes / 1024 / 1024)} MB`;
@@ -89,11 +89,11 @@ export function formatBytes(bytes, locale) {
 const DATA_INITIATORS = new Set(['fetch', 'xmlhttprequest', 'beacon']);
 
 /**
- * Os pedidos que podem levar dados de quem visita (fetch, XHR, beacon) —
- * não os ficheiros da página. Para o contador de cada ferramenta: numa
- * ferramenta client-side a lista tem de vir vazia (ou só com o beacon de Web
- * Vitals); nas que usam o servidor mostra exatamente o caminho pedido.
- * → [{ path, initiator, sameOrigin }], por ordem de início.
+ * The requests that can carry visitor data (fetch, XHR, beacon) — not the
+ * page's files. For each tool's counter: on a client-side tool the list must
+ * come back empty (or only with the Web Vitals beacon); on those that use
+ * the server it shows exactly the path requested.
+ * → [{ path, initiator, sameOrigin }], in start order.
  */
 export function dataRequests(entries, origin) {
   const out = [];

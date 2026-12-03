@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Constelação de Projetos — lógica pura. Valida o grafo de
-// content/projects-graph.json contra os projetos que existem, e calcula o
-// traçado de cada ligação (uma curva suave entre dois nós).
+// Projects constellation — pure logic. Validates the graph in
+// content/projects-graph.json against the projects that exist, and computes
+// the path of each link (a smooth curve between two nodes).
 
 /**
- * Problemas (lista vazia = válido): cada projeto do site aparece uma vez,
- * nenhum nó aponta para um projeto que não existe, as arestas ligam nós que
- * existem, e todos os textos têm pt e en.
+ * Problems (empty list = valid): every site project appears once, no node
+ * points to a project that doesn't exist, edges connect nodes that exist,
+ * and every text has pt and en.
  */
 export function graphIssues(graph, projectSlugs) {
   const issues = [];
@@ -30,9 +30,9 @@ export function graphIssues(graph, projectSlugs) {
 }
 
 /**
- * Curva entre dois pontos: um quadrático cujo controlo sai da perpendicular
- * ao meio, a `bend` do comprimento. Devolve o `d` do <path> e o ponto a meio
- * da curva (onde vai a etiqueta).
+ * Curve between two points: a quadratic whose control point leaves the
+ * perpendicular at the midpoint, at `bend` of the length. Returns the <path>
+ * `d` and the curve's midpoint (where the label goes).
  */
 export function edgePath(a, b, bend = 0.18) {
   const mx = (a.x + b.x) / 2;
@@ -42,6 +42,6 @@ export function edgePath(a, b, bend = 0.18) {
   const cx = mx - dy * bend;
   const cy = my + dx * bend;
   const r = (v) => Math.round(v * 10) / 10;
-  // Ponto da curva em t = 0.5: (a + 2c + b) / 4
+  // Point on the curve at t = 0.5: (a + 2c + b) / 4
   return { d: `M${r(a.x)} ${r(a.y)} Q${r(cx)} ${r(cy)} ${r(b.x)} ${r(b.y)}`, mid: { x: r((a.x + 2 * cx + b.x) / 4), y: r((a.y + 2 * cy + b.y) / 4) } };
 }

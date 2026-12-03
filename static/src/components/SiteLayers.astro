@@ -6,16 +6,16 @@ import { t } from '../i18n/ui';
 import { routes } from '../i18n/routes';
 
 /**
- * Separadores da secção "Este site", no topo de cada uma das quatro páginas
- * (eram seis: Segurança e Performance foram fundidas na Visão geral em 2026-11),
- * com a atual marcada. Substitui a lista "por camadas" que se repetia no fim
- * de cada página: a navegação fica num sítio só e a descrição de cada página
- * vive uma vez, na Visão geral.
+ * Tabs of the "This site" section, at the top of each of the four pages
+ * (there were six: Security and Performance were merged into the Overview in
+ * 2026-11), with the current one marked. Replaces the "by layers" list that
+ * repeated at the end of each page: navigation sits in one place and each
+ * page's description lives once, in the Overview.
  *
- * O honeypot não é uma página desta secção: é um projeto à parte
- * (Threat Intel), descrito em Projetos. ATT&CK e Certificações também ficam
- * de fora: são sobre o percurso pessoal, não sobre o site (ver a nota no
- * BaseLayout.astro).
+ * The honeypot isn't a page of this section: it's a separate project
+ * (Threat Intel), described in Projects. ATT&CK and Certifications are also
+ * left out: they're about the personal path, not about the site (see the
+ * note in BaseLayout.astro).
  */
 type LayerKey = 'overview' | 'cloudflare' | 'attackMap' | 'evidence';
 
@@ -54,8 +54,8 @@ const items: { key: LayerKey; href: string; label: string }[] = [
     margin: 0;
     padding: 0;
     display: flex;
-    /* Em ecrãs estreitos os separadores partem em duas linhas em vez de
-       esconderem os últimos atrás de um scroll horizontal. */
+    /* On narrow screens the tabs wrap onto two lines instead of hiding the
+       last ones behind a horizontal scroll. */
     flex-wrap: wrap;
     gap: 0 0.2rem;
     font-size: 0.82rem;
@@ -79,9 +79,9 @@ const items: { key: LayerKey; href: string; label: string }[] = [
     color: var(--accent);
     border-bottom-color: var(--accent);
   }
-  /* Telemóvel: as 4 páginas não cabem numa linha, e partidas em duas os
-     sublinhados ficavam soltos. Seletor segmentado 2 + 2: cada linha
-     preenche a largura e nenhuma página fica escondida atrás de scroll. */
+  /* Phone: the 4 pages don't fit on one line, and split over two the
+     underlines were left dangling. A 2 + 2 segmented selector: each row
+     fills the width and no page is hidden behind a scroll. */
   @media (max-width: 40rem) {
     .layers-tabs { border-bottom: 0; }
     .layers-tabs ul {

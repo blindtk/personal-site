@@ -2,14 +2,14 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "curl -sI" ao vivo nas Provas: o browser faz um HEAD à própria página e
- * mostra os cabeçalhos que vieram, cada um do contrato marcado ✓/✗ e ligado
- * à sua linha na tabela (#hdr-<nome>, EvidencePage.astro).
+ * Live "curl -sI" in the Proofs: the browser does a HEAD to the page itself
+ * and shows the headers that came back, each contract one marked ✓/✗ and
+ * linked to its row in the table (#hdr-<name>, EvidencePage.astro).
  *
- * Sem JS o bloco mostra o que o contrato exige, etiquetado "esperado" — nunca
- * finge valores recebidos. As linhas entram com um desfasamento curto (WAAPI,
- * sem biblioteca); com movimento reduzido aparecem todas de uma vez. A lógica
- * está em src/scripts/header-proof.js.
+ * Without JS the block shows what the contract requires, labelled "expected"
+ * — it never fakes received values. The lines come in with a short stagger
+ * (WAAPI, no library); with reduced motion they all appear at once. The
+ * logic is in src/scripts/header-proof.js.
  */
 import { SITE_URL, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -17,7 +17,7 @@ import { t } from '../../i18n/ui';
 interface Props { lang: Lang; contract: Record<string, string[]> }
 const { lang, contract } = Astro.props;
 const ev = t(lang).evidence;
-// O HEAD é feito à própria página, por isso o comando mostra o URL dela.
+// The HEAD is done to the page itself, so the command shows its URL.
 const pageUrl = new URL(Astro.url.pathname, SITE_URL).href;
 const strings = {
   absent: ev.proofAbsent,
@@ -103,8 +103,8 @@ const strings = {
       list.replaceChildren(...items);
       summary.textContent = S.summary.replace('{present}', String(present)).replace('{total}', String(total));
       summary.classList.toggle('is-bad', present < total);
-      // Explicação de uso raro: cada linha entra 40 ms depois da anterior,
-      // com ease-out forte. Só opacidade e um deslocamento de 4 px.
+      // A rarely used explanation: each line comes in 40 ms after the
+      // previous one, with a strong ease-out. Only opacity and a 4 px offset.
       if (!still.matches) {
         [status, ...items].forEach((el, i) => el.animate(
           [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
@@ -113,7 +113,7 @@ const strings = {
       }
     }
 
-    // Só quando o bloco se aproxima do ecrã: quem não chega lá não faz o HEAD.
+    // Only when the block nears the screen: whoever doesn't get there doesn't do the HEAD.
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
@@ -155,8 +155,8 @@ const strings = {
     margin: 0;
     padding: 0;
   }
-  /* As linhas recebidas são criadas por JS e não levam o atributo de âmbito
-     do Astro: os seletores dentro da lista são :global. */
+  /* The received lines are created by JS and don't carry Astro's scope
+     attribute: the selectors inside the list are :global. */
   .hp-lines :global(.hp-line) {
     overflow-wrap: anywhere;
     color: var(--muted);
@@ -165,7 +165,7 @@ const strings = {
     color: var(--text);
     text-decoration: none;
   }
-  /* Links dentro de texto: sublinhado pontilhado, não só a cor (WCAG 1.4.1). */
+  /* Links inside text: dotted underline, not just colour (WCAG 1.4.1). */
   .hp-lines :global(a.hp-name) {
     text-decoration: underline dotted;
     text-underline-offset: 3px;

@@ -11,28 +11,28 @@ interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  /** URL da mesma página no outro idioma (para o seletor PT/EN e hreflang). */
+  /** URL of the same page in the other language (for the PT/EN switcher and hreflang). */
   altUrl?: string;
-  /** Chave da rota ativa, para destacar na nav. */
+  /** Key of the active route, to highlight in the nav. */
   active?: RouteKey;
-  /** Alarga o container (páginas-dashboard: Analytics, Performance). */
+  /** Widens the container (dashboard pages: Analytics, Performance). */
   wide?: boolean;
 }
 
 const { lang, title, description, altUrl, active, wide } = Astro.props;
 const dict = t(lang);
 const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
-// Descrição: a que a página passar (projetos, posts, ferramentas) ou, para
-// as rotas de routes.ts, a de dict.metaDesc[rota]; o resto (home, 404) cai
-// em SITE.description.
+// Description: the one the page passes (projects, posts, tools) or, for the
+// routes in routes.ts, dict.metaDesc[route]; the rest (home, 404) falls back
+// to SITE.description.
 const routeKey = (Object.keys(routes) as RouteKey[]).find((key) => routes[key][lang] === Astro.url.pathname);
 const routeDesc = routeKey && routeKey in dict.metaDesc ? dict.metaDesc[routeKey as keyof typeof dict.metaDesc] : undefined;
 const desc = description ?? routeDesc ?? SITE.description[lang];
 const pageTitle = `${title} · ${SITE.handle}`;
 
-// "Blog" só aparece na nav se houver pelo menos um post publicado
-// (não-draft) em qualquer um dos dois idiomas — evita um link para uma
-// secção vazia enquanto não há conteúdo real.
+// "Blog" only shows in the nav if there's at least one published post
+// (non-draft) in either language — avoids a link to an empty section while
+// there's no real content.
 const publishedPosts = await getCollection('blog', (e) => !e.data.draft);
 const hasBlog = publishedPosts.length > 0;
 
@@ -47,28 +47,28 @@ const navItemsAfterSecurity: { key: RouteKey; label: string }[] = [
   { key: 'contact', label: dict.nav.contact },
 ];
 
-// "Recursos" agrupa o Radar e os Links: material de consulta, não trabalho
-// meu. Ficam a um clique (dropdown igual ao de "Este site"), na home e no
-// rodapé, e a nav principal fica com o que apresenta o autor.
+// "Resources" groups the Radar and the Links: reference material, not my
+// work. They're one click away (a dropdown like "This site"'s), on the home
+// page and in the footer, and the main nav keeps what presents the author.
 const resourcesGroup: { href: string; label: string }[] = [
   { href: routes.radar[lang], label: dict.nav.radar },
   { href: routes.links[lang], label: dict.nav.links },
 ];
 
 const currentPath = Astro.url.pathname;
-// Prompt de terminal por cima do título das páginas internas: o caminho
-// real da página. Elemento e não atributo style — a CSP (style-src 'self')
-// bloqueia estilos inline. Só aparece onde há .page-head (global.css).
+// Terminal prompt above the internal pages' title: the page's real path.
+// An element and not a style attribute — the CSP (style-src 'self') blocks
+// inline styles. Only shows where there's a .page-head (global.css).
 const promptPath = currentPath.replace(/\/$/, '');
 
-// "Este site" agrupa na nav as quatro páginas da secção, pela mesma ordem
-// dos separadores no topo de cada uma (SiteLayers.astro). Cloudflare e o
-// Mapa de ataques (o que acontece ao vivo) vêm antes de Provas (commit,
-// cabeçalhos, CI): primeiro o que está a acontecer, depois o "não acredites,
-// verifica".
-// ATT&CK e Certificações ficam de fora de propósito: não são sobre o site,
-// são sobre credenciais e percurso pessoais. O sítio natural para as duas é
-// o Sobre, que já as liga em prosa; continuam também acessíveis pelo rodapé.
+// "This site" groups the section's four pages in the nav, in the same order
+// as the tabs at the top of each one (SiteLayers.astro). Cloudflare and the
+// Attack map (what's happening live) come before Proofs (commit, headers,
+// CI): first what's happening, then the "don't believe it, verify it".
+// ATT&CK and Certifications are left out on purpose: they're not about the
+// site, they're about personal credentials and path. The natural place for
+// both is About, which already links them in prose; they're also still
+// reachable from the footer.
 const siteGroup: { href: string; label: string }[] = [
   { href: routes.siteOverview[lang], label: dict.nav.overview },
   { href: routes.cloudflare[lang], label: dict.nav.cloudflare },
@@ -78,13 +78,13 @@ const siteGroup: { href: string; label: string }[] = [
 const siteActive = siteGroup.some((item) => item.href === currentPath);
 const resourcesActive = resourcesGroup.some((item) => item.href === currentPath);
 
-// Imagem de partilha (LinkedIn, Twitter/X, etc.) — uma por idioma, gerada
-// a partir do mesmo design system do site.
+// Share image (LinkedIn, Twitter/X, etc.) — one per language, generated from
+// the site's own design system.
 const ogImage = lang === 'pt' ? '/og-image-v2.png' : '/og-image-en-v2.png';
 
-// Dados estruturados (schema.org Person) — ajuda motores de busca a associar
-// o site à identidade profissional (pode gerar knowledge panel). Vive aqui
-// (site-wide) em vez de só na home/Sobre para não duplicar lógica por página.
+// Structured data (schema.org Person) — helps search engines associate the
+// site with the professional identity (may produce a knowledge panel). Lives
+// here (site-wide) instead of only on home/About so logic isn't duplicated per page.
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -115,17 +115,17 @@ import XRay from '../components/site/XRay.astro';
     <meta property="og:image" content={new URL(ogImage, SITE_URL)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    {/* < evita que um valor de config com "</script>" alguma vez quebre
-       para fora da tag — hoje os valores são todos estáticos e inofensivos,
-       mas é a mitigação padrão para JSON-LD via set:html.
+    {/* < keeps a config value containing "</script>" from ever breaking out
+       of the tag — today the values are all static and harmless, but it's
+       the standard mitigation for JSON-LD via set:html.
 
-       Este bloco é inline (JSON-LD não tem forma fiável de externalizar) e
-       por isso NÃO está coberto pelo lever "zero inline" do resto do site —
-       está autorizado na CSP por um hash sha256 explícito em
-       static/public/_headers (ver docs/security-headers.md). Se este objeto
-       mudar de conteúdo (ex.: SITE.role[pt] passar a diferir de
-       SITE.role[en]), recalcula e atualiza esse hash — senão a CSP volta a
-       bloquear este script em produção. */}
+       This block is inline (JSON-LD has no reliable way to be externalised)
+       and so is NOT covered by the rest of the site's "zero inline" lever —
+       it's allowed in the CSP by an explicit sha256 hash in
+       static/public/_headers (see docs/security-headers.md). If this object's
+       content changes (e.g. SITE.role[pt] starts to differ from
+       SITE.role[en]), recompute and update that hash — otherwise the CSP
+       blocks this script in production again. */}
     <script type="application/ld+json" set:html={JSON.stringify(personSchema).replace(/</g, '\\u003c')} is:inline />
     <meta property="og:locale" content={lang === 'pt' ? 'pt_PT' : 'en_US'} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -163,10 +163,10 @@ import XRay from '../components/site/XRay.astro';
             </li>
           ))}
           <li class="nav-security">
-            {/* Sem open={siteActive}: abrir por omissão punha o painel
-               flutuante (position: absolute) a tapar a intro da própria
-               página no primeiro paint, sem precisar de nenhuma interação. A
-               secção ativa continua marcada — só no aria-current do summary. */}
+            {/* No open={siteActive}: opening by default put the floating
+               panel (position: absolute) over the page's own intro on the
+               first paint, without any interaction needed. The active
+               section is still marked — only in the summary's aria-current. */}
             <details name="nav-group">
               <summary aria-current={siteActive ? 'page' : undefined}>{dict.nav.thisSite}</summary>
               <ul class="sub-links">
@@ -238,11 +238,11 @@ import XRay from '../components/site/XRay.astro';
         <span>
           © {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}
         </span>
-        {/* Dois grupos, não uma lista só: "Este site" (as páginas de
-           segurança/telemetria) e "Percurso" (credenciais pessoais — ATT&CK,
-           Certificações). Misturados numa lista só, pareciam a mesma família;
-           ver a nota em SiteLayers.astro sobre porque ATT&CK/Certificações
-           não são "camadas" do site. */}
+        {/* Two groups, not a single list: "This site" (the security/telemetry
+           pages) and "Path" (personal credentials — ATT&CK,
+           Certifications). Mixed in a single list, they looked like the same
+           family; see the note in SiteLayers.astro on why
+           ATT&CK/Certifications aren't "layers" of the site. */}
         <span class="footer-group">
           {dict.footer.thisSiteLabel}{' '}
           <a href={routes.siteOverview[lang]}>{dict.footer.overview}</a> ·{' '}
@@ -269,12 +269,12 @@ import XRay from '../components/site/XRay.astro';
       </div>
     </footer>
 
-    <!-- Ficheiro estático em public/js/ (não hoisted pelo Astro): fica
-         fora do bundler para nunca ser inlinado no HTML — ver astro.config.mjs. -->
+    <!-- Static file in public/js/ (not hoisted by Astro): kept out of the
+         bundler so it's never inlined into the HTML — see astro.config.mjs. -->
     <script src="/js/nav.js" defer is:inline></script>
-    <!-- Beacon de Core Web Vitals (first-party, agregado, sem PII): mede a
-         performance real e envia UMA vez para /api/vitals — alimenta a página
-         Performance. Ver public/js/vitals.js. -->
+    <!-- Core Web Vitals beacon (first-party, aggregated, no PII): measures
+         real performance and sends it ONCE to /api/vitals — feeds the
+         Performance page. See public/js/vitals.js. -->
     <script src="/js/vitals.js" defer is:inline></script>
   </body>
 </html>

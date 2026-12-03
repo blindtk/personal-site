@@ -9,7 +9,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools.subnets;
 
-// Strings que o JS precisa em runtime (tipos de endereço + mensagens)
+// Strings the JS needs at runtime (address types + messages)
 const jsStrings = {
   invalid: s.invalid,
   private: s.private,
@@ -22,16 +22,16 @@ const jsStrings = {
   single: s.single,
 };
 
-// Calculado no build (função pura, sem DOM) para a tabela já nascer
-// preenchida e visível — evita o salto de layout de a revelar via JS
-// depois do primeiro paint.
+// Computed at build time (pure function, no DOM) so the table starts out
+// filled and visible — avoids the layout jump of revealing it via JS after
+// the first paint.
 const defaultInput = '192.168.1.10/24';
 const initial = calcSubnet(defaultInput)!;
 const initialType = s[initial.kind] + (initial.special ? ` · ${s[initial.special]}` : '');
 
-// O binário só pode quebrar de linha entre octetos (depois de cada ponto),
-// nunca a meio de um — <wbr> marca o ponto de quebra sem entrar no texto
-// copiado. Cada pedaço termina no seu '.', se o tiver.
+// The binary may only wrap between octets (after each dot), never in the
+// middle of one — <wbr> marks the break point without getting into the
+// copied text. Each piece ends at its '.', if it has one.
 const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
 ---
 
@@ -100,7 +100,7 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
     cell('r-hosts').textContent = result.hosts.toLocaleString();
     cell('r-type').textContent =
       strings[result.kind] + (result.special ? ` · ${strings[result.special]}` : '');
-    // Mesma regra do build: quebra só entre octetos (ver `octets` acima).
+    // Same rule as the build: wraps only between octets (see `octets` above).
     const appendOctets = (parent: ParentNode, bits: string) => {
       for (const part of bits.split(/(?<=\.)/).filter(Boolean)) {
         parent.append(part);

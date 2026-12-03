@@ -1,26 +1,26 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Globo de ataques (/este-site/mapa-de-ataques/) — matemática pura, sem DOM: máscara de
-// terra, projeção ortográfica, arcos de grande círculo (Radar, mundo) e
-// bolhas por país de origem (firewall deste site), com tamanho por valor.
-// O desenho (canvas 2D) vive em src/components/attack-map/globe-canvas.ts.
+// Attack globe (/este-site/mapa-de-ataques/) — pure maths, no DOM: land mask,
+// orthographic projection, great-circle arcs (Radar, world) and bubbles per
+// origin country (this site's firewall), sized by value.
+// The drawing (2D canvas) lives in src/components/attack-map/globe-canvas.ts.
 //
-// Porquê um globo próprio e não o cobe/globe.gl: o cobe 2.0.1 carrega a
-// textura do mapa de um URI `data:` (bloqueado por img-src 'self' blob:) e
-// injeta um <style> inline (bloqueado por style-src 'self'), e só tem uma
-// espessura de arco para todos; o globe.gl arrasta o three.js (bem acima dos
-// ~150 KB gz). Isto são ~3 KB gz + ~3 KB gz de dados, sem tocar na CSP.
+// Why our own globe and not cobe/globe.gl: cobe 2.0.1 loads the map texture
+// from a `data:` URI (blocked by img-src 'self' blob:) and injects an inline
+// <style> (blocked by style-src 'self'), and only has one arc thickness for
+// all; globe.gl drags in three.js (well above the ~150 KB gz). This is
+// ~3 KB gz + ~3 KB gz of data, without touching the CSP.
 
 import { firewallActionClass } from './observability.js';
 
 const DEG = Math.PI / 180;
 
 /**
- * Máscara de terra (bitmap de `cols`×`rows` células, linhas de norte para
- * sul, ver scripts/gen-attack-map-geo.mjs) → pontos [lat, lon] no centro de
- * cada célula de terra. Perto dos polos as células encolhem, por isso só se
- * guarda uma em cada round(1/cos(lat)) — a densidade fica uniforme na esfera.
+ * Land mask (bitmap of `cols`×`rows` cells, rows from north to south, see
+ * scripts/gen-attack-map-geo.mjs) → [lat, lon] points at the centre of each
+ * land cell. Near the poles the cells shrink, so only one in every
+ * round(1/cos(lat)) is kept — the density stays uniform on the sphere.
  */
 export function landDots({ land, cols, rows, step }) {
   const bytes = Uint8Array.from(atob(land), (ch) => ch.charCodeAt(0));
@@ -36,7 +36,7 @@ export function landDots({ land, cols, rows, step }) {
   return dots;
 }
 
-/** [lat, lon] em graus → vetor unitário: y é o eixo polar, z aponta para (0°, 0°), x para (0°, 90°E). */
+/** [lat, lon] in degrees → unit vector: y is the polar axis, z points to (0°, 0°), x to (0°, 90°E). */
 export function toVec(lat, lon) {
   const la = lat * DEG;
   const lo = lon * DEG;
@@ -44,8 +44,8 @@ export function toVec(lat, lon) {
 }
 
 /**
- * Roda um vetor: `phi` à volta do eixo polar (o globo a girar) e depois
- * `theta` à volta do eixo horizontal (inclinação). z > 0 = virado para nós.
+ * Rotates a vector: `phi` around the polar axis (the globe spinning) and then
+ * `theta` around the horizontal axis (tilt). z > 0 = facing us.
  */
 export function rotate([x, y, z], phi, theta) {
   const cp = Math.cos(phi);
@@ -58,27 +58,27 @@ export function rotate([x, y, z], phi, theta) {
 }
 
 /**
- * Um ponto (já rodado, raio ≥ 1) está escondido se estiver atrás do plano
- * da imagem E dentro do disco do globo — um arco alto pode passar por trás
- * e continuar visível fora do contorno.
+ * A point (already rotated, radius ≥ 1) is hidden if it's behind the image
+ * plane AND inside the globe's disc — a high arc can pass behind and stay
+ * visible outside the outline.
  */
 export function isHidden([x, y, z]) {
   return z < 0 && x * x + y * y < 1;
 }
 
 /**
- * Arco de grande círculo de `from` para `to` ([lat, lon]) em `n` segmentos,
- * levantado da superfície: altura máxima proporcional à distância angular
- * (pares vizinhos ficam rasos, intercontinentais sobem). Devolve n+1
- * vetores (raio 1 nos extremos).
+ * Great-circle arc from `from` to `to` ([lat, lon]) in `n` segments, lifted
+ * off the surface: maximum height proportional to the angular distance
+ * (neighbouring pairs stay flat, intercontinental ones rise). Returns n+1
+ * vectors (radius 1 at the ends).
  */
 export function arcPoints(from, to, n = 32) {
   const a = toVec(...from);
   const b = toVec(...to);
   const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
   const omega = Math.acos(dot);
-  // Coincidentes, ou antípodas (infinitos grandes círculos — sin(ω) = 0
-  // dava NaN): não há arco a desenhar, o par fica só na tabela.
+  // Coincident, or antipodal (infinitely many great circles — sin(ω) = 0
+  // gave NaN): there's no arc to draw, the pair stays only in the table.
   if (omega < 1e-6 || Math.PI - omega < 1e-6) return [];
   const lift = 0.08 + 0.32 * (omega / Math.PI);
   const so = Math.sin(omega);
@@ -94,10 +94,10 @@ export function arcPoints(from, to, n = 32) {
 }
 
 /**
- * Tamanho visual (px CSS) de um valor — espessura de um arco, raio de uma
- * bolha: raiz quadrada (a área percebida cresce com o valor, não a largura),
- * de `min` (valor 0) a `max` (o maior valor, `top`). Valor acima de `top`
- * fica em `max`; valor ≤ 0, NaN ou top ≤ 0 → min.
+ * Visual size (CSS px) of a value — an arc's thickness, a bubble's radius:
+ * square root (perceived area grows with the value, not the width), from
+ * `min` (value 0) to `max` (the largest value, `top`). A value above `top`
+ * stays at `max`; value ≤ 0, NaN or top ≤ 0 → min.
  */
 export function sqrtScale(value, top, { min, max }) {
   if (!(value > 0) || !(top > 0)) return min;
@@ -105,9 +105,9 @@ export function sqrtScale(value, top, { min, max }) {
 }
 
 /**
- * Pares [origem, alvo, pct] da API → o que o globo desenha: arcos (países
- * diferentes, ambos com centróide) e "anéis" para ataques domésticos (origem
- * = alvo). Pares sem centróide ficam só na tabela.
+ * [origin, target, pct] pairs from the API → what the globe draws: arcs
+ * (different countries, both with a centroid) and "rings" for domestic
+ * attacks (origin = target). Pairs without a centroid stay only in the table.
  */
 export function globeShapes(pairs, centroids) {
   const arcs = [];
@@ -123,12 +123,12 @@ export function globeShapes(pairs, centroids) {
 }
 
 /**
- * Linhas de `firewall7d.byCountry` (/api/threat-intel — os eventos de
- * firewall deste site, por país de origem) → bolhas no centróide de cada
- * país, com o total de eventos (`total`; `count` em respostas antigas, sem
- * ele) e a classe da ação mais comum (bloqueado/desafiado/deixado passar).
- * Não há alvo: o site é servido por anycast, não tem um lugar no mapa.
- * Países sem centróide (Tor, XX) e contagens ≤ 0 ficam de fora.
+ * Rows of `firewall7d.byCountry` (/api/threat-intel — this site's firewall
+ * events, by origin country) → bubbles at each country's centroid, with the
+ * total of events (`total`; `count` in older responses without it) and the
+ * class of the most common action (blocked/challenged/let through).
+ * There's no target: the site is served by anycast, it has no place on the map.
+ * Countries without a centroid (Tor, XX) and counts ≤ 0 are left out.
  */
 export function bubbleShapes(rows, centroids) {
   const out = [];

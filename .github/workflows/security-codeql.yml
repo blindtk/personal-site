@@ -1,14 +1,14 @@
-# Análise semântica de dataflow (CodeQL) para JavaScript/TypeScript — cobre
-# o Worker (dynamic/worker/src/lib/*.js) e a lógica pura do site
-# (static/src/scripts/*.js, static/src/lib/*.ts). Complementa o Semgrep
-# (security.yml): o Semgrep faz pattern-matching, o CodeQL segue dataflow
-# interprocedural (input em string → sinks de URL/fetch/KV). Nenhum dos
-# dois analisa bem os <script> dentro de componentes .astro — para isso
-# continua a valer a regra própria em .semgrep/astro-dom.yml.
+# Semantic dataflow analysis (CodeQL) for JavaScript/TypeScript — covers
+# the Worker (dynamic/worker/src/lib/*.js) and the site's pure logic
+# (static/src/scripts/*.js, static/src/lib/*.ts). Complements Semgrep
+# (security.yml): Semgrep does pattern matching, CodeQL follows
+# interprocedural dataflow (string input → URL/fetch/KV sinks). Neither
+# analyses the <script> blocks inside .astro components well — the project
+# rule in .semgrep/astro-dom.yml still covers those.
 #
-# Só possível gratuitamente com o repositório público (upload de SARIF para
-# Security → Code scanning exige GitHub Advanced Security em repo privado —
-# ver a revisão de segurança de 2026-07-29 (não publicada), §4 "CodeQL").
+# Only possible for free with the repository public (uploading SARIF to
+# Security → Code scanning needs GitHub Advanced Security on a private repo
+# — see the 2026-07-29 security review (not published), §4 "CodeQL").
 name: security-codeql
 
 on:
@@ -17,16 +17,16 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Semanal (segunda; hora nominal — os crons arrancam horas depois,
-    # docs/ci-cd.md "Cadence") — scan completo com security-extended, mais
-    # lento do que o gate de PR/push (que usa o pack por omissão).
+    # Weekly (Monday; nominal time — crons start hours late,
+    # docs/ci-cd.md "Cadence") — full scan with security-extended, slower
+    # than the PR/push gate (which uses the default pack).
     - cron: '30 5 * * 1'
 
 permissions: {}
 
-# Um push novo num PR cancela a execução anterior desse PR (o resultado já
-# não interessa). Fora de PRs o grupo é o próprio run (run_id): pushes para
-# main e crons nunca se cancelam nem ficam à espera uns dos outros.
+# A new push to a PR cancels that PR's previous run (its result no longer
+# matters). Outside PRs the group is the run itself (run_id): pushes to main
+# and crons never cancel or wait for each other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -43,26 +43,25 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Inicializar CodeQL
+      - name: Initialize CodeQL
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: javascript-typescript
-          # security-extended no push/schedule (onde os alertas ficam
-          # rastreados em Security → Code scanning); só no gate de PR é que
-          # fica-se pelo pack por omissão, para não atrasar o feedback do
-          # PR. Antes disto, um achado de precisão média (só no pack
-          # extended) alternava "fixed" no push e "reappeared" no cron
-          # semanal para o mesmo commit — flapping que corroía a confiança
-          # na lista de alertas.
+          # security-extended on push/schedule (where alerts are tracked in
+          # Security → Code scanning); only the PR gate stays on the default
+          # pack, to keep PR feedback fast. Before this, a medium-precision
+          # finding (extended pack only) toggled "fixed" on push and
+          # "reappeared" on the weekly cron for the same commit — flapping
+          # that eroded trust in the alert list.
           #
-          # A condição tem de ser "!= pull_request && 'security-extended'",
-          # não o inverso: com "== pull_request && '' || 'security-extended'"
-          # o valor do meio ('') é falsy, o || cai sempre para a direita e
-          # TODOS os eventos (incluindo pull_request) ficavam com
-          # security-extended — o oposto do que era suposto.
+          # The condition must be "!= pull_request && 'security-extended'",
+          # not the reverse: with "== pull_request && '' || 'security-extended'"
+          # the middle value ('') is falsy, the || always falls through to the
+          # right, and EVERY event (pull_request included) got
+          # security-extended — the opposite of the intent.
           queries: ${{ github.event_name != 'pull_request' && 'security-extended' || '' }}
 
-      # JS/TypeScript não precisa de passo de build: o CodeQL extrai
-      # diretamente do código-fonte.
-      - name: Analisar
+      # JS/TypeScript needs no build step: CodeQL extracts straight from the
+      # source.
+      - name: Analyze
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

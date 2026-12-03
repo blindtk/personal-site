@@ -2,12 +2,12 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Contador de pedidos com dados (em cada ferramenta): quantos pedidos que
- * podem levar dados teus (fetch, XHR, beacon) saíram desde que abriste a
- * página, e para onde — ao vivo, via Resource Timing. Numa ferramenta
- * client-side prova o "nada sai do browser" (só o beacon agregado de Web
- * Vitals, identificado); nas que usam o servidor mostra o caminho exato
- * (no pwned, os 5 caracteres do hash). Lógica em scripts/xray.js.
+ * Data request counter (on each tool): how many requests that can carry
+ * your data (fetch, XHR, beacon) went out since you opened the page, and
+ * where to — live, via Resource Timing. On a client-side tool it proves
+ * "nothing leaves the browser" (only the aggregated, identified Web Vitals
+ * beacon); on those that use the server it shows the exact path (in pwned,
+ * the 5 characters of the hash). Logic in scripts/xray.js.
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';

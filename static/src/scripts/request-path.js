@@ -1,37 +1,37 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// "O teu pedido, etapa a etapa" (/este-site/) — lógica pura, sem DOM.
-// Transforma o que o browser sabe sobre o pedido que trouxe esta página
-// (Navigation Timing, os cabeçalhos de um HEAD à mesma página, a resposta do
-// /api/mirror) em factos prontos a mostrar, um por etapa. O desenho e a
-// animação vivem em src/components/site/RequestPath.astro e
+// "Your request, step by step" (/este-site/) — pure logic, no DOM.
+// Turns what the browser knows about the request that brought this page
+// (Navigation Timing, the headers of a HEAD to the same page, the
+// /api/mirror response) into facts ready to show, one per step. The drawing
+// and the animation live in src/components/site/RequestPath.astro and
 // request-path-anim.ts.
 //
-// Regra geral: um valor que não se consegue validar devolve null e a página
-// mostra "—". Nunca se afirma um número que não veio do pedido.
+// General rule: a value that can't be validated returns null and the page
+// shows "—". A number that didn't come from the request is never claimed.
 
 const ms = (v) => (Number.isFinite(v) && v >= 0 ? Math.round(v) : null);
 
 const PROTOCOLS = { h3: 'HTTP/3', h2: 'HTTP/2', 'http/1.1': 'HTTP/1.1', 'http/1.0': 'HTTP/1.0' };
 
-/** `nextHopProtocol` (ALPN: "h2", "h3", "http/1.1") → "HTTP/2" etc.; desconhecido → null. */
+/** `nextHopProtocol` (ALPN: "h2", "h3", "http/1.1") → "HTTP/2" etc.; unknown → null. */
 export function protocolLabel(alpn) {
   return typeof alpn === 'string' ? PROTOCOLS[alpn.toLowerCase()] ?? null : null;
 }
 
 /**
- * PerformanceNavigationTiming → fases do pedido, em ms inteiros.
+ * PerformanceNavigationTiming → request phases, in whole ms.
  *
- * - `dnsMs` 0 → `dnsCached`: o sistema já conhecia o nome, nada saiu para a rede.
- * - `connectMs` 0 → `reused`: ligação reaproveitada (ou resposta da cache).
- * - `tlsMs` só existe quando houve aperto de mão TLS neste pedido
+ * - `dnsMs` 0 → `dnsCached`: the system already knew the name, nothing went out to the network.
+ * - `connectMs` 0 → `reused`: connection reused (or a response from cache).
+ * - `tlsMs` only exists when there was a TLS handshake on this request
  *   (`secureConnectionStart` > 0).
- * - `prerendered`: a página foi pré-carregada (speculation rules) e só
- *   ativada depois — as fases medem o pré-carregamento, não o clique.
- * - `fromCache`: veio da cache HTTP do browser (transferSize 0 com corpo).
+ * - `prerendered`: the page was preloaded (speculation rules) and only
+ *   activated later — the phases measure the preload, not the click.
+ * - `fromCache`: came from the browser's HTTP cache (transferSize 0 with a body).
  *
- * Entrada inválida ou com tempos incoerentes (fim antes do início) → null.
+ * Invalid input or inconsistent timings (end before start) → null.
  */
 export function navPhases(entry) {
   if (!entry || typeof entry !== 'object') return null;
@@ -56,8 +56,8 @@ export function navPhases(entry) {
 }
 
 /**
- * `cf-ray` → código IATA do data center da Cloudflare que respondeu
- * ("8f1c2a3b4d5e6f70-LIS" → "LIS"). Formato inesperado → null.
+ * `cf-ray` → IATA code of the Cloudflare data centre that answered
+ * ("8f1c2a3b4d5e6f70-LIS" → "LIS"). Unexpected format → null.
  */
 export function coloFromRay(ray) {
   if (typeof ray !== 'string') return null;
@@ -69,7 +69,7 @@ const CACHE_STATES = new Set([
   'HIT', 'MISS', 'EXPIRED', 'STALE', 'BYPASS', 'REVALIDATED', 'UPDATING', 'DYNAMIC', 'NONE',
 ]);
 
-/** `cf-cache-status` → um dos valores documentados pela Cloudflare, ou null. */
+/** `cf-cache-status` → one of the values documented by Cloudflare, or null. */
 export function cacheState(value) {
   if (typeof value !== 'string') return null;
   const v = value.trim().toUpperCase();
@@ -77,12 +77,12 @@ export function cacheState(value) {
 }
 
 /**
- * Compara cabeçalhos recebidos com o contrato de .github/expected-headers.json
- * ({ nome: [substrings obrigatórios] }), com a mesma regra do workflow
- * verify-headers (.github/scripts/check-headers.mjs): o cabeçalho tem de
- * existir e conter cada substring, sem distinguir maiúsculas.
+ * Compares received headers with the .github/expected-headers.json contract
+ * ({ name: [required substrings] }), with the same rule as the verify-headers
+ * workflow (.github/scripts/check-headers.mjs): the header must exist and
+ * contain each substring, case-insensitively.
  *
- * `get(nome)` devolve o valor ou null (como Headers#get).
+ * `get(name)` returns the value or null (like Headers#get).
  */
 export function checkHeaders(get, contract) {
   const rows = [];
@@ -102,10 +102,10 @@ export function checkHeaders(get, contract) {
 }
 
 /**
- * Registos CAA esperados (`0 issue "letsencrypt.org"`, ...) → as autoridades
- * que podem emitir certificados para o domínio, sem repetir, pela ordem em
- * que aparecem. Só `issue`: `issuewild` repete as mesmas e `iodef` é o
- * contacto, não uma autoridade.
+ * Expected CAA records (`0 issue "letsencrypt.org"`, ...) → the authorities
+ * that may issue certificates for the domain, without repeats, in the order
+ * they appear. Only `issue`: `issuewild` repeats the same ones and `iodef` is
+ * the contact, not an authority.
  */
 export function caaIssuers(records) {
   const out = [];
@@ -119,10 +119,10 @@ export function caaIssuers(records) {
 const TOKEN = /^[A-Za-z0-9._/-]{1,24}$/;
 
 /**
- * Resposta do /api/mirror → só o que a etapa do Worker mostra: versão de
- * TLS, protocolo HTTP e data center. O IP, o ASN e o user-agent ficam de
- * fora de propósito (esta é uma página de leitura, não o Espelho).
- * Documento de erro ou sem nenhum campo válido → null.
+ * /api/mirror response → only what the Worker step shows: TLS version, HTTP
+ * protocol and data centre. The IP, the ASN and the user-agent are left out
+ * on purpose (this is a reading page, not the Mirror).
+ * Error document or one with no valid field → null.
  */
 export function mirrorFacts(doc) {
   if (!doc || typeof doc !== 'object' || 'error' in doc) return null;

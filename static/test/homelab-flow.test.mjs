@@ -8,11 +8,11 @@ import { decideFlow, policyIssues } from '../src/scripts/homelab-flow.js';
 
 const policy = JSON.parse(readFileSync(new URL('../../content/homelab-policy.json', import.meta.url), 'utf8'));
 
-test('policyIssues: a política publicada é válida', () => {
+test('policyIssues: the published policy is valid', () => {
   assert.deepEqual(policyIssues(policy), []);
 });
 
-test('decideFlow: o bench administra todos os outros segmentos', () => {
+test('decideFlow: the bench manages every other segment', () => {
   for (const to of ['vault', 'archive', 'workshop']) {
     const r = decideFlow(policy, 'bench', to);
     assert.equal(r.verdict, 'allow', to);
@@ -20,19 +20,19 @@ test('decideFlow: o bench administra todos os outros segmentos', () => {
   }
 });
 
-test('decideFlow: a regra tem sentido — o caminho inverso é negado por omissão', () => {
+test('decideFlow: the rule is directional — the reverse path is denied by default', () => {
   assert.deepEqual(decideFlow(policy, 'vault', 'bench'), { verdict: 'deny', rule: null });
   assert.deepEqual(decideFlow(policy, 'workshop', 'vault'), { verdict: 'deny', rule: null });
 });
 
-test('decideFlow: mesmo segmento e ids desconhecidos não viram "passa"', () => {
+test('decideFlow: same segment and unknown ids never become "allowed"', () => {
   assert.equal(decideFlow(policy, 'vault', 'vault').verdict, 'same');
   for (const [from, to] of [['*', 'vault'], ['vault', '*'], ['__proto__', 'vault'], ['bench', 'toString'], [undefined, 'vault']]) {
     assert.equal(decideFlow(policy, from, to).verdict, 'invalid', `${from}→${to}`);
   }
 });
 
-test('decideFlow: política com erro falha fechado, mesmo que uma regra casasse', () => {
+test('decideFlow: a broken policy fails closed, even if a rule would match', () => {
   const typo = { ...policy, rules: [{ ...policy.rules[0], from: 'bnech' }] };
   assert.deepEqual(policyIssues(typo), ['rule 0: unknown from bnech']);
   assert.equal(decideFlow(typo, 'bench', 'vault').verdict, 'invalid');
@@ -40,7 +40,7 @@ test('decideFlow: política com erro falha fechado, mesmo que uma regra casasse'
   assert.equal(decideFlow(allowAll, 'workshop', 'vault').verdict, 'invalid');
 });
 
-test('policyIssues: ids repetidos, inválidos e razões sem os dois idiomas', () => {
+test('policyIssues: repeated and invalid ids and reasons without both languages', () => {
   const bad = {
     default: 'deny',
     segments: [{ id: 'vault' }, { id: 'vault' }, { id: 'Bad Id' }],

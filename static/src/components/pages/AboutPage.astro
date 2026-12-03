@@ -6,8 +6,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
-// content/ é a fonte de verdade (ver CLAUDE.md): as fotos/coins são a prova,
-// não texto escrito à mão — as imagens vivem em static/public/awards/.
+// content/ is the source of truth (see CLAUDE.md): the photos/coins are the
+// proof, not hand-written text — the images live in static/public/awards/.
 import awards from '../../../../content/awards.json';
 
 interface Props { lang: Lang }

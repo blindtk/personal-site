@@ -78,9 +78,9 @@ export function isTrustedTarget(url) {
   if (url.protocol !== 'https:' || url.port !== '') return false;
   if (url.origin === PROD_ORIGIN) return true;
   if (url.hostname === PAGES_PROJECT_HOST) return true;
-  // Previews do projeto: UM só rótulo à frente (<hash>.<projeto>.pages.dev ou
-  // o alias de branch). Dois ou mais níveis (a.b.<projeto>.pages.dev) não são
-  // um preview que o Pages crie, por isso não recebem credenciais.
+  // The project's previews: exactly ONE label in front (<hash>.<project>.pages.dev
+  // or the branch alias). Two or more levels (a.b.<project>.pages.dev) are not
+  // a preview Pages creates, so they never get credentials.
   const suffix = `.${PAGES_PROJECT_HOST}`;
   if (!url.hostname.endsWith(suffix)) return false;
   const label = url.hostname.slice(0, -suffix.length);

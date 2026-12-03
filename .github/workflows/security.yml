@@ -1,6 +1,6 @@
-# Verificações de segurança do repositório. Complementa o ci.yml (build):
-# aqui vivem supply chain, segredos e SAST. Todas as actions estão pinadas
-# por commit SHA (o Renovate mantém os digests atualizados).
+# The repository's security checks. Complements ci.yml (build): supply
+# chain, secrets and SAST live here. Every action is pinned by commit SHA
+# (Renovate keeps the digests current).
 name: security
 
 on:
@@ -9,38 +9,39 @@ on:
   pull_request:
     branches: [main]
 
-# Nada por omissão — cada job declara o mínimo de que precisa.
+# Nothing by default — each job declares the minimum it needs.
 permissions: {}
 
-# Um push novo num PR cancela a execução anterior desse PR (o resultado já
-# não interessa). Fora de PRs o grupo é o próprio run (run_id): pushes para
-# main e crons nunca se cancelam nem ficam à espera uns dos outros.
+# A new push to a PR cancels that PR's previous run (its result no longer
+# matters). Outside PRs the group is the run itself (run_id): pushes to main
+# and crons never cancel or wait for each other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Dependências com vulnerabilidades conhecidas (base OSV.dev, inclui as
-  # advisories do GitHub). Analisa os lockfiles do repo (static/ e
-  # dynamic/worker/ — este 2.º só entrou em 2026-07, revisão de segurança:
-  # antes disso, o wrangler/miniflare/sharp do Worker não era coberto por
-  # nada aqui) e falha o CI se houver vuln (o osv-scanner sai com código
-  # ≠0; sem vuln sai 0 e o job passa). O 3.º lockfile, .clusterfuzzlite/
-  # (Jazzer.js e ~170 pacotes que o `npm ci` instala dentro da imagem do
-  # ci-fuzzing.yml), ficou de fora até 2026-10-07 — nem o osv-scanner nem o
-  # npm audit do ci.yml o viam; só o Dependency Review, e só no diff.
+  # Dependencies with known vulnerabilities (OSV.dev database, includes
+  # GitHub's advisories). Scans the repo's lockfiles (static/ and
+  # dynamic/worker/ — the 2nd one only came in during the 2026-07 security
+  # review: before that the Worker's wrangler/miniflare/sharp weren't covered
+  # by anything here) and fails CI on any vulnerability (osv-scanner exits
+  # non-zero; with none it exits 0 and the job passes). The 3rd lockfile,
+  # .clusterfuzzlite/ (Jazzer.js and ~170 packages `npm ci` installs inside
+  # the ci-fuzzing.yml image), was left out until 2026-10-07 — neither
+  # osv-scanner nor ci.yml's npm audit saw it; only Dependency Review did,
+  # and only on the diff.
   #
-  # Chamamos a *action* diretamente em vez do workflow reutilizável oficial:
-  # esse workflow, por dentro, usa actions/download-artifact e
-  # github/codeql-action/upload-sarif, pinadas por tag (não por SHA) do lado
-  # do próprio workflow reutilizável — a allowlist de Actions e o "pin por
-  # SHA obrigatório" deste repo fariam o CI recusar essas transitivas. A
-  # action direta, pinada por SHA e coberta pela allowlist
-  # (google/osv-scanner-action/*), mantém a deteção sem essa dependência.
-  # (Nota histórica: até o repo ficar público, havia uma segunda razão — o
-  # upload de SARIF para Security → Code scanning exigia GitHub Advanced
-  # Security. Já não se aplica; ver security-codeql.yml e security-scorecard.yml, que publicam
-  # SARIF diretamente.)
+  # We call the *action* directly instead of the official reusable workflow:
+  # that workflow internally uses actions/download-artifact and
+  # github/codeql-action/upload-sarif, pinned by tag (not SHA) on the
+  # reusable workflow's side — this repo's Actions allowlist and "SHA pin
+  # required" rule would make CI refuse those transitive actions. The direct
+  # action, pinned by SHA and covered by the allowlist
+  # (google/osv-scanner-action/*), keeps the detection without that
+  # dependency. (Historical note: until the repo went public there was a
+  # second reason — uploading SARIF to Security → Code scanning required
+  # GitHub Advanced Security. No longer applies; see security-codeql.yml and
+  # security-scorecard.yml, which publish SARIF directly.)
   osv-scanner:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -53,27 +54,27 @@ jobs:
       - name: OSV-Scanner
         uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         with:
-          # --config: exceções em osv-scanner.toml (na raiz). Cada IgnoredVuln
-          # traz justificação e data de expiração — usar só para falsos
-          # positivos.
+          # --config: exceptions in osv-scanner.toml (repo root). Each
+          # IgnoredVuln carries a justification and an expiry date — only
+          # for false positives.
           scan-args: |-
             --config=./osv-scanner.toml
             --lockfile=./static/package-lock.json
             --lockfile=./dynamic/worker/package-lock.json
             --lockfile=./.clusterfuzzlite/package-lock.json
-      - name: VEX cobre todas as exceções
-        # Cada [[IgnoredVulns]] do osv-scanner.toml tem de ter uma declaração
-        # not_affected em .github/vex.openvex.json (OSPS-VM-04.02) — uma
-        # exceção sem VEX é uma supressão que ninguém fora do repo vê.
-        # Política: docs/vulnerability-policy.md.
+      - name: VEX covers every exception
+        # Every [[IgnoredVulns]] in osv-scanner.toml must have a not_affected
+        # statement in .github/vex.openvex.json (OSPS-VM-04.02) — an
+        # exception without VEX is a suppression nobody outside the repo
+        # can see. Policy: docs/vulnerability-policy.md.
         run: node .github/scripts/check-vex.mjs
 
-  # Developer Certificate of Origin: cada commit que o PR traz tem de ter
-  # `Signed-off-by:` do próprio autor (`git commit -s`) — a declaração, commit
-  # a commit, de que o contribuidor tem direito a submetê-lo (OSPS-LE-01.01).
-  # Commits de GitHub Apps ([bot]) ficam isentos; ver check-dco.mjs e
-  # CONTRIBUTING.md. Só faz sentido em PRs (o push para main é o squash do
-  # PR, já verificado).
+  # Developer Certificate of Origin: every commit the PR brings must carry a
+  # `Signed-off-by:` from its own author (`git commit -s`) — the
+  # contributor's per-commit statement of their right to submit it
+  # (OSPS-LE-01.01). GitHub App commits ([bot]) are exempt; see
+  # check-dco.mjs and CONTRIBUTING.md. Only meaningful on PRs (the push to
+  # main is the PR's squash, already checked).
   dco:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -85,24 +86,25 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Sign-off em cada commit
+      - name: Sign-off on every commit
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node .github/scripts/check-dco.mjs
 
-  # Segredos committados (tokens Cloudflare, chaves privadas, …). Corre
-  # sobre a história completa (fetch-depth: 0) para apanhar segredos
-  # introduzidos em qualquer commit do PR, não só no último. Existe também
-  # como hook local (.pre-commit-config.yaml) — o CI é a rede de segurança.
-  # Conta pessoal: GITLEAKS_LICENSE não é necessária.
+  # Committed secrets (Cloudflare tokens, private keys, …). Runs over the
+  # full history (fetch-depth: 0) to catch secrets introduced in any commit
+  # of the PR, not just the last one. Also exists as a local hook
+  # (.pre-commit-config.yaml) — CI is the safety net. Personal account:
+  # GITLEAKS_LICENSE is not needed.
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
-      # a gitleaks-action enumera os commits do PR pela API em eventos
-      # pull_request — sem isto responde 403 "Resource not accessible"
+      # gitleaks-action lists the PR's commits through the API on
+      # pull_request events — without this it answers 403 "Resource not
+      # accessible"
       pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,10 +115,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # SAST (Semgrep): regras públicas de TS/JS + regras próprias em modo
-  # generic para os <script> dos componentes .astro (.semgrep/). Foco:
-  # sinks de DOM XSS (innerHTML, document.write, insertAdjacentHTML) nas
-  # ferramentas client-side, no terminal do Lab e nos Workers futuros.
+  # SAST (Semgrep): public TS/JS rules + project rules in generic mode for
+  # the <script> blocks of .astro components (.semgrep/). Focus: DOM XSS
+  # sinks (innerHTML, document.write, insertAdjacentHTML) in the client-side
+  # tools, the Lab terminal and future Workers.
   semgrep:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -126,61 +128,59 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Instalar Semgrep
+      - name: Install Semgrep
         run: pipx install semgrep==1.187.0
       - name: SAST
-        # Gate a ERROR **e** WARNING (era só ERROR até à triagem de 2026-07,
-        # ver a revisão de segurança de 2026-07-29, não publicada). O volume real medido contra
-        # este código, a correr sem filtro de severidade, foi de 16 achados:
-        # 2 ERROR (dois ternários mortos — corrigidos, não suprimidos),
-        # 8 WARNING (3 deles de categoria "security" — precisamente o que o
-        # gate existe para apanhar) e 6 INFO. Depois da triagem: 0 achados.
-        # O custo marginal de incluir WARNING é hoje zero e passa a cobrir as
-        # regras de segurança que o Semgrep classifica abaixo de ERROR.
+        # Gates on ERROR **and** WARNING (it was ERROR only until the 2026-07
+        # triage, see the 2026-07-29 security review, not published). The
+        # real volume measured against this code, run with no severity
+        # filter, was 16 findings: 2 ERROR (two dead ternaries — fixed, not
+        # suppressed), 8 WARNING (3 of them in the "security" category —
+        # exactly what the gate exists to catch) and 6 INFO. After triage: 0
+        # findings. Including WARNING costs nothing today and covers the
+        # security rules Semgrep rates below ERROR.
         #
-        # INFO fica de fora: são regras de "audit" com confidence LOW cuja
-        # recomendação típica é acrescentar uma dependência de sanitização —
-        # não é sinal que justifique parar um PR.
+        # INFO stays out: these are LOW-confidence "audit" rules whose usual
+        # recommendation is to add a sanitisation dependency — not a signal
+        # that justifies stopping a PR.
         #
-        # ATENÇÃO: `--severity` é um filtro de igualdade, não um mínimo. Só
-        # com `--severity WARNING` os achados ERROR deixariam de contar — daí
-        # as duas flags.
+        # NOTE: `--severity` is an equality filter, not a minimum. With only
+        # `--severity WARNING`, ERROR findings would stop counting — hence
+        # both flags.
         #
-        # Pin (ou a falta dele): p/typescript e p/javascript NÃO estão
-        # pinadas por versão/digest, ao contrário de tudo o resto neste
-        # ficheiro (actions por SHA, semgrep/zizmor por versão exata). Não é
-        # descuido — é um limite real do Semgrep OSS: os pacotes `p/…` do
-        # registo público (semgrep.dev) são bundles geridos do lado do
-        # servidor, sem equivalente ao "commit SHA" das actions nem ao
-        # "==versão" do pip, através do CLI open-source. Descoberto numa
-        # revisão de segurança (2026-07, ronda 4, N4): o CI corre regras
-        # remotas e mutáveis a cada execução, e uma falha de rede a meio
-        # (semgrep.dev inacessível) bloqueava todos os PRs sem distinguir
-        # "sem achados" de "não consegui verificar". Mitigado por:
-        #   (a) as regras próprias em .semgrep/ (offline, ficheiro
-        #       versionado, pinado com o resto do repo) cobrem o sink
-        #       concreto que mais importa aqui (DOM XSS via innerHTML/
-        #       outerHTML/document.write/insertAdjacentHTML);
-        #   (b) o retry abaixo: só repete em erro de configuração/rede
-        #       (exit 2 do semgrep — falha a obter `--config`), nunca num
-        #       achado real (exit 1, com --error) — um 429/timeout
-        #       transitório do semgrep.dev não bloqueia o merge, mas um
-        #       achado ERROR/WARNING genuíno falha logo à primeira, sem
-        #       mascarar.
+        # Pinning (or the lack of it): p/typescript and p/javascript are NOT
+        # pinned by version/digest, unlike everything else in this file
+        # (actions by SHA, semgrep/zizmor by exact version). Not an
+        # oversight — a real limit of Semgrep OSS: the `p/…` packages in the
+        # public registry (semgrep.dev) are bundles managed server-side, with
+        # no equivalent of an action's "commit SHA" or pip's "==version"
+        # through the open-source CLI. Found in a security review (2026-07,
+        # round 4, N4): CI runs remote, mutable rules on every run, and a
+        # network failure mid-run (semgrep.dev unreachable) blocked every PR
+        # without telling "no findings" from "couldn't check". Mitigated by:
+        #   (a) the project rules in .semgrep/ (offline, a versioned file,
+        #       pinned with the rest of the repo) cover the concrete sink
+        #       that matters most here (DOM XSS via innerHTML/outerHTML/
+        #       document.write/insertAdjacentHTML);
+        #   (b) the retry below: it only repeats on a configuration/network
+        #       error (semgrep exit 2 — failed to fetch `--config`), never on
+        #       a real finding (exit 1, with --error) — a transient 429/timeout
+        #       from semgrep.dev doesn't block the merge, but a genuine
+        #       ERROR/WARNING finding fails on the first try, unmasked.
         run: |
           set +e
-          for tentativa in 1 2 3; do
+          for attempt in 1 2 3; do
             semgrep scan --metrics=off --error --severity ERROR --severity WARNING --config p/typescript --config p/javascript --config .semgrep/
             code=$?
             if [ "$code" -eq 0 ]; then exit 0; fi
             if [ "$code" -eq 1 ]; then exit 1; fi
-            echo "::warning::semgrep: erro de configuração/rede (tentativa ${tentativa}/3, exit=${code}) — a repetir…"
-            sleep $((tentativa * 15))
+            echo "::warning::semgrep: configuration/network error (attempt ${attempt}/3, exit=${code}) — retrying…"
+            sleep $((attempt * 15))
           done
           exit "$code"
 
-  # Auditoria dos próprios workflows: pins em falta, permissions excessivas,
-  # injeção de template em run:, credenciais persistidas, tags impostoras.
+  # Audits the workflows themselves: missing pins, excessive permissions,
+  # template injection in run:, persisted credentials, impostor tags.
   zizmor:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -190,24 +190,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Instalar zizmor
-        # 1.27.0 (a versão anterior aqui) foi RETIRADA do PyPI por advisory
-        # de segurança (GHSA-f42p-wjw5-97qh) — apanhado numa revisão de
-        # segurança ao tentar reproduzir este job localmente; já corrigido
-        # noutro PR antes deste chegar a mergear.
+      - name: Install zizmor
+        # 1.27.0 (the previous version here) was PULLED from PyPI over a
+        # security advisory (GHSA-f42p-wjw5-97qh) — caught during a security
+        # review while trying to reproduce this job locally; already fixed in
+        # another PR before this one merged.
         run: pipx install zizmor==1.33.1
-      - name: Auditar workflows
+      - name: Audit workflows
         env:
-          # permite as auditorias online (ex.: deteção de commits impostores)
+          # enables the online audits (e.g. impostor commit detection)
           GH_TOKEN: ${{ github.token }}
         run: zizmor --min-severity medium .github/workflows/
-      - name: Instalar actionlint (versão fixa + checksum)
-        # O zizmor audita propriedades de segurança; o actionlint valida o
-        # YAML contra o schema do GitHub e corre o shellcheck em cada bloco
-        # `run:` — outra classe de erro (achou dois a 2026-09-25). Mesma
-        # versão do honeypot-vps-infra e do github-stars; aqui linux_amd64
-        # (runner hospedado). Checksum conferido contra o
-        # actionlint_1.7.12_checksums.txt oficial.
+      - name: Install actionlint (pinned version + checksum)
+        # zizmor audits security properties; actionlint validates the YAML
+        # against GitHub's schema and runs shellcheck on every `run:` block —
+        # a different class of error (it found two on 2026-09-25). Same
+        # version as honeypot-vps-infra and github-stars; linux_amd64 here
+        # (hosted runner). Checksum checked against the official
+        # actionlint_1.7.12_checksums.txt.
         run: |
           set -euo pipefail
           curl -fsSL -o "$RUNNER_TEMP/actionlint.tar.gz" \
@@ -215,15 +215,15 @@ jobs:
           echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
           tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
       - name: actionlint
-        # -shellcheck explícito e falha se não existir: sem shellcheck no
-        # PATH o actionlint salta os blocos `run:` sem avisar — foi o que
-        # aconteceu no homelab até 2026-09-16.
+        # Explicit -shellcheck, failing if it's missing: without shellcheck
+        # on the PATH, actionlint skips the `run:` blocks without saying so —
+        # which is what happened in homelab until 2026-09-16.
         run: |
           set -euo pipefail
-          sc="$(command -v shellcheck)" || { echo "::error::shellcheck não está no PATH — o actionlint saltaria os blocos run:"; exit 1; }
+          sc="$(command -v shellcheck)" || { echo "::error::shellcheck is not on the PATH — actionlint would skip the run: blocks"; exit 1; }
           "$RUNNER_TEMP/actionlint" -color -shellcheck="$sc"
-      - name: Verificar nomes dos workflows
-        # Convenção comum a todos os repos da conta (ADR 0021): ficheiro
-        # <família>[-<objeto>].yml e `name:` igual ao nome do ficheiro. O
-        # script é o mesmo, byte a byte, nos cinco repos.
+      - name: Check workflow names
+        # Convention shared by every repo on the account (ADR 0021): file
+        # <family>[-<object>].yml and `name:` equal to the file name. The
+        # script is the same, byte for byte, in all five repos.
         run: bash .github/scripts/check-workflow-names.sh

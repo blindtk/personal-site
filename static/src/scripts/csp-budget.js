@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Orçamento da CSP (página do projeto Este site) — lógica pura.
-// Porque é que o site não usa hashes: cada bloco inline precisa do seu
-// 'sha256-…' na CSP, e o Cloudflare Pages só aceita linhas de _headers até
-// 2000 caracteres.
+// CSP budget (the "This site" project page) — pure logic.
+// Why the site doesn't use hashes: every inline block needs its own
+// 'sha256-…' in the CSP, and Cloudflare Pages only accepts _headers lines up
+// to 2000 characters.
 
 export const LINE_LIMIT = 2000;
-/** "'sha256-" + 44 caracteres de base64 + "'" */
+/** "'sha256-" + 44 base64 characters + "'" */
 export const HASH_LEN = 53;
 
-/** O token de CSP para um SHA-256 (bytes) — o que o browser compara. */
+/** The CSP token for a SHA-256 (bytes) — what the browser compares. */
 export function hashToken(bytes) {
   let bin = '';
   for (const b of bytes) bin += String.fromCharCode(b);
@@ -18,8 +18,8 @@ export function hashToken(bytes) {
 }
 
 /**
- * A CSP com `tokens` acrescentados a script-src (os pares) e a style-src (os
- * ímpares), como ficaria com scripts e estilos inline com hash.
+ * The CSP with `tokens` added to script-src (the even ones) and to style-src
+ * (the odd ones), as it would be with hashed inline scripts and styles.
  */
 export function withHashes(csp, tokens) {
   const scripts = tokens.filter((_, i) => i % 2 === 0);
@@ -31,7 +31,7 @@ export function withHashes(csp, tokens) {
   }).join(';');
 }
 
-/** Quantos hashes cabem até ao limite (cada um custa HASH_LEN + 1 espaço). */
+/** How many hashes fit before the limit (each costs HASH_LEN + 1 space). */
 export function maxHashes(csp, limit = LINE_LIMIT) {
   return Math.max(0, Math.floor((limit - csp.length) / (HASH_LEN + 1)));
 }

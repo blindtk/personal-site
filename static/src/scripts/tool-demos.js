@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Micro-demos do índice de Ferramentas — cada mosaico corre a lógica real
-// da ferramenta (os mesmos módulos que a página dela usa) com um vetor
-// conhecido, e mostra entrada → saída. Puro: sem DOM; o que vem do browser
-// (a CSP recebida, as línguas anunciadas) entra por `env`.
+// Micro-demos for the Tools index — each tile runs the tool's real logic
+// (the same modules its page uses) with a known vector, and shows
+// input → output. Pure: no DOM; whatever comes from the browser (the CSP
+// received, the advertised languages) comes in through `env`.
 import { md5 } from './md5.js';
 import { calcSubnet, intToIp } from './subnet.js';
 import { classify, toUnicodeHost } from './link-game.js';
@@ -18,8 +18,8 @@ const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).jo
 const short = (h) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 
 /**
- * slug → [{ text, tone }] (tone: 'in' entrada, 'out' resultado, 'ok'/'bad'
- * veredito). null para um slug sem demo ou sem os dados de que precisa.
+ * slug → [{ text, tone }] (tone: 'in' input, 'out' result, 'ok'/'bad'
+ * verdict). null for a slug with no demo or without the data it needs.
  * @param {string} slug
  * @param {{ csp?: string, languages?: string[], words?: Record<string,string> }} env
  */
@@ -27,7 +27,7 @@ export async function demoLines(slug, env = {}) {
   const w = env.words ?? {};
   switch (slug) {
     case 'hashes': {
-      // RFC 1321, apêndice A.5
+      // RFC 1321, appendix A.5
       const h = md5(new TextEncoder().encode('abc'));
       return [{ text: 'md5("abc")', tone: 'in' }, { text: short(h), tone: 'out' }];
     }

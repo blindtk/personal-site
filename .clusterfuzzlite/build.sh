@@ -2,33 +2,34 @@
 # SPDX-FileCopyrightText: Copyright the personal-site contributors
 # SPDX-License-Identifier: MIT
 
-# package.json + package-lock.json (copiados de .clusterfuzzlite/ pelo
-# Dockerfile) fixam @jazzer.js/core e toda a árvore de dependências
-# transitivas — `npm ci` não resolve nada de novo a cada build, ao
-# contrário de `npm install`. Sem isto, um release do Jazzer.js (ou de
-# qualquer dependência transitiva) podia partir o build semanal sem
-# nenhuma alteração deste repo.
+# package.json + package-lock.json (copied from .clusterfuzzlite/ by the
+# Dockerfile) pin @jazzer.js/core and its whole transitive dependency tree —
+# `npm ci` resolves nothing new on each build, unlike `npm install`. Without
+# this, a Jazzer.js release (or one of any transitive dependency) could
+# break the weekly build with no change in this repo.
 npm ci --ignore-scripts
 
-# Addon nativo do Jazzer.js: desde o 4.0.0 os prebuilds vêm dentro do
-# próprio pacote npm (@jazzer.js/fuzzer/prebuilds/), por isso a integridade
-# fica coberta pelo package-lock.json e não há download à parte. O de
-# linux-x64 precisa de glibc >= 2.38 — as imagens do OSS-Fuzz/ClusterFuzzLite
-# passaram a Ubuntu 24.04 (glibc 2.39) em 2026-12; até lá ficou-se pelo
-# 2.1.0, com o prebuild descarregado e verificado por SHA-256 (#211).
+# Jazzer.js native addon: since 4.0.0 the prebuilds ship inside the npm
+# package itself (@jazzer.js/fuzzer/prebuilds/), so their integrity is
+# covered by package-lock.json and there is no separate download. The
+# linux-x64 one needs glibc >= 2.38 — the OSS-Fuzz/ClusterFuzzLite images
+# moved to Ubuntu 24.04 (glibc 2.39) in 2026-12; until then the project
+# stayed on 2.1.0, with the prebuild downloaded and checked by SHA-256
+# (#211).
 #
-# O cmake-js (dependência do @jazzer.js/fuzzer) só seria usado pelo install
-# script, para compilar o addon de raiz, e esse nunca corre aqui
-# (--ignore-scripts). O package.json força uma versão do tar sem
-# vulnerabilidades conhecidas via overrides; a API nova do tar não importa.
-# O tar 8 declara node >= 22 e a imagem traz o 20: o `npm ci` avisa
-# (EBADENGINE) mas instala, e o tar nunca é carregado.
+# cmake-js (a dependency of @jazzer.js/fuzzer) would only be used by the
+# install script, to build the addon from source, and that never runs here
+# (--ignore-scripts). package.json forces a tar version with no known
+# vulnerabilities through overrides; tar's new API doesn't matter. tar 8
+# declares node >= 22 and the image ships 20: `npm ci` warns (EBADENGINE)
+# but installs, and tar is never loaded.
 #
-# O 4.x instrumenta ESM (o 2.1.0 só fazia hook no require do CommonJS),
-# por isso o libFuzzer já tem feedback de cobertura do sanitize.js.
+# 4.x instruments ESM (2.1.0 only hooked CommonJS require), so libFuzzer now
+# gets coverage feedback from sanitize.js.
 
 compile_javascript_fuzzer repo .clusterfuzzlite/fuzz/sanitize_fuzz.js --sync
 
-# Dicionário (tokens de markup, controlo C0/C1, bidi, surrogates, formatos
-# ASN): o motor libFuzzer do ClusterFuzz usa $OUT/<alvo>.dict sozinho.
+# Dictionary (markup tokens, C0/C1 controls, bidi, surrogates, ASN
+# formats): ClusterFuzz's libFuzzer engine picks up $OUT/<target>.dict on
+# its own.
 cp .clusterfuzzlite/fuzz/sanitize_fuzz.dict "$OUT/"

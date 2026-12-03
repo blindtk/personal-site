@@ -2,19 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Motor do terminal do Lab — lógica pura (sem DOM) para ser testável em Node.
+ * The Lab terminal's engine — pure logic (no DOM) so it can be tested in Node.
  *
- * createTerminal(ctx) devolve { exec }, onde exec(input) resolve para:
- *   { lines: string[] }  — texto a imprimir
- *   { clear: true }      — limpar o ecrã
- *   { open: string }     — pedir à UI para abrir uma janela/app
+ * createTerminal(ctx) returns { exec }, where exec(input) resolves to:
+ *   { lines: string[] }  — text to print
+ *   { clear: true }      — clear the screen
+ *   { open: string }     — ask the UI to open a window/app
  */
 
 import { calcSubnet, intToIp } from './subnet.js';
 import { md5 } from './md5.js';
 import { codecs } from './encoding.js';
 
-// Flag de CTF: não aparece no help; descobre-se com `ls -la` + `cat .flag`.
+// CTF flag: not in help; found with `ls -la` + `cat .flag`.
 const FLAG = 'flag{wh04m1_l4b_pwn3d}';
 
 const APPS = ['subnets', 'hashes', 'passwords', 'email-headers', 'sobre'];
@@ -37,8 +37,8 @@ export function createTerminal(ctx) {
     encodeErr: pt ? 'entrada inválida para este formato' : 'invalid input for this format',
     catNotFound: (c) => (pt ? `categoria não encontrada: ${c}` : `category not found: ${c}`),
     opening: (app) => (pt ? `a abrir ${app}…` : `opening ${app}…`),
-    // citação literal do sudo(8) — fica em inglês nos dois idiomas de propósito,
-    // por isso não leva ternário (os dois ramos eram idênticos)
+    // literal quote from sudo(8) — stays in English in both languages on
+    // purpose, so it has no ternary (both branches were identical)
     sudo: 'daniel is not in the sudoers file. This incident will be reported. 🙃',
     help: [
       pt ? 'comandos disponíveis:' : 'available commands:',
@@ -73,7 +73,7 @@ export function createTerminal(ctx) {
         return { lines: ctx.bio };
 
       case 'ls': {
-        // `ls projetos` (ou projects) lista os slugs dos projetos reais.
+        // `ls projetos` (or projects) lists the slugs of the real projects.
         const target = rest.find((a) => !a.startsWith('-'));
         if (target === 'projetos' || target === 'projetos/' || target === 'projects' || target === 'projects/') {
           const slugs = (ctx.projects ?? []).map((p) => p.slug);
@@ -118,7 +118,7 @@ export function createTerminal(ctx) {
         const a = alg.toLowerCase();
         if (a === 'md5') return { lines: [md5(new TextEncoder().encode(text))] };
         const map = { sha1: 'SHA-1', sha256: 'SHA-256', sha512: 'SHA-512' };
-        // hasOwn: `hash toString x` não pode resolver para Object.prototype.toString
+        // hasOwn: `hash toString x` must not resolve to Object.prototype.toString
         if (!Object.hasOwn(map, a)) return { lines: [t.unknownAlg] };
         return { lines: [await sha(map[a], text)] };
       }
@@ -127,15 +127,15 @@ export function createTerminal(ctx) {
       case 'decode': {
         const [fmt, ...txt] = rest;
         const text = txt.join(' ');
-        // Não é HTML: `<base64|url|hex>` é notação de uso do terminal, e a regra
-        // só a apanha porque `<b` parece uma tag. As linhas do terminal são
-        // impressas com `div.textContent` (função `print` em LabDesktop.astro),
-        // nunca como markup — não há sink de HTML neste caminho.
+        // Not HTML: `<base64|url|hex>` is the terminal's usage notation, and
+        // the rule only catches it because `<b` looks like a tag. Terminal
+        // lines are printed with `div.textContent` (the `print` function in
+        // LabDesktop.astro), never as markup — there's no HTML sink here.
         // nosemgrep: javascript.lang.security.html-in-template-string
         if (!fmt || !text) return { lines: [t.usage(`${cmd} <base64|url|hex> <texto>`)] };
         const key = fmt.toLowerCase();
         const codec = Object.hasOwn(codecs, key) ? codecs[key] : undefined;
-        // nosemgrep: javascript.lang.security.html-in-template-string -- ver acima
+        // nosemgrep: javascript.lang.security.html-in-template-string -- see above
         if (!codec) return { lines: [t.usage(`${cmd} <base64|url|hex> <texto>`)] };
         try {
           return { lines: [codec[cmd === 'encode' ? 'encode' : 'decode'](text)] };
@@ -167,9 +167,9 @@ export function createTerminal(ctx) {
         return { lines: [`${cat.name} (${cat.count}):`, ...lines] };
       }
 
-      // Comandos que espelham secções reais do site (assinatura do terminal
-      // como interface unificadora). Todos os dados são estáticos e reais —
-      // nada aqui inventa números que dependam de um backend ainda por ligar.
+      // Commands that mirror real sections of the site (the terminal's
+      // signature as a unifying interface). All the data is static and
+      // real — nothing here makes up numbers that depend on an unwired backend.
       case 'attack': {
         const a = ctx.attack;
         if (!a || !a.techniques?.length) return { lines: [pt ? 'sem dados ATT&CK.' : 'no ATT&CK data.'] };
@@ -234,8 +234,8 @@ export function createTerminal(ctx) {
       case 'sudo':
         return { lines: [t.sudo] };
 
-      // Não listado em `help` nem em APPS — descobre-se a jogar (ls -la /
-      // cat .flag já revelam o mesmo valor; isto é só outro caminho até lá).
+      // Not listed in `help` nor in APPS — found by playing (ls -la /
+      // cat .flag already reveal the same value; this is just another way there).
       case 'flag':
         return { lines: [FLAG] };
 

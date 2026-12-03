@@ -1,20 +1,20 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Rate limiting de janela fixa, puro e testável. O estado (contagem +
-// início da janela) é guardado pelo index na Cache API (KV só como
-// reserva); aqui está só a transição. A chave por-cliente é um hash
-// truncado e salteado do IP (salt roda ao dia) — nunca é associada a
-// nenhum evento nem persistida além da TTL da janela. É o único valor
-// derivado do IP que o Worker guarda (o /api/mirror devolve o IP ao
-// próprio pedido, sem o guardar — ADR 0023).
+// Fixed-window rate limiting, pure and testable. The state (count + window
+// start) is kept by index in the Cache API (KV only as a fallback); only the
+// transition lives here. The per-client key is a truncated, salted hash of
+// the IP (the salt rotates daily) — it is never tied to any event nor kept
+// beyond the window's TTL. It is the only IP-derived value the Worker stores
+// (/api/mirror returns the IP to the request itself, without storing it —
+// ADR 0023).
 
 /**
- * Calcula o próximo estado da janela.
+ * Computes the window's next state.
  *   prev — { count, windowStart } | null
  *   now  — epoch ms
- *   windowMs, max — configuração da janela
- * Devolve { allowed, state, retryAfterSec }.
+ *   windowMs, max — window configuration
+ * Returns { allowed, state, retryAfterSec }.
  */
 export function nextState(prev, { now, windowMs, max }) {
   let count = prev?.count ?? 0;
@@ -31,11 +31,11 @@ export function nextState(prev, { now, windowMs, max }) {
 }
 
 /**
- * Identidade de rate limit de um IP: o próprio IPv4, ou o /64 de um IPv6.
- * Um cliente IPv6 recebe, no mínimo, um /64 inteiro (2^64 endereços) — com o
- * endereço completo como chave, rodar o sufixo dava-lhe um balde novo a cada
- * pedido e o limite por cliente deixava de limitar. Entrada que não é um IPv6
- * reconhecível (incluindo 'unknown') passa sem alteração.
+ * Rate-limit identity of an IP: the IPv4 itself, or the /64 of an IPv6. An
+ * IPv6 client gets at least a whole /64 (2^64 addresses) — with the full
+ * address as the key, rotating the suffix gave it a fresh bucket on every
+ * request and the per-client limit stopped limiting. Input that isn't a
+ * recognisable IPv6 (including 'unknown') passes through unchanged.
  */
 export function rateLimitIdentity(ip) {
   if (typeof ip !== 'string' || !ip.includes(':') || ip.includes('.') || !/^[0-9a-fA-F:]+$/.test(ip)) return ip ?? 'unknown';
@@ -50,9 +50,9 @@ export function rateLimitIdentity(ip) {
 }
 
 /**
- * Hash truncado e salteado de um identificador (IP) para chave de rate
- * limit. Usa WebCrypto (disponível no Worker e no Node moderno). O salt
- * diário deve vir de fora (env + data) para rodar. Devolve hex de 16 chars.
+ * Truncated, salted hash of an identifier (IP) for a rate-limit key. Uses
+ * WebCrypto (available in the Worker and in modern Node). The daily salt must
+ * come from outside (env + date) so it rotates. Returns 16 hex chars.
  */
 export async function clientHash(ip, dailySalt) {
   const data = new TextEncoder().encode(`${dailySalt}:${rateLimitIdentity(ip)}`);
@@ -61,23 +61,23 @@ export async function clientHash(ip, dailySalt) {
 }
 
 /**
- * Salt do dia: prefixo secreto (env RATE_SALT) + data UTC. A componente de
- * data faz o salt rodar automaticamente à meia-noite UTC, o que:
- *   · impede reidentificar o mesmo IP entre dias a partir da chave de
- *     rate limit (a chave `rl:<rota>:<hash>` muda todos os dias), e
- *   · reinicia as contagens acumuladas de forma limpa.
- * Como a chave inclui a rota (ver index: `rl:${route}:${id}`), o limite é
- * por IP+rota — cada rota tem o seu próprio balde por cliente.
+ * The day's salt: a secret prefix (env RATE_SALT) + the UTC date. The date
+ * component makes the salt rotate automatically at UTC midnight, which:
+ *   · prevents re-identifying the same IP across days from the rate-limit
+ *     key (the `rl:<route>:<hash>` key changes every day), and
+ *   · resets accumulated counts cleanly.
+ * Since the key includes the route (see index: `rl:${route}:${id}`), the
+ * limit is per IP+route — each route has its own bucket per client.
  *
- * Rotação do SEGREDO (RATE_SALT), separada da rotação diária automática:
- * trocar o segredo com `wrangler secret put RATE_SALT` invalida de imediato
- * TODOS os rate-limits acumulados (o hash deixa de bater). Isto é
- * intencional — é o botão de pânico se o esquema de limites for abusado.
- * Cadência recomendada: SEMANAL (ex.: cron/rotina de segurança à segunda).
- * Passos manuais no dia do deploy real (não fazer aqui): gerar string
- * longa aleatória, `wrangler secret put RATE_SALT`, e agendar o lembrete
- * semanal. O valor por omissão 'rotate-me' só serve em dev — em produção o
- * segredo TEM de estar definido.
+ * Rotating the SECRET (RATE_SALT), separate from the automatic daily
+ * rotation: changing the secret with `wrangler secret put RATE_SALT`
+ * immediately invalidates ALL accumulated rate limits (the hash no longer
+ * matches). This is intentional — it's the panic button if the limiting
+ * scheme is abused. Recommended cadence: WEEKLY (e.g. a Monday security
+ * routine). Manual steps on the day of the real deploy (not here): generate a
+ * long random string, `wrangler secret put RATE_SALT`, and schedule the
+ * weekly reminder. The 'rotate-me' default is only for dev — in production
+ * the secret MUST be set (see issue #279).
  */
 export function dailySalt(secret, now = Date.now()) {
   const day = new Date(now).toISOString().slice(0, 10);

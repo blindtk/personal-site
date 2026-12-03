@@ -2,22 +2,23 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Os quatro coletores" (projeto Threat Intel, PT e EN): a máquina do sensor
- * em isométrico, com os coletores pela ordem e com os nomes do feed.
+ * "The four collectors" (Threat Intel project, PT and EN): the sensor
+ * machine in isometric view, with the collectors in order and named as in
+ * the feed.
  *
- * Porte do esquema de methodology.html em intel.danielmala.co
- * (honeypot-vps-infra, feed/lib/report_builder.py: _sensor_figure, e
- * feed_types.COLLECTOR_NAMES). Se lá mudarem os coletores, muda aqui.
+ * Port of the diagram in methodology.html on intel.danielmala.co
+ * (honeypot-vps-infra, feed/lib/report_builder.py: _sensor_figure, and
+ * feed_types.COLLECTOR_NAMES). If the collectors change there, change here.
  *
- * Um esquema, não tráfego: um contacto por coletor, todos ao mesmo ritmo de
- * propósito, e o contacto faz o que o coletor faz (entra; recebe uma página
- * e volta; fica preso em silêncio; fica preso a receber lixo).
+ * A diagram, not traffic: one contact per collector, all at the same pace on
+ * purpose, and each contact does what its collector does (gets in; receives a
+ * page and goes back; is held in silence; is held receiving junk).
  *
- * CSP (style-src 'self'): nada de style="…". Cada contacto fica num <g> já
- * posicionado no fim do seu caminho (atributo transform, de apresentação) e
- * todos os caminhos têm o mesmo vetor, por isso um só @keyframes serve os
- * quatro; os atrasos vêm de classes. Sem JS, com movimento reduzido ou fora
- * do ecrã: cada contacto parado onde acaba.
+ * CSP (style-src 'self'): no style="…". Each contact sits in a <g> already
+ * positioned at the end of its path (transform presentation attribute) and
+ * every path has the same vector, so a single @keyframes serves all four;
+ * the delays come from classes. Without JS, with reduced motion or off
+ * screen: each contact rests where it ends.
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -29,7 +30,7 @@ const s = t(lang).projects.sensor;
 type Kind = 'access' | 'web' | 'ports' | 'tarpit';
 const KINDS: Kind[] = ['access', 'web', 'ports', 'tarpit'];
 
-// Projeção isométrica (as mesmas constantes do original).
+// Isometric projection (the same constants as the original).
 const UNIT = 22;
 const COS = Math.cos(Math.PI / 6);
 const SIN = Math.sin(Math.PI / 6);
@@ -133,8 +134,8 @@ const viewBox = [vx, vy, Math.max(...xs) - vx + 12, Math.max(...ys) - vy + 12].m
 </section>
 
 <script>
-  // Só anima no ecrã, com a aba visível e sem movimento reduzido; o botão
-  // pausa à mão (WCAG 2.2.2). Sem JS fica o estado final.
+  // Animates only on screen, with the tab visible and without reduced motion;
+  // the button pauses it by hand (WCAG 2.2.2). Without JS, the final state stays.
   const root = document.getElementById('sensor-collectors');
   const btn = root?.querySelector<HTMLButtonElement>('[data-sx-toggle]');
   if (root && btn) {
@@ -192,8 +193,8 @@ const viewBox = [vx, vy, Math.max(...xs) - vx + 12, Math.max(...ys) - vy + 12].m
   .sx-drip { fill: var(--accent-4); }
   .sx-back, .sx-held, .sx-drip { opacity: 0; }
 
-  /* Um ciclo de 8 s, um contacto a cada quarto. O vetor do caminho é o
-     mesmo nos quatro: da borda da laje (y=9) à frente (y=5,05). */
+  /* One 8 s cycle, one contact per quarter. The path vector is the same
+     for all four: from the edge of the slab (y=9) to the front (y=5.05). */
   .sx-live .sx-pkt { animation: sx-in 8s cubic-bezier(0.23, 1, 0.32, 1) infinite both; }
   .sx-live .sx-pkt--ports, .sx-live .sx-pkt--tarpit { animation-name: sx-held-in; }
   .sx-live .sx-back { animation: sx-back 8s ease-in-out infinite both; }

@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// /video/<filme>.<pt|en>.vtt — as legendas dos vídeos, servidas como ficheiro
-// estático a partir de content/video/{pt,en}/<filme>.vtt (o texto editorial
-// vive em content/, não em public/). Gerado no build; validado com parseVtt,
-// por isso uma legenda malformada parte o build.
+// /video/<film>.<pt|en>.vtt — the videos' captions, served as a static file
+// from content/video/{pt,en}/<film>.vtt (editorial text lives in content/,
+// not in public/). Generated at build time; validated with parseVtt, so a
+// malformed caption breaks the build.
 import type { APIRoute } from 'astro';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

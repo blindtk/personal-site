@@ -1,49 +1,48 @@
-# Labeler único do repo. Numa passagem, aplica ao PR:
+# The repo's only labeler. In one pass it applies to the PR:
 #   - claude         → branch claude/*
-#   - content        → content/**   (conteúdo)
-#   - static         → static/**    (site Astro)
+#   - content        → content/**   (content)
+#   - static         → static/**    (Astro site)
 #   - dynamic        → dynamic/**   (Worker)
-#   - documentation  → docs/** ou *.md na raiz
+#   - documentation  → docs/** or *.md at the root
 #   - ci             → .github/**   (workflows, config)
-# As labels de área seguem o diff completo do PR a cada push: uma área que o
-# PR deixou de tocar (ex.: alteração revertida) perde a label. `claude` e
-# labels postas à mão (dependencies, security, …) nunca são removidas.
-# Sem action externa (usa o gh do runner) para não acrescentar digests a pinar.
-# As labels são geridas à mão: têm de existir no repo antes de o labeler as
-# poder aplicar. As que faltam hoje: content, static, dynamic, ci
-# (claude e documentation já existem). Se faltar alguma, o passo falha —
-# de propósito, para dar sinal em vez de a criar silenciosamente.
+# Area labels follow the PR's full diff on every push: an area the PR no
+# longer touches (e.g. a reverted change) loses its label. `claude` and
+# labels added by hand (dependencies, security, …) are never removed.
+# No external action (it uses the runner's gh) so there are no extra
+# digests to pin. Labels are managed by hand: they must exist in the repo
+# before the labeler can apply them. If one is missing the step fails — on
+# purpose, to give a signal instead of silently creating it.
 name: update-pr-labels
 
 on:
   pull_request:
     types: [opened, reopened, synchronize]
 
-# Nada por omissão — o job declara só o que precisa (ver ci.yml).
+# Nothing by default — the job declares only what it needs (see ci.yml).
 permissions: {}
 
-# Um push novo num PR cancela a execução anterior desse PR (o resultado já
-# não interessa). Fora de PRs o grupo é o próprio run (run_id): pushes para
-# main e crons nunca se cancelam nem ficam à espera uns dos outros.
+# A new push to a PR cancels that PR's previous run (its result no longer
+# matters). Outside PRs the group is the run itself (run_id): pushes to main
+# and crons never cancel or wait for each other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   label:
-    # Só PRs deste repo (forks têm token read-only e falhariam) e não do
-    # Renovate — esse já etiqueta os seus (npm, pypi, github-actions, major…),
-    # não queremos sobrepor labels de área por cima.
+    # Only PRs from this repo (forks have a read-only token and would fail)
+    # and not Renovate's — it already labels its own (npm, pypi,
+    # github-actions, major…), and we don't want area labels on top.
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       !startsWith(github.event.pull_request.user.login, 'renovate')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read         # gh pr diff --name-only lê o diff do PR
-      pull-requests: write   # aplicar labels ao PR
+      contents: read         # gh pr diff --name-only reads the PR's diff
+      pull-requests: write   # apply labels to the PR
     steps:
-      - name: Aplicar labels por branch/área
+      - name: Apply labels by branch/area
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -56,18 +55,19 @@ jobs:
 
           labels=()
           case "$HEAD" in claude/*) labels+=(claude);; esac
-          # `if`, não `grep && labels+=() || true`: SC2015 (o shellcheck do
-          # runner hospedado reporta-o; o 0.11 já não) — e é mais legível.
+          # `if`, not `grep && labels+=() || true`: SC2015 (the hosted
+          # runner's shellcheck reports it; 0.11 no longer does) — and it
+          # reads better.
           if grep -q  '^content/'          <<<"$files"; then labels+=(content);       fi
           if grep -q  '^static/'           <<<"$files"; then labels+=(static);        fi
           if grep -q  '^dynamic/'          <<<"$files"; then labels+=(dynamic);       fi
           if grep -q  '^\.github/'         <<<"$files"; then labels+=(ci);            fi
           if grep -qE '^docs/|^[^/]+\.md$' <<<"$files"; then labels+=(documentation); fi
 
-          # Labels de área já no PR que o diff atual já não justifica.
+          # Area labels already on the PR that the current diff no longer justifies.
           current=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '.labels[].name')
-          # Sem pipe para o grep -q: com pipefail, o SIGPIPE do lado de
-          # quem escreve faria o teste mentir.
+          # No pipe into grep -q: with pipefail, the writer's SIGPIPE would
+          # make the test lie.
           wanted=" ${labels[*]} "
           stale=()
           for area in content static dynamic ci documentation; do
@@ -77,13 +77,13 @@ jobs:
           done
 
           if [ ${#labels[@]} -eq 0 ] && [ ${#stale[@]} -eq 0 ]; then
-            echo "Sem labels a aplicar nem a remover."
+            echo "No labels to add or remove."
             exit 0
           fi
-          echo "A aplicar: ${labels[*]:-—}; a remover: ${stale[*]:-—}"
-          # Um argumento por label, sem word splitting (SC2046, apanhado pelo
-          # actionlint a 2026-09-25): as labels de hoje não têm espaços, mas
-          # a forma anterior partia-se na primeira que tivesse.
+          echo "Adding: ${labels[*]:-—}; removing: ${stale[*]:-—}"
+          # One argument per label, no word splitting (SC2046, caught by
+          # actionlint on 2026-09-25): today's labels have no spaces, but the
+          # previous form broke on the first one that did.
           args=()
           for label in "${labels[@]}"; do args+=(--add-label "$label"); done
           for label in "${stale[@]}"; do args+=(--remove-label "$label"); done

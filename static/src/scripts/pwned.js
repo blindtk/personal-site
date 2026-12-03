@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Verificação de password comprometida por k-anonimato (Have I Been Pwned).
- * Toda a criptografia acontece aqui, no browser: a password é reduzida a
- * SHA-1, só os 5 primeiros hex (o "prefixo") saem para o Worker, e a
- * correspondência do resto do hash é feita localmente. A password nunca sai
- * da máquina.
+ * Compromised-password check through k-anonymity (Have I Been Pwned).
+ * All the cryptography happens here, in the browser: the password is reduced
+ * to SHA-1, only the first 5 hex characters (the "prefix") go out to the
+ * Worker, and the rest of the hash is matched locally. The password never
+ * leaves the machine.
  *
- * Lógica pura (sem DOM) para poder ser testada em Node — a componente
- * PwnedCheck.astro só faz a ligação ao DOM e à rede.
+ * Pure logic (no DOM) so it can be tested in Node — the PwnedCheck.astro
+ * component only does the wiring to the DOM and the network.
  */
 
-/** SHA-1 de uma string UTF-8 → 40 hex maiúsculos. WebCrypto (browser + Node). */
+/** SHA-1 of a UTF-8 string → 40 uppercase hex. WebCrypto (browser + Node). */
 export async function sha1Hex(text) {
   const bytes = new TextEncoder().encode(text);
   const buf = await crypto.subtle.digest('SHA-1', bytes);
@@ -23,8 +23,8 @@ export async function sha1Hex(text) {
 }
 
 /**
- * Parte um hash SHA-1 (40 hex) em { prefix (5), suffix (35) }, o corte que o
- * protocolo de range do HIBP usa. Devolve null se não for um SHA-1 válido.
+ * Splits a SHA-1 hash (40 hex) into { prefix (5), suffix (35) }, the cut the
+ * HIBP range protocol uses. Returns null if it isn't a valid SHA-1.
  */
 export function splitHash(hash) {
   if (typeof hash !== 'string' || !/^[0-9A-Fa-f]{40}$/.test(hash)) return null;
@@ -33,9 +33,9 @@ export function splitHash(hash) {
 }
 
 /**
- * Procura o sufixo na lista devolvida pelo Worker ([sufixo, contagem]) e
- * devolve a contagem de fugas. 0 = não encontrada (ou entrada de padding com
- * contagem 0). A comparação é case-insensitive por segurança.
+ * Looks for the suffix in the list returned by the Worker ([suffix, count])
+ * and returns the breach count. 0 = not found (or a padding entry with count
+ * 0). The comparison is case-insensitive to be safe.
  */
 export function matchCount(suffixes, suffix) {
   if (!Array.isArray(suffixes) || typeof suffix !== 'string') return 0;
@@ -51,11 +51,11 @@ export function matchCount(suffixes, suffix) {
 }
 
 /**
- * Veredicto a partir do corpo devolvido pelo Worker. Uma lista ausente, não
- * array ou vazia NÃO é prova de que a password está limpa: uma gama real do
- * HIBP nunca é vazia (o Add-Padding enche-a), por isso isso só pode ser uma
- * resposta partida — e "ausente da lista" só vale como "segura" se a lista
- * for utilizável. Devolve { kind: 'unavailable' } nesse caso, em vez de 'safe'.
+ * Verdict from the body returned by the Worker. A missing, non-array or
+ * empty list is NOT proof the password is clean: a real HIBP range is never
+ * empty (Add-Padding fills it), so that can only be a broken response — and
+ * "absent from the list" only counts as "safe" if the list is usable.
+ * Returns { kind: 'unavailable' } in that case, instead of 'safe'.
  */
 export function rangeVerdict(data, suffix) {
   const suffixes = data?.suffixes;

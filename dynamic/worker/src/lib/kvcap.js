@@ -1,34 +1,35 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Cap global de escritas ao KV por janela de tempo. Puro e testável — a
-// transição de estado vive aqui; o index guarda o contador no KV.
+// Global cap on KV writes per time window. Pure and testable — the state
+// transition lives here; index keeps the counter in KV.
 //
-// Porquê: o plano Free do KV tem ~1.000 escritas/dia para a conta inteira,
-// e há caminhos de escrita alcançáveis por pedidos anónimos (amostras de
-// vitals, refrescos de cache, ?refresh=1). Um atacante que os martele
-// podia esgotar esse orçamento. Este contador de janela fixa (global, não
-// por-IP) põe um teto duro: passado o máximo, os eventos extra são
-// descartados (o pedido devolve a mesma resposta, indistinguível). É best-effort — o KV é eventualmente consistente, por
-// isso pedidos concorrentes podem passar um pouco do teto; o objetivo é
-// limitar a ordem de grandeza do custo, não contar ao evento exato.
+// Why: the KV Free plan has ~1,000 writes/day for the whole account, and
+// some write paths are reachable by anonymous requests (vitals samples,
+// cache refreshes, ?refresh=1). An attacker hammering them could exhaust
+// that budget. This fixed-window counter (global, not per IP) puts a hard
+// ceiling: past the maximum, extra events are dropped (the request returns
+// the same, indistinguishable response). It is best-effort — KV is
+// eventually consistent, so concurrent requests can go slightly over the
+// ceiling; the goal is to bound the order of magnitude of the cost, not to
+// count every single event.
 //
-// Unidade = ESCRITAS, não eventos (auditoria de segurança de 2026-09-25,
-// não publicada): um evento do honeypot (já retirado, ADR 0022) custava
-// 4-5 puts, um pedido aceite pelo rate limiter custa 2 (estado + contador), mas os caps
-// contavam 1 por evento — a soma real ultrapassava o orçamento da conta que
-// os caps diziam respeitar. `cost` é o nº de puts que o evento vai fazer,
-// INCLUINDO a escrita do próprio contador, e `max` passa a ser um orçamento
-// de escritas por janela.
+// The unit is WRITES, not events (security audit of 2026-09-25, not
+// published): a honeypot event (since retired, ADR 0022) cost 4-5 puts and
+// a request accepted by the rate limiter costs 2 (state + counter), but the
+// caps counted 1 per event — the real total exceeded the account budget
+// the caps claimed to respect. `cost` is the number of puts the event will
+// make, INCLUDING the counter's own write, and `max` is now a budget of
+// writes per window.
 
 /**
- * Decide se um evento que custa `cost` escritas cabe no cap da janela.
- *   prev — { count, windowStart } | null (estado lido do KV)
+ * Decides whether an event costing `cost` writes fits in the window's cap.
+ *   prev — { count, windowStart } | null (state read from KV)
  *   now  — epoch ms
- *   windowMs, max — configuração da janela (max em escritas)
- *   cost — escritas que o evento vai fazer (por omissão 1)
- * Devolve { allowed, state }. Quando allowed é false, state mantém a
- * contagem (não a incrementa) para não crescer sem limite.
+ *   windowMs, max — window configuration (max in writes)
+ *   cost — writes the event will make (default 1)
+ * Returns { allowed, state }. When allowed is false, state keeps the count
+ * (without incrementing it) so it doesn't grow without bound.
  */
 export function underCap(prev, { now, windowMs, max, cost = 1 }) {
   let count = prev?.count ?? 0;

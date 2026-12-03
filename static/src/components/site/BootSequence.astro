@@ -2,23 +2,23 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Arranque verificado" da home: antes de a home aparecer, o site verifica-se
- * a si próprio no browser de quem visita — tempo de DNS, TLS e data center,
- * cabeçalhos contra o contrato, ritmo da firewall, último deploy — e cada
- * valor voa depois para o sítio dele na home (a faixa de prova, o nó do mapa
- * do hero). Nada desaparece: transforma-se.
+ * The home page's "Verified boot": before the home page appears, the site
+ * checks itself in the visitor's browser — DNS and TLS time and data centre,
+ * headers against the contract, the firewall's rhythm, the latest deploy —
+ * and each value then flies to its place on the home page (the proof strip,
+ * the hero map's node). Nothing disappears: it transforms.
  *
- * Não é um portão:
- * - é uma camada por cima da home já desenhada (o H1 está lá por baixo, por
- *   isso o LCP não muda) e é aria-hidden — leitores de ecrã e teclado vão
- *   direto à home;
- * - só na primeira visita da sessão; salta-se com qualquer tecla, clique,
- *   toque ou scroll; dura no máximo ~2,5 s;
- * - não aparece sem JavaScript nem com prefers-reduced-motion (CSS:
+ * It isn't a gate:
+ * - it's a layer over the already-drawn home page (the H1 is there
+ *   underneath, so the LCP doesn't change) and it's aria-hidden — screen
+ *   readers and keyboard go straight to the home page;
+ * - only on the session's first visit; skipped with any key, click, touch
+ *   or scroll; lasts at most ~2.5 s;
+ * - doesn't show up without JavaScript nor with prefers-reduced-motion (CSS:
  *   @media (scripting: enabled) and (prefers-reduced-motion: no-preference)).
- * Lógica pura em scripts/boot.js; dados com request-path.js e fetch-once.js.
- * Estilos em global.css ("Arranque verificado"): numa folha à parte seriam
- * mais um pedido a bloquear a primeira pintura da home.
+ * Pure logic in scripts/boot.js; data with request-path.js and fetch-once.js.
+ * Styles in global.css ("Verified boot"): in a separate sheet they'd be one
+ * more request blocking the home page's first paint.
  */
 import { API_BASE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -84,7 +84,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
     seen = sessionStorage.getItem('boot') === '1';
     sessionStorage.setItem('boot', '1');
   } catch {
-    // Sem storage não há como saber se já se viu: não se arrisca repetir.
+    // Without storage there's no way to know whether it was seen: no risk of repeating it.
   }
 
   if (!el || !shown || seen) {
@@ -93,7 +93,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
     run(el);
   }
 
-  // Valores que voam para a home no fim, e para onde.
+  // Values that fly to the home page at the end, and where to.
   const TARGETS: Record<string, string> = {
     tls: '#net-edge-label',
     firewall: '#proof-fw',
@@ -114,8 +114,8 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
     const within = <T,>(p: Promise<T>, ms: number): Promise<T | null> =>
       Promise.race([p.catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 
-    // Dados: a navegação já está medida; o resto pede-se agora (o pedido ao
-    // /api/threat-intel é partilhado com a faixa de prova da home).
+    // Data: the navigation is already measured; the rest is requested now
+    // (the /api/threat-intel request is shared with the home page's proof strip).
     const nav = navPhases(performance.getEntriesByType('navigation')[0]);
     const headers = within(
       fetch(location.pathname, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
@@ -132,7 +132,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
       ? (({ value, unit }) => `${S.ago} ${value} ${S.units?.[unit] ?? unit}`)(relativeTime(built))
       : '';
 
-    // Linhas entram de 160 em 160 ms; o valor aparece quando chega.
+    // Lines come in every 160 ms; the value appears when it arrives.
     rows.forEach((r, i) => setTimeout(() => r.classList.add('on'), 120 + i * 160));
 
     Promise.all([headers, mirror, fw]).then(([h, m, f]) => {
@@ -146,7 +146,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
           v.textContent = line.value;
           v.dataset.status = line.status;
         }
-        // O data center vai para o nó "borda" do mapa do hero.
+        // The data centre goes to the hero map's "edge" node.
         const colo = lines.find((l) => l.key === 'tls' && l.status === 'ok')?.value.split(' · ').pop();
         const edge = document.getElementById('net-edge-label');
         if (edge && colo && /^[A-Z]{3}$/.test(colo)) edge.textContent = colo;
@@ -155,7 +155,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
       }, wait);
     });
 
-    // Rede de segurança: nunca mais de ~2,8 s, aconteça o que acontecer.
+    // Safety net: never more than ~2.8 s, whatever happens.
     setTimeout(() => finish([]), 2800);
 
     function skip() { finish([]); }
@@ -176,9 +176,9 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
         const a = from.getBoundingClientRect();
         const z = to.getBoundingClientRect();
         if (z.width === 0 || z.bottom < 0 || z.top > vh) continue;
-        // Um clone do valor voa até ao alvo e desvanece ao chegar; o alvo
-        // acende por instantes. Só transform/opacity (WAAPI, sem estilos inline
-        // no HTML — a CSP permite CSSOM).
+        // A clone of the value flies to the target and fades on arrival; the
+        // target lights up briefly. Only transform/opacity (WAAPI, no inline
+        // styles in the HTML — the CSP allows CSSOM).
         const ghost = document.createElement('span');
         ghost.className = 'boot-ghost mono';
         ghost.textContent = from.textContent;

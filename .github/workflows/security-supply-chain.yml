@@ -1,22 +1,22 @@
-# Verificações de supply-chain: semanal + à mão, e também nos PRs que mexem
-# num dos lockfiles (os do Renovate, quase sempre). Semanal sozinho deixava
-# um pacote servido sem assinatura válida entrar na main e só ser apanhado
-# até 7 dias depois — o PR que muda o lockfile é exatamente o momento em que
-# `npm audit signatures` tem algo novo para verificar. PRs sem lockfile não
-# o correm (paths); o SBOM só é guardado fora de PRs (docs/ci-cd.md,
-# "Cadence"). Cobre os dois lockfiles (static/ e dynamic/worker/), mesma
-# lógica de "dois jobs" do osv-scanner/ci.yml.
+# Supply-chain checks: weekly + by hand, and also on PRs that touch one of
+# the lockfiles (Renovate's, almost always). Weekly alone let a package
+# served without a valid signature reach main and only get caught up to 7
+# days later — the PR that changes the lockfile is exactly when
+# `npm audit signatures` has something new to check. PRs without a lockfile
+# change don't run it (paths); the SBOM is only stored outside PRs
+# (docs/ci-cd.md, "Cadence"). Covers both lockfiles (static/ and
+# dynamic/worker/), same "two jobs" logic as osv-scanner/ci.yml.
 name: security-supply-chain
 
 on:
   schedule:
-    # Segunda de manhã, semanal. A hora é nominal: os crons deste repo
-    # arrancam 5–8 h depois do agendado (docs/ci-cd.md, "Cadence") — não
-    # há ordem garantida face à janela do Renovate; as alterações de
-    # lockfile do Renovate já são verificadas no próprio PR (abaixo).
+    # Monday morning, weekly. The time is nominal: this repo's crons start
+    # 5–8 h after schedule (docs/ci-cd.md, "Cadence") — there is no
+    # guaranteed order relative to Renovate's window; Renovate's lockfile
+    # changes are already checked on the PR itself (below).
     - cron: '0 6 * * 1'
-  # Nunca o tornar check obrigatório no ruleset: com `paths`, um PR que não
-  # mexe em lockfiles ficava à espera de um check que nunca chega.
+  # Never make it a required check in the ruleset: with `paths`, a PR that
+  # doesn't touch a lockfile would wait for a check that never comes.
   pull_request:
     branches: [main]
     paths:
@@ -26,9 +26,9 @@ on:
 
 permissions: {}
 
-# Um push novo num PR cancela a execução anterior desse PR (o resultado já
-# não interessa). Fora de PRs o grupo é o próprio run (run_id): pushes para
-# main e crons nunca se cancelam nem ficam à espera uns dos outros.
+# A new push to a PR cancels that PR's previous run (its result no longer
+# matters). Outside PRs the group is the run itself (run_id): pushes to main
+# and crons never cancel or wait for each other.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -58,18 +58,18 @@ jobs:
           cache-dependency-path: static/package-lock.json
       - run: npm ci --ignore-scripts
 
-      # Verifica as assinaturas de registo do npm (e attestations de
-      # provenance, quando existem) contra as chaves públicas do próprio
-      # registo — deteta um pacote servido sem a assinatura esperada
-      # (registo comprometido, mirror adulterado, etc.). Independente do
-      # OSV-Scanner/gitleaks/Semgrep (que olham para vulnerabilidades e
-      # segredos, não para a integridade da distribuição).
+      # Checks npm registry signatures (and provenance attestations, when
+      # present) against the registry's own public keys — detects a package
+      # served without the expected signature (compromised registry,
+      # tampered mirror, etc.). Independent of OSV-Scanner/gitleaks/Semgrep
+      # (which look at vulnerabilities and secrets, not at distribution
+      # integrity).
       - name: npm audit signatures
         run: npm audit signatures
 
-      # SBOM (CycloneDX) do que está de facto instalado. `npm sbom` lê o
-      # lockfile + node_modules, por isso corre depois do `npm ci` acima.
-      - name: Gerar SBOM
+      # SBOM (CycloneDX) of what is actually installed. `npm sbom` reads the
+      # lockfile + node_modules, so it runs after the `npm ci` above.
+      - name: Generate SBOM
         if: github.event_name != 'pull_request'
         run: npm sbom --sbom-format cyclonedx > sbom-static.cdx.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,7 +99,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: npm audit signatures
         run: npm audit signatures
-      - name: Gerar SBOM
+      - name: Generate SBOM
         if: github.event_name != 'pull_request'
         run: npm sbom --sbom-format cyclonedx > sbom-worker.cdx.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

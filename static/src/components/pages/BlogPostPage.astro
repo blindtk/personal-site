@@ -10,7 +10,7 @@ import { routes } from '../../i18n/routes';
 interface Props {
   lang: Lang;
   post: CollectionEntry<'blog'>;
-  /** URL do mesmo post no outro idioma, se existir. */
+  /** URL of the same post in the other language, if it exists. */
   altUrl?: string;
 }
 const { lang, post, altUrl } = Astro.props;

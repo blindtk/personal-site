@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Cloudflare Worker — backend das features de segurança do site (Bloco 3).
-// Um só Worker, um só namespace KV (chaves com prefixo). Serve:
-//   · /api/pwned-range         — relay k-anónimo do HIBP (cache 24h por prefixo)
-//   · /api/ct                  — vigia CT: emissões de certificados p/ o domínio (cache 6h)
-//   · /api/cf-stats            — estado da zona Cloudflare: pedidos/cache/Worker (cache 6h)
-//   · /api/threat-intel        — repartição da firewall da zona acumulada a 7d (cache 6h)
-//   · /api/vitals (GET)        — Core Web Vitals p75 (RUM, 7d)
-//   · /api/vitals (POST)       — beacon RUM first-party (agregados, sem PII)
-//   · /api/mirror              — o que o servidor vê deste pedido (sem guardar nada)
-//   · /api/radar               — Radar: alertas e notícias de ciber por RSS (recolhidos pelo cron)
-//   · /api/radar-attacks       — pares origem→alvo de ataques L7 na última hora (Cloudflare Radar, global)
-//   · /api/intel               — resumo agregado do honeypot externo (history.json, recolhido pelo cron)
+// Cloudflare Worker — backend for the site's security features (Block 3).
+// A single Worker, a single KV namespace (prefixed keys). It serves:
+//   · /api/pwned-range         — k-anonymous HIBP relay (24 h cache per prefix)
+//   · /api/ct                  — CT watch: certificate issuances for the domain (6 h cache)
+//   · /api/cf-stats            — Cloudflare zone status: requests/cache/Worker (6 h cache)
+//   · /api/threat-intel        — the zone firewall's breakdown accumulated over 7 d (6 h cache)
+//   · /api/vitals (GET)        — Core Web Vitals p75 (RUM, 7 d)
+//   · /api/vitals (POST)       — first-party RUM beacon (aggregates, no PII)
+//   · /api/mirror              — what the server sees of this request (nothing stored)
+//   · /api/radar               — Radar: cyber alerts and news from RSS (collected by the cron)
+//   · /api/radar-attacks       — origin→target pairs of L7 attacks in the last hour (Cloudflare Radar, global)
+//   · /api/intel               — aggregated summary of the external honeypot (history.json, collected by the cron)
 //   · /api/health
-// O honeypot (paths-isco, lista de IPs, mapa e ticker SOC) saiu deste
-// Worker — ADR 0022: o sensor é agora só o honeypot externo
-// (honeypot-vps-infra). `purgeLegacyHoneypotKeys` apaga do KV o que ele
-// deixou. Ver README.md para deploy (routes no domínio) e secrets.
+// The honeypot (decoy paths, IP list, map and SOC ticker) left this Worker —
+// ADR 0022: the sensor is now only the external honeypot
+// (honeypot-vps-infra). `purgeLegacyHoneypotKeys` deletes what it left in
+// KV. See README.md for deploy (routes on the domain) and secrets.
 
 import { mergeFirewall7d } from './lib/firewall.js';
 import { normalizeVitals, vitalsStats } from './lib/vitals.js';
@@ -33,23 +33,23 @@ import { collectRadar } from './lib/radar-feed.js';
 import { fetchIntelSummary } from './lib/intel.js';
 import { edgeCache, edgeKey, edgeGetJSON, edgePutJSON } from './lib/edgecache.js';
 
-// A classe do Durable Object tem de sair do módulo principal (wrangler.toml).
+// The Durable Object class has to be exported from the main module (wrangler.toml).
 export { VitalsCounter } from './lib/vitals-counter.js';
 
 const HOUR_MS = 3600_000;
 const DAY_MS = 86400_000;
 
-// Timeout para fetches a montante (relay do HIBP em /api/pwned-range) — não
-// deixar um alvo lento pendurar o pedido.
+// Timeout for upstream fetches (the HIBP relay in /api/pwned-range) — don't
+// let a slow target hang the request.
 const UPSTREAM_TIMEOUT_MS = 5000;
 
-// RUM de Core Web Vitals: corpo minúsculo (4 números). Só agregados; ver
-// lib/vitals.js. O histograma e o teto diário de amostras vivem no Durable
-// Object VITALS (lib/vitals-counter.js), que os atualiza de forma atómica e
-// não gasta o orçamento de escritas do KV.
+// Core Web Vitals RUM: a tiny body (4 numbers). Aggregates only; see
+// lib/vitals.js. The histogram and the daily sample ceiling live in the
+// VITALS Durable Object (lib/vitals-counter.js), which updates them
+// atomically and doesn't spend the KV write budget.
 const VITALS_MAX_BODY = 2 * 1024;
 
-// ---------- helpers de tempo/KV ----------
+// ---------- time/KV helpers ----------
 
 const dayKey = (ms) => `d:${new Date(ms).toISOString().slice(0, 10)}`; // d:2026-07-15
 
@@ -58,17 +58,17 @@ async function getJSON(env, key, dflt = null) {
 }
 
 /**
- * Chaves que o honeypot interno deixou no KV (ADR 0022). `iplist` tem IPs de
- * origem publicados (ADR 0020) — dados pessoais que deixam de ter razão para
- * existir; `recent`/`meta` não tinham TTL; as caches das rotas removidas
- * ficariam até ~1 dia em stale. `cache:threatintel` é a cache antiga de
- * /api/threat-intel, que ainda trazia `ips` — a rota passou a usar outra
- * chave (THREAT_INTEL_CACHE), por isso nunca a serve. Os buckets h:/d: e os
- * contadores wcap: são anónimos e expiram sozinhos em ≤ 9 dias.
+ * Keys the internal honeypot left in KV (ADR 0022). `iplist` holds published
+ * origin IPs (ADR 0020) — personal data with no reason to exist any more;
+ * `recent`/`meta` had no TTL; the removed routes' caches would linger up to
+ * ~1 day as stale. `cache:threatintel` is the old /api/threat-intel cache,
+ * which still carried `ips` — the route now uses another key
+ * (THREAT_INTEL_CACHE), so it never serves it. The h:/d: buckets and the
+ * wcap: counters are anonymous and expire on their own in ≤ 9 days.
  *
- * Corre no cron: lê primeiro (leituras são baratas) e só apaga o que ainda
- * existe — depois da 1.ª limpeza, cada tick custa só estas leituras e
- * nenhuma escrita.
+ * Runs in the cron: it reads first (reads are cheap) and only deletes what
+ * still exists — after the 1st cleanup, each tick costs only these reads and
+ * no writes.
  */
 const LEGACY_HONEYPOT_KEYS = [
   'iplist', 'recent', 'meta', 'cache:honeypot', 'cache:map', 'cache:ticker', 'cache:threatintel',
@@ -80,29 +80,29 @@ async function purgeLegacyHoneypotKeys(env) {
   await Promise.all(stale.map((key) => env.KV.delete(key)));
 }
 
-// Chaves (KV e Cache API) de /api/threat-intel. Novas de propósito: as
-// antigas (`cache:threatintel`, `threatintel`) podem ter uma resposta de
-// antes do ADR 0022, com IPs, ainda dentro do TTL — com chaves novas, o
-// primeiro pedido depois do deploy já não a pode servir, sem esperar pelo
-// cron nem pela expiração da Cache API.
+// KV and Cache API keys for /api/threat-intel. New on purpose: the old ones
+// (`cache:threatintel`, `threatintel`) may hold a response from before ADR
+// 0022, with IPs, still within its TTL — with new keys, the first request
+// after the deploy can't serve it any more, without waiting for the cron or
+// for the Cache API entry to expire.
 const THREAT_INTEL_CACHE = { kv: 'cache:firewall7d', edge: 'firewall7d' };
 
-// ---------- Cloudflare Radar: ataques L7 na última hora (global) ----------
+// ---------- Cloudflare Radar: L7 attacks in the last hour (global) ----------
 
-// O cron escreve, a rota só lê — nenhum pedido de visitante chega ao Radar
-// nem escreve no KV. TTL de 3h: se o cron deixar de conseguir dados (Radar em
-// baixo, token sem permissão), a "última hora" não fica a ser servida para
-// sempre — a chave expira e a rota passa a dizer { ok: false }.
+// The cron writes, the route only reads — no visitor request reaches Radar
+// or writes to KV. 3 h TTL: if the cron stops getting data (Radar down, a
+// token without permission), the "last hour" isn't served forever — the key
+// expires and the route starts saying { ok: false }.
 const RADAR_ATTACKS_KEY = 'radar:attacks';
 const RADAR_ATTACKS_TTL_SEC = 3 * 3600;
 
 /**
- * Um tick do cron: pede a última hora ao Radar e grava-a (1 escrita, ~48/dia
- * — a janela anda 30 min por tick, por isso há sempre dados novos). Sem
- * permissão (401/403) ou sem token, grava `{ ok: false }` uma vez — ticks
- * seguintes com o mesmo erro só leem — para a página dizer porquê em vez de
- * mostrar dados velhos. Erros transitórios (5xx, resposta vazia ou inválida)
- * só se registam: fica o último valor bom até expirar.
+ * One cron tick: asks Radar for the last hour and stores it (1 write, ~48/day
+ * — the window moves 30 min per tick, so there is always new data). Without
+ * permission (401/403) or without a token, it stores `{ ok: false }` once —
+ * later ticks with the same error only read — so the page says why instead
+ * of showing stale data. Transient errors (5xx, an empty or invalid
+ * response) are only logged: the last good value stays until it expires.
  */
 async function refreshRadarAttacks(env) {
   const result = await fetchRadarAttacks(env);
@@ -122,26 +122,26 @@ async function refreshRadarAttacks(env) {
   console.error('radar_attacks_fetch_failed', result.error);
 }
 
-// ---------- Radar (alertas e notícias por RSS) ----------
+// ---------- Radar (alerts and news from RSS) ----------
 
-// Documento do Radar no KV. Só o cron o escreve; a rota pública só o lê —
-// nunca vai buscar feeds no pedido de um visitante.
+// The Radar document in KV. Only the cron writes it; the public route only
+// reads it — it never fetches feeds on a visitor's request.
 const RADAR_KEY = 'radar:feed';
 
-// Cron próprio do Radar (wrangler.toml): de 6 em 6 horas (4 escritas/dia), ao
-// minuto 13 para não coincidir com os ticks de :00/:30 do cron das caches.
-// Numa invocação à parte, com os seus próprios 10 ms de CPU do plano Free — o
-// feed do CNCS (~1,7 MB) é o trabalho mais caro do Worker. Alertas e notícias
-// com até 6 h de atraso chegam para um radar; tem de bater certo, carácter a
-// carácter, com a entrada em `crons`.
+// Radar's own cron (wrangler.toml): every 6 hours (4 writes/day), at minute
+// 13 so it doesn't coincide with the caches cron's :00/:30 ticks. In a
+// separate invocation, with its own 10 ms of Free-plan CPU — CNCS's feed
+// (~1.7 MB) is the Worker's most expensive job. Alerts and news up to 6 h
+// late are fine for a radar; it must match the entry in `crons` character
+// for character.
 const RADAR_CRON = '13 */6 * * *';
 const RADAR_EMPTY = { generated: null, sources: [], items: [] };
 
 /**
- * Recolhe todas as fontes (lib/radar-feed.js, em paralelo e com timeout por
- * fonte) e guarda o resultado. O documento anterior entra para uma fonte em
- * baixo manter os itens que tinha. Expira em 7 dias: se o cron parar, o
- * Radar acaba por ficar vazio em vez de mostrar notícias velhas como novas.
+ * Collects every source (lib/radar-feed.js, in parallel with a per-source
+ * timeout) and stores the result. The previous document is passed in so a
+ * source that is down keeps the items it had. Expires in 7 days: if the cron
+ * stops, Radar ends up empty instead of showing old news as new.
  */
 async function refreshRadar(env, now = Date.now()) {
   const prev = await getJSON(env, RADAR_KEY);
@@ -149,16 +149,16 @@ async function refreshRadar(env, now = Date.now()) {
   await env.KV.put(RADAR_KEY, JSON.stringify(doc), { expirationTtl: 7 * 86400 });
 }
 
-// ---------- Resumo do honeypot externo (history.json) ----------
+// ---------- External honeypot summary (history.json) ----------
 
-// O cron escreve, a rota só lê. TTL de 3 dias: se o sensor ou a recolha
-// pararem, o painel deixa de ter dados em vez de mostrar um dia antigo.
+// The cron writes, the route only reads. 3-day TTL: if the sensor or the
+// collection stops, the panel has no data instead of showing an old day.
 const INTEL_KEY = 'intel:summary';
 const INTEL_TTL_SEC = 3 * 86400;
-// O arquivo é diário e o sensor reescreve o dia corrente a cada execução:
-// recolher de 6 em 6 horas chega (4 escritas/dia). Corre no tick de */30,
-// que primeiro lê o que está guardado e só vai buscar quando já passou o
-// intervalo — os outros ~44 ticks do dia custam uma leitura e nada mais.
+// The archive is daily and the sensor rewrites the current day on every run:
+// collecting every 6 hours is enough (4 writes/day). It runs on the */30
+// tick, which first reads what is stored and only fetches once the interval
+// has passed — the day's other ~44 ticks cost one read and nothing more.
 const INTEL_REFRESH_MS = 6 * 3600_000;
 
 async function refreshIntel(env, now = Date.now()) {
@@ -167,22 +167,22 @@ async function refreshIntel(env, now = Date.now()) {
   if (prev?.ok === true && Number.isFinite(fetched) && now - fetched < INTEL_REFRESH_MS) return;
   const result = await fetchIntelSummary({ now });
   if (!result.ok) {
-    // Fica o último resumo bom até expirar; o motivo vai só para os logs.
+    // The last good summary stays until it expires; the reason only goes to the logs.
     console.error('intel_fetch_failed', result.error);
     return;
   }
   await env.KV.put(INTEL_KEY, JSON.stringify(result), { expirationTtl: INTEL_TTL_SEC });
 }
 
-// ---------- Core Web Vitals (RUM): escrita/leitura ----------
+// ---------- Core Web Vitals (RUM): write/read ----------
 
 const vitalsStub = (env) => env.VITALS.get(env.VITALS.idFromName('global'));
 
 /**
- * Acumula uma amostra de Web Vitals já normalizada no histograma diário (no
- * Durable Object, que também aplica o teto de amostras/dia). Só agregados —
- * nenhum valor individual, IP ou UA é persistido. Lança se o DO falhar; o
- * chamador regista e responde 204 na mesma.
+ * Accumulates an already-normalised Web Vitals sample into the daily
+ * histogram (in the Durable Object, which also enforces the samples/day
+ * ceiling). Aggregates only — no individual value, IP or UA is persisted.
+ * Throws if the DO fails; the caller logs it and answers 204 anyway.
  */
 async function recordVitals(env, sample, now) {
   const res = await vitalsStub(env).fetch('https://vitals.internal/record', {
@@ -193,11 +193,11 @@ async function recordVitals(env, sample, now) {
 }
 
 /**
- * Lê os 7 histogramas diários de Web Vitals (hoje primeiro). Do Durable
- * Object; se este falhar (ou o binding faltar), cai para as chaves `vit:<dia>`
- * do KV — onde os histogramas viviam antes do DO, e que expiram sozinhas em 9
- * dias — para a página não ficar vazia. Também preenche, durante a
- * transição, os dias que o DO ainda não tem.
+ * Reads the 7 daily Web Vitals histograms (today first). From the Durable
+ * Object; if it fails (or the binding is missing), it falls back to the KV
+ * `vit:<day>` keys — where the histograms lived before the DO, and which
+ * expire on their own in 9 days — so the page isn't empty. During the
+ * transition it also fills in the days the DO doesn't have yet.
  */
 async function readVitalsBuckets(env, now) {
   let fromDo = [];
@@ -213,27 +213,27 @@ async function readVitalsBuckets(env, now) {
   );
 }
 
-// ---------- Firewall Cloudflare: acumulação diária (24h → 7d) ----------
+// ---------- Cloudflare firewall: daily accumulation (24 h → 7 d) ----------
 
 const fwDayKey = (ms) => `fw:${new Date(ms).toISOString().slice(0, 10)}`; // fw:2026-07-24
 
 /**
- * Fotografa a repartição de firewall das últimas 24h (já calculada em
- * `stats.zone` pelo cf-analytics) num snapshot diário no KV. Como o dataset
- * cru só tem 24h no Free, é assim que se acumula uma janela de 7 dias (a
- * "fase 2" registada no PLAN.md). Contadores por ação/origem, por país×ação
- * (ação mais comum vinda de cada país, nesse dia) e por rede (ASN, do
- * `firewallDetailBreakdown`) — nunca IP.
+ * Snapshots the last 24 h's firewall breakdown (already computed in
+ * `stats.zone` by cf-analytics) into a daily snapshot in KV. Since the raw
+ * dataset only has 24 h on Free, this is how a 7-day window is accumulated
+ * (the "phase 2" recorded in PLAN.md). Counters per action/source, per
+ * country×action (the most common action from each country, that day) and
+ * per network (ASN, from `firewallDetailBreakdown`) — never an IP.
  */
 async function snapshotFirewall(env, stats) {
   const zone = stats?.zone;
   const fetchedAt = Number(stats?.fetchedAt);
   if (!zone || !Number.isFinite(fetchedAt)) return;
-  // Idempotente por fetch: o cron passa aqui em todos os ticks, mas só grava
-  // quando `stats` é mais recente do que a fotografia do dia — quem quer que
-  // tenha refrescado `cache:cfstats` (cron, ?refresh=1 ou um GET com
-  // stale-while-revalidate). O dia é o do fetch, não o do tick: um fetch das
-  // 23:50 visto num tick das 00:00 não duplica as mesmas 24h no dia seguinte.
+  // Idempotent per fetch: the cron passes here on every tick, but only stores
+  // when `stats` is newer than the day's snapshot — whoever refreshed
+  // `cache:cfstats` (the cron, ?refresh=1 or a GET with
+  // stale-while-revalidate). The day is the fetch's, not the tick's: a 23:50
+  // fetch seen on a 00:00 tick doesn't duplicate the same 24 h the next day.
   const key = fwDayKey(fetchedAt);
   const prev = await getJSON(env, key);
   if (Number(prev?.fetchedAt) >= fetchedAt) return;
@@ -260,9 +260,10 @@ async function snapshotFirewall(env, stats) {
 }
 
 /**
- * Lê os snapshots de firewall dos últimos 7 dias e funde-os (`mergeFirewall7d`,
- * lib/firewall.js — pura e testável) em tops por ação/origem/rede/país MAIS
- * a série diária crua que alimenta o dashboard "Mitigação por dia".
+ * Reads the last 7 days' firewall snapshots and merges them
+ * (`mergeFirewall7d`, lib/firewall.js — pure and testable) into tops per
+ * action/source/network/country PLUS the raw daily series that feeds the
+ * "Mitigation per day" dashboard.
  */
 async function readFirewall7d(env, now) {
   const dates = Array.from({ length: 7 }, (_, i) => new Date(now - i * DAY_MS).toISOString().slice(0, 10));
@@ -270,42 +271,44 @@ async function readFirewall7d(env, now) {
   return mergeFirewall7d(dates.map((date, i) => ({ date, snap: snaps[i] })));
 }
 
-// ---------- caching de leitura ----------
+// ---------- read caching ----------
 
-// Cache de leitura com stale-while-revalidate: um valor expirado ainda é
-// servido de imediato enquanto um único refresh corre em background
-// (ctx.waitUntil) — evita a debandada de N fetches concorrentes ao upstream
-// (NVD/KEV têm rate limit) quando a cache expira com tráfego.
+// Read cache with stale-while-revalidate: an expired value is still served
+// immediately while a single refresh runs in the background (ctx.waitUntil)
+// — it avoids a stampede of N concurrent upstream fetches when the cache
+// expires under traffic.
 //
-// Cada refresh é uma ESCRITA no KV — e as rotas públicas sem rate limit
-// (na altura /api/honeypot e /api/map com TTL de 60s, hoje /api/vitals com
-// 120s) deixavam o ritmo dessas escritas nas mãos de qualquer visitante
-// anónimo: 3 pedidos por minuto chegavam para ~3.500 puts/dia, muito acima do teto de ~1.000/dia
-// da conta (auditoria de segurança 2026-09-25, achado de severidade média).
-// Por isso os refresh vindos de pedidos passam pelo orçamento diário
-// CACHE_WRITE_CAP; esgotado, serve-se o valor stale (sem recalcular) ou, sem
-// stale, o valor calculado sem o persistir. O cron (`scheduled`) passa
-// `{ capped: false }`: o ritmo dele é fixo (a cada 30 min) e já está contado
-// no orçamento. A cópia no KV vive STALE_GRACE_SEC além do exp lógico, para
-// haver sempre stale que servir enquanto o orçamento do dia está esgotado.
+// Every refresh is a KV WRITE — and the public routes without a rate limit
+// (at the time /api/honeypot and /api/map with a 60 s TTL, today /api/vitals
+// with 120 s) put the pace of those writes in the hands of any anonymous
+// visitor: 3 requests a minute were enough for ~3,500 puts/day, far above
+// the account's ~1,000/day ceiling (security audit 2026-09-25, a
+// medium-severity finding). So refreshes coming from requests go through the
+// CACHE_WRITE_CAP daily budget; once it's exhausted, the stale value is
+// served (without recomputing) or, with no stale value, the computed value
+// is returned without persisting it. The cron (`scheduled`) passes
+// `{ capped: false }`: its pace is fixed (every 30 min) and already counted
+// in the budget. The KV copy lives STALE_GRACE_SEC past the logical expiry,
+// so there is always a stale value to serve while the day's budget is
+// exhausted.
 const STALE_GRACE_SEC = 86400;
 
-// Orçamento diário (em escritas) dos refresh de cache vindos de pedidos. Cada
-// refresh aceite custa 2 (valor + contador). Soma dos orçamentos diários do
-// Worker: cache 80 + refresh manual 40 + cron (~16:
-// ct/cfstats/fw/threatintel; a limpeza do honeypot antigo só escreve uma
-// vez) + Radar RSS (4: 1 put de 6 em 6 h) + ataques da Cloudflare Radar (48:
-// 1 put por tick) ≈ 190 — abaixo das ~1.000/dia da conta, com margem para a
-// ultrapassagem que pedidos concorrentes conseguem (underCap não é atómico,
-// ver lib/kvcap.js).
-// O rate limiter já não entra nesta conta: vive na Cache API (ver rateLimit).
+// Daily budget (in writes) for cache refreshes coming from requests. Each
+// accepted refresh costs 2 (value + counter). Sum of the Worker's daily
+// budgets: cache 80 + manual refresh 40 + cron (~16:
+// ct/cfstats/fw/threatintel; the old honeypot cleanup only writes once) +
+// Radar RSS (4: 1 put every 6 h) + Cloudflare Radar attacks (48: 1 put per
+// tick) ≈ 190 — below the account's ~1,000/day, with room for the overshoot
+// concurrent requests can cause (underCap isn't atomic, see lib/kvcap.js).
+// The rate limiter is no longer part of this sum: it lives in the Cache API
+// (see rateLimit).
 const CACHE_WRITE_CAP = { windowMs: DAY_MS, max: 80 };
 
 /**
- * Consome `cost` escritas do orçamento diário `prefix` (contador em
- * `<prefix>:d:<dia>`). Devolve true se cabe (e já registou o consumo — essa
- * é uma das `cost` escritas); false se o orçamento do dia está esgotado, sem
- * escrever nada.
+ * Spends `cost` writes from the `prefix` daily budget (counter at
+ * `<prefix>:d:<day>`). Returns true if it fits (and the spending is already
+ * recorded — that is one of the `cost` writes); false if the day's budget is
+ * exhausted, writing nothing.
  */
 async function consumeWriteBudget(env, prefix, cap, cost, now = Date.now()) {
   const capKey = `${prefix}:${dayKey(now)}`;
@@ -340,46 +343,47 @@ async function cached(env, ctx, key, ttlSec, producer, { capped = true } = {}) {
 
 // ---------- rate limiting ----------
 
-// Onde vive o estado por-cliente do rate limiter (auditoria de segurança
-// 2026-09-25, não publicada, achado de severidade baixa):
+// Where the rate limiter's per-client state lives (security audit
+// 2026-09-25, not published, a low-severity finding):
 //
-// No KV, cada pedido aceite custava 2 escritas (estado + contador global) e
-// o teto global contava 1 — as 300 "escritas"/dia de RATE_LIMIT_WRITE_CAP
-// eram na verdade 600, e um único IP, sem sair dos limites por rota,
-// passava das ~1.000 escritas/dia da conta em ~16 minutos (somando a cache
-// do relay HIBP, que também escrevia no KV por prefixo novo). Por isso o
-// estado passou para a Cache API do data center (lib/edgecache.js): zero
-// escritas no KV, e portanto nenhum teto global a esgotar — o "falhar
-// fechado para TODOS os visitantes" do ADR 0003 deixa de ser alcançável por
-// um só cliente. O limite fica por data center, como na prática já era no
-// KV (propagação eventual de ~60s entre colos, ver ADR 0003); uma entrada
-// despejada antes do fim da janela só reinicia a contagem desse cliente.
+// In KV, each accepted request cost 2 writes (state + global counter) and
+// the global ceiling counted 1 — RATE_LIMIT_WRITE_CAP's 300 "writes"/day were
+// really 600, and a single IP, while staying within the per-route limits,
+// went past the account's ~1,000 writes/day in ~16 minutes (adding the HIBP
+// relay cache, which also wrote to KV per new prefix). So the state moved to
+// the data center's Cache API (lib/edgecache.js): zero KV writes, and so no
+// global ceiling to exhaust — ADR 0003's "fail closed for EVERY visitor" can
+// no longer be reached by a single client. The limit is per data center, as
+// it already was in practice with KV (~60 s eventual propagation between
+// colos, see ADR 0003); an entry evicted before the window ends only resets
+// that client's count.
 //
-// O KV continua como recurso (runtime sem Cache API — Node nos testes, ou um
-// Worker com Cloudflare Access à frente, onde a Cache API não existe), com
-// o teto global em ESCRITAS (2 por pedido aceite) e a falha FECHADA do achado
-// A1 da revisão de segurança de 2026-07-29, não publicada: com o
-// orçamento esgotado a rota devolve 429 a todos, sem escrever nada, em vez
-// de deixar tudo passar com a janela congelada.
+// KV stays as the fallback (a runtime without the Cache API — Node in the
+// tests, or a Worker behind Cloudflare Access, where the Cache API doesn't
+// exist), with the global ceiling in WRITES (2 per accepted request) and the
+// fail-CLOSED behaviour from finding A1 of the 2026-07-29 security review,
+// not published: with the budget exhausted the route returns 429 to
+// everyone, writing nothing, instead of letting everything through with a
+// frozen window.
 const RATE_LIMIT_WRITE_CAP = { windowMs: DAY_MS, max: 300 };
 const RATE_LIMIT_WRITE_COST = 2;
 
-// Cap global de escritas dos refresh manuais (/api/cf-stats?refresh=1) —
-// o rate limit por cliente desta rota (3/10min) ainda permitia até 432
-// escritas/dia por IP, quase metade do teto diário da conta SÓ NESTA ROTA.
-// Global (não por-rota) por desenho, para cobrir sem esforço extra qualquer
-// outra rota de refresh manual que venha a existir. Descoberto numa revisão
-// de segurança (2026-07, ronda 4). Em escritas: cada refresh aceite custa 2
-// (contador + cache:cfstats) — os mesmos 20 refresh/dia de antes.
+// Global write cap for manual refreshes (/api/cf-stats?refresh=1) — this
+// route's per-client rate limit (3/10 min) still allowed up to 432
+// writes/day per IP, almost half the account's daily ceiling ON THIS ROUTE
+// ALONE. Global (not per route) by design, to cover any other manual-refresh
+// route that may appear with no extra effort. Found in a security review
+// (2026-07, round 4). In writes: each accepted refresh costs 2 (counter +
+// cache:cfstats) — the same 20 refreshes/day as before.
 const REFRESH_WRITE_CAP = { windowMs: DAY_MS, max: 40 };
 
 async function rateLimit(env, request, route, { windowMs, max }) {
   if (!env.RATE_SALT) {
-    // Falha de configuração silenciosa: sem o segredo, dailySalt cai no
-    // fallback de dev ('rotate-me') — o rate limit continua a "funcionar",
-    // só que com um salt público e previsível. Tem de ser ruidoso nos logs
-    // do Worker (ver [observability] no wrangler.toml), não uma
-    // degradação silenciosa.
+    // A silent configuration failure: without the secret, dailySalt falls
+    // back to the dev value ('rotate-me') — the rate limit keeps "working",
+    // just with a public, predictable salt. It has to be loud in the Worker's
+    // logs (see [observability] in wrangler.toml), not a silent degradation
+    // (issue #279 makes it fail closed).
     console.error('rate_salt_missing', route);
   }
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
@@ -393,22 +397,23 @@ async function rateLimit(env, request, route, { windowMs, max }) {
     try {
       const url = edgeKey(request.url, key);
       const { allowed, state, retryAfterSec } = nextState(await edgeGetJSON(cache, url), { now, windowMs, max });
-      // Bloqueado ⇒ o estado não mudou — nada a guardar.
+      // Blocked ⇒ the state didn't change — nothing to store.
       if (allowed) await edgePutJSON(cache, url, state, (state.windowStart + windowMs - now) / 1000 + 1);
       return { allowed, retryAfterSec };
     } catch (err) {
-      // Cache API em falha: segue para o caminho KV abaixo (com o seu teto
-      // global e a falha fechada), em vez de rebentar a rota com um 502.
+      // Cache API failing: fall through to the KV path below (with its global
+      // ceiling and fail-closed behaviour), instead of breaking the route with
+      // a 502.
       console.error('ratelimit_edge_cache_failed', route, err?.message ?? String(err));
     }
   }
 
   const prev = await getJSON(env, key);
   const { allowed, state, retryAfterSec } = nextState(prev, { now, windowMs, max });
-  // Bloqueado ⇒ o estado não mudou (nextState devolve a mesma contagem) —
-  // não se gasta uma escrita KV por pedido recusado, senão martelar a rota
-  // transformava cada 429 num put pago. O put só acontece quando conta E
-  // quando o cap GLOBAL diário do próprio rate limiter ainda tem margem.
+  // Blocked ⇒ the state didn't change (nextState returns the same count) —
+  // no KV write is spent per refused request, otherwise hammering the route
+  // would turn each 429 into a paid put. The put only happens when it counts
+  // AND when the rate limiter's own GLOBAL daily cap still has room.
   if (allowed) {
     const capKey = `rlcap:${dayKey(now)}`;
     const capPrev = await getJSON(env, capKey);
@@ -416,10 +421,10 @@ async function rateLimit(env, request, route, { windowMs, max }) {
       now, cost: RATE_LIMIT_WRITE_COST, ...RATE_LIMIT_WRITE_CAP,
     });
     if (!capAllowed) {
-      // Orçamento de escrita do dia esgotado: falhar FECHADO (ver o
-      // comentário de RATE_LIMIT_WRITE_CAP acima) em vez de deixar
-      // `allowed: true` passar sem persistir estado — sem escrever nada,
-      // exatamente como um 429 normal.
+      // The day's write budget is exhausted: fail CLOSED (see the
+      // RATE_LIMIT_WRITE_CAP comment above) instead of letting
+      // `allowed: true` through without persisting state — writing nothing,
+      // exactly like a normal 429.
       console.error('ratelimit_write_cap_exhausted', route);
       const capRetrySec = Math.max(1, Math.ceil((capState.windowStart + RATE_LIMIT_WRITE_CAP.windowMs - now) / 1000));
       return { allowed: false, retryAfterSec: capRetrySec };
@@ -435,17 +440,17 @@ async function rateLimit(env, request, route, { windowMs, max }) {
 }
 
 /**
- * Resposta JSON calculada por `compute` e guardada na Cache API do data
- * center durante `ttlSec` — à frente do KV, para que tráfego repetido nas
- * rotas públicas não custe nem leituras nem escritas no KV. Sem Cache API
- * (Node/testes), calcula sempre.
+ * JSON response computed by `compute` and kept in the data center's Cache API
+ * for `ttlSec` — in front of KV, so repeated traffic on the public routes
+ * costs neither KV reads nor writes. Without the Cache API (Node/tests), it
+ * always computes.
  */
 async function edgeCached(request, key, ttlSec, compute) {
   const cache = edgeCache();
   if (!cache) return compute();
   const url = edgeKey(request.url, key);
-  // A Cache API é best-effort: uma falha na leitura é um miss, e uma falha
-  // na escrita não pode transformar uma resposta já calculada num 502.
+  // The Cache API is best-effort: a read failure is a miss, and a write
+  // failure must not turn an already-computed response into a 502.
   let hit = null;
   try {
     hit = await edgeGetJSON(cache, url);
@@ -462,21 +467,22 @@ async function edgeCached(request, key, ttlSec, compute) {
   return data;
 }
 
-// ---------- corpo do pedido com teto ----------
+// ---------- request body with a ceiling ----------
 
 /**
- * Lê o corpo do pedido como texto, mas nunca mais de `maxBytes`. Devolve null
- * se o corpo passar do teto — sem o ler todo: recusa logo pelo Content-Length
- * declarado e, num corpo em streaming, cancela a leitura assim que o teto é
- * ultrapassado. `request.text()` sozinho puxava o corpo inteiro (um pedido de
- * vários MiB) antes de o teto de 2 KB ser sequer consultado.
+ * Reads the request body as text, but never more than `maxBytes`. Returns
+ * null if the body goes past the ceiling — without reading all of it: it
+ * refuses straight away on the declared Content-Length and, for a streamed
+ * body, cancels the read as soon as the ceiling is crossed.
+ * `request.text()` alone pulled the whole body (a multi-MiB request) before
+ * the 2 KB ceiling was even consulted.
  */
 async function readBodyCapped(request, maxBytes) {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > maxBytes) return null;
   const reader = request.body?.getReader?.();
   if (!reader) {
-    // Sem stream (testes/runtimes sem body): o texto já está em memória.
+    // No stream (tests/runtimes without a body): the text is already in memory.
     const text = await request.text();
     return new TextEncoder().encode(text).length > maxBytes ? null : text;
   }
@@ -498,25 +504,25 @@ async function readBodyCapped(request, maxBytes) {
   return new TextDecoder().decode(bytes);
 }
 
-// ---------- respostas ----------
+// ---------- responses ----------
 
-// Cabeçalhos de segurança de TODAS as respostas do Worker. O _headers do
-// Pages só cobre o conteúdo estático — as rotas servidas pelo Worker (API)
-// respondem por si e, sem isto, saíam sem nosniff nem CSP (e o
-// workflow Headers, que verifica a raiz do site, nunca o apanharia). A CSP
-// 'none' é a prática padrão para endpoints JSON: mesmo com tudo sanitizado,
-// garante que nada executa se um browser renderizar a resposta diretamente.
+// Security headers on EVERY Worker response. Pages' _headers only covers the
+// static content — the routes the Worker serves (API) answer for themselves
+// and, without this, went out without nosniff or CSP (and the Headers
+// workflow, which checks the site root, would never catch it). CSP 'none' is
+// standard practice for JSON endpoints: even with everything sanitised, it
+// guarantees nothing executes if a browser renders the response directly.
 const RESPONSE_SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
   'content-security-policy': "default-src 'none'",
-  // Só o próprio site (mesma origem) pode incluir estas respostas em modo
-  // no-cors; o /api/mirror leva o IP de quem pede.
+  // Only the site itself (same origin) may include these responses in
+  // no-cors mode; /api/mirror carries the requester's IP.
   'cross-origin-resource-policy': 'same-origin',
-  // O _headers do Pages cobre o conteúdo estático; sem isto, as respostas
-  // da API do Worker saíam sem HSTS — inofensivo hoje (a
-  // zona já força HTTPS), mas um scanner externo assinala a ausência, e
-  // este é literalmente um site sobre cabeçalhos de segurança. Mesmo
-  // max-age do _headers (2 anos), sem "preload" pelo mesmo motivo (ver lá).
+  // Pages' _headers covers the static content; without this, the Worker's
+  // API responses went out without HSTS — harmless today (the zone already
+  // forces HTTPS), but an outside scanner flags the absence, and this is
+  // literally a site about security headers. Same max-age as _headers (2
+  // years), without "preload" for the same reason (see there).
   'strict-transport-security': 'max-age=63072000; includeSubDomains',
 };
 
@@ -551,7 +557,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // Preflight CORS.
+    // CORS preflight.
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
@@ -559,19 +565,19 @@ export default {
       });
     }
 
-    // Beacon de Core Web Vitals (RUM first-party). Único POST público do
-    // Worker — defesa em camadas: Content-Type restrito (navigator.sendBeacon
-    // envia text/plain por omissão), corpo minúsculo, rate limit por
-    // cliente, cap global de escritas, e só agregados no KV. A resposta é
-    // sempre 204 (aceite ou descartado — indistinguível).
+    // Core Web Vitals beacon (first-party RUM). The Worker's only public
+    // POST — layered defence: restricted Content-Type (navigator.sendBeacon
+    // sends text/plain by default), a tiny body, a per-client rate limit, a
+    // global write cap, and only aggregates stored. The response is always
+    // 204 (accepted or dropped — indistinguishable).
     if (path === '/api/vitals' && request.method === 'POST') {
       const ctype = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
       if (ctype !== '' && ctype !== 'application/json' && ctype !== 'text/plain') {
         return json({ error: 'unsupported_media_type' }, request, env, { status: 415 });
       }
-      // Fora do try/catch do router (este POST vem antes dele): uma falha do
-      // rate limiter (KV/Cache API) tem de dar a mesma resposta uniforme de
-      // qualquer beacon descartado, não uma exceção por tratar.
+      // Outside the router's try/catch (this POST comes before it): a rate
+      // limiter failure (KV/Cache API) must give the same uniform response as
+      // any dropped beacon, not an unhandled exception.
       let limit;
       try {
         limit = await rateLimit(env, request, 'vitals', { windowMs: 60_000, max: 30 });
@@ -620,11 +626,11 @@ export default {
         return json({ ok: true, ts: Date.now() }, request, env);
       }
 
-      // Relay k-anónimo do HIBP: o cliente só manda os 5 primeiros hex do
-      // SHA-1 (a password nunca chega cá). Prefixo validado a ferro (5 hex) —
-      // não é reutilizável para pedir mais nada. Rate limit por cliente (é
-      // input do utilizador, não pode virar amplificador do HIBP) e cache 24h
-      // por prefixo (dataset público). Nunca se regista o prefixo.
+      // k-anonymous HIBP relay: the client only sends the SHA-1's first 5 hex
+      // (the password never gets here). The prefix is strictly validated (5
+      // hex) — it can't be reused to ask for anything else. Per-client rate
+      // limit (it's user input, it mustn't become an HIBP amplifier) and a
+      // 24 h cache per prefix (a public dataset). The prefix is never logged.
       if (path === '/api/pwned-range') {
         const prefix = normalizePrefix(url.searchParams.get('prefix'));
         if (!prefix) {
@@ -640,21 +646,21 @@ export default {
             extra: { 'retry-after': String(retryAfterSec) },
           });
         }
-        // Cache por prefixo na Cache API, não no KV (auditoria de segurança
-        // 2026-09-25): o prefixo é escolhido pelo cliente, por isso cada
-        // prefixo novo era uma escrita KV fora de qualquer teto — ~300/dia
-        // a partir de um só IP dentro do rate limit.
+        // Per-prefix cache in the Cache API, not KV (security audit
+        // 2026-09-25): the prefix is chosen by the client, so every new
+        // prefix was a KV write outside any ceiling — ~300/day from a single
+        // IP within the rate limit.
         const data = await edgeCached(request, `pwned:${prefix}`, 86400, async () => ({
           suffixes: await fetchRange(prefix, { timeoutMs: UPSTREAM_TIMEOUT_MS }),
         }));
         return json(data, request, env, { maxAge: 3600 });
       }
 
-      // Repartição da firewall da zona, acumulada a 7 dias a partir dos
-      // snapshots diários do cron (fw:<dia>) — nunca IP. O nome da rota vem
-      // de quando também servia os dashboards do honeypot (ADR 0022); as
-      // páginas Cloudflare e Visão Geral continuam a lê-la por este nome.
-      // Cache 6h no KV (aquecida no cron) e 5 min no data center.
+      // The zone firewall's breakdown, accumulated over 7 days from the
+      // cron's daily snapshots (fw:<day>) — never an IP. The route's name
+      // dates from when it also served the honeypot dashboards (ADR 0022);
+      // the Cloudflare and Overview pages still read it under this name. 6 h
+      // cache in KV (warmed by the cron) and 5 min in the data center.
       if (path === '/api/threat-intel') {
         const data = await edgeCached(request, THREAT_INTEL_CACHE.edge, 300, () =>
           cached(env, ctx, THREAT_INTEL_CACHE.kv, 6 * 3600, async () => ({
@@ -664,8 +670,8 @@ export default {
         return json(data, request, env, { maxAge: 300 });
       }
 
-      // Core Web Vitals (RUM): p75 por métrica dos últimos 7 dias, dos
-      // histogramas acumulados pelo beacon. Só agregados.
+      // Core Web Vitals (RUM): p75 per metric over the last 7 days, from the
+      // histograms accumulated by the beacon. Aggregates only.
       if (path === '/api/vitals') {
         const data = await edgeCached(request, 'vitals', 120, () =>
           cached(env, ctx, 'cache:vitals', 120, async () =>
@@ -675,11 +681,11 @@ export default {
         return json(data, request, env, { maxAge: 120 });
       }
 
-      // Vigia CT: emissões de certificados para o próprio domínio, dos logs
-      // públicos de Certificate Transparency (crt.sh). Sem input de
-      // visitantes (a query é fixa — não é reutilizável como proxy), por
-      // isso sem rate limit próprio: a cache de 6h com SWR já garante que
-      // o crt.sh só é consultado de longe em longe.
+      // CT watch: certificate issuances for the site's own domain, from the
+      // public Certificate Transparency logs (crt.sh). No visitor input (the
+      // query is fixed — it can't be reused as a proxy), so no rate limit of
+      // its own: the 6 h cache with SWR already ensures crt.sh is only
+      // queried now and then.
       if (path === '/api/ct') {
         const data = await edgeCached(request, 'ct', 1800, () =>
           cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env)),
@@ -687,12 +693,12 @@ export default {
         return json(data, request, env, { maxAge: 1800 });
       }
 
-      // Estado da zona Cloudflare: pedidos/cache/ameaças da zona e
-      // invocações/erros deste Worker, via GraphQL Analytics API (dados só
-      // desta zona/conta — não é o Radar, que é global e anónimo). A cache
-      // de 6h já limita a frequência com que se bate na API da Cloudflare;
-      // o ?refresh=1 força um pedido novo antes disso — por aceitar input (o
-      // parâmetro), leva rate limit apertado.
+      // Cloudflare zone status: the zone's requests/cache/threats and this
+      // Worker's invocations/errors, via the GraphQL Analytics API (data for
+      // this zone/account only — not Radar, which is global and anonymous).
+      // The 6 h cache already limits how often the Cloudflare API is hit;
+      // ?refresh=1 forces a new request before then — since it accepts input
+      // (the parameter), it gets a tight rate limit.
       if (path === '/api/cf-stats') {
         const refresh = url.searchParams.get('refresh') === '1';
         if (refresh) {
@@ -706,7 +712,7 @@ export default {
               extra: { 'retry-after': String(retryAfterSec) },
             });
           }
-          // Cap global de refresh manuais (ver REFRESH_WRITE_CAP).
+          // Global cap on manual refreshes (see REFRESH_WRITE_CAP).
           if (!(await consumeWriteBudget(env, 'refreshcap', REFRESH_WRITE_CAP, 2))) {
             const data = await edgeCached(request, 'cfstats', 1800, () =>
               cached(env, ctx, 'cache:cfstats', 6 * 3600, () => fetchCfStats(env)),
@@ -717,8 +723,9 @@ export default {
           await env.KV.put('cache:cfstats', JSON.stringify({ data, exp: Date.now() + 6 * HOUR_MS }), {
             expirationTtl: 6 * 3600 + STALE_GRACE_SEC,
           });
-          // A cópia do data center também passa a ser a fresca — senão os GET
-          // normais seguintes neste colo continuavam a ver a antiga até 30 min.
+          // The data center's copy becomes the fresh one too — otherwise the
+          // next normal GETs in this colo kept seeing the old one for up to
+          // 30 min.
           const cache = edgeCache();
           if (cache) {
             await edgePutJSON(cache, edgeKey(request.url, 'cfstats'), data, 1800).catch((err) =>
@@ -733,11 +740,11 @@ export default {
         return json(data, request, env, { maxAge: 1800 });
       }
 
-      // Ataques L7 na última hora, globais (Cloudflare Radar) — NÃO ataques a
-      // este site. Só lê o que o cron gravou (refreshRadarAttacks): sem
-      // input de visitante, sem fetch ao Radar, sem escrita no KV. Qualquer
-      // falha (sem dados, token sem permissão) é só { ok: false } — o motivo
-      // fica nos logs, não numa rota pública.
+      // L7 attacks in the last hour, global (Cloudflare Radar) — NOT attacks
+      // on this site. It only reads what the cron stored
+      // (refreshRadarAttacks): no visitor input, no fetch to Radar, no KV
+      // write. Any failure (no data, a token without permission) is just
+      // { ok: false } — the reason stays in the logs, not on a public route.
       if (path === '/api/radar-attacks') {
         const data = await edgeCached(request, 'radar-attacks', 300, async () => {
           const stored = await getJSON(env, RADAR_ATTACKS_KEY);
@@ -746,9 +753,10 @@ export default {
         return json(data, request, env, { maxAge: 300 });
       }
 
-      // Resumo do honeypot externo: só lê o que o cron gravou (refreshIntel).
-      // Sem input de visitante, sem fetch ao sensor, sem escrita no KV — por
-      // isso sem rate limit, como /api/radar. Só agregados; ver lib/intel.js.
+      // External honeypot summary: it only reads what the cron stored
+      // (refreshIntel). No visitor input, no fetch to the sensor, no KV write
+      // — so no rate limit, like /api/radar. Aggregates only; see
+      // lib/intel.js.
       if (path === '/api/intel') {
         const data = await edgeCached(request, 'intel', 1800, async () => {
           const stored = await getJSON(env, INTEL_KEY);
@@ -757,13 +765,13 @@ export default {
         return json(data, request, env, { maxAge: 1800 });
       }
 
-      // Radar: alertas e notícias de cibersegurança, do documento que o cron
-      // escreve no KV (nunca vai buscar feeds aqui). Sem input de visitante,
-      // por isso sem rate limit, como /api/ct e /api/radar-attacks: o
-      // rateLimit cai para o KV quando a Cache API falha, e aí cada pedido
-      // gastaria 2 escritas do teto partilhado com /api/pwned-range e
-      // /api/mirror. 30 min no data center à frente do KV (o cron só muda o
-      // documento a cada 6 h).
+      // Radar: cybersecurity alerts and news, from the document the cron
+      // writes to KV (it never fetches feeds here). No visitor input, so no
+      // rate limit, like /api/ct and /api/radar-attacks: rateLimit falls back
+      // to KV when the Cache API fails, and then each request would spend 2
+      // writes of the ceiling shared with /api/pwned-range and /api/mirror.
+      // 30 min in the data center in front of KV (the cron only changes the
+      // document every 6 h).
       if (path === '/api/radar') {
         const data = await edgeCached(request, 'radar', 1800, async () =>
           (await getJSON(env, RADAR_KEY)) ?? RADAR_EMPTY,
@@ -771,12 +779,12 @@ export default {
         return json(data, request, env, { maxAge: 1800 });
       }
 
-      // Espelho: a "vista do servidor" deste mesmo pedido. Sem input de
-      // visitante (não é proxy) e sem qualquer escrita de estado — só se lê
-      // o que o pedido já trouxe. O IP é devolvido só a quem pediu e nunca
-      // é guardado (ADR 0023). Rate limit leve na mesma, para não deixar a
-      // rota ser martelada; a resposta é per-request, logo no-store (nunca
-      // em cache partilhada — senão o IP de um visitante chegava a outro).
+      // Mirror: the "server's view" of this very request. No visitor input
+      // (it isn't a proxy) and no state written at all — it only reads what
+      // the request already carried. The IP is returned only to the requester
+      // and never stored (ADR 0023). A light rate limit anyway, so the route
+      // can't be hammered; the response is per-request, hence no-store (never
+      // in a shared cache — otherwise one visitor's IP would reach another).
       if (path === '/api/mirror') {
         const { allowed, retryAfterSec } = await rateLimit(env, request, 'mirror', {
           windowMs: 60_000,
@@ -792,9 +800,9 @@ export default {
         return json(serverView(get, request.cf ?? {}), request, env);
       }
     } catch (err) {
-      // Detalhe (stack) só nos logs do Worker — server-side. O cliente
-      // recebe um erro genérico, sem stack, sem path interno, sem detalhes
-      // do KV. `path` é seguro (não contém IP nem segredos).
+      // Detail (stack) only in the Worker's logs — server side. The client
+      // gets a generic error, with no stack, no internal path, no KV details.
+      // `path` is safe (it contains no IP or secrets).
       console.error('request_failed', path, err?.stack ?? err?.message ?? String(err));
       return json({ error: 'upstream_error' }, request, env, { status: 502 });
     }
@@ -802,10 +810,10 @@ export default {
     return json({ error: 'not_found' }, request, env, { status: 404 });
   },
 
-  // Crons (ver wrangler.toml). O do Radar (RADAR_CRON) só recolhe os feeds.
-  // O de */30 aquece as caches para que a 1.ª visita após expirar não pague a
-  // latência do upstream, e limpa o que o honeypot interno deixou no KV (ADR
-  // 0022 — só escreve enquanto houver o que apagar).
+  // Crons (see wrangler.toml). Radar's (RADAR_CRON) only collects the feeds.
+  // The */30 one warms the caches so the 1st visit after expiry doesn't pay
+  // the upstream latency, and cleans up what the internal honeypot left in KV
+  // (ADR 0022 — it only writes while there is something to delete).
   async scheduled(event, env, ctx) {
     if (event?.cron === RADAR_CRON) {
       ctx.waitUntil(
@@ -821,32 +829,34 @@ export default {
 
         await Promise.all([
           cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env), { capped: false }).catch(() => {}),
-          // Estado da Cloudflare + snapshot diário da firewall (acumula 7d). O
-          // snapshot NÃO vive no producer do cached(): `cache:cfstats` também é
-          // refrescado por pedidos (?refresh=1 e GET com stale-while-revalidate)
-          // e então o producer do cron nem corre. Em vez disso, cada tick
-          // fotografa o que a cache tiver de mais recente — snapshotFirewall é
-          // idempotente por fetch, por isso um tick sem dados novos custa só
-          // uma leitura e nenhuma escrita.
+          // Cloudflare status + the firewall's daily snapshot (accumulates
+          // 7 d). The snapshot does NOT live in cached()'s producer:
+          // `cache:cfstats` is also refreshed by requests (?refresh=1 and GET
+          // with stale-while-revalidate), and then the cron's producer
+          // doesn't even run. Instead, each tick snapshots the most recent
+          // thing in the cache — snapshotFirewall is idempotent per fetch, so
+          // a tick with no new data costs a single read and no writes.
           cached(env, ctx, 'cache:cfstats', 6 * 3600, () => fetchCfStats(env), { capped: false })
             .then((stats) => snapshotFirewall(env, stats))
             .catch(() => {}),
-          // Firewall 7d: aquece-se aqui para as visitas caírem sempre em
-          // cache (TTL 6h, ver a rota /api/threat-intel).
+          // Firewall 7 d: warmed here so visits always hit the cache (6 h TTL,
+          // see the /api/threat-intel route).
           cached(env, ctx, THREAT_INTEL_CACHE.kv, 6 * 3600, async () => ({
             firewall7d: await readFirewall7d(env, Date.now()),
           }), { capped: false }).catch(() => {}),
-          // Ataques da Cloudflare Radar (globo): isolado como os outros — uma falha aqui (rede,
-          // token sem permissão) nunca impede os painéis acima de aquecer.
+          // Cloudflare Radar attacks (globe): isolated like the others — a
+          // failure here (network, a token without permission) never stops the
+          // panels above from warming.
           refreshRadarAttacks(env).catch((err) =>
             console.error('radar_attacks_refresh_failed', err?.message ?? String(err)),
           ),
-          // Resumo do honeypot externo: um ficheiro de poucos KB, de 6 em 6 h.
+          // External honeypot summary: a file of a few KB, every 6 h.
           refreshIntel(env).catch((err) => console.error('intel_refresh_failed', err?.message ?? String(err))),
-          // O Radar (feeds RSS) NÃO é recolhido aqui, nem quando ainda não há
-          // documento: o parse do CNCS (~1,7 MB) somado a estes aquecimentos
-          // arriscava passar os 10 ms de CPU do plano Free numa só invocação. Sem
-          // documento, /api/radar serve RADAR_EMPTY até ao próximo RADAR_CRON.
+          // Radar (RSS feeds) is NOT collected here, not even when there is no
+          // document yet: parsing CNCS (~1.7 MB) on top of these warm-ups
+          // risked exceeding the Free plan's 10 ms of CPU in a single
+          // invocation. Without a document, /api/radar serves RADAR_EMPTY
+          // until the next RADAR_CRON.
         ]);
       })(),
     );

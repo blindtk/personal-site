@@ -15,12 +15,12 @@ const dict = t(lang);
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
 const catalog = getCatalog();
-// href de dados que não são código: só https (a CSP não deve ser a única barreira).
+// href from data that isn't code: https only (the CSP shouldn't be the only barrier).
 assertHttpsUrls(linksData.flatMap((g) => g.items.map((i) => i.url)), 'content/links.json');
 const dateFmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { dateStyle: 'medium' });
-// 6 e não 10: com ~20 categorias, este cap é o que domina a altura inicial
-// da página — o resto fica atrás do "ver todos" de cada secção. Tem de
-// bater com o CAP do <script> abaixo.
+// 6 and not 10: with ~20 categories, this cap is what dominates the page's
+// initial height — the rest sits behind each section's "see all". It has to
+// match the CAP in the <script> below.
 const CAP = 6;
 
 const slug = (name: string) =>
@@ -39,9 +39,9 @@ const slug = (name: string) =>
   <p class="catalog-note">
     {dict.links.catalogNote}
     {' '}
-    {/* Página do projeto star-organizer e não o repo github-stars: o repo é
-       privado — para um visitante o link dava 404. A história de como o
-       catálogo é gerado (e porquê o snapshot) está contada no projeto. */}
+    {/* The star-organizer project page and not the github-stars repo: the repo is
+       private — for a visitor the link gave a 404. The story of how the
+       catalogue is generated (and why the snapshot) is told in the project. */}
     <a href={projectUrl(lang, 'star-organizer')}>{dict.links.catalogLink}</a>
   </p>
   <p class="catalog-note">{dict.links.hubNote}</p>
@@ -70,8 +70,8 @@ const slug = (name: string) =>
       </div>
     </div>
 
-    {/* Galáxia: os mesmos repositórios, desenhados a partir dos cartões
-       abaixo (links-galaxy.ts). Clicar num aglomerado usa estes filtros. */}
+    {/* Galaxy: the same repositories, drawn from the cards
+       below (links-galaxy.ts). Clicking a cluster uses these filters. */}
     <figure class="gx" id="galaxy" data-xray="galaxy" data-xray-chunk="links-galaxy" data-legend={dict.links.galaxySize}
       data-label={dict.links.galaxyLabel.replace('{n}', String(catalog.totalRepos)).replace('{c}', String(catalog.categories.length))} hidden>
       <canvas class="gx-canvas" role="img"></canvas>
@@ -157,7 +157,7 @@ const slug = (name: string) =>
 </BaseLayout>
 
 <script>
-  // Galáxia: import() quando a figura se aproxima do ecrã.
+  // Galaxy: import() when the figure nears the screen.
   {
     const fig = document.getElementById('galaxy');
     if (fig) {
@@ -179,12 +179,12 @@ const slug = (name: string) =>
       io.observe(fig);
     }
   }
-  // Pesquisa + filtro + ordenação + cap por categoria, tudo client-side sobre
-  // o DOM já renderizado (índice de pesquisa pré-construído no build via
+  // Search + filter + sort + cap per category, all client-side over the
+  // already-rendered DOM (search index pre-built at build time via
   // data-search).
   const root = document.getElementById('catalog');
   if (root) {
-    const CAP = 6; // tem de bater com o CAP do frontmatter
+    const CAP = 6; // must match the CAP in the frontmatter
     const search = document.getElementById('catalog-search') as HTMLInputElement;
     const catChips = [...root.querySelectorAll<HTMLButtonElement>('.filter-chip[data-cat]')];
     const sortChips = [...root.querySelectorAll<HTMLButtonElement>('.filter-chip[data-sort]')];
@@ -222,9 +222,9 @@ const slug = (name: string) =>
           card.hidden = !(matches && (isExpanded || matched <= CAP));
         }
         section.hidden = matched === 0;
-        // Categorias começam colapsadas (só as 4 maiores abertas) para não
-        // obrigar a rolar ~100 cartões por omissão — mas uma categoria com
-        // resultados de pesquisa, ou escolhida no filtro, abre-se sozinha.
+        // Categories start collapsed (only the 4 largest open) so as not to
+        // force scrolling through ~100 cards by default — but a category with
+        // search results, or picked in the filter, opens by itself.
         if (matched > 0 && (q || (activeCat !== '*' && inCat))) section.open = true;
         totalMatched += matched;
         if (viewAllBtn) {
@@ -272,10 +272,10 @@ const slug = (name: string) =>
   .link-group { margin-bottom: 1.4rem; }
   .link-group-label { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.6rem; }
 
-  /* Categorias como <details>: só as 4 maiores vêm abertas (ver JS) — o
-     resto fica atrás de um clique, senão a página tem ~100 cartões visíveis
-     de uma vez. O marcador nativo do <summary> é trocado pelo mesmo ▸/▾
-     usado no accordion do Percurso (Sobre), para consistência visual. */
+  /* Categories as <details>: only the 4 largest come open (see JS) — the
+     rest sits behind a click, otherwise the page has ~100 cards visible at
+     once. The native <summary> marker is swapped for the same ▸/▾ used in
+     the Path accordion (About), for visual consistency. */
   .gx {
     position: relative;
     margin: 0.4rem 0 1rem;
@@ -335,9 +335,9 @@ const slug = (name: string) =>
   .catalog-section > summary::-webkit-details-marker {
     display: none;
   }
-  /* Categorias numeradas (01, 02…) como as secções da home, em vez do '//'
-     genérico. O contador nasce na barra de filtros (irmã das secções) e
-     conta só as categorias visíveis, por isso renumera ao filtrar. */
+  /* Numbered categories (01, 02…) like the home page sections, instead of
+     the generic '//'. The counter starts at the filter bar (sibling of the
+     sections) and only counts visible categories, so it renumbers on filtering. */
   .catalog-filters { counter-reset: cat; }
   .catalog-section { counter-increment: cat; }
   .catalog-section > summary .section-title::before {
@@ -347,8 +347,8 @@ const slug = (name: string) =>
   .catalog-section[open] > summary .section-title::before {
     content: '▾ ' counter(cat, decimal-leading-zero);
   }
-  /* Categorias fechadas: lista compacta, sem o respiro de 1rem que só faz
-     sentido quando há cartões por baixo do título. */
+  /* Closed categories: compact list, without the 1rem breathing room that
+     only makes sense when there are cards under the title. */
   .catalog-section:not([open]) > summary .section-title {
     margin: 1.3rem 0 0;
   }

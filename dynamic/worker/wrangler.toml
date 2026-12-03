@@ -1,35 +1,36 @@
-# Cloudflare Worker das features de segurança. Ver README.md.
+# Cloudflare Worker for the security features. See README.md.
 name = "personal-site-worker"
 main = "src/index.js"
-# Era 2025-01-01 (18 meses de correções de runtime e defaults por adotar,
-# apanhado numa revisão de segurança). O Worker só usa fetch/Response/
-# crypto/URL/Cache API/KV — nada exótico — mas uma mudança de comportamento
-# por omissão não se testa por `node --test` (isso é lógica pura, sem
-# runtime da Cloudflare). Antes de fazer merge desta branch: validar com o
-# fluxo já documentado no CLAUDE.md (`git checkout <branch> && cd
-# dynamic/worker && npx wrangler deploy`, testar a partir da branch sem
-# merge) — correr `npm test` outra vez e visitar /api/health, /api/mirror
-# a partir do deploy da branch.
+# It used to be 2025-01-01 (18 months of runtime fixes and defaults not yet
+# adopted, caught in a security review). The Worker only uses
+# fetch/Response/crypto/URL/Cache API/KV — nothing exotic — but a change in
+# default behaviour can't be tested by `node --test` (that is pure logic,
+# without the Cloudflare runtime). Before merging a bump: validate with the
+# flow already documented in CLAUDE.md (`git checkout <branch> && cd
+# dynamic/worker && npx wrangler deploy`, testing from the branch without
+# merging) — run `npm test` again and visit /api/health and /api/mirror
+# from the branch's deploy.
 compatibility_date = "2026-01-01"
 
-# Sem subdomínio *.workers.dev nem preview URLs: o deploy final vive só nas
-# rotas do domínio (routes abaixo). Um *.workers.dev público contornava a
-# Access application e o WAF da zona, que só cobrem danielmala.co.
+# No *.workers.dev subdomain or preview URLs: the final deploy lives only on
+# the domain's routes (routes below). A public *.workers.dev would bypass the
+# Access application and the zone's WAF, which only cover danielmala.co.
 workers_dev = false
 preview_urls = false
 
-# --- Rotas no domínio ---
-# Faz o Worker servir a API no próprio site, mantendo a CSP connect-src
-# 'self'. (Os paths-isco do honeypot interno saíram com o ADR 0022 — esses
-# pedidos voltam a ser só o 404 do Pages.) O resto do site continua servido pelo Pages.
-# Tem de ficar antes do [vars] abaixo: em TOML, uma chave solta depois de
-# abrir uma tabela ([vars]) pertence a essa tabela — foi assim que "routes"
-# acabou a ser lido como env.routes (variável), em vez da config de rotas.
+# --- Routes on the domain ---
+# Makes the Worker serve the API on the site itself, keeping the CSP
+# connect-src 'self'. (The internal honeypot's decoy paths left with ADR
+# 0022 — those requests are just Pages' 404 again.) The rest of the site is
+# still served by Pages.
+# It must stay before [vars] below: in TOML, a bare key after a table is
+# opened ([vars]) belongs to that table — that is how "routes" ended up read
+# as env.routes (a variable) instead of the route configuration.
 routes = [
   { pattern = "danielmala.co/api/*", zone_name = "danielmala.co" },
 ]
 
-# Um namespace KV. Cria-o e cola o id:
+# One KV namespace. Create it and paste the id:
 #   npx wrangler kv namespace create HONEYPOT
 #   npx wrangler kv namespace create HONEYPOT --preview
 [[kv_namespaces]]
@@ -37,11 +38,11 @@ binding = "KV"
 id = "d8c992d39f464bca85135f014d3ca37b"
 preview_id = "6ecf59e3f7a742748e4cc22c229543c3"
 
-# Durable Object dos Core Web Vitals (src/lib/vitals-counter.js): dono dos
-# histogramas diários e do teto de amostras/dia, com leitura-soma-escrita
-# atómica (no KV, amostras concorrentes perdiam-se). Classe com storage
-# SQLite — a única que o plano Free permite. Tabelas (`[[...]]`) antes do
-# [vars], pela mesma razão do aviso acima sobre chaves soltas em TOML.
+# Core Web Vitals Durable Object (src/lib/vitals-counter.js): owner of the
+# daily histograms and the samples/day ceiling, with atomic read-add-write
+# (in KV, concurrent samples got lost). A class with SQLite storage — the
+# only kind the Free plan allows. Tables (`[[...]]`) before [vars], for the
+# same reason as the warning above about bare keys in TOML.
 [[durable_objects.bindings]]
 name = "VITALS"
 class_name = "VitalsCounter"
@@ -51,119 +52,114 @@ tag = "v1"
 new_sqlite_classes = ["VitalsCounter"]
 
 [vars]
-# Origens autorizadas a chamar a API por CORS (só necessário quando o
-# frontend está noutra origem, ex.: *.pages.dev a chamar *.workers.dev).
-# No deploy final (Worker em rotas do próprio domínio) fica vazio — as
-# chamadas são same-origin e a CSP connect-src 'self' basta.
+# Origins allowed to call the API through CORS (only needed when the
+# frontend is on another origin, e.g. *.pages.dev calling *.workers.dev). On
+# the final deploy (Worker on the domain's own routes) it stays empty — the
+# calls are same-origin and the CSP connect-src 'self' is enough.
 ALLOWED_ORIGINS = ""
-# Alvo do próprio site — nome herdado de quando também alimentava o
-# self-scan (removido; media os cabeçalhos que chegavam ao Worker a fazer
-# fetch a si mesmo, mas a Cloudflare desviava esse pedido para a página de
-# managed challenge da própria zona, o que dava um grau falso) e o recetor
-# de violações CSP (removido; o mesmo mecanismo de challenge produzia
-# violações self/self falsas vindas de visitantes reais — ver
-# dynamic/PLAN.md). O vigia CT (/api/ct) continua a derivar daqui o domínio
-# a vigiar nos logs de Certificate Transparency.
+# The site's own target — a name inherited from when it also fed the
+# self-scan (removed; it measured the headers reaching the Worker by fetching
+# itself, but Cloudflare diverted that request to the zone's own managed
+# challenge page, which gave a false grade) and the CSP violation receiver
+# (removed; the same challenge mechanism produced false self/self violations
+# from real visitors — see dynamic/PLAN.md). The CT watch (/api/ct) still
+# derives from here the domain to watch in the Certificate Transparency
+# logs.
 SCAN_TARGET = "https://danielmala.co/"
-# Emissores esperados no vigia CT (CSV, match por substring). Vazio = a
-# lista por omissão em src/lib/ct.js (Let's Encrypt + Google Trust
-# Services, o par primário/backup que a Cloudflare usa). Qualquer
-# certificado de outro emissor aparece como "inesperado" no painel.
+# Expected issuers for the CT watch (CSV, substring match). Empty = the
+# default list in src/lib/ct.js (Let's Encrypt + Google Trust Services, the
+# primary/backup pair Cloudflare uses). Any certificate from another issuer
+# shows as "unexpected" in the panel.
 CT_EXPECTED_ISSUERS = ""
-# IDs da zona/conta para o painel "Estado da Cloudflare" (/api/cf-stats,
-# GraphQL Analytics API — NÃO o Radar, ver src/lib/cf-analytics.js). Não
-# são segredos (identificam a zona/conta, não dão acesso sozinhos), mas sem
-# eles a rota fica desativada (502 → painel mostra o fallback). IDs em
-# dash.cloudflare.com → domínio → Visão geral, secção "API" no fundo da
-# página lateral direita.
+# Zone/account IDs for the "Cloudflare status" panel (/api/cf-stats, the
+# GraphQL Analytics API — NOT Radar, see src/lib/cf-analytics.js). They are
+# not secrets (they identify the zone/account, they grant no access on their
+# own), but without them the route is disabled (502 → the panel shows the
+# fallback). IDs at dash.cloudflare.com → domain → Overview, "API" section at
+# the bottom of the right-hand sidebar.
 CF_ZONE_TAG = "b06be445835cdfec46c6084badf84d5c"
 CF_ACCOUNT_ID = "336ca891b77258bead7b06fb0f9a28da"
-# Nome do script deste Worker na conta. Bate com `name` no topo deste
-# ficheiro — só precisa de mudar se um dos dois for renomeado.
+# This Worker's script name on the account. Matches `name` at the top of
+# this file — it only needs to change if one of the two is renamed.
 CF_WORKER_SCRIPT = "personal-site-worker"
 
-# Secrets (NÃO ficam aqui — o gitleaks do CI apanha qualquer deslize):
-#   npx wrangler secret put RATE_SALT    # segredo p/ o hash de rate limit
-#   npx wrangler secret put CF_API_TOKEN # token criado em dash.cloudflare.com → Meu perfil → Tokens de API
-#     · Base (pedidos/cache/ameaças/país/código HTTP, 7d): "Account
+# Secrets (they do NOT live here — CI's gitleaks catches any slip):
+#   npx wrangler secret put RATE_SALT    # secret for the rate-limit hash
+#   npx wrangler secret put CF_API_TOKEN # token created at dash.cloudflare.com → My Profile → API Tokens
+#     · Base (requests/cache/threats/country/HTTP status, 7 d): "Account
 #       Analytics:Read" + "Zone Analytics:Read".
-#     · Eventos de firewall por ação/origem/URL/user-agent/ASN (24h,
-#       firewallEventsAdaptive CRU, dois pedidos separados): juntar as
-#       permissões de leitura de firewall — "Zone Firewall Services:Read",
-#       "Zone WAF:Read" e "Account Firewall Access Rules:Read". Sem elas os
-#       sub-pedidos são best-effort e as tabelas de firewall ficam vazias, mas
-#       o painel-base mantém-se. NOTA: o dataset AGREGADO
-#       (firewallEventsAdaptive**Groups**) é Pro+ e no Free dá "does not have
-#       access to the path" — por isso usamos o cru e agregamos no Worker.
-#       `clientIP` está disponível no cru mas nunca é pedido (zero-PII por
-#       escolha, não limitação do plano). Ver src/lib/cf-analytics.js e
-#       dynamic/PLAN.md.
-#     · Globo de ataques (/api/radar-attacks, Cloudflare Radar — dados
-#       GLOBAIS, não desta zona): "Account Radar:Read" (Account → Radar →
-#       Read). Sem ela o cron regista `radar_attacks_forbidden`, a rota
-#       devolve { ok: false } e a página diz que os dados não estão
-#       disponíveis; os outros painéis não são afetados. Ver
-#       src/lib/radar-attacks.js.
+#     · Firewall events by action/source/URL/user-agent/ASN (24 h, RAW
+#       firewallEventsAdaptive, two separate requests): add the firewall read
+#       permissions — "Zone Firewall Services:Read", "Zone WAF:Read" and
+#       "Account Firewall Access Rules:Read". Without them the subrequests are
+#       best-effort and the firewall tables stay empty, but the base panel is
+#       kept. NOTE: the AGGREGATED dataset (firewallEventsAdaptive**Groups**)
+#       is Pro+ and on Free gives "does not have access to the path" — so we
+#       use the raw one and aggregate in the Worker. `clientIP` is available
+#       in the raw one but is never requested (zero-PII by choice, not a plan
+#       limitation). See src/lib/cf-analytics.js and dynamic/PLAN.md.
+#     · Attack globe (/api/radar-attacks, Cloudflare Radar — GLOBAL data, not
+#       this zone's): "Account Radar:Read" (Account → Radar → Read). Without
+#       it the cron logs `radar_attacks_forbidden`, the route returns
+#       { ok: false } and the page says the data isn't available; the other
+#       panels are unaffected. See src/lib/radar-attacks.js.
 #
-# Rotação do RATE_SALT: rodar SEMANALMENTE. Trocar o segredo invalida de
-# imediato TODOS os rate-limits acumulados (o hash deixa de bater) — é
-# intencional, o botão de pânico contra abuso. A rotação diária do hash é
-# automática (salt = RATE_SALT + data UTC); esta é a rotação do próprio
-# segredo. Ver src/lib/ratelimit.js.
+# RATE_SALT rotation: rotate WEEKLY. Changing the secret immediately
+# invalidates ALL accumulated rate limits (the hash no longer matches) — on
+# purpose, the panic button against abuse. The hash's daily rotation is
+# automatic (salt = RATE_SALT + UTC date); this is the rotation of the secret
+# itself. See src/lib/ratelimit.js and docs/secrets.md.
 #
-# Rotação do CF_API_TOKEN: sem cadência automática (ao contrário do
-# RATE_SALT) — é só leitura (Account/Zone Analytics:Read, mais os escopos de
-# firewall acima), sem o mesmo "botão de pânico" contra abuso ativo. Rodar
-# manualmente sempre que o token for exposto por engano (ex.: log, captura
-# de ecrã) ou, por disciplina, ~anualmente: revogar o antigo em
-# dash.cloudflare.com → Meu perfil → Tokens de API e `wrangler secret put
-# CF_API_TOKEN` com o novo. Achado numa revisão de segurança (2026-07-29):
-# faltava esta nota, ao contrário do RATE_SALT que já a tinha.
+# CF_API_TOKEN rotation: no automatic cadence (unlike RATE_SALT) — it is
+# read-only (Account/Zone Analytics:Read, plus the firewall scopes above),
+# without the same "panic button" against active abuse. Rotate it by hand
+# whenever the token is exposed by mistake (e.g. a log, a screenshot) and at
+# least yearly: revoke the old one at dash.cloudflare.com → My Profile → API
+# Tokens and `wrangler secret put CF_API_TOKEN` with the new one. Found in a
+# security review (2026-07-29): this note was missing, unlike RATE_SALT's.
 
-# --- Cron para aquecer caches e acumular janelas de 7 dias ---
-# A cada 30 min: aquece ct/cf-stats/threat-intel (para as visitas caírem
-# sempre em cache) e apaga o que o honeypot interno deixou no KV, enquanto
-# houver (ADR 0022); pede ao Cloudflare Radar a última hora de ataques L7
-# (1 escrita por tick, ~48/dia — src/lib/radar-attacks.js); e, de 6 em 6 h,
-# lê o history.json do honeypot externo (4 escritas/dia — src/lib/intel.js). O snapshot da firewall (fw:<dia>, para acumular 7
-# dias a partir do dataset cru do Free, que só retém 24h) fotografa o que a
-# cache `cache:cfstats` tiver — quem quer que a tenha refrescado (o cron, um
-# `?refresh=1` ou um GET) — e só ESCREVE quando há um fetch novo (TTL 6h,
-# ~4×/dia), não em cada um dos 48 ticks: um tick sem dados novos custa uma
-# leitura. TTLs de threat-intel/cf-stats/ct alinhados a 6h (≥
-# intervalo do cron): abaixo disso, cada tick encontrava a cache sempre
-# "stale" e repetia leituras caras ao KV (2026-07, alerta real de 50% do teto
-# diário do plano Free com o site ainda nem publicado — ver dynamic/PLAN.md).
-# Ver scheduled() em src/index.js.
+# --- Cron to warm caches and accumulate 7-day windows ---
+# Every 30 min: warms ct/cf-stats/threat-intel (so visits always hit the
+# cache) and deletes what the internal honeypot left in KV, while there is
+# any (ADR 0022); asks Cloudflare Radar for the last hour of L7 attacks (1
+# write per tick, ~48/day — src/lib/radar-attacks.js); and, every 6 h, reads
+# the external honeypot's history.json (4 writes/day — src/lib/intel.js).
+# The firewall snapshot (fw:<day>, to accumulate 7 days from Free's raw
+# dataset, which only keeps 24 h) captures whatever `cache:cfstats` holds —
+# whoever refreshed it (the cron, a `?refresh=1` or a GET) — and only WRITES
+# when there is a new fetch (6 h TTL, ~4×/day), not on each of the 48 ticks:
+# a tick with no new data costs one read. threat-intel/cf-stats/ct TTLs
+# aligned to 6 h (≥ the cron interval): below that, every tick found the
+# cache "stale" and repeated expensive KV reads (2026-07, a real alert at 50%
+# of the Free plan's daily ceiling with the site not even published yet —
+# see dynamic/PLAN.md). See scheduled() in src/index.js.
 #
-# "13 */6 * * *": o Radar (feeds de alertas/notícias, 1 escrita em radar:feed
-# por recolha, 4/dia). Cron próprio para correr numa invocação à parte, com o
-# seu próprio limite de CPU — o feed do CNCS é o trabalho mais pesado do
-# Worker. /api/radar só lê, nunca vai buscar feeds. Tem de ser igual a
-# RADAR_CRON em src/index.js (é por esta string que scheduled() distingue os
-# dois crons).
+# "13 */6 * * *": Radar (alert/news feeds, 1 write to radar:feed per
+# collection, 4/day). A cron of its own so it runs in a separate invocation,
+# with its own CPU limit — CNCS's feed is the Worker's heaviest job.
+# /api/radar only reads, it never fetches feeds. It must equal RADAR_CRON in
+# src/index.js (scheduled() tells the two crons apart by this string).
 [triggers]
 crons = ["*/30 * * * *", "13 */6 * * *"]
 
-# NOTA (2026-07-29): a ronda 4 da revisão de segurança tinha adicionado aqui
-# um bloco [limits] cpu_ms = 10 para tornar explícito o teto que o plano Free
-# já impõe fisicamente. Revertido: a API da Cloudflare rejeita QUALQUER
-# `limits.cpu_ms` no plano Free ("CPU limits are not supported for the Free
-# plan", code 100328) — não é possível configurar isto sem upgrade de plano.
-# Isto partiu todos os deploys do Worker desde esse merge (dashboards da API
-# vazios em produção porque nenhum deploy seguinte chegou a publicar-se). Se
-# a conta subir para um plano pago, o teto pode voltar a ser tornado
-# explícito aqui.
+# NOTE (2026-07-29): round 4 of the security review had added a [limits]
+# cpu_ms = 10 block here to make explicit the ceiling the Free plan already
+# enforces. Reverted: Cloudflare's API rejects ANY `limits.cpu_ms` on the
+# Free plan ("CPU limits are not supported for the Free plan", code 100328)
+# — it can't be configured without a plan upgrade. It broke every Worker
+# deploy since that merge (empty API dashboards in production because no
+# later deploy got published). If the account moves to a paid plan, the
+# ceiling can be made explicit here again.
 
-# Observabilidade dos logs do Worker (console.error/log): sem isto, os
+# Observability for the Worker's logs (console.error/log): without this,
 # `vitals_write_failed`/`request_failed`/`legacy_honeypot_purge_failed`/
-# `rate_salt_missing` nunca ficam retidos em lado nenhum — não há resposta a
-# incidentes possível, só reconstituição a partir de nada. head_sampling_rate
-# 1 = sem amostragem (o volume de pedidos aqui é baixo o suficiente para não
-# haver custo real em reter tudo). TEM de ficar no fim do ficheiro: uma
-# chave solta a seguir a uma tabela pertence a essa tabela em TOML (mesmo
-# aviso que já existe acima para routes/[vars]) — colocar [observability]
-# mais cedo engolia workers_dev/preview_urls/routes para dentro dela.
+# `rate_salt_missing` are never retained anywhere — no incident response is
+# possible, only reconstruction from nothing. head_sampling_rate 1 = no
+# sampling (the request volume here is low enough that keeping everything
+# costs nothing real). It MUST stay at the end of the file: a bare key after
+# a table belongs to that table in TOML (the same warning as above for
+# routes/[vars]) — putting [observability] earlier swallowed
+# workers_dev/preview_urls/routes into it.
 [observability]
 enabled = true
 head_sampling_rate = 1

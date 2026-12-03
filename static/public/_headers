@@ -1,82 +1,82 @@
-# Cabeçalhos de segurança (Cloudflare Pages lê este ficheiro).
+# Security headers (Cloudflare Pages reads this file).
 #
-# A Content-Security-Policy é uma linha estática escrita à mão aqui — não é
-# gerada no build. Já foi: hashes SHA-256 por <script>/<style> inline,
-# calculados no build (Astro security.csp) e unidos numa única linha no
-# header. Abandonado porque o nº de hashes crescia com o nº de *combinações*
-# página×script/estilo (cada página combina o script partilhado com o seu
-# próprio num só bloco inline, hash diferente por combinação) — ao fim de
-# ~50 páginas a linha ultrapassava os 2000 caracteres máximos por header do
-# Cloudflare Pages, e o Pages descartava o header CSP inteiro em produção
-# (CSP ausente, sem aviso). A correção foi eliminar o inline em vez de o
-# catalogar: zero <script>/<style> inline no site (ver
-# static/astro.config.mjs e static/public/js/), por isso 'self' já é tão
-# restrito quanto uma lista de hashes — mas com tamanho fixo, que não volta
-# a crescer com mais páginas ou ferramentas.
+# The Content-Security-Policy is a static line written by hand here — it
+# isn't generated at build time. It used to be: SHA-256 hashes per inline
+# <script>/<style>, computed at build time (Astro security.csp) and joined
+# into a single header line. Abandoned because the number of hashes grew with
+# the number of page×script/style *combinations* (each page merges the
+# shared script with its own into a single inline block, a different hash
+# per combination) — after ~50 pages the line went past Cloudflare Pages'
+# 2000-character maximum per header, and Pages dropped the whole CSP header
+# in production (no CSP, no warning). The fix was to eliminate inline code
+# instead of cataloguing it: zero inline <script>/<style> on the site (see
+# static/astro.config.mjs and static/public/js/), so 'self' is already as
+# strict as a hash list — but with a fixed size that won't grow again with
+# more pages or tools.
 #
-# Exceção única: o <script type="application/ld+json"> (schema.org Person)
-# em src/layouts/BaseLayout.astro é inline em todas as páginas — JSON-LD não
-# tem equivalente a <link> externo com suporte fiável em crawlers, por isso
-# não pode seguir o lever "sempre externo" dos outros scripts. O parser HTML
-# aplica script-src/script-src-elem a QUALQUER elemento <script>, mesmo com
-# type não-executável (browsers não distinguem pelo type ao decidir bloquear
-# inline — só depois de já não bloquear é que o type decide se corre como
-# JS). Por isso entra aqui um único hash sha256 do conteúdo exato do bloco,
-# em vez de reabrir 'unsafe-inline'. O conteúdo (SITE.name/role/url/redes em
-# config.ts) é igual em PT e EN hoje, logo um hash chega; se algum dia PT e
-# EN divergirem (ex.: role[pt] != role[en]), recalcula e acrescenta o
-# segundo hash — não crescerá por página, só por variante de conteúdo (ver
-# docs/security-headers.md para o comando de cálculo).
+# The single exception: the <script type="application/ld+json"> (schema.org
+# Person) in src/layouts/BaseLayout.astro is inline on every page — JSON-LD
+# has no external <link> equivalent that crawlers reliably support, so it
+# can't follow the other scripts' "always external" lever. The HTML parser
+# applies script-src/script-src-elem to ANY <script> element, even with a
+# non-executable type (browsers don't look at the type when deciding to
+# block inline code — only once it isn't blocked does the type decide
+# whether it runs as JS). So a single sha256 hash of the block's exact
+# content goes in here, instead of reopening 'unsafe-inline'. The content
+# (SITE.name/role/url/socials in config.ts) is the same in PT and EN today,
+# so one hash is enough; if PT and EN ever diverge (e.g. role[pt] !=
+# role[en]), compute and add the second hash — it won't grow per page, only
+# per content variant (see docs/security-headers.md for the command).
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-/RztAGp2rIIt3aqLYwLYPT9MWtDrHCcQxZQBSY9sugY='; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'
-  # Força HTTPS por 2 anos (sem "preload" para manter reversível enquanto o
-  # domínio é provisório; acrescenta "; preload" e submete em hstspreload.org
-  # quando o domínio final estiver fixo).
+  # Forces HTTPS for 2 years (without "preload", to keep it reversible —
+  # preload is deliberately deferred, see docs/security-headers.md: add
+  # "; preload" and submit at hstspreload.org once that decision is made).
   Strict-Transport-Security: max-age=63072000; includeSubDomains
-  # Impede MIME sniffing.
+  # Prevents MIME sniffing.
   X-Content-Type-Options: nosniff
-  # Anti-clickjacking (frame-ancestors não é válido em CSP via <meta>, mas
-  # já não usamos <meta> para CSP — mantido a par pelo mesmo motivo:
-  # browsers antigos que não suportem frame-ancestors).
+  # Anti-clickjacking (frame-ancestors isn't valid in a CSP set via <meta>,
+  # but we no longer use <meta> for the CSP — kept alongside for the same
+  # reason: old browsers that don't support frame-ancestors).
   X-Frame-Options: DENY
-  # Não vaza o path completo como referer para outros sites.
+  # Don't leak the full path as referer to other sites.
   Referrer-Policy: strict-origin-when-cross-origin
-  # Desliga APIs de browser que o site não usa.
+  # Turns off browser APIs the site doesn't use.
   Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=(), usb=()
-  # SEM report-uri/report-to/Reporting-Endpoints: a CSP só é enforced, não
-  # reportada. Existiu um pipeline de violações (2026-07 a 2026-08, primeiro
-  # automático — um POST a /api/csp-report por violação de QUALQUER
-  # visitante, depois manual, com captura local + botão na página Provas)
-  # mas foi removido: a maioria dos "self"/"self" reportados vinha do
-  # managed challenge da própria Cloudflare, não de regressões reais nem de
-  # injeções — ver dynamic/PLAN.md.
-  # Isolamento de contexto de navegação e de recursos.
+  # NO report-uri/report-to/Reporting-Endpoints: the CSP is only enforced,
+  # not reported. There was a violation pipeline (2026-07 to 2026-08, first
+  # automatic — a POST to /api/csp-report per violation from ANY visitor,
+  # then manual, with local capture + a button on the Evidence page) but it
+  # was removed: most of the "self"/"self" reports came from Cloudflare's own
+  # managed challenge, not from real regressions or injections — see
+  # dynamic/PLAN.md.
+  # Browsing context and resource isolation.
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
-  # Só carrega subrecursos same-origin ou com CORP explícito. Todo o site é
-  # same-origin (CSS/JS/fontes/imagens/favicon), por isso não quebra nada; a
-  # par do COOP acima ativa cross-origin isolation (defesa contra Spectre).
-  # As og-image-v2.png são cross-origin mas só as buscam OUTROS sites (previews),
-  # nunca as nossas páginas — daí o CORP: cross-origin específico delas abaixo.
+  # Only loads same-origin subresources or those with an explicit CORP. The
+  # whole site is same-origin (CSS/JS/fonts/images/favicon), so nothing
+  # breaks; together with the COOP above it enables cross-origin isolation
+  # (defence against Spectre). The og-image-v2.png files are cross-origin but
+  # only OTHER sites fetch them (previews), never our pages — hence their
+  # specific CORP: cross-origin below.
   Cross-Origin-Embedder-Policy: require-corp
 
-# Cabeçalho Link (RFC 8288) na homepage — as mesmas relações já expressas em
-# HTML (<link rel="canonical">/<link rel="alternate" hreflang>, ver
-# BaseLayout.astro) mas também ao nível do header HTTP, para agentes que
-# fazem HEAD ou não chegam a fazer parsing do HTML.
+# Link header (RFC 8288) on the homepage — the same relations already
+# expressed in HTML (<link rel="canonical">/<link rel="alternate" hreflang>,
+# see BaseLayout.astro) but also at the HTTP header level, for agents that
+# make a HEAD request or never parse the HTML.
 /
   Link: <https://danielmala.co/>; rel="canonical", <https://danielmala.co/en/>; rel="alternate"; hreflang="en"
 /en/
   Link: <https://danielmala.co/en/>; rel="canonical", <https://danielmala.co/>; rel="alternate"; hreflang="pt"
 
-# As imagens Open Graph precisam de ser carregáveis por outras origens
-# (pré-visualizações de LinkedIn/Slack/etc.), por isso relaxa-se o CORP e
-# fixa-se um cache longo.
-# O "!" é obrigatório: quando várias regras coincidem, o Pages NÃO substitui
-# um header repetido — CONCATENA os valores com vírgula. Sem o detach, este
-# ficheiro servia "same-origin, cross-origin" (valor inválido, o browser
-# ignora o header por inteiro). O "!" remove primeiro o valor herdado do
-# bloco /* e só depois se define o novo.
+# The Open Graph images must be loadable by other origins (LinkedIn/Slack/
+# etc. previews), so CORP is relaxed and a long cache is set.
+# The "!" is required: when several rules match, Pages does NOT replace a
+# repeated header — it CONCATENATES the values with a comma. Without the
+# detach, this file served "same-origin, cross-origin" (an invalid value;
+# the browser ignores the header entirely). The "!" first removes the value
+# inherited from the /* block and only then sets the new one.
 /og-image-v2.png
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin

@@ -258,11 +258,11 @@ each, with the full original entries kept in this file's git history.
   created at runtime) — or comments on one already open, instead of
   duplicating; once it passes again, it closes it itself. Uses `gh`
   instead of a third-party action
-  ([ADR 0017](../docs/adr/0017-gh-cli-em-vez-de-actions-terceiras.md)).
+  ([ADR 0017](../docs/adr/0017-gh-cli-instead-of-third-party-actions.md)).
 
 - **2026-07-29 — Rate limit fails closed when the global write cap runs
   out** (finding A1 of the 2026-07-29 security review, not published;
-  [ADR 0003](../docs/adr/0003-rate-limit-kv-vs-nativo.md)): `rateLimit()`
+  [ADR 0003](../docs/adr/0003-rate-limit-kv-vs-native.md)): `rateLimit()`
   kept returning `allowed: true` when `RATE_LIMIT_WRITE_CAP` (300
   writes/day) ran out — ~300 trivial requests would disable the route's
   rate limit until midnight UTC. Fixed to fail **closed**: with the cap
@@ -455,7 +455,7 @@ One line each; the full entries are in this file's git history.
 | --- | --- | --- |
 | 2026-10-02 | Internal honeypot (decoys, IP list, map, KEV/NVD ticker, Honeypot page), and its write caps | [ADR 0022](../docs/adr/0022-retire-internal-honeypot.md); supersedes ADR 0007, ADR 0020 |
 | 2026-10-02 | Passkey Lab and encoder/decoder tools | Generic utilities others do better (entry above) |
-| 2026-09-26 | `.mcp.json` (project-scoped Cloudflare MCP servers) | Loaded on every turn for little use; [ADR 0008](../docs/adr/0008-mcp-cloudflare-so-leitura.md) |
+| 2026-09-26 | `.mcp.json` (project-scoped Cloudflare MCP servers) | Loaded on every turn for little use; [ADR 0008](../docs/adr/0008-mcp-cloudflare-read-only.md) |
 | 2026-08-16 | "Sigma Playground" idea and `content/detections.json` | The rules were only the path→technique mapping in another notation |
 | 2026-08-06 | CSP violation reporting (automatic, then manual button; `/api/csp-report`, `/api/csp-violations`, `csp_report_fuzz.js`) | `self`/`self` alerts were suspected to come from Cloudflare's challenge page, so the control couldn't tell noise from a regression; [ADR 0005](../docs/adr/0005-csp-report-manual.md). The CSP is still enforced |
 | 2026-08-06 | Header self-scan (`/api/scan`, `/ferramentas/self-scan/`) | Bot Fight Mode/WAF served the Worker's own `fetch()` a challenge page, so it graded that page. External scanners cover it (`docs/ci-cd.md`) |

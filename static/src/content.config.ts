@@ -5,8 +5,8 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
-// Todo o conteúdo vive em /content na raiz do monorepo (fonte única de verdade).
-// Os ids ficam com o prefixo do idioma: "pt/hello-world", "en/hello-world".
+// All content lives in /content at the monorepo root (single source of truth).
+// The ids keep the language prefix: "pt/hello-world", "en/hello-world".
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: '../content/blog' }),
@@ -25,8 +25,8 @@ const projects = defineCollection({
     title: z.string(),
     description: z.string(),
     tags: z.array(z.string()).default([]),
-    // https only: z.url() aceita qualquer esquema (inclui javascript:), e estes
-    // campos vão para um href.
+    // https only: z.url() accepts any scheme (including javascript:), and
+    // these fields go into an href.
     repo: z.url({ protocol: /^https$/ }).optional(),
     demo: z.url({ protocol: /^https$/ }).optional(),
     order: z.number().default(99),

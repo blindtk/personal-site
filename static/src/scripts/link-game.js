@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// «O link verdadeiro» — lógica pura (sem DOM, sem rede), testável em Node.
+// «O link verdadeiro» — pure logic (no DOM, no network), testable in Node.
 //
-// Núcleo: dado um URL e o domínio que o serviço realmente usa, dizer se o
-// link é legítimo ou, se não for, QUE truque usa. O parsing é o do próprio
-// browser (WHATWG URL): é ele que decide para onde o link vai, por isso
-// qualquer regex sobre o texto cru (a abordagem ingénua) discordaria dele
-// em casos como «https://cgd.pt\@evil.com» ou «https://ｃｇｄ.pt».
+// Core: given a URL and the domain the service really uses, say whether the
+// link is legitimate or, if not, WHICH trick it uses. The parsing is the
+// browser's own (WHATWG URL): it decides where the link goes, so any regex
+// over the raw text (the naive approach) would disagree with it in cases
+// like «https://cgd.pt\@evil.com» or «https://ｃｇｄ.pt».
 
 import { shuffle } from './game-kit.js';
 
 export const ROUNDS = 10;
 
-/** Truques que um link falso pode usar (a ordem é a da UI). */
+/** Tricks a fake link can use (the order is the UI's). */
 export const TRICKS = [
   'homograph',
   'subdomain',
@@ -26,11 +26,11 @@ export const TRICKS = [
   'ip',
 ];
 
-// Sufixos públicos de MAIS de um rótulo. Não é a Public Suffix List inteira
-// (≈10 mil entradas): é o subconjunto que importa para este jogo — sufixos
-// portugueses, uns quantos comuns e plataformas onde qualquer pessoa obtém
-// um subdomínio (nome.github.io é de «nome», não do github.io). Fora desta
-// lista, o sufixo é só o último rótulo.
+// Public suffixes of MORE than one label. Not the whole Public Suffix List
+// (≈10 thousand entries): it's the subset that matters for this game —
+// Portuguese suffixes, a few common ones and platforms where anyone gets a
+// subdomain (name.github.io belongs to «name», not to github.io). Outside
+// this list, the suffix is just the last label.
 const MULTI_LABEL_SUFFIXES = new Set([
   'com.pt', 'org.pt', 'edu.pt', 'gov.pt', 'net.pt', 'int.pt', 'nome.pt', 'publ.pt',
   'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'com.br', 'com.au', 'co.jp',
@@ -38,7 +38,7 @@ const MULTI_LABEL_SUFFIXES = new Set([
   'herokuapp.com', 'blogspot.com', 'workers.dev',
 ]);
 
-// Encurtadores: escondem o destino, por isso nunca provam nada.
+// Shorteners: they hide the destination, so they never prove anything.
 const SHORTENERS = new Set([
   'bit.ly', 'tinyurl.com', 't.co', 'is.gd', 'cutt.ly', 'rb.gy', 'ow.ly',
   'buff.ly', 'lnkd.in', 'tiny.cc', 'shorturl.at', 'goo.gl', 'rebrand.ly',
@@ -52,9 +52,9 @@ function suffixLength(labels) {
 }
 
 /**
- * Faz o parse como um browser e devolve o que interessa para decidir o
- * destino real. Devolve null (falha fechada) para tudo o que não seja um URL
- * http(s) completo com um nome de máquina bem formado.
+ * Parses like a browser and returns what matters to decide the real
+ * destination. Returns null (fail closed) for anything that isn't a complete
+ * http(s) URL with a well-formed host name.
  */
 export function parseUrl(raw) {
   if (typeof raw !== 'string') return null;
@@ -64,11 +64,11 @@ export function parseUrl(raw) {
   } catch {
     return null;
   }
-  // «cgd.pt:443/x» é lido como esquema «cgd.pt:»; javascript:, data:, ftp:…
-  // também não são ligações web. Só se aceita http(s).
+  // «cgd.pt:443/x» is read as scheme «cgd.pt:»; javascript:, data:, ftp:…
+  // aren't web links either. Only http(s) is accepted.
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
 
-  // Um único ponto final é o domínio absoluto («cgd.pt.» == «cgd.pt»).
+  // A single trailing dot is the absolute domain («cgd.pt.» == «cgd.pt»).
   const hostname = u.hostname.endsWith('.') ? u.hostname.slice(0, -1) : u.hostname;
   if (!hostname) return null;
 
@@ -113,9 +113,9 @@ function decodeSafe(s) {
 }
 
 // ---------- Punycode (RFC 3492) ----------
-// O WHATWG URL só converte Unicode → ASCII (xn--…). Para mostrar ao jogador
-// o que o rótulo «diz» é preciso o caminho inverso, e `domainToUnicode` só
-// existe em Node.
+// WHATWG URL only converts Unicode → ASCII (xn--…). Showing the player what
+// the label «says» needs the reverse path, and `domainToUnicode` only exists
+// in Node.
 
 const BASE = 36;
 const T_MIN = 1;
@@ -141,7 +141,7 @@ function digitValue(code) {
   return -1;
 }
 
-/** Descodifica um rótulo punycode (sem o prefixo «xn--»). null se malformado. */
+/** Decodes a punycode label (without the «xn--» prefix). null if malformed. */
 export function punycodeDecode(input) {
   const out = [];
   let basic = input.lastIndexOf('-');
@@ -177,7 +177,7 @@ export function punycodeDecode(input) {
   return String.fromCodePoint(...out);
 }
 
-/** «xn--pple-43d.com» → «аpple.com». Rótulos inválidos ficam como estão. */
+/** «xn--pple-43d.com» → «аpple.com». Invalid labels stay as they are. */
 export function toUnicodeHost(hostname) {
   return hostname
     .split('.')
@@ -191,7 +191,7 @@ const SCRIPTS = [
   { name: 'latin', re: /\p{Script=Latin}/u },
 ];
 
-/** Carateres não-ASCII de um texto, com o ponto de código e o alfabeto. */
+/** A text's non-ASCII characters, with the code point and the script. */
 export function nonAsciiChars(text) {
   const seen = new Set();
   const out = [];
@@ -205,9 +205,9 @@ export function nonAsciiChars(text) {
   return out;
 }
 
-// ---------- Classificação ----------
+// ---------- Classification ----------
 
-// Trocas que a vista confunde: 0↔o, 1↔l, 5↔s, «rn»↔m, «vv»↔w.
+// Swaps the eye confuses: 0↔o, 1↔l, 5↔s, «rn»↔m, «vv»↔w.
 function fold(s) {
   return s.replace(/rn/g, 'm').replace(/vv/g, 'w').replace(/0/g, 'o').replace(/1/g, 'l').replace(/5/g, 's');
 }
@@ -239,19 +239,19 @@ function brandInSubdomain(subLabels, brand) {
 }
 
 /**
- * Que truque usa `raw`, tendo em conta que o domínio verdadeiro do serviço é
- * `expectedDomain` (ex.: «cgd.pt»)? Devolve 'legit' ou um de TRICKS; 'other'
- * (domínio sem relação) ou 'invalid' (não é um URL web).
+ * Which trick does `raw` use, given that the service's real domain is
+ * `expectedDomain` (e.g. «cgd.pt»)? Returns 'legit' or one of TRICKS; 'other'
+ * (unrelated domain) or 'invalid' (not a web URL).
  */
 export function classify(raw, expectedDomain) {
   const p = parseUrl(raw);
   if (!p) return 'invalid';
   const want = parseUrl(`https://${expectedDomain}/`);
-  if (!want || want.isIp) throw new RangeError(`domínio esperado inválido: ${expectedDomain}`);
+  if (!want || want.isIp) throw new RangeError(`invalid expected domain: ${expectedDomain}`);
 
   if (p.isIp) return 'ip';
-  // Nenhum serviço legítimo precisa de credenciais no link; e a parte antes
-  // do @ é exatamente onde o atacante escreve o nome que queres ver.
+  // No legitimate service needs credentials in the link; and the part before
+  // the @ is exactly where the attacker writes the name you want to see.
   if (p.hasUserinfo) return 'userinfo';
   if (p.registrable === want.registrable) return p.scheme === 'https' ? 'legit' : 'http';
   if (SHORTENERS.has(p.registrable)) return 'shortener';
@@ -263,19 +263,19 @@ export function classify(raw, expectedDomain) {
   return 'other';
 }
 
-// ---------- Rondas ----------
+// ---------- Rounds ----------
 
 /**
- * Uma ronda a partir de um cenário {id, prompt, domain, note, legit, decoys}.
- * Falha (em vez de servir uma ronda sem resposta ou com duas) se os dados
- * não tiverem exatamente UM link legítimo.
+ * A round from a scenario {id, prompt, domain, note, legit, decoys}.
+ * Fails (instead of serving a round with no answer or with two) if the data
+ * doesn't have exactly ONE legitimate link.
  */
 export function buildRound(scenario, rng = Math.random) {
   const urls = [scenario.legit, ...scenario.decoys.map((d) => (typeof d === 'string' ? d : d.url))];
   const options = shuffle(urls, rng).map((url) => ({ url, trick: classify(url, scenario.domain) }));
   const answers = options.flatMap((o, i) => (o.trick === 'legit' ? [i] : []));
   if (answers.length !== 1) {
-    throw new Error(`cenário ${scenario.id}: ${answers.length} links legítimos (esperado 1)`);
+    throw new Error(`scenario ${scenario.id}: ${answers.length} legitimate links (expected 1)`);
   }
   return {
     id: scenario.id,
@@ -287,19 +287,19 @@ export function buildRound(scenario, rng = Math.random) {
   };
 }
 
-/** `count` cenários distintos, sorteados, cada um já transformado em ronda. */
+/** `count` distinct scenarios, drawn at random, each already turned into a round. */
 export function pickRounds(scenarios, count = ROUNDS, rng = Math.random) {
   if (count > scenarios.length) {
-    throw new RangeError(`${count} rondas pedidas, só há ${scenarios.length} cenários`);
+    throw new RangeError(`${count} rounds requested, there are only ${scenarios.length} scenarios`);
   }
   return shuffle(scenarios, rng)
     .slice(0, count)
     .map((s) => buildRound(s, rng));
 }
 
-// ---------- Pontuação ----------
+// ---------- Scoring ----------
 
-/** 'perfect' | 'good' | 'ok' | 'low' — a UI traduz. */
+/** 'perfect' | 'good' | 'ok' | 'low' — the UI translates. */
 export function rate(score, total = ROUNDS) {
   if (score >= total) return 'perfect';
   if (score >= total * 0.8) return 'good';

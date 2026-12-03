@@ -1,32 +1,32 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Durable Object dos Core Web Vitals: um único objeto global ("global") que é
-// dono dos histogramas diários e do teto de amostras por dia.
+// Core Web Vitals Durable Object: a single global object ("global") that
+// owns the daily histograms and the per-day sample ceiling.
 //
-// Porquê: no KV, `recordVitals` era ler → somar → escrever, e duas amostras
-// concorrentes liam o mesmo histograma e uma desaparecia; o teto diário
-// (`underCap`) tinha o mesmo defeito e deixava passar um pouco do limite
-// (ver lib/kvcap.js). Um Durable Object é single-threaded e as suas
-// operações de storage não se intercalam (input gates da plataforma), por
-// isso ler-somar-escrever aqui é atómico: cada amostra aceite conta
-// exatamente uma vez e o teto é exato.
+// Why: in KV, `recordVitals` was read → add → write, and two concurrent
+// samples read the same histogram and one disappeared; the daily ceiling
+// (`underCap`) had the same flaw and let a little past the limit through
+// (see lib/kvcap.js). A Durable Object is single-threaded and its storage
+// operations don't interleave (the platform's input gates), so
+// read-add-write here is atomic: each accepted sample counts exactly once
+// and the ceiling is exact.
 //
-// Efeito lateral bom: as escritas deixam de gastar o orçamento do KV (plano
-// Free: ~1.000 escritas/dia para a conta) — o storage do DO tem quota própria.
+// Good side effect: the writes no longer spend the KV budget (Free plan:
+// ~1,000 writes/day for the account) — DO storage has its own quota.
 //
-// Classe "clássica" (fetch + constructor(state)), sem `extends
-// DurableObject` de `cloudflare:workers`, para o `node --test` a poder
-// importar. Só é alcançável pelo binding VITALS do Worker: não tem rota
-// pública. Lógica de histograma em lib/vitals.js (pura).
+// A "classic" class (fetch + constructor(state)), without `extends
+// DurableObject` from `cloudflare:workers`, so `node --test` can import it.
+// It is only reachable through the Worker's VITALS binding: it has no public
+// route. Histogram logic in lib/vitals.js (pure).
 
 import { emptyVitalsBucket, addVitals } from './vitals.js';
 
 const DAY_MS = 86400_000;
 
-/** Máximo de amostras aceites por dia UTC (o resto é descartado). */
+/** Maximum samples accepted per UTC day (the rest are dropped). */
 export const VITALS_MAX_SAMPLES_PER_DAY = 1000;
-/** Histogramas com mais dias do que isto são apagados (a janela lida é 7). */
+/** Histograms older than this many days are deleted (the read window is 7). */
 export const VITALS_RETENTION_DAYS = 9;
 export const VITALS_READ_DAYS = 7;
 
@@ -49,7 +49,7 @@ export class VitalsCounter {
     return new Response(null, { status: 404 });
   }
 
-  /** Conta a amostra no dia de `now`. false = teto do dia atingido (descartada). */
+  /** Counts the sample on `now`'s day. false = the day's ceiling was reached (dropped). */
   async record(sample, now) {
     if (!Number.isFinite(now)) throw new Error('vitals_bad_now');
     const key = vitalsDayKey(now);
@@ -57,12 +57,12 @@ export class VitalsCounter {
     if (bucket.count >= VITALS_MAX_SAMPLES_PER_DAY) return false;
     addVitals(bucket, sample);
     await this.storage.put(key, bucket);
-    // Só no 1.º registo do dia: o resto do dia não paga a listagem.
+    // Only on the day's 1st record: the rest of the day doesn't pay for the listing.
     if (bucket.count === 1) await this.prune(now);
     return true;
   }
 
-  /** Os histogramas dos últimos 7 dias, hoje primeiro (null = dia sem dados). */
+  /** The last 7 days' histograms, today first (null = a day with no data). */
   async read(now) {
     if (!Number.isFinite(now)) throw new Error('vitals_bad_now');
     const keys = Array.from({ length: VITALS_READ_DAYS }, (_, i) => vitalsDayKey(now - i * DAY_MS));
@@ -73,7 +73,7 @@ export class VitalsCounter {
   async prune(now) {
     const oldest = vitalsDayKey(now - (VITALS_RETENTION_DAYS - 1) * DAY_MS);
     const all = await this.storage.list({ prefix: 'vit:' });
-    const stale = [...all.keys()].filter((k) => k < oldest); // ISO → ordem lexical = cronológica
+    const stale = [...all.keys()].filter((k) => k < oldest); // ISO → lexical order = chronological
     if (stale.length) await this.storage.delete(stale);
   }
 }

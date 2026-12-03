@@ -1,22 +1,23 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// RUM (Real User Monitoring) de Core Web Vitals — lógica pura e testável.
-// Recebe amostras {lcp,cls,inp,ttfb} de visitantes reais (medidas no browser
-// com PerformanceObserver, ver static/public/js/vitals.js) e acumula-as em
-// HISTOGRAMAS diários no KV. Nunca guarda a amostra individual, nem IP, nem
-// User-Agent, nem URL — só a contagem por balde. O p75 (o percentil que a
-// Google usa para classificar os Web Vitals) sai do histograma acumulado.
+// RUM (Real User Monitoring) for Core Web Vitals — pure, testable logic. It
+// receives {lcp,cls,inp,ttfb} samples from real visitors (measured in the
+// browser with PerformanceObserver, see static/public/js/vitals.js) and
+// accumulates them into daily HISTOGRAMS (in the VITALS Durable Object). It
+// never stores the individual sample, nor the IP, User-Agent or URL — only
+// the count per bucket. The p75 (the percentile Google uses to rate Web
+// Vitals) comes out of the accumulated histogram.
 //
-// Primeira parte (first-party): ao contrário do beacon de RUM da Cloudflare
-// (script de terceiros), isto respeita a CSP estrita e o "sem trackers" do
-// site — é código próprio e só produz agregados.
+// First-party: unlike Cloudflare's RUM beacon (a third-party script), this
+// respects the strict CSP and the site's "no trackers" rule — it's the
+// project's own code and only produces aggregates.
 
 export const VITALS_METRICS = ['lcp', 'cls', 'inp', 'ttfb'];
 
-// Limiares oficiais dos Core Web Vitals (bom / a-melhorar / mau), no p75.
-// CLS é adimensional; os restantes em ms. TTFB é diagnóstico (não é CWV
-// "core", mas explica o LCP) — limiares da doc web.dev.
+// Official Core Web Vitals thresholds (good / needs-improvement / poor), at
+// p75. CLS is unitless; the rest in ms. TTFB is diagnostic (not a "core"
+// CWV, but it explains LCP) — thresholds from the web.dev docs.
 export const VITALS_THRESHOLDS = {
   lcp: { good: 2500, poor: 4000 },
   cls: { good: 0.1, poor: 0.25 },
@@ -24,8 +25,9 @@ export const VITALS_THRESHOLDS = {
   ttfb: { good: 800, poor: 1800 },
 };
 
-// Bordas superiores de cada balde do histograma (valor ≤ borda cai no balde).
-// Uma borda extra "overflow" (index = length) apanha tudo acima da última.
+// Upper edge of each histogram bucket (value ≤ edge falls into the bucket).
+// An extra "overflow" bucket (index = length) catches everything above the
+// last edge.
 export const VITALS_BUCKETS = {
   lcp: [1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000],
   cls: [0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.75, 1],
@@ -33,8 +35,8 @@ export const VITALS_BUCKETS = {
   ttfb: [100, 200, 400, 600, 800, 1200, 1800, 2500, 4000, 6000],
 };
 
-// Intervalos aceites por métrica — rejeita valores forjados/absurdos antes de
-// entrarem no histograma. (LCP/INP/TTFB em ms; CLS adimensional.)
+// Accepted range per metric — rejects forged/absurd values before they
+// enter the histogram. (LCP/INP/TTFB in ms; CLS unitless.)
 const RANGES = {
   lcp: [0, 120000],
   cls: [0, 100],
@@ -43,8 +45,8 @@ const RANGES = {
 };
 
 /**
- * Valida uma amostra crua do beacon → { lcp?, cls?, inp?, ttfb? } só com os
- * campos válidos, ou null se nenhum for válido. Nunca lança.
+ * Validates a raw beacon sample → { lcp?, cls?, inp?, ttfb? } with only the
+ * valid fields, or null if none is valid. Never throws.
  */
 export function normalizeVitals(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -60,7 +62,7 @@ export function normalizeVitals(raw) {
   return any ? out : null;
 }
 
-/** Histograma diário vazio: um array de contagens (baldes+1) por métrica. */
+/** Empty daily histogram: an array of counts (buckets+1) per metric. */
 export function emptyVitalsBucket() {
   const b = { count: 0 };
   for (const m of VITALS_METRICS) b[m] = new Array(VITALS_BUCKETS[m].length + 1).fill(0);
@@ -72,7 +74,7 @@ function bucketIndex(value, edges) {
   return edges.length; // overflow
 }
 
-/** Conta uma amostra (já normalizada) no histograma diário. */
+/** Counts an (already normalised) sample in the daily histogram. */
 export function addVitals(bucket, sample) {
   let counted = false;
   for (const m of VITALS_METRICS) {
@@ -87,7 +89,7 @@ export function addVitals(bucket, sample) {
   return bucket;
 }
 
-/** Soma vários histogramas diários num só. Ignora nulos. */
+/** Adds several daily histograms into one. Ignores nulls. */
 export function mergeVitalsBuckets(buckets) {
   const out = emptyVitalsBucket();
   for (const b of buckets) {
@@ -110,9 +112,9 @@ function rating(metric, value) {
 }
 
 /**
- * Percentil a partir de um histograma: devolve o valor representativo (borda
- * superior) do balde onde a contagem acumulada atinge `p`. Balde de overflow
- * → última borda com flag. Total 0 → null.
+ * Percentile from a histogram: returns the representative value (upper edge)
+ * of the bucket where the cumulative count reaches `p`. Overflow bucket →
+ * last edge with a flag. Total 0 → null.
  */
 function percentileFromHistogram(counts, edges, p = 0.75) {
   const total = counts.reduce((a, b) => a + b, 0);
@@ -130,9 +132,9 @@ function percentileFromHistogram(counts, edges, p = 0.75) {
 }
 
 /**
- * Resumo para GET /api/vitals a partir dos histogramas diários (7d). Para
- * cada métrica: p75, classificação (good/needs-improvement/poor) e nº de
- * amostras. `samples` global = total de páginas com pelo menos uma métrica.
+ * Summary for GET /api/vitals from the daily histograms (7 d). For each
+ * metric: p75, rating (good/needs-improvement/poor) and number of samples.
+ * The global `samples` = total pages with at least one metric.
  */
 export function vitalsStats(buckets = []) {
   const merged = mergeVitalsBuckets(buckets);

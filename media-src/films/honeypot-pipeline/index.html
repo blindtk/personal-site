@@ -1,12 +1,14 @@
 <!doctype html>
 <!--
-  Do ataque ao feed público: o pipeline do honeypot (projeto Threat Intel).
-  48 s, 1280×720, sem som. Cada etapa nasce da anterior: os pontos da
-  Internet entram no sensor, viram eventos, os eventos viram as saídas, uma
-  delas (history.json) segue para o Worker deste site e acaba no painel.
-  Os rótulos no ecrã são só nomes técnicos (access, feed.json, Worker), iguais nas duas línguas; a narrativa
-  está nas legendas (content/video/{pt,en}/honeypot-pipeline.vtt).
-  Afirmações conferidas com content/projects/*/threat-intel.md e o README.
+  From attack to public feed: the honeypot pipeline (Threat Intel project).
+  48 s, 1280×720, no sound. Each stage grows out of the previous one: dots
+  from the Internet enter the sensor, become events, the events become the
+  outputs, and one of them (history.json) goes to this site's Worker and
+  ends up on the panel.
+  On-screen labels are technical names only (access, feed.json, Worker), the
+  same in both languages; the narrative lives in the captions
+  (content/video/{pt,en}/honeypot-pipeline.vtt).
+  Claims checked against content/projects/*/threat-intel.md and the README.
 -->
 <html lang="en">
   <head>
@@ -26,7 +28,7 @@
       .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); }
       .svc { left: 22px; width: 252px; height: 56px; display: flex; align-items: center; border: 2px solid var(--c); border-radius: 8px; padding: 8px 14px; background: var(--bg-raise-2); }
       .svc b { display: block; font-size: 24px; color: var(--c); font-weight: 700; }
-      /* As cores dos coletores são as do esquema "Os quatro coletores" da página. */
+      /* The collector colours are those of the page's "The four collectors" diagram. */
       #svc-access { --c: var(--accent); } #svc-web { --c: var(--accent-2); }
       #svc-ports { --c: var(--accent-3); } #svc-tarpit { --c: var(--accent-4); }
       .svc span { font-size: 14px; color: var(--muted); }
@@ -132,8 +134,8 @@
       const tl = gsap.timeline({ paused: true });
       const ease = 'power3.out';
       const all = '#hdr,#net,.dot,#sensor,.svc,.ev,#state,#tick15,.pill,#worker,#tick6,#panel,#end';
-      // Estado inicial fora da timeline: um set a 0 dentro dela não pinta o
-      // primeiro frame.
+      // Initial state outside the timeline: a set at 0 inside it doesn't
+      // paint the first frame.
       gsap.set(all, { opacity: 0 });
       gsap.set('#wires path', { attr: { 'stroke-dasharray': '1 1', 'stroke-dashoffset': 1 } });
       gsap.set('.bar', { scaleY: 0 });
@@ -144,7 +146,7 @@
       tl.to('.dot', { opacity: 1, duration: 0.3, stagger: 0.06, ease }, 0.8);
       tl.fromTo('#sensor', { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.6, ease }, 2.4);
 
-      // 3–10 s: os scanners entram nos serviços (cada ponto vai para uma linha)
+      // 3–10 s: the scanners hit the services (each dot goes to one line)
       const rows = [250, 328, 406, 484];
       for (let i = 0; i < 18; i++) {
         const el = `#d${i}`;
@@ -159,7 +161,7 @@
       tl.to('#svc-ports', { opacity: 1, duration: 0.4, ease }, 7.6);
       tl.to('#svc-tarpit', { opacity: 1, duration: 0.4, ease }, 8.4);
 
-      // 12–20 s: cada interação vira um evento, guardado no estado
+      // 12–20 s: every interaction becomes an event, kept in the state
       tl.to('#w1', { attr: { 'stroke-dashoffset': 0 }, duration: 0.8, ease }, 12);
       tl.to('#state', { opacity: 1, duration: 0.5, ease }, 12.3);
       for (let i = 0; i < 8; i++) {
@@ -169,14 +171,14 @@
         tl.to(`#e${i}`, { opacity: 0, duration: 0.2 }, 14 + i * 0.7);
       }
 
-      // 20–34 s: a cada 15 min, as saídas
+      // 20–34 s: every 15 min, the outputs
       tl.to('#tick15', { opacity: 1, duration: 0.5, ease }, 20);
       for (let i = 0; i < 5; i++) {
         tl.to(`#w${i + 2}`, { attr: { 'stroke-dashoffset': 0 }, duration: 0.7, ease }, 23 + i * 1.4);
         tl.fromTo(`#o${i}`, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease }, 23.4 + i * 1.4);
       }
 
-      // 30.5–37 s: history.json segue para o Worker deste site, a cada 6 h
+      // 30.5–37 s: history.json goes to this site's Worker, every 6 h
       tl.to('#w7', { attr: { 'stroke-dashoffset': 0 }, duration: 0.9, ease }, 30.8);
       tl.fromTo('#history', { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease }, 31.4);
       tl.to('#w8', { attr: { 'stroke-dashoffset': 0 }, duration: 0.5, ease }, 33.4);
@@ -188,7 +190,7 @@
       tl.fromTo('#panel', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6, ease }, 37.6);
       tl.to('.bar', { scaleY: 1, duration: 0.6, stagger: 0.12, ease }, 38.4);
 
-      // 41–48 s: onde está o resto (a imagem fica parada para ler a legenda)
+      // 41–48 s: where the rest lives (the image holds still to read the caption)
       tl.to('#end', { opacity: 1, duration: 0.6, ease }, 41.2);
 
       window.__timelines['main'] = tl;

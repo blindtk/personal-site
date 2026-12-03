@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Lista de ferramentas: slug + kind (client/server), sem texto traduzido.
- * Fonte única para o índice de ferramentas e para os stats da Home — evita
- * que os dois divirjam quando se acrescenta ou remove uma ferramenta.
- * Glifos: os mesmos do Lab (LabDesktop.astro) onde a ferramenta lá existe —
- * símbolos, não texto, por isso não vão para ui.ts.
+ * List of tools: slug + kind (client/server), no translated text.
+ * Single source for the tools index and the Home stats — keeps the two from
+ * diverging when a tool is added or removed.
+ * Glyphs: the same as the Lab's (LabDesktop.astro) where the tool exists
+ * there — symbols, not text, so they don't go into ui.ts.
  *
- * Ordem: primeiro as ferramentas que distinguem o site (o espelho, a
- * análise de CSP e de cabeçalhos, os jogos de phishing), depois os
- * utilitários que se encontram em qualquer lado.
+ * Order: first the tools that set the site apart (the mirror, the CSP and
+ * header analysis, the phishing games), then the utilities found
+ * everywhere.
  *
- * game: os jogos de treino (também client-side). O índice agrupa por
- * toolGroup(): só no browser, com servidor, jogos.
+ * game: the training games (also client-side). The index groups by
+ * toolGroup(): browser only, with server, games.
  */
 export const TOOLS = [
   { slug: 'mirror', glyph: '⇄', kind: 'server' },

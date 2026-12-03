@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Sessão SSH → ATT&CK (página do projeto Threat Intel) — lógica pura.
-// Uma versão simplificada da regra do sensor: cada técnica sai de um padrão
-// de comando claro; sem padrão claro, nenhuma técnica (nunca um palpite).
-// IDs e nomes do MITRE ATT&CK Enterprise.
+// SSH session → ATT&CK (Threat Intel project page) — pure logic.
+// A simplified version of the sensor's rule: each technique comes from a
+// clear command pattern; with no clear pattern, no technique (never a guess).
+// MITRE ATT&CK Enterprise IDs and names.
 
 export const TACTICS = [
   { id: 'TA0002', name: 'Execution' },
@@ -29,7 +29,7 @@ const RULES = [
 ];
 
 /**
- * As técnicas que um comando mostra, pela ordem das regras, sem repetidos.
+ * The techniques a command shows, in rule order, without repeats.
  * @param {string} command
  * @returns {{ id: string, name: string, tactic: string }[]}
  */
@@ -39,8 +39,8 @@ export function techniquesFor(command) {
 }
 
 /**
- * A sessão de exemplo: comandos típicos do que um honeypot SSH apanha, com
- * endereços de documentação (RFC 5737, 203.0.113.0/24) e uma chave fictícia.
+ * The sample session: typical commands of what an SSH honeypot catches, with
+ * documentation addresses (RFC 5737, 203.0.113.0/24) and a fake key.
  */
 export const SESSION = [
   'uname -a',
@@ -56,7 +56,7 @@ export const SESSION = [
   'history -c',
 ];
 
-/** Contagem por tática (para a mini-matriz), pela ordem de TACTICS. */
+/** Count per tactic (for the mini-matrix), in TACTICS order. */
 export function tacticTally(commands) {
   const seen = new Map(TACTICS.map((t) => [t.id, new Set()]));
   for (const c of commands) for (const t of techniquesFor(c)) seen.get(t.tactic)?.add(t.id);

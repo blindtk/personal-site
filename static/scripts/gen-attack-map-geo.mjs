@@ -1,19 +1,20 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Gera static/src/data/attack-map-geo.json — os dados geográficos do globo de
-// ataques (/este-site/mapa-de-ataques/): centróides por país (ISO 3166-1 alfa-2) e a
-// máscara de terra em pontos. Corre-se À MÃO, só quando se quiser regenerar;
-// as dependências NÃO entram no package.json do site (são só para isto):
+// Generates static/src/data/attack-map-geo.json — the attack globe's
+// geographic data (/este-site/mapa-de-ataques/): centroids per country (ISO
+// 3166-1 alpha-2) and the land mask as points. Run BY HAND, only when you
+// want to regenerate it; the dependencies do NOT go into the site's
+// package.json (they're only for this):
 //
 //   cd "$(mktemp -d)" && npm init -y >/dev/null &&
 //   npm i world-atlas@2 d3-geo@3 topojson-client@3 i18n-iso-countries@7 &&
-//   node /caminho/para/static/scripts/gen-attack-map-geo.mjs > attack-map-geo.json
+//   node /path/to/static/scripts/gen-attack-map-geo.mjs > attack-map-geo.json
 //
-// Fonte: Natural Earth (domínio público) via world-atlas (ISC). Centróide =
-// o do MAIOR polígono do país (o de França ficava no Atlântico por causa da
-// Guiana, o dos EUA puxado pelo Alasca). Máscara: grelha de 2°, um bit por
-// célula (1 = terra), linhas de norte para sul, em base64.
+// Source: Natural Earth (public domain) via world-atlas (ISC). Centroid =
+// that of the country's LARGEST polygon (France's ended up in the Atlantic
+// because of French Guiana, the US's pulled by Alaska). Mask: 2° grid, one
+// bit per cell (1 = land), rows from north to south, in base64.
 import { createRequire } from 'node:module';
 
 const require = createRequire(`${process.cwd()}/`);
@@ -37,8 +38,8 @@ for (const f of feature(world, world.objects.countries).features) {
   centroids[code] = [round1(lat), round1(lon)];
 }
 
-// Códigos atribuídos que o Natural Earth não separa como país (departamentos
-// ultramarinos franceses, ilhas pequenas): coordenadas aproximadas, à mão.
+// Assigned codes that Natural Earth doesn't separate as a country (French
+// overseas departments, small islands): approximate coordinates, by hand.
 const EXTRA = {
   BQ: [12.2, -68.3], BV: [-54.4, 3.4], CC: [-12.2, 96.8], CX: [-10.5, 105.6], GF: [4, -53],
   GP: [16.2, -61.6], MQ: [14.6, -61], RE: [-21.1, 55.5], SJ: [78, 16], TK: [-9.2, -171.8], YT: [-12.8, 45.2],

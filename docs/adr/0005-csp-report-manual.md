@@ -14,7 +14,7 @@ The CSP had `report-uri /api/csp-report` + `report-to csp-endpoint`
 the standard design for automatic regression detection.
 
 In practice, with zero inline content on the site (see
-[ADR 0001](0001-csp-sem-inline.md)), a `script-src`/`style-src` violation
+[ADR 0001](0001-csp-no-inline.md)), a `script-src`/`style-src` violation
 could only mean one of two things: a build regression or a real injection.
 But the overwhelming majority of reports were noise from browser
 extensions (ad-blockers, password managers) injecting content into

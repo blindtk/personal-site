@@ -1,53 +1,55 @@
-// Renovate faz os *version updates* (rotina + majors). O Dependabot fica
-// ligado SÓ para *security updates* — é complementar, não concorrente: cobre
-// as vulnerabilidades em dependências transitivas (fundo do lock file), que o
-// Renovate por design não abre PR (só age nas diretas do package.json). Ex.:
-// sharp/libvips puxado pelo wrangler em dynamic/worker/. NÃO ligar o Dependabot
-// *version updates* — esses sim colidiriam com o Renovate. Ver dynamic/PLAN.md.
-// Requer a app "Renovate" (Mend) instalada no repositório:
+// Renovate does the *version updates* (routine + majors). Dependabot stays
+// on ONLY for *security updates* — complementary, not competing: it covers
+// vulnerabilities in transitive dependencies (deep in the lock file), for
+// which Renovate by design does not open PRs (it only acts on direct
+// package.json dependencies). E.g. sharp/libvips pulled in by wrangler in
+// dynamic/worker/. Do NOT turn on Dependabot *version updates* — those would
+// clash with Renovate. See dynamic/PLAN.md.
+// Requires the "Renovate" (Mend) app installed on the repository:
 //   https://github.com/apps/renovate
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
     'config:recommended',
-    // Tudo o que não é major agrupado num único PR (menos ruído);
-    // majors continuam em PRs separados para revisão com calma.
+    // Everything that isn't a major grouped into a single PR (less noise);
+    // majors stay in separate PRs, to be reviewed calmly.
     'group:allNonMajor',
-    // Pina as GitHub Actions por digest SHA (uses: owner/repo@<sha> # vX.Y.Z)
-    // e mantém os digests atualizados — proteção contra tags movidas.
+    // Pins GitHub Actions by SHA digest (uses: owner/repo@<sha> # vX.Y.Z)
+    // and keeps the digests current — protection against moved tags.
     'helpers:pinGitHubActionDigests',
   ],
   timezone: 'Europe/Lisbon',
-  // Janela semanal única: segunda-feira de madrugada.
+  // A single weekly window: early Monday morning.
   schedule: ['before 8am on monday'],
-  // Respeita os ranges semver do package.json: dentro do range só atualiza o
-  // lock file; fora do range (ex.: major) alarga/substitui o range. ('preserve'
-  // não é um valor válido — o Renovate rejeitava a config, ver #225.)
+  // Honours package.json's semver ranges: within the range it only updates
+  // the lock file; outside it (e.g. a major) it widens/replaces the range.
+  // ('preserve' is not a valid value — Renovate rejected the config, see
+  // #225.)
   rangeStrategy: 'update-lockfile',
-  // Espera 3 dias antes de propor uma versão nova — janela de segurança
-  // contra pacotes comprometidos publicados e retirados pouco depois.
+  // Wait 3 days before proposing a new version — a safety window against
+  // compromised packages that get published and pulled shortly after.
   minimumReleaseAge: '3 days',
-  // Refresca o package-lock.json uma vez por mês (apanha transitivas).
-  // O estado renovate/stability-days destes PRs fica sempre pendente: o
-  // refresh não tem data de publicação e o Renovate 44 trata isso como "ainda
-  // não tem 3 dias" (minimumReleaseAgeBehaviour: timestamp-required). Ao
-  // contrário dos digests (regra abaixo), aqui a janela importa: o refresh
-  // pode trazer versões npm transitivas publicadas há horas. Por isso não há
-  // exceção — não fazer merge no próprio dia 1; deixar o PR uns dias aberto
-  // para as versões que traz já terem idade quando entram.
+  // Refreshes package-lock.json once a month (picks up transitive updates).
+  // The renovate/stability-days status of these PRs always stays pending:
+  // the refresh has no publish date and Renovate 44 treats that as "not 3
+  // days old yet" (minimumReleaseAgeBehaviour: timestamp-required). Unlike
+  // digests (rule below), the window matters here: a refresh can bring
+  // transitive npm versions published hours earlier. So there is no
+  // exception — don't merge on the 1st itself; leave the PR open a few days
+  // so the versions it brings have aged by the time they land.
   lockFileMaintenance: {
     enabled: true,
     schedule: ['before 8am on the first day of the month'],
   },
   prConcurrentLimit: 3,
   labels: ['dependencies'],
-  // CVEs ignoram minimumReleaseAge e o schedule semanal por omissão
-  // (schedule vazio = "a qualquer hora") — só marcamos com label próprio
-  // para se distinguirem das atualizações de rotina.
+  // CVE fixes skip minimumReleaseAge and the weekly schedule by default
+  // (empty schedule = "any time") — we only add a label of their own so they
+  // stand out from routine updates.
   vulnerabilityAlerts: {
     labels: ['security'],
   },
-  // Labels extra por manager/tipo, para triagem visual dos PRs.
+  // Extra labels per manager/type, for visual triage of PRs.
   packageRules: [
     {
       matchManagers: ['npm'],
@@ -61,8 +63,8 @@
       matchManagers: ['pre-commit'],
       addLabels: ['pre-commit'],
     },
-    // Por datasource, não por manager: o custom.regex também apanha o
-    // testssl.sh (docker) e o actionlint (github-releases), que não são PyPI.
+    // By datasource, not by manager: custom.regex also catches testssl.sh
+    // (docker) and actionlint (github-releases), which are not PyPI.
     {
       matchManagers: ['custom.regex'],
       matchDatasources: ['pypi'],
@@ -72,36 +74,38 @@
       matchDatasources: ['docker'],
       addLabels: ['docker'],
     },
-    // Os `overrides` do dynamic/worker (undici, sharp) não são dependências
-    // diretas: com rangeStrategy 'update-lockfile' o Renovate corre
-    // `npm install undici@<x> --package-lock-only` e o npm rejeita
+    // dynamic/worker's `overrides` (undici, sharp) are not direct
+    // dependencies: with rangeStrategy 'update-lockfile' Renovate runs
+    // `npm install undici@<x> --package-lock-only` and npm refuses
     // ("EOVERRIDE: Override for undici@… conflicts with direct dependency"),
-    // o lock do worker fica por atualizar e o PR de grupo sai com "Artifact
-    // update problem" (#245). Com 'bump' o Renovate sobe o próprio range do
-    // override no package.json e o npm resolve o lock sem conflito. Também
-    // sobe o piso do override (útil: o undici está lá por segurança).
+    // the worker's lock is left un-updated and the group PR comes out with
+    // "Artifact update problem" (#245). With 'bump', Renovate raises the
+    // override's own range in package.json and npm resolves the lock without
+    // conflict. It also raises the override's floor (useful: undici is there
+    // for security).
     {
       matchManagers: ['npm'],
       matchDepTypes: ['overrides'],
       rangeStrategy: 'bump',
     },
-    // Updates só de digest (mesma tag/versão, imagem nova: o testssl.sh:3.2
-    // do verify-tls.yml, ou uma GitHub Action fixada numa tag móvel como o
-    // `# v1` do clusterfuzzlite) não têm data de publicação no Renovate 44: o
-    // estado renovate/stability-days ficava pendente para sempre (#220, #240,
-    // #244 e #265 entraram assim). Um check que nunca fica verde não protege
-    // nada e habitua a ignorá-lo. O merge continua manual: antes do merge,
-    // confirmar a data da imagem (ex.: tag_last_pushed no Docker Hub).
+    // Digest-only updates (same tag/version, new image: testssl.sh:3.2 in
+    // verify-tls.yml, or a GitHub Action pinned to a moving tag such as
+    // clusterfuzzlite's `# v1`) have no publish date in Renovate 44: the
+    // renovate/stability-days status stayed pending forever (#220, #240,
+    // #244 and #265 went in like that). A check that never turns green
+    // protects nothing and trains people to ignore it. Merging stays manual:
+    // before merging, confirm the image date (e.g. tag_last_pushed on Docker
+    // Hub).
     {
       matchUpdateTypes: ['digest'],
       minimumReleaseAge: null,
     },
-    // As imagens base do OSS-Fuzz são reconstruídas upstream quase todos os
-    // dias — uma vez por mês chega, para não haver um PR por semana só de
-    // digest. A espera de 3 dias já fica desligada pela regra dos digests
-    // acima; mantém-se aqui explícita (são do próprio Google/OSS-Fuzz). O
-    // ci-fuzzing.yml não corre em PRs: corrê-lo à mão (workflow_dispatch) no
-    // branch do Renovate antes do merge.
+    // The OSS-Fuzz base images are rebuilt upstream almost daily — once a
+    // month is enough, so there isn't a PR every week just for a digest. The
+    // 3-day wait is already off through the digest rule above; it stays
+    // explicit here (they come from Google/OSS-Fuzz itself). ci-fuzzing.yml
+    // does not run on PRs: run it by hand (workflow_dispatch) on the Renovate
+    // branch before merging.
     {
       matchDatasources: ['docker'],
       matchPackageNames: ['gcr.io/oss-fuzz-base/**'],
@@ -113,41 +117,43 @@
       matchUpdateTypes: ['major'],
       addLabels: ['major'],
     },
-    // three.js é 0.x: o Renovate classifica 0.187 → 0.188 como "minor" e
-    // metia-o no PR agrupado (group:allNonMajor), mas cada versão do three
-    // pode partir a API (a cena 3D do Homelab, src/components/homelab/).
-    // PR próprio, junto com os tipos, para ser revisto e testado à parte.
+    // three.js is 0.x: Renovate classifies 0.187 → 0.188 as "minor" and put
+    // it in the grouped PR (group:allNonMajor), but any three release can
+    // break the API (the Homelab 3D scene, src/components/homelab/). Its own
+    // PR, together with the types, to be reviewed and tested separately.
     {
       matchPackageNames: ['three', '@types/three'],
       groupName: 'three',
     },
-    // TypeScript 7 é o novo compilador nativo (Go) e ainda não expõe a API
-    // programática de que o @astrojs/check/@astrojs/language-server dependem
-    // (erro "does not expose the programmatic API that `astro check` relies
-    // on"). Major bump prematuro por dependência upstream — ver PR #159 e
-    // https://github.com/withastro/roadmap/discussions/1321. Em vez de
-    // desativar, fica a aguardar aprovação no Dependency Dashboard (issue do
-    // Renovate): não abre PR, mas o major continua visível lá. Quando o
-    // @astrojs/check seguir o TS7, marcar a checkbox para criar o PR.
+    // TypeScript 7 is the new native (Go) compiler and does not yet expose
+    // the programmatic API that @astrojs/check/@astrojs/language-server
+    // depend on (error "does not expose the programmatic API that `astro
+    // check` relies on"). A premature major bump, blocked upstream — see PR
+    // #159, issue #211 and
+    // https://github.com/withastro/roadmap/discussions/1321. Instead of
+    // disabling it, it waits for approval in the Dependency Dashboard (the
+    // Renovate issue): no PR is opened, but the major stays visible there.
+    // When the migration in #211 is possible, tick the checkbox to create
+    // the PR.
     {
       matchPackageNames: ['typescript'],
       matchUpdateTypes: ['major'],
       dependencyDashboardApproval: true,
     },
   ],
-  // O manager pre-commit vem desligado por omissão — ligá-lo para seguir o
-  // `rev:` dos hooks (ex.: gitleaks em .pre-commit-config.yaml), que de outra
-  // forma ficava por atualizar.
+  // The pre-commit manager is off by default — turn it on to track the
+  // hooks' `rev:` (e.g. gitleaks in .pre-commit-config.yaml), which would
+  // otherwise go stale.
   'pre-commit': { enabled: true },
-  // Versões cravadas em `run:` (pipx) não têm manager nativo: o semgrep e o
-  // zizmor pinados em .github/workflows/security.yml. Regex + datasource PyPI
-  // para as manter atualizadas como o resto.
+  // Versions pinned inside `run:` (pipx) have no native manager: semgrep and
+  // zizmor, pinned in .github/workflows/security.yml. Regex + PyPI
+  // datasource keep them current like everything else.
   customManagers: [
     {
-      // actionlint vem de um URL de release com versão E sha256 literais;
-      // nenhum manager nativo o vê. A PR do Renovate avisa da versão nova —
-      // o checksum é sempre conferido por um humano contra o
-      // actionlint_<versão>_checksums.txt oficial.
+      // actionlint comes from a release URL with a literal version AND
+      // sha256; no native manager sees it. Renovate's PR flags the new
+      // version — the checksum is always checked by a human against the
+      // official actionlint_<version>_checksums.txt.
       customType: 'regex',
       description: 'actionlint release pin in security.yml',
       managerFilePatterns: ['/^\\.github/workflows/security\\.yml$/'],
@@ -157,9 +163,9 @@
       extractVersionTemplate: '^v(?<version>.*)$',
     },
     {
-      // Imagem do testssl.sh usada num `docker run` dentro de um `run:` em
-      // verify-tls.yml — nenhum manager nativo (nem o dockerfile) a vê.
-      // Tag + digest na mesma linha; o Renovate atualiza os dois.
+      // testssl.sh image used in a `docker run` inside a `run:` in
+      // verify-tls.yml — no native manager (not even dockerfile) sees it.
+      // Tag + digest on the same line; Renovate updates both.
       customType: 'regex',
       description: 'testssl.sh image (tag + digest) in verify-tls.yml',
       managerFilePatterns: ['/^\\.github/workflows/verify-tls\\.yml$/'],

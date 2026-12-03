@@ -1,15 +1,15 @@
-# Headers de segurança como garantia testada, não prometida: verifica a
-# produção depois de cada deploy do Cloudflare Pages para a main (check run
-# "Cloudflare Pages" concluído), num cron diário de rede de segurança, e à
-# mão (workflow_dispatch, com URL opcional). A lista de headers esperados é
-# versionada em .github/expected-headers.json.
+# Security headers as a tested guarantee, not a promise: checks production
+# after every Cloudflare Pages deploy to main (the "Cloudflare Pages" check
+# run completing), on a daily safety-net cron, and by hand
+# (workflow_dispatch, with an optional URL). The expected headers are
+# versioned in .github/expected-headers.json.
 #
-# check_run, não deployment_status: este workflow ouviu deployment_status
-# desde julho e nunca correu por esse evento (0 execuções até 2026-10-07) —
-# a integração GitHub da Cloudflare publica um check run por deploy, não um
-# Deployment, por isso a promessa "depois de cada deploy" só era cumprida
-# pelo cron. O check_run corre sempre o workflow da branch por omissão
-# (main), nunca o do commit que disparou o evento.
+# check_run, not deployment_status: this workflow listened to
+# deployment_status from July and never ran on that event (0 runs up to
+# 2026-10-07) — Cloudflare's GitHub integration posts a check run per
+# deploy, not a Deployment, so the "after every deploy" promise was only
+# kept by the cron. check_run always runs the default branch's (main's)
+# workflow, never the one from the commit that triggered the event.
 name: verify-headers
 
 on:
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       url:
-        description: 'URL a verificar (por omissão: a do expected-headers.json)'
+        description: 'URL to check (default: the one in expected-headers.json)'
         required: false
         type: string
 
@@ -28,14 +28,14 @@ permissions: {}
 
 jobs:
   check:
-    # check_run dispara para TODOS os check runs concluídos que não venham
-    # do próprio Actions (CodeQL, Cloudflare Pages dos previews, …) — só o
-    # deploy de produção com sucesso interessa; os outros ficam "skipped".
-    # O nome e o branch são texto que qualquer app instalada com checks:write
-    # (ou um check suite num branch chamado "main") pode produzir; a app
-    # Cloudflare Workers and Pages (id 85455, slug cloudflare-workers-and-pages,
-    # lido dos check runs reais dos commits da main) é quem está de facto
-    # autorizado a disparar uma execução com os segredos.
+    # check_run fires for EVERY completed check run not coming from Actions
+    # itself (CodeQL, Cloudflare Pages for previews, …) — only the
+    # successful production deploy matters; the rest end up "skipped". The
+    # name and branch are text any installed app with checks:write (or a
+    # check suite on a branch called "main") can produce; the Cloudflare
+    # Workers and Pages app (id 85455, slug cloudflare-workers-and-pages,
+    # read from the real check runs on main's commits) is what is actually
+    # allowed to trigger a run with the secrets.
     if: >-
       github.event_name != 'check_run' ||
       (github.event.check_run.app.id == 85455 &&
@@ -50,23 +50,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verificar headers em produção
+      - name: Check headers in production
         env:
-          # valores externos entram por env e nunca interpolados no run: —
-          # evita injeção de template (auditado pelo zizmor)
+          # outside values come in through env, never interpolated into
+          # run: — avoids template injection (audited by zizmor)
           TARGET_URL: ${{ inputs.url }}
-          # Opcionais — Access Service Token (ver docs/cloudflare-deploy.md
-          # e o comentário no topo de check-headers.mjs). Secrets em falta
-          # chegam como string vazia, sem quebrar o comportamento atual.
+          # Optional — Access Service Token (see docs/cloudflare-deploy.md
+          # and the comment at the top of check-headers.mjs). Missing secrets
+          # arrive as an empty string, without breaking current behaviour.
           ACCESS_CLIENT_ID: ${{ secrets.ACCESS_CLIENT_ID }}
           ACCESS_CLIENT_SECRET: ${{ secrets.ACCESS_CLIENT_SECRET }}
-          # Segredo do bypass da regra WAF "CI headers check" (docs/
-          # cloudflare-deploy.md §5, regra 2) — substitui o match por
-          # User-Agent, que era uma string pública e spoofable. Os três
-          # eventos correm o código da main contra a produção (o check_run
-          # não tem URL de deploy: o alvo é sempre PROD_URL), por isso já não
-          # há caso em que o token tenha de ficar de fora — antes ficava no
-          # deployment_status, que corria o código do commit do deploy contra
-          # *.pages.dev (auditoria de segurança 2026-09-25, não publicada).
+          # Secret for the "CI headers check" WAF rule bypass (docs/
+          # cloudflare-deploy.md §5, rule 2) — replaces the User-Agent match,
+          # which was a public, spoofable string. All three events run main's
+          # code against production (check_run has no deploy URL: the target
+          # is always PROD_URL), so there is no longer a case where the token
+          # must be left out — it used to be on deployment_status, which ran
+          # the deploy commit's code against *.pages.dev (security audit
+          # 2026-09-25, not published).
           CI_WAF_TOKEN: ${{ secrets.CI_WAF_TOKEN }}
         run: node .github/scripts/check-headers.mjs

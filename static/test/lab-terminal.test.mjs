@@ -24,7 +24,7 @@ const ctxPt = {
   evidence: { commitShort: 'abc1234' },
 };
 
-test('createTerminal (pt): comandos básicos — help/whoami/clear/vazio', async () => {
+test('createTerminal (pt): basic commands — help/whoami/clear/empty', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec(''), { lines: [] });
   assert.deepEqual(await exec('whoami'), { lines: ['linha1', 'linha2'] });
@@ -33,24 +33,24 @@ test('createTerminal (pt): comandos básicos — help/whoami/clear/vazio', async
   assert.ok(help.lines.some((l) => l.includes('whoami')));
 });
 
-test('createTerminal (pt): ls esconde .flag sem -la, ls projetos lista slugs reais', async () => {
+test('createTerminal (pt): ls hides .flag without -la, ls projetos lists real slugs', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('ls'), { lines: ['sobre.md  projetos/  ferramentas/'] });
   assert.deepEqual(await exec('ls -la'), { lines: ['.flag  sobre.md  projetos/  ferramentas/'] });
   assert.deepEqual(await exec('ls projetos'), { lines: ['este-site'] });
 });
 
-test('createTerminal (pt): cat — flag CTF, ficheiro real, ficheiro em falta, sem argumento', async () => {
+test('createTerminal (pt): cat — CTF flag, real file, missing file, no argument', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('cat .flag'), { lines: ['flag{wh04m1_l4b_pwn3d}'] });
   assert.deepEqual(await exec('cat sobre.md'), { lines: ['Titulo', '', 'Texto sobre.'] });
   assert.deepEqual(await exec('cat nope.txt'), { lines: ['cat: nope.txt: ficheiro não encontrado'] });
   assert.deepEqual(await exec('cat'), { lines: ['uso: cat <ficheiro>'] });
-  // a flag também está acessível por um comando não listado no help
+  // the flag is also reachable through a command not listed in help
   assert.deepEqual(await exec('flag'), { lines: ['flag{wh04m1_l4b_pwn3d}'] });
 });
 
-test('createTerminal (pt): subnet delega em calcSubnet/subnet.js e formata as linhas', async () => {
+test('createTerminal (pt): subnet delegates to calcSubnet/subnet.js and formats the lines', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('subnet 192.168.1.10/24'), {
     lines: [
@@ -66,7 +66,7 @@ test('createTerminal (pt): subnet delega em calcSubnet/subnet.js e formata as li
   assert.deepEqual(await exec('subnet'), { lines: ['uso: subnet <ip/cidr>'] });
 });
 
-test('createTerminal (pt): hash — md5 local e sha1 via WebCrypto, algoritmo desconhecido', async () => {
+test('createTerminal (pt): hash — local md5 and sha1 via WebCrypto, unknown algorithm', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('hash md5 abc'), { lines: ['900150983cd24fb0d6963f7d28e17f72'] }); // RFC 1321
   assert.deepEqual(await exec('hash sha1 abc'), { lines: ['a9993e364706816aba3e25717850c26c9cd0d89d'] }); // FIPS 180
@@ -74,7 +74,7 @@ test('createTerminal (pt): hash — md5 local e sha1 via WebCrypto, algoritmo de
   assert.deepEqual(await exec('hash md5'), { lines: ['uso: hash <md5|sha1|sha256|sha512> <texto>'] });
 });
 
-test('createTerminal (pt): encode/decode delegam em encoding.js, formato inválido reporta erro', async () => {
+test('createTerminal (pt): encode/decode delegate to encoding.js, an invalid format reports an error', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('encode base64 foo'), { lines: ['Zm9v'] }); // RFC 4648
   assert.deepEqual(await exec('decode base64 Zm9v'), { lines: ['foo'] });
@@ -82,7 +82,7 @@ test('createTerminal (pt): encode/decode delegam em encoding.js, formato inváli
   assert.deepEqual(await exec('decode base64 %%'), { lines: ['entrada inválida para este formato'] });
 });
 
-test('createTerminal (pt): stars — resumo por categoria, filtro por substring, categoria em falta', async () => {
+test('createTerminal (pt): stars — summary per category, substring filter, missing category', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('stars'), {
     lines: [
@@ -101,7 +101,7 @@ test('createTerminal (pt): stars — resumo por categoria, filtro por substring,
   assert.deepEqual(await exec('stars nope'), { lines: ['categoria não encontrada: nope'] });
 });
 
-test('createTerminal (pt): comandos-espelho do site (attack/projetos/intel/provas)', async () => {
+test('createTerminal (pt): commands mirroring the site (attack/projetos/intel/provas)', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('attack'), {
     lines: [
@@ -118,7 +118,7 @@ test('createTerminal (pt): comandos-espelho do site (attack/projetos/intel/prova
   });
 });
 
-test('createTerminal (pt): open válido devolve { open }, inválido dá uso; sudo/exit/desconhecido', async () => {
+test('createTerminal (pt): a valid open returns { open }, an invalid one gives usage; sudo/exit/unknown', async () => {
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('open subnets'), { open: 'subnets', lines: ['a abrir subnets…'] });
   assert.deepEqual(await exec('open bogus'), {
@@ -131,7 +131,7 @@ test('createTerminal (pt): open válido devolve { open }, inválido dá uso; sud
   assert.deepEqual(await exec('zzz'), { lines: ["comando não encontrado: zzz (tenta 'help')"] });
 });
 
-test('createTerminal (en): mensagens em inglês e "about.md" em vez de "sobre.md"', async () => {
+test('createTerminal (en): English messages and "about.md" instead of "sobre.md"', async () => {
   const ctxEn = { ...ctxPt, lang: 'en' };
   const { exec } = createTerminal(ctxEn);
   assert.deepEqual(await exec('ls'), { lines: ['about.md  projetos/  ferramentas/'] });
@@ -139,7 +139,7 @@ test('createTerminal (en): mensagens em inglês e "about.md" em vez de "sobre.md
   assert.deepEqual(await exec('zzz'), { lines: ["command not found: zzz (try 'help')"] });
 });
 
-test('createTerminal: chaves herdadas de Object.prototype não são algoritmos nem formatos', async () => {
+test('createTerminal: keys inherited from Object.prototype are neither algorithms nor formats', async () => {
   const { exec } = createTerminal(ctxPt);
   for (const key of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
     assert.deepEqual(await exec(`hash ${key} abc`), { lines: ['algoritmo desconhecido. usa: md5 | sha1 | sha256 | sha512'] }, key);

@@ -2,36 +2,38 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Resumo do honeypot externo (repo honeypot-vps-infra, ADR 0019/0022) para o
- * painel "O que o sensor viu" da página do projeto Threat Intel.
+ * Summary of the external honeypot (repo honeypot-vps-infra, ADR 0019/0022)
+ * for the "What the sensor saw" panel on the Threat Intel project page.
  *
- * Fonte: `history.json`, que o sensor publica a cada execução do feed em
- * intel.danielmala.co — uma linha de AGREGADOS por dia UTC, sem nenhum
- * indicador (o próprio sensor garante-o: é o arquivo que sobrevive à janela
- * de retenção). Nunca se lê `feed.json`: tem os endereços e ~18 MB.
+ * Source: `history.json`, which the sensor publishes on every feed run at
+ * intel.danielmala.co — one row of AGGREGATES per UTC day, with no
+ * indicator at all (the sensor itself guarantees it: it is the archive that
+ * outlives the retention window). `feed.json` is never read: it holds the
+ * addresses and is ~18 MB.
  *
- * Só o cron vai buscar (index.js, refreshIntel); a rota /api/intel só lê o
- * KV. O que sai daqui são números, ids ATT&CK validados e nomes de campanha
- * em slug — por construção, nenhum endereço atravessa este módulo.
+ * Only the cron fetches (index.js, refreshIntel); the /api/intel route only
+ * reads KV. What leaves here are numbers, validated ATT&CK ids and slug
+ * campaign names — by construction, no address passes through this module.
  */
 import { readCapped } from './radar-feed.js';
 
-// URLs fixos, por ordem. O segundo é o endereço *.pages.dev do mesmo projeto
-// Pages: serve o mesmo ficheiro e fica de recurso se o WAF da zona recusar o
-// sub-pedido do Worker ao domínio próprio.
+// Fixed URLs, in order. The second is the *.pages.dev address of the same
+// Pages project: it serves the same file and is the fallback if the zone's
+// WAF refuses the Worker's subrequest to its own domain.
 export const INTEL_SOURCES = [
   'https://intel.danielmala.co/history.json',
   'https://intel-danielmalaco.pages.dev/history.json',
 ];
 
-// history.json cresce uma linha (~0,7 KB) por dia e nunca encolhe: 1 MiB dá
-// para cerca de quatro anos. Acima disso o JSON vem cortado e falha fechado.
+// history.json grows one row (~0.7 KB) per day and never shrinks: 1 MiB is
+// enough for about four years. Beyond that the JSON arrives cut off and
+// fails closed.
 export const INTEL_MAX_BYTES = 1024 * 1024;
 export const INTEL_WINDOW_DAYS = 7;
 export const INTEL_MAX_TECHNIQUES = 8;
 export const INTEL_MAX_CAMPAIGNS = 12;
-// O último dia do arquivo tem de ser recente: o sensor escreve o dia corrente
-// a cada execução, por isso mais de 2 dias de atraso é um sensor parado.
+// The archive's last day must be recent: the sensor writes the current day
+// on every run, so more than 2 days behind means a stopped sensor.
 export const INTEL_MAX_AGE_MS = 2 * 86_400_000;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -44,20 +46,20 @@ const count = (n) => (isCount(n) ? n : null);
 function dayMs(day) {
   if (typeof day !== 'string' || !DAY.test(day)) return NaN;
   const ms = Date.parse(`${day}T00:00:00Z`);
-  // Date.parse aceita "2026-02-31" e devolve março: só vale se der a volta.
+  // Date.parse accepts "2026-02-31" and returns March: only valid if it round-trips.
   return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === day ? ms : NaN;
 }
 
 /**
- * Reduz `history.json` ao resumo servido por /api/intel. Puro.
+ * Reduces `history.json` to the summary served by /api/intel. Pure.
  *
- * `{ ok: true, day, … }` ou `{ ok: false, error }` — nunca um resumo parcial
- * com zeros inventados: sem a contagem de endereços do último dia, ou com o
- * último dia velho ou no futuro, não há resumo.
+ * `{ ok: true, day, … }` or `{ ok: false, error }` — never a partial summary
+ * with made-up zeros: without the last day's address count, or with the last
+ * day stale or in the future, there is no summary.
  *
- * Os campos são instantâneos da janela de publicação do sensor (o que estava
- * publicado nesse dia), exceto `sessions7d`, que soma as sessões começadas
- * em cada um dos últimos 7 dias que o arquivo tem.
+ * The fields are snapshots of the sensor's publication window (what was
+ * published that day), except `sessions7d`, which adds up the sessions
+ * started on each of the last 7 days the archive has.
  */
 export function summarizeHistory(doc, now = Date.now()) {
   const rows = (Array.isArray(doc?.days) ? doc.days : [])
@@ -67,8 +69,8 @@ export function summarizeHistory(doc, now = Date.now()) {
   if (rows.length === 0) return { ok: false, error: 'no_days' };
 
   const { row: last, ms: lastMs } = rows[rows.length - 1];
-  // O dia corrente começa às 00:00 UTC, por isso "no futuro" é mais de um dia
-  // à frente do relógio do Worker.
+  // The current day starts at 00:00 UTC, so "in the future" means more than a
+  // day ahead of the Worker's clock.
   if (lastMs > now) return { ok: false, error: 'future_day' };
   if (now - lastMs > INTEL_MAX_AGE_MS + 86_400_000) return { ok: false, error: 'stale' };
   if (!isCount(last.addresses)) return { ok: false, error: 'bad_addresses' };
@@ -101,7 +103,7 @@ export function summarizeHistory(doc, now = Date.now()) {
     usernames: count(last.usernames),
     sessions7d: withSessions.length > 0 ? withSessions.reduce((sum, { row }) => sum + row.sessions_started, 0) : null,
     sessionDays: withSessions.length,
-    // Variação de endereços publicados face ao dia mais antigo da janela.
+    // Change in published addresses against the oldest day in the window.
     addressesDelta: first.ms < lastMs && isCount(first.row.addresses) ? last.addresses - first.row.addresses : null,
     deltaDays: Math.round((lastMs - first.ms) / 86_400_000),
     techniques,
@@ -110,10 +112,10 @@ export function summarizeHistory(doc, now = Date.now()) {
 }
 
 /**
- * Vai buscar `history.json` às fontes fixas, por ordem, e devolve o primeiro
- * resumo válido (com `fetched`). Redirects recusados (como no Radar): um
- * ficheiro que mudou de sítio aparece como falha em vez de ser seguido para
- * fora da lista. `{ ok: false, error }` se nenhuma fonte der um resumo.
+ * Fetches `history.json` from the fixed sources, in order, and returns the
+ * first valid summary (with `fetched`). Redirects are refused (as in Radar):
+ * a file that moved shows up as a failure instead of being followed outside
+ * the list. `{ ok: false, error }` if no source yields a summary.
  */
 export async function fetchIntelSummary({ now = Date.now(), timeoutMs = 8000, sources = INTEL_SOURCES } = {}) {
   const errors = [];

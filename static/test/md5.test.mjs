@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { md5 } from '../src/scripts/md5.js';
 
-// Vetores de teste oficiais do RFC 1321, secção A.5.
+// Official RFC 1321 test vectors, section A.5.
 const enc = (s) => new TextEncoder().encode(s);
 
-test('md5: vetores de teste do RFC 1321', () => {
+test('md5: RFC 1321 test vectors', () => {
   assert.equal(md5(enc('')), 'd41d8cd98f00b204e9800998ecf8427e');
   assert.equal(md5(enc('a')), '0cc175b9c0f1b6a831c399e269772661');
   assert.equal(md5(enc('abc')), '900150983cd24fb0d6963f7d28e17f72');
@@ -24,14 +24,14 @@ test('md5: vetores de teste do RFC 1321', () => {
   );
 });
 
-test('md5: comprimentos que cruzam limites de bloco de 64 bytes', () => {
-  // O padding depende de paddedLen calculado a partir de len — testar à volta
-  // do limite do bloco (55 é o último tamanho que cabe num único bloco de 64
-  // com o padding mínimo de 9 bytes; 56 já exige um segundo bloco).
+test('md5: lengths that cross 64-byte block boundaries', () => {
+  // The padding depends on paddedLen computed from len — test around the
+  // block boundary (55 is the last size that fits in a single 64-byte block
+  // with the minimum 9-byte padding; 56 already needs a second block).
   const a55 = 'a'.repeat(55);
   const a56 = 'a'.repeat(56);
   const a64 = 'a'.repeat(64);
-  assert.equal(md5(enc(a55)), md5(enc(a55))); // determinístico
+  assert.equal(md5(enc(a55)), md5(enc(a55))); // deterministic
   assert.notEqual(md5(enc(a55)), md5(enc(a56)));
   assert.notEqual(md5(enc(a56)), md5(enc(a64)));
   // valores conhecidos, confirmados contra crypto.createHash('md5') do Node

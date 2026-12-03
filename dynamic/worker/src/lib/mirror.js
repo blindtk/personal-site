@@ -1,23 +1,26 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Espelho (/api/mirror) — constrói a "vista do servidor" de um pedido: o que
-// qualquer servidor aprende sobre um visitante no handshake, antes de cookies
-// ou JavaScript. É o simétrico do honeypot (que mostra o que o site vê dos
-// atacantes); aqui mostra-se ao próprio visitante o que ele revela.
+// Mirror (/api/mirror) — builds the "server's view" of a request: what any
+// server learns about a visitor during the handshake, before cookies or
+// JavaScript. It is the honeypot's counterpart (which shows what the site
+// sees of attackers); here the visitors are shown what they themselves
+// reveal.
 //
-// Regras de privacidade, fortes por construção:
-//   · O IP é devolvido SÓ a quem fez o pedido — é o dele, e ele já o sabe
-//     (ADR 0023). Nunca é guardado nem registado, e a resposta é `no-store`
-//     (nenhuma cache partilhada o pode servir a outra pessoa).
-//   · Nada é persistido: o endpoint não escreve estado nenhum (só o rate
-//     limit toca no KV, com uma chave derivada por hash). A resposta morre
-//     no ecrã do visitante.
-//   · Não há input de visitante (sem query params) — não é reutilizável como
-//     proxy nem amplificador.
+// Privacy rules, strong by construction:
+//   · The IP is returned ONLY to whoever made the request — it is theirs,
+//     and they already know it (ADR 0023). It is never stored or logged, and
+//     the response is `no-store` (no shared cache can serve it to anyone
+//     else).
+//   · Nothing is persisted: the endpoint writes no state at all (only the
+//     rate limit touches KV, with a hash-derived key). The response dies on
+//     the visitor's screen.
+//   · There is no visitor input (no query params) — it can't be reused as a
+//     proxy or amplifier.
 //
-// Lógica pura (sem `Request`/rede) para ser testável em Node: recebe um getter
-// de cabeçalhos e o objeto `cf` da Cloudflare, e devolve o objeto sanitizado.
+// Pure logic (no `Request`/network) so it can be tested in Node: it takes a
+// header getter and Cloudflare's `cf` object, and returns the sanitised
+// object.
 
 import { normalizeCountry, normalizeAsn, sanitizeText } from './sanitize.js';
 
@@ -29,12 +32,12 @@ function isIpv4(s) {
 }
 
 /**
- * Valida o IP do cliente (`cf-connecting-ip`) antes de o ecoar. Fail-closed:
- * só passa um IPv4 em notação decimal canónica (sem zeros à esquerda, que
- * alguns parsers leem como octal) ou um IPv6 (RFC 4291, com `::` e IPv4
- * embebido); listas, portas, zone IDs (`%eth0`) e qualquer lixo viram null.
- * A Cloudflare já entrega um IP limpo — isto é defesa em profundidade para o
- * caso de o cabeçalho chegar forjado (só possível fora da Cloudflare).
+ * Validates the client IP (`cf-connecting-ip`) before echoing it.
+ * Fail-closed: only an IPv4 in canonical decimal notation (no leading zeros,
+ * which some parsers read as octal) or an IPv6 (RFC 4291, with `::` and
+ * embedded IPv4) gets through; lists, ports, zone IDs (`%eth0`) and any junk
+ * become null. Cloudflare already delivers a clean IP — this is defence in
+ * depth for the case of a forged header (only possible outside Cloudflare).
  * @returns {{ ip: string, version: 4|6 } | null}
  */
 export function normalizeIp(input) {
@@ -47,7 +50,7 @@ export function normalizeIp(input) {
   if (halves.length > 2) return null;
   const parts = halves.map((h) => (h === '' ? [] : h.split(':')));
   const all = parts.flat();
-  // IPv4 embebido só no último grupo do endereço (vale 2 grupos de 16 bits).
+  // Embedded IPv4 only in the address's last group (worth 2 16-bit groups).
   let count = all.length;
   const last = all[all.length - 1];
   if (last !== undefined && last.includes('.')) {
@@ -62,9 +65,9 @@ export function normalizeIp(input) {
 }
 
 /**
- * @param {(name: string) => (string|null)} get  getter case-insensitive de cabeçalhos
- * @param {object} cf  request.cf da Cloudflare (pode vir vazio em dev)
- * @returns objeto sanitizado, pronto a serializar em JSON
+ * @param {(name: string) => (string|null)} get  case-insensitive header getter
+ * @param {object} cf  Cloudflare's request.cf (may be empty in dev)
+ * @returns sanitised object, ready to serialise as JSON
  */
 export function serverView(get, cf = {}) {
   const g = typeof get === 'function' ? get : () => null;
@@ -76,26 +79,26 @@ export function serverView(get, cf = {}) {
   const addr = normalizeIp(g('cf-connecting-ip'));
 
   return {
-    // O IP de quem pediu — só para ele (ver o topo do ficheiro).
+    // The requester's IP — for them only (see the top of the file).
     ip: addr ? addr.ip : null,
     ipVersion: addr ? addr.version : null,
-    // Ligação (só a Cloudflare, que terminou o TLS, sabe isto).
+    // Connection (only Cloudflare, which terminated TLS, knows this).
     tlsVersion: str(c.tlsVersion, 24),
     tlsCipher: str(c.tlsCipher, 48),
     httpProtocol: str(c.httpProtocol, 16),
-    // Geografia derivada do IP — sem o IP.
+    // Geography derived from the IP — without the IP.
     country: normalizeCountry(c.country || g('cf-ipcountry')),
     asn: normalizeAsn(c.asn),
     asOrganization: str(c.asOrganization, 60),
     colo: str(c.colo, 8),
-    // Cabeçalhos que o browser anuncia em todo o pedido.
+    // Headers the browser announces on every request.
     userAgent: str(g('user-agent'), 200),
     acceptLanguage: str(g('accept-language'), 120),
     acceptEncoding: str(g('accept-encoding'), 80),
-    // Sinais de privacidade e client-hints (só presentes se o site os pedir).
+    // Privacy signals and client hints (only present if the site asks for them).
     dnt: g('dnt') === '1' ? 'dnt' : g('sec-gpc') === '1' ? 'gpc' : 'unset',
     secChUaPlatform: str(g('sec-ch-ua-platform'), 24),
-    // Presença do referer (não o valor: é a navegação anterior do visitante).
+    // Whether a referer is present (not its value: that's the visitor's previous navigation).
     refererPresent: typeof g('referer') === 'string' && g('referer').length > 0,
   };
 }

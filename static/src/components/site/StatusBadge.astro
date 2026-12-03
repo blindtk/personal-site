@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * Selo de estado (ponto + etiqueta) — reutilizável em painéis de estado e
- * listas de componentes. Presentational: o estado inicial vem por prop; um
- * script pode trocá-lo depois via [data-state] (setState no cliente).
+ * Status badge (dot + label) — reusable in status panels and component
+ * lists. Presentational: the initial state comes through a prop; a script
+ * can change it later via [data-state] (setState on the client).
  */
 type State = 'ok' | 'warn' | 'down' | 'pending';
 interface Props {

@@ -2,18 +2,18 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * "Tenta partir isto" (Provas): ataques clássicos tentados contra a própria
- * página, no browser de quem visita, e o browser a travá-los em direto — com
- * a diretiva da CSP ou o Trusted Types que o fez.
+ * "Try to break this" (Proofs): classic attacks tried against the page
+ * itself, in the visitor's browser, and the browser stopping them live —
+ * with the CSP directive or the Trusted Types that did it.
  *
- * Segurança das tentativas:
- * - só correm se o HEAD à própria página trouxer a CSP do site
- *   (cspEnforced): sem ela, algumas fariam pedidos para fora;
- * - o alvo externo é sempre https://example.com/ (IANA), nunca uma CDN real;
- * - os efeitos são inofensivos (uma variável global, um contorno) e o que se
- *   cria (iframe, <base>, div) é removido logo a seguir.
- * As violações deliberadas aparecem no contador do raio-X: é esse o ponto.
- * Lógica pura em scripts/break-it.js.
+ * Safety of the attempts:
+ * - they only run if the HEAD to the page itself brings the site's CSP
+ *   (cspEnforced): without it, some would make requests to the outside;
+ * - the external target is always https://example.com/ (IANA), never a real CDN;
+ * - the effects are harmless (a global variable, an outline) and whatever
+ *   is created (iframe, <base>, div) is removed right after.
+ * The deliberate violations show up in the X-ray counter: that's the point.
+ * Pure logic in scripts/break-it.js.
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -78,7 +78,7 @@ const strings = {
     const w = window as unknown as Record<string, unknown>;
     ui.hidden = false;
 
-    // Uma caixa escondida para o que precisa de estar no documento.
+    // A hidden box for what needs to be in the document.
     const sandbox = document.createElement('div');
     sandbox.hidden = true;
     document.body.append(sandbox);
@@ -100,8 +100,8 @@ const strings = {
         w.__bk2 = false;
         const d = document.createElement('div');
         sandbox.append(d);
-        // É o próprio ataque: Trusted Types ('none') tem de o recusar, e só corre
-        // depois de cspEnforced() confirmar que a CSP do site está ativa.
+        // This is the attack itself: Trusted Types ('none') must refuse it,
+        // and it only runs after cspEnforced() confirms the site's CSP is active.
         // nosemgrep: astro-no-dom-xss-sinks
         try { d.innerHTML = '<img src="x" onerror="window.__bk2 = true">'; } catch (error) { d.remove(); return { error, ran: false }; }
         await settle();
@@ -110,7 +110,7 @@ const strings = {
       },
       async eval() {
         try {
-          // Idem: a CSP (sem 'unsafe-eval') tem de recusar este eval.
+          // Same here: the CSP (no 'unsafe-eval') must refuse this eval.
           const r = (0, eval)('6 * 7');
           return { ran: r === 42 };
         } catch (error) { return { error, ran: false }; }
@@ -132,8 +132,8 @@ const strings = {
         try { f.src = EXT; sandbox.append(f); } catch (error) { f.remove(); return { error, ran: false }; }
         await settle();
         f.remove();
-        // Um iframe bloqueado ainda dispara 'load' (com a página de erro), por
-        // isso o veredito vem da violação de frame-src; 'loaded' não prova nada.
+        // A blocked iframe still fires 'load' (with the error page), so the
+        // verdict comes from the frame-src violation; 'loaded' proves nothing.
         void loaded;
         return { ran: false };
       },
@@ -198,7 +198,7 @@ const strings = {
         .replace('{ran}', String(results.size - blocked));
     }
 
-    // Só se a CSP do site estiver mesmo ativa nesta resposta.
+    // Only if the site's CSP is really active on this response.
     for (const b of buttons) b.disabled = true;
     fetch(location.pathname, { method: 'HEAD', cache: 'no-store', credentials: 'same-origin' })
       .then((r) => cspEnforced(r.headers.get('content-security-policy')))

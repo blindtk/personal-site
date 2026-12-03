@@ -22,11 +22,11 @@ const posts = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`) &&
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 
-// Seleção de ferramentas para a Home — "em destaque", só as que correm no
-// browser; a lista completa (com as que precisam de servidor) vive em
-// Ferramentas. Primeiro as que não se encontram em qualquer lado (análise de
-// CSP e de cabeçalhos, os dois jogos de phishing, EXIF); a calculadora de
-// subnets fecha a lista, pelo percurso em redes. Os glifos vêm de TOOLS.
+// Tool selection for the Home — "featured", only those that run in the
+// browser; the full list (with those that need a server) lives in Tools.
+// First those not found everywhere (CSP and header analysis, the two
+// phishing games, EXIF); the subnet calculator closes the list, for the
+// networking background. The glyphs come from TOOLS.
 const featured = ['csp', 'email-headers', 'phishing', 'link-game', 'exif', 'subnets'] as const;
 const tools = featured.map((slug) => ({
   slug,
@@ -34,8 +34,8 @@ const tools = featured.map((slug) => ({
   ...dict.tools[slug],
 }));
 
-// Faixa "prova ao vivo": o deploy é um facto de build (sempre presente); a
-// firewall e a vigia de CT nascem como convite e passam a número no browser.
+// "Live proof" strip: the deploy is a build fact (always present); the
+// firewall and the CT watch start as an invitation and become a number in the browser.
 const builtAbs = new Date(BUILD_INFO.builtAt).toISOString().slice(0, 10);
 const proofStrings = {
   firewallLive: dict.home.proof.firewallLive,
@@ -92,7 +92,7 @@ import BootSequence from '../site/BootSequence.astro';
     </div>
   </section>
 
-  {/* <aside> e não <section>: fica fora da numeração 01/02/03 das secções. */}
+  {/* <aside> and not <section>: stays out of the sections' 01/02/03 numbering. */}
   <aside
     class="proof"
     id="home-proof"
@@ -238,15 +238,15 @@ import BootSequence from '../site/BootSequence.astro';
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = new Intl.NumberFormat(locale);
 
-  // Último deploy em tempo relativo; sem JS fica a data ISO do build.
+  // Last deploy in relative time; without JS the build's ISO date stays.
   const deploy = document.getElementById('proof-deploy') as HTMLTimeElement | null;
   if (deploy?.dateTime) {
     const { value, unit } = relativeTime(new Date(deploy.dateTime).getTime());
     deploy.textContent = `${S.ago} ${value} ${S.units?.[unit] ?? unit}`;
   }
 
-  // Conta de 0 até ao valor em ~0,7 s (parado em reduced-motion). O número
-  // final é escrito sempre, mesmo que a animação seja interrompida.
+  // Counts from 0 to the value in ~0.7 s (still under reduced-motion). The
+  // final number is always written, even if the animation is interrupted.
   function countTo(el: HTMLElement, target: number) {
     if (still || target === 0) {
       el.textContent = fmt.format(target);
@@ -263,7 +263,7 @@ import BootSequence from '../site/BootSequence.astro';
 
   async function fill(path: string, pick: (doc: unknown) => number | null, id: string, label: string, alarm = false): Promise<number | null> {
     try {
-      // fetchJsonOnce: o Arranque verificado pede o mesmo JSON; sai um pedido só.
+      // fetchJsonOnce: the Verified boot asks for the same JSON; only one request goes out.
       const value = pick(await fetchJsonOnce(`${base}${path}`));
       if (value === null) return null;
       const n = document.getElementById(id)!;
@@ -273,14 +273,14 @@ import BootSequence from '../site/BootSequence.astro';
       countTo(n, value);
       return value;
     } catch {
-      // Sem Worker: fica o convite de build, que já liga ao painel.
+      // No Worker: the build-time invitation stays, which already links to the panel.
       return null;
     }
   }
 
-  // O traço âmbar do hero (NetworkTopology) passa a seguir o ritmo real da
-  // firewall, com a escala dita em texto. Sem dados, fica decorativo e sem
-  // legenda — não se atribui significado a um movimento que não o tem.
+  // The hero's amber trace (NetworkTopology) follows the firewall's real
+  // rhythm, with the scale stated in text. Without data, it stays decorative
+  // and uncaptioned — no meaning is given to a motion that has none.
   function tunePulse(stopped: number | null) {
     const c = pulseCadence(stopped);
     const legend = document.getElementById('proof-pulse');

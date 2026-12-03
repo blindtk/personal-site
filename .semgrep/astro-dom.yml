@@ -1,16 +1,16 @@
-# Regras próprias para sinks de DOM XSS. Correm offline (parser nativo do
-# Semgrep, sem registo), por isso valem como rede de segurança local além
-# das regras públicas p/typescript e p/javascript que correm no CI.
-# Convenção do projeto: DOM construído com textContent/createElement/
-# replaceChildren, nunca com HTML em string.
+# Project rules for DOM XSS sinks. They run offline (Semgrep's native
+# parser, no registry), so they also work as a local safety net on top of
+# the public p/typescript and p/javascript rules that run in CI.
+# Project convention: the DOM is built with textContent/createElement/
+# replaceChildren, never with HTML strings.
 rules:
   - id: astro-no-dom-xss-sinks
     languages: [generic]
     severity: ERROR
     message: >-
-      Sink de DOM XSS num componente Astro. Constrói o DOM com
-      textContent/createElement/replaceChildren em vez de HTML em string —
-      é a única forma de manter a garantia anti-XSS da CSP.
+      DOM XSS sink in an Astro component. Build the DOM with
+      textContent/createElement/replaceChildren instead of an HTML string —
+      it is the only way to keep the CSP's anti-XSS guarantee.
     paths:
       include:
         - '*.astro'
@@ -25,8 +25,9 @@ rules:
     languages: [javascript, typescript]
     severity: ERROR
     message: >-
-      Sink de DOM XSS. Usa textContent/createElement/replaceChildren em vez
-      de atribuir HTML em string (defesa real contra XSS, alinhada com a CSP).
+      DOM XSS sink. Use textContent/createElement/replaceChildren instead of
+      assigning an HTML string (a real defence against XSS, aligned with the
+      CSP).
     patterns:
       - pattern-either:
           - pattern: $EL.innerHTML = ...

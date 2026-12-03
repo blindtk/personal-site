@@ -12,7 +12,7 @@ All security headers, including the CSP, live in a single static line in
 build-time generation, no per-page `<meta>`.
 
 > **Why there's no two-layer approach (hashes + header):** see
-> [ADR 0001](adr/0001-csp-sem-inline.md) — the decision to eliminate all
+> [ADR 0001](adr/0001-csp-no-inline.md) — the decision to eliminate all
 > inline `<script>`/`<style>` instead of cataloguing hashes per block, and
 > the single exception (the JSON-LD in `BaseLayout.astro`, with a fixed
 > SHA-256 hash). This document only keeps the header's current *values*

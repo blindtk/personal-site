@@ -1,18 +1,18 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Radar — lógica pura (sem DOM) da página /radar/: valida o documento que o
-// Worker serve em /api/radar e separa-o pelos separadores Tudo/Alertas/
-// Notícias. O Worker já sanitiza tudo; isto é a segunda camada, do lado de
-// quem renderiza: um item sem título, sem link https: ou sem data válida não
-// chega ao DOM (que, de qualquer forma, só usa textContent).
+// Radar — pure logic (no DOM) for the /radar/ page: validates the document
+// the Worker serves at /api/radar and splits it across the All/Alerts/News
+// tabs. The Worker already sanitises everything; this is the second layer, on
+// the rendering side: an item with no title, no https: link or no valid date
+// doesn't reach the DOM (which, in any case, only uses textContent).
 
 import { isHttpsUrl } from './safe-url.js';
 
 /**
- * Documento de /api/radar → { generated, sources, items }, com cada item já
- * ligado à sua fonte (`type`, `name`, `lang`). Qualquer forma inesperada (um
- * `{ error }` de um 429/502, null, lixo) dá listas vazias em vez de lançar.
+ * /api/radar document → { generated, sources, items }, with each item already
+ * linked to its source (`type`, `name`, `lang`). Any unexpected shape (an
+ * `{ error }` from a 429/502, null, junk) gives empty lists instead of throwing.
  *   generated — Date | null
  *   sources   — [{ id, name, type, lang, ok }]
  *   items     — [{ title, url, date: Date, source, type, lang }]
@@ -34,7 +34,7 @@ export function normalizeRadar(doc) {
   return { generated: Number.isFinite(generatedMs) ? new Date(generatedMs) : null, sources, items };
 }
 
-/** Itens de um separador: 'all', 'alert' ou 'news'. */
+/** Items for a tab: 'all', 'alert' or 'news'. */
 export function itemsFor(items, tab) {
   return tab === 'all' ? items : items.filter((it) => it.type === tab);
 }

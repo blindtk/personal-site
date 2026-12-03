@@ -10,8 +10,8 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools['link-game'];
 
-// Só o que o jogo precisa em runtime. O `trick` declarado de cada isco serve
-// aos testes (a classificação real é feita pela lógica, no browser).
+// Only what the game needs at runtime. Each decoy's declared `trick` is for
+// the tests (the real classification is done by the logic, in the browser).
 const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   id: sc.id,
   prompt: sc.prompt,
@@ -96,7 +96,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   try {
     storage = window.localStorage;
   } catch {
-    /* sem localStorage (modo privado, bloqueado): o jogo funciona na mesma */
+    /* no localStorage (private mode, blocked): the game works anyway */
   }
 
   const fmt = (tpl: string, vars: Record<string, string | number>) =>
@@ -235,7 +235,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, select, [contenteditable]')) return;
-    // Ligações da página (nav, rodapé) mantêm o seu Enter.
+    // Page links (nav, footer) keep their Enter.
     if (target.closest('a')) return;
     if (target !== document.body && !root.contains(target)) return;
 
@@ -247,14 +247,14 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
       return;
     }
     if (e.key !== 'Enter') return;
-    // Enter premido sem soltar não pode saltar rondas sem as ler.
+    // Enter held down must not skip rounds without reading them.
     if (e.repeat) {
       if (phase === 'idle' || phase === 'answered') e.preventDefault();
       return;
     }
     if (phase === 'idle') start();
     else if (phase === 'answered') next();
-    else return; // 'asking': Enter num botão em foco escolhe-o (clique nativo)
+    else return; // 'asking': Enter on a focused button picks it (native click)
     e.preventDefault();
   });
 </script>
