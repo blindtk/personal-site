@@ -95,7 +95,24 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
   import { lineProgress, stationsReached } from '../../scripts/about.js';
 
   const metro = document.querySelector<HTMLElement>('.metro');
+  if (metro) tapToOpen(metro);
   if (metro && matchMedia('(prefers-reduced-motion: no-preference)').matches) run(metro);
+
+  // A tap anywhere on a station (its card or its dot) opens or closes its
+  // detail, not only on the small "detail" summary. Links, the summary
+  // itself and the open detail's text keep their own behaviour (so text
+  // can still be selected). The <summary> stays the keyboard control.
+  function tapToOpen(root: HTMLElement) {
+    root.addEventListener('click', (e) => {
+      const target = e.target as Element;
+      const st = target.closest<HTMLElement>('.st');
+      const details = st?.querySelector('details');
+      if (!st || !details) return;
+      if (target.closest('a, summary, details > :not(summary)')) return;
+      if (getSelection()?.toString()) return;
+      details.open = !details.open;
+    });
+  }
 
   function run(root: HTMLElement) {
     const list = root.querySelector<HTMLElement>('.stations');
@@ -291,6 +308,8 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     text-decoration: none;
   }
   .spur a:hover { background: color-mix(in srgb, var(--accent-2) 18%, transparent); }
+  .st:has(details) :is(.card, .dot) { cursor: pointer; }
+  .st:has(details) .card:hover { border-color: var(--border-strong); border-left-color: var(--c); }
   details { margin-top: 0.5rem; }
   summary {
     cursor: pointer;

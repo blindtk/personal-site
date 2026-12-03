@@ -846,7 +846,7 @@ export const ui = {
       },
       career: {
         title: 'Percurso',
-        intro: 'Uma linha, sete estações. Desce a página e o comboio segue; abre cada estação para ver o detalhe.',
+        intro: 'Uma linha, sete estações. Desce a página e o comboio segue; toca numa estação para ver o detalhe.',
         lines: { school: 'formação', rail: 'redes IP em ferrovia', offense: 'o lado de quem ataca', defense: 'defesa' },
         more: 'detalhe',
       },
@@ -2197,7 +2197,7 @@ export const ui = {
       },
       career: {
         title: 'Experience',
-        intro: 'One line, seven stations. Scroll down and the train follows; open each station for the detail.',
+        intro: 'One line, seven stations. Scroll down and the train follows; tap a station for the detail.',
         lines: { school: 'education', rail: 'IP networks on rail', offense: 'the attacker’s side', defense: 'defence' },
         more: 'detail',
       },
