@@ -14,7 +14,7 @@ import {
 } from '../src/lib/vitals.js';
 import { nextState, dailySalt, clientHash, rateLimitIdentity } from '../src/lib/ratelimit.js';
 import { underCap } from '../src/lib/kvcap.js';
-import { normalizePrefix, parseRanges, fetchRange, MAX_RANGE_ENTRIES } from '../src/lib/pwned.js';
+import { normalizePrefix, parseRanges, fetchRange, relayFailureReason, MAX_RANGE_ENTRIES } from '../src/lib/pwned.js';
 import {
   issuerLabel, isExpectedIssuer, parseExpectedIssuers, normalizeCtEntry, parseCtEntries, ctStats,
   DEFAULT_EXPECTED_ISSUERS, MAX_CERTS,
@@ -1907,6 +1907,19 @@ test('pwned-range: a 502 carries a fixed reason code, never the raw error', asyn
     assert.deepEqual(await call(async () => { throw Object.assign(new Error('x'), { name: 'TimeoutError' }); }, '203.0.113.82'), [502, 'hibp_timeout']);
     // an unknown error must not leak its message
     assert.deepEqual(await call(async () => { throw new Error('secret internal detail'); }, '203.0.113.83'), [502, 'hibp_fetch_failed']);
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
+test('fetchRange: a redirect is not followed and surfaces as its status', async () => {
+  const orig = globalThis.fetch;
+  let mode;
+  try {
+    globalThis.fetch = async (_url, init) => { mode = init.redirect; return { ok: false, status: 301 }; };
+    await assert.rejects(fetchRange('ABCDE'), /hibp_status_301/);
+    assert.equal(mode, 'manual');
+    assert.equal(relayFailureReason(new TypeError('network')), 'hibp_network_error');
   } finally {
     globalThis.fetch = orig;
   }

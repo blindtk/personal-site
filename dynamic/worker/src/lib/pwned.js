@@ -58,6 +58,7 @@ export function relayFailureReason(err) {
   if (status) return msg;
   if (msg === 'hibp_range_too_large' || msg === 'hibp_range_empty') return msg;
   if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return 'hibp_timeout';
+  if (err?.name === 'TypeError') return 'hibp_network_error';
   return 'hibp_fetch_failed';
 }
 
@@ -86,7 +87,10 @@ export async function fetchRange(prefix, { timeoutMs = 5000 } = {}) {
     signal: AbortSignal.timeout(timeoutMs),
     // A fixed, trusted destination: a redirect isn't expected, and following
     // one would take the request (and the response) away from the URL above.
-    redirect: 'error',
+    // 'manual' (like the other upstream fetches) hands the 3xx back as a
+    // non-ok response => hibp_status_30x; 'error' made fetch throw a bare
+    // TypeError that could not be told apart from a network failure.
+    redirect: 'manual',
     cf: { cacheTtl: 86400 },
   });
   if (!res.ok) throw new Error(`hibp_status_${res.status}`);
