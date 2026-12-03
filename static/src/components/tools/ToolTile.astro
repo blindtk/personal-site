@@ -1,0 +1,25 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// One tool tile: the same on the Tools index and on the Home. Glyph and
+// badge take the group colour; the micro-demo (scripts/tool-demos.js) has
+// reserved space, so there is no layout jump.
+import type { Lang } from '../../config';
+import { toolUrl } from '../../i18n/routes';
+import type { ToolGroup } from '../../lib/tools';
+
+interface Props {
+  lang: Lang;
+  tool: { slug: string; glyph: string; group: ToolGroup; name: string; desc: string };
+  badgeText: string;
+}
+const { lang, tool, badgeText } = Astro.props;
+---
+
+<a href={toolUrl(lang, tool.slug)} class={`g-${tool.group}`}>
+  <span class="glyph" aria-hidden="true">{tool.glyph}</span>
+  <h3 class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</h3>
+  <span class="desc">{tool.desc}</span>
+  <span class="demo mono" data-demo={tool.slug} aria-hidden="true"></span>
+  <span class={`kind badge g-${tool.group}`}>{badgeText}</span>
+</a>

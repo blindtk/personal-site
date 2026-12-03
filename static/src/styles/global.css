@@ -727,6 +727,63 @@ a.card:hover {
   .tool-tiles a:hover { transform: none; }
 }
 
+/* Tool tiles with a micro-demo and a group badge: used on the Tools index and
+   in the Home's featured tools (ToolTile.astro). */
+.tool-tiles-index .name {
+  margin: 0;
+  line-height: 1.3;
+}
+/* Badge always at the bottom of the tile: in the same row they line up even
+   with 1-line and 3-line descriptions. */
+.tool-tiles-index a {
+  grid-template-rows: auto auto 1fr auto auto;
+}
+.tool-tiles-index .demo {
+  display: block;
+  min-height: 2.7em;
+  margin-top: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.tool-tiles-index .demo .l { display: block; }
+.tool-tiles-index .demo .in { color: var(--muted); }
+.tool-tiles-index .demo .out { color: var(--text); }
+.tool-tiles-index .demo .ok { color: var(--accent); }
+.tool-tiles-index .demo .bad { color: var(--accent-2); }
+.tool-tiles-index .kind {
+  justify-self: start;
+  align-self: end;
+  margin-top: 0.6rem;
+}
+.tool-tiles-index .kind::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.1em;
+}
+/* The group's colour (browser-only / server / game): pictogram, glyph and the
+   outline on hover. */
+.g-client { --g: var(--accent); }
+.g-server { --g: var(--accent-2); }
+.g-game { --g: var(--accent-3); }
+.tool-tiles-index .glyph { color: var(--g); }
+.tool-tiles-index a { border-top: 2px solid color-mix(in srgb, var(--g) 55%, var(--border)); }
+.tool-tiles-index a:hover,
+.tool-tiles-index a:focus-visible { border-color: var(--g); }
+@media (max-width: 639px) {
+  .tool-tiles-index a { grid-template-rows: none; }
+  .tool-tiles-index .glyph { grid-row: 1 / span 3; }
+  .tool-tiles-index .kind,
+  .tool-tiles-index .demo { grid-column: 2; }
+}
+
 .badge {
   display: inline-block;
   font-family: var(--mono);

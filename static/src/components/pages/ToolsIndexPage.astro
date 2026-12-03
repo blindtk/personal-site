@@ -6,8 +6,8 @@ import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, toolUrl } from '../../i18n/routes';
 import { TOOLS, toolGroup, type ToolGroup } from '../../lib/tools';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import ToolTile from '../tools/ToolTile.astro';
+import { siteCsp } from '../../lib/tool-csp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -21,10 +21,7 @@ const tools = TOOLS.map((tool) => ({ ...tool, group: toolGroup(tool), ...dict.to
 const GROUPS: ToolGroup[] = ['client', 'server', 'game'];
 const groups = GROUPS.map((id) => ({ id, ...dict.tools.groups[id], tools: tools.filter((x) => x.group === id) }));
 const badge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
-// The CSP analyser demo analyses the CSP this site sends (public/_headers).
-const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', import.meta.url)), 'utf8')
-  .split('\n').find((l) => l.trim().startsWith('Content-Security-Policy:'))
-  ?.split('Content-Security-Policy:')[1].trim() ?? '';
+const csp = siteCsp();
 ---
 
 <BaseLayout lang={lang} title={dict.tools.title} altUrl={routes.tools[other]} active="tools">
@@ -60,15 +57,7 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
         </header>
         <div class="tool-tiles tool-tiles-index">
           {g.tools.map((tool) => (
-            <a href={toolUrl(lang, tool.slug)}>
-              <span class="glyph" aria-hidden="true">{tool.glyph}</span>
-              <h3 class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</h3>
-              <span class="desc">{tool.desc}</span>
-              {/* Micro-demo: the tool's real logic with a known vector
-                 (scripts/tool-demos.js). Reserved space: no layout jump. */}
-              <span class="demo mono" data-demo={tool.slug} aria-hidden="true"></span>
-              <span class={`kind badge g-${tool.group}`}>{badge(tool.group)}</span>
-            </a>
+            <ToolTile lang={lang} tool={tool} badgeText={badge(tool.group)} />
           ))}
         </div>
       </section>
@@ -79,115 +68,11 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
 </BaseLayout>
 
 <script>
-  // Each tile runs its demo once: on mouse hover or focus (with a mouse),
-  // or when it enters the screen (touch). The module with the tools' logic
-  // is only downloaded on the first demo.
-  const root = document.getElementById('tool-demos');
-  if (root) {
-    const words = JSON.parse(root.dataset.words ?? '{}');
-    const csp = root.dataset.csp ?? '';
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const done = new Set<string>();
-    async function run(tile: HTMLElement) {
-      const out = tile.querySelector<HTMLElement>('[data-demo]');
-      const slug = out?.dataset.demo;
-      if (!out || !slug || done.has(slug)) return;
-      done.add(slug);
-      try {
-        const { demoLines } = await import('../../scripts/tool-demos.js');
-        const lines = await demoLines(slug, { csp, languages: [...navigator.languages], words });
-        if (!lines) return;
-        const els = lines.map((l: { text: string; tone: string }) => {
-          const e = document.createElement('span');
-          e.className = `l ${l.tone}`;
-          e.textContent = (l.tone === 'in' ? '$ ' : '→ ') + l.text;
-          return e;
-        });
-        out.replaceChildren(...els);
-        if (!still.matches) {
-          els.forEach((e: HTMLElement, i: number) => e.animate(
-            [{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }],
-            { duration: 200, delay: i * 140, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'backwards' },
-          ));
-        }
-      } catch {
-        done.delete(slug);
-      }
-    }
-    const tiles = [...root.querySelectorAll<HTMLElement>('a')];
-    if (fine.matches) {
-      for (const tile of tiles) {
-        let timer = 0;
-        const start = () => { timer = window.setTimeout(() => run(tile), 120); };
-        const stop = () => window.clearTimeout(timer);
-        tile.addEventListener('mouseenter', start);
-        tile.addEventListener('mouseleave', stop);
-        tile.addEventListener('focusin', () => run(tile));
-      }
-    } else {
-      const io = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          io.unobserve(e.target);
-          run(e.target as HTMLElement);
-        }
-      }, { threshold: 0.6 });
-      for (const tile of tiles) io.observe(tile);
-    }
-  }
+  import { wireToolDemos } from '../tools/tool-demo-wiring';
+  wireToolDemos(document.getElementById('tool-demos'));
 </script>
 
 <style>
-  .tool-tiles-index .name {
-    margin: 0;
-    line-height: 1.3;
-  }
-  /* Badge always at the bottom of the tile: in the same row they line up
-     even with 1-line and 3-line descriptions. */
-  .tool-tiles-index a {
-    grid-template-rows: auto auto 1fr auto auto;
-  }
-  .tool-tiles-index .demo {
-    display: block;
-    min-height: 2.7em;
-    margin-top: 0.6rem;
-    padding-top: 0.45rem;
-    border-top: 1px dashed var(--border);
-    font-size: 0.72rem;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-  .tool-tiles-index .demo :global(.l) {
-    display: block;
-  }
-  .tool-tiles-index .demo :global(.in) {
-    color: var(--muted);
-  }
-  .tool-tiles-index .demo :global(.out) {
-    color: var(--text);
-  }
-  .tool-tiles-index .demo :global(.ok) {
-    color: var(--accent);
-  }
-  .tool-tiles-index .demo :global(.bad) {
-    color: var(--accent-2);
-  }
-  .tool-tiles-index .kind {
-    justify-self: start;
-    align-self: end;
-    margin-top: 0.6rem;
-  }
-  .tool-tiles-index .kind::before {
-    content: '';
-    display: inline-block;
-    width: 0.45em;
-    height: 0.45em;
-    margin-right: 0.45em;
-    border-radius: 50%;
-    background: currentColor;
-    vertical-align: 0.1em;
-  }
   /* Groups: browser only in 3×2; server and games side by side (2 + 2). */
   .tool-groups {
     display: grid;
@@ -236,14 +121,6 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
   .tg-pkt { fill: var(--g); }
   .tg-play, .tg-lock { fill: none; stroke: var(--g); stroke-width: 1.6; stroke-linejoin: round; }
   .tg-play { fill: color-mix(in srgb, var(--g) 25%, transparent); }
-  /* The group's colour: in the pictogram, the glyph and the outline on hover. */
-  .g-client { --g: var(--accent); }
-  .g-server { --g: var(--accent-2); }
-  .g-game { --g: var(--accent-3); }
-  .tool-group .tool-tiles-index .glyph { color: var(--g); }
-  .tool-group .tool-tiles-index a { border-top: 2px solid color-mix(in srgb, var(--g) 55%, var(--border)); }
-  .tool-group .tool-tiles-index a:hover,
-  .tool-group .tool-tiles-index a:focus-visible { border-color: var(--g); }
   /* The packet goes back and forth between the browser and the Worker. */
   @media (prefers-reduced-motion: no-preference) {
     .tg-pkt { animation: tg-pkt 1.8s ease-in-out infinite alternate; }
@@ -254,11 +131,5 @@ const csp = readFileSync(fileURLToPath(new URL('../../../public/_headers', impor
   }
   @media (max-width: 639px) {
     .tg-flow { width: 5.2rem; }
-  }
-  @media (max-width: 639px) {
-    .tool-tiles-index a { grid-template-rows: none; }
-    .tool-tiles-index .glyph { grid-row: 1 / span 3; }
-    .tool-tiles-index .kind,
-    .tool-tiles-index .demo { grid-column: 2; }
   }
 </style>

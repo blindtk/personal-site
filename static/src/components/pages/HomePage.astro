@@ -7,7 +7,9 @@ import NetworkTopology from '../NetworkTopology.astro';
 import { API_BASE, SITE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, blogPostUrl, toolUrl, projectUrl } from '../../i18n/routes';
-import { TOOLS } from '../../lib/tools';
+import { TOOLS, toolGroup, type ToolGroup } from '../../lib/tools';
+import ToolTile from '../tools/ToolTile.astro';
+import { siteCsp } from '../../lib/tool-csp';
 import { BUILD_INFO } from '../../lib/build-info';
 
 interface Props { lang: Lang }
@@ -22,17 +24,18 @@ const posts = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`) &&
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 
-// Tool selection for the Home — "featured", only those that run in the
-// browser; the full list (with those that need a server) lives in Tools.
-// First those not found everywhere (CSP and header analysis, the two
-// phishing games, EXIF); the subnet calculator closes the list, for the
-// networking background. The glyphs come from TOOLS.
-const featured = ['csp', 'email-headers', 'phishing', 'link-game', 'exif', 'subnets'] as const;
-const tools = featured.map((slug) => ({
-  slug,
-  glyph: TOOLS.find((tool) => tool.slug === slug)!.glyph,
-  ...dict.tools[slug],
-}));
+// Tool selection for the Home — "featured"; the full list lives in Tools.
+// First the subnet calculator, then the browser-only ones not found
+// everywhere (CSP and header analysis), then the two phishing games and,
+// last, the mirror (the only one needing a server: it shows the visitor their
+// public IP and what the server sees). The glyphs come from TOOLS.
+const featured = ['subnets', 'csp', 'email-headers', 'phishing', 'link-game', 'mirror'] as const;
+const tools = featured.map((slug) => {
+  const tool = TOOLS.find((x) => x.slug === slug)!;
+  return { ...tool, group: toolGroup(tool), ...dict.tools[slug] };
+});
+const toolBadge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
+const toolCsp = siteCsp();
 
 // "Live proof" strip: the deploy is a build fact (always present); the
 // firewall and the CT watch start as an invitation and become a number in the browser.
@@ -199,13 +202,9 @@ import BootSequence from '../site/BootSequence.astro';
       <h2 id="h-tools">{dict.home.featuredTools}</h2>
       <a class="more" href={routes.tools[lang]}>{dict.home.allTools} →</a>
     </div>
-    <div class="tool-tiles">
+    <div class="tool-tiles tool-tiles-index" id="home-tool-demos" data-csp={toolCsp} data-words={JSON.stringify(dict.tools.demoWords)}>
       {tools.map((tool) => (
-        <a href={toolUrl(lang, tool.slug)}>
-          <span class="glyph" aria-hidden="true">{tool.glyph}</span>
-          <span class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</span>
-          <span class="desc">{tool.desc}</span>
-        </a>
+        <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
       ))}
     </div>
   </section>
@@ -227,6 +226,8 @@ import BootSequence from '../site/BootSequence.astro';
 </BaseLayout>
 
 <script>
+  import { wireToolDemos } from '../tools/tool-demo-wiring';
+  wireToolDemos(document.getElementById('home-tool-demos'));
   import { relativeTime } from '../../scripts/observability.js';
   import { firewallStopped, unexpectedCerts, pulseCadence } from '../../scripts/home-proof.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
