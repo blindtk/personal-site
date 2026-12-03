@@ -4,7 +4,7 @@ WEBVTT
 A sensor exposed to the internet, on a machine unrelated to this site.
 
 00:00:06.000 --> 00:00:12.000
-Scanners find it on their own: an emulated SSH shell, an HTTP maze and tarpits that hold the connection.
+Scanners find it on their own: an emulated SSH shell, an HTTP maze, cloud-service ports and an SSH tarpit.
 
 00:00:12.000 --> 00:00:20.000
 Every interaction becomes an event, kept in a state store.

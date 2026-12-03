@@ -788,6 +788,13 @@ export const ui = {
         matrix: 'Táticas tocadas nesta sessão',
         prompt: 'root@sensor:~#',
       },
+      sensor: {
+        title: 'Os quatro coletores',
+        desc: 'Uma só máquina com quatro coletores lado a lado. A cada um chega um contacto de exemplo, num ciclo de 8 segundos: no access, entra; no web, recebe uma página e volta por mais; no ports, fica preso sem resposta; no tarpit, fica preso a receber lixo, uma linha de cada vez.',
+        caption: 'Um esquema, não tráfego: um contacto por coletor num ciclo de 8 segundos, os quatro ao mesmo ritmo de propósito. Nada aqui conta, mede ou compara contactos.',
+        pause: '❚❚ pausar',
+        play: '▶ retomar',
+      },
       csp: {
         title: 'Porque não há hashes na CSP',
         intro: 'Cada script ou estilo inline precisa do seu hash SHA-256 na CSP. Carrega em ▶ e vê a linha do cabeçalho a crescer, bloco a bloco, contra o limite do Cloudflare Pages.',
@@ -2105,6 +2112,13 @@ export const ui = {
         none: 'no clear pattern → no technique',
         matrix: 'Tactics this session touched',
         prompt: 'root@sensor:~#',
+      },
+      sensor: {
+        title: 'The four collectors',
+        desc: 'One machine with four collectors side by side. Each gets one example contact on an 8-second loop: at access it is taken in; at web it is answered with a page and comes back for more; at ports it is held without a word; at tarpit it is held while junk arrives, one line at a time.',
+        caption: 'A schematic, not traffic: one contact per collector on an 8-second loop, all four at the same cadence on purpose. Nothing in it counts, times or compares contacts.',
+        pause: '❚❚ pause',
+        play: '▶ resume',
       },
       csp: {
         title: 'Why there are no hashes in the CSP',
