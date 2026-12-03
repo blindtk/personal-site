@@ -761,7 +761,7 @@ export const ui = {
       firewall: 'firewall',
     },
     projects: {
-      constellationCaption: 'Como os projetos se ligam de facto: o sensor alimenta o resumo deste site, o star-organizer gera o catálogo dos Links, o homelab fica à parte. Clica num projeto para o abrir.',
+      constellationCaption: 'Como os projetos se ligam de facto: o sensor alimenta o resumo deste site, o star-organizer gera o catálogo dos Links, e o homelab corre o CI/CD de ambos. Clica num projeto para o abrir.',
       // Animações das páginas de projeto (components/projects/).
       scorer: {
         title: 'Como escolhe a categoria, ao vivo',
@@ -787,6 +787,13 @@ export const ui = {
         none: 'sem padrão claro → sem técnica',
         matrix: 'Táticas tocadas nesta sessão',
         prompt: 'root@sensor:~#',
+      },
+      sensor: {
+        title: 'Os quatro coletores',
+        desc: 'Uma só máquina com quatro coletores lado a lado. A cada um chega um contacto de exemplo, num ciclo de 8 segundos: no access, entra; no web, recebe uma página e volta por mais; no ports, fica preso sem resposta; no tarpit, fica preso a receber lixo, uma linha de cada vez.',
+        caption: 'Um esquema, não tráfego: um contacto por coletor num ciclo de 8 segundos, os quatro ao mesmo ritmo de propósito. Nada aqui conta, mede ou compara contactos.',
+        pause: '❚❚ pausar',
+        play: '▶ retomar',
       },
       csp: {
         title: 'Porque não há hashes na CSP',
@@ -2079,7 +2086,7 @@ export const ui = {
       firewall: 'firewall',
     },
     projects: {
-      constellationCaption: 'How the projects really connect: the sensor feeds this site\'s summary, star-organizer builds the Links catalog, the homelab stays apart. Click a project to open it.',
+      constellationCaption: 'How the projects really connect: the sensor feeds this site\'s summary, star-organizer builds the Links catalog, and the homelab runs CI/CD for both. Click a project to open it.',
       // Project page animations (components/projects/).
       scorer: {
         title: 'How it picks a category, live',
@@ -2105,6 +2112,13 @@ export const ui = {
         none: 'no clear pattern → no technique',
         matrix: 'Tactics this session touched',
         prompt: 'root@sensor:~#',
+      },
+      sensor: {
+        title: 'The four collectors',
+        desc: 'One machine with four collectors side by side. Each gets one example contact on an 8-second loop: at access it is taken in; at web it is answered with a page and comes back for more; at ports it is held without a word; at tarpit it is held while junk arrives, one line at a time.',
+        caption: 'A schematic, not traffic: one contact per collector on an 8-second loop, all four at the same cadence on purpose. Nothing in it counts, times or compares contacts.',
+        pause: '❚❚ pause',
+        play: '▶ resume',
       },
       csp: {
         title: 'Why there are no hashes in the CSP',

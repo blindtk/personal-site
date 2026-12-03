@@ -4,7 +4,7 @@ WEBVTT
 Um sensor exposto à Internet, numa máquina que não tem nada a ver com este site.
 
 00:00:06.000 --> 00:00:12.000
-Os scanners encontram-no sozinhos: uma shell SSH emulada, um labirinto HTTP e tarpits que seguram a ligação.
+Os scanners encontram-no sozinhos: uma shell SSH emulada, um labirinto HTTP, portas de serviços cloud e um tarpit SSH.
 
 00:00:12.000 --> 00:00:20.000
 Cada interação vira um evento, guardado numa base de estado.

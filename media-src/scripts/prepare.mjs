@@ -10,7 +10,7 @@
 //      .github/workflows/*.yml (as que correm em pull_request e as que correm
 //      depois do deploy, por check_run), escritas entre marcadores no
 //      index.html — o diff mostra quando a lista muda.
-import { readFileSync, writeFileSync, readdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { FILMS } from './env.mjs';
 
@@ -22,6 +22,8 @@ const root = /:root\s*\{[\s\S]*?\n\}/.exec(css);
 if (!root) throw new Error('global.css: bloco :root não encontrado');
 const tokens = `/* Gerado por scripts/prepare.mjs a partir de static/src/styles/global.css. Não editar. */\n${root[0]}\n`;
 for (const film of FILMS) {
+  // assets/ é ignorada pelo git: num clone novo ainda não existe.
+  mkdirSync(at(`films/${film}/assets`), { recursive: true });
   writeFileSync(at(`films/${film}/assets/tokens.css`), tokens);
   copyFileSync(at('node_modules/gsap/dist/gsap.min.js'), at(`films/${film}/assets/gsap.min.js`));
 }

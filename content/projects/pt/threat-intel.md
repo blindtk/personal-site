@@ -13,15 +13,22 @@ máquinas.
 
 ## O que corre no sensor
 
-- **Acesso SSH emulado**: uma shell emulada por completo, nunca uma shell
-  real, que regista o que o atacante escreve. As credenciais-isco do sistema
-  de ficheiros falso são geradas em cada instalação e nunca ficam guardadas
-  no repositório.
-- **Um labirinto HTTP**: texto gerado sem fim, com ligações que só levam a
-  mais texto, para prender crawlers e scanners. Tem tetos de ligações, bytes
-  e tempo, para não ser o próprio sensor a esgotar-se primeiro.
-- **Registo e tarpits** nos serviços que os scanners mais procuram: segura a
-  ligação a pingar um banner, em vez de a recusar.
+Quatro coletores lado a lado, cada um com o nome que tem no feed:
+
+- **`access` — acesso SSH emulado**: uma shell emulada por completo, nunca
+  uma shell real, que regista o que o atacante escreve. As credenciais-isco
+  do sistema de ficheiros falso são geradas em cada instalação e nunca ficam
+  guardadas no repositório.
+- **`web` — um labirinto HTTP**: texto gerado sem fim, com ligações que só
+  levam a mais texto, para prender crawlers e scanners. Tem tetos de
+  ligações, bytes e tempo, para não ser o próprio sensor a esgotar-se
+  primeiro.
+- **`ports` — as portas de serviços cloud** que os scanners mais procuram
+  (Redis, Docker, Elasticsearch…): regista o primeiro pedido e segura a
+  ligação em silêncio, como um serviço real que espera que o cliente fale.
+- **`tarpit` — um tarpit SSH**: nunca chega ao banner do protocolo. Vai
+  enviando linhas de lixo, uma de cada vez, e é sempre o cliente que desiste
+  primeiro.
 
 ## Do registo ao feed
 

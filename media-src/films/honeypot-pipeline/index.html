@@ -4,7 +4,7 @@
   48 s, 1280×720, sem som. Cada etapa nasce da anterior: os pontos da
   Internet entram no sensor, viram eventos, os eventos viram as saídas, uma
   delas (history.json) segue para o Worker deste site e acaba no painel.
-  Os rótulos no ecrã são só nomes técnicos (ssh, feed.json, Worker), iguais nas duas línguas; a narrativa
+  Os rótulos no ecrã são só nomes técnicos (access, feed.json, Worker), iguais nas duas línguas; a narrativa
   está nas legendas (content/video/{pt,en}/honeypot-pipeline.vtt).
   Afirmações conferidas com content/projects/*/threat-intel.md e o README.
 -->
@@ -24,8 +24,11 @@
       .box { border: 2px solid var(--border-strong); border-radius: 10px; background: var(--bg-raise); }
       .title { font-size: 19px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
       .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); }
-      .svc { left: 22px; width: 252px; height: 66px; display: flex; align-items: center; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 14px; background: var(--bg-raise-2); }
-      .svc b { display: block; font-size: 24px; color: var(--accent-2); font-weight: 700; }
+      .svc { left: 22px; width: 252px; height: 56px; display: flex; align-items: center; border: 2px solid var(--c); border-radius: 8px; padding: 8px 14px; background: var(--bg-raise-2); }
+      .svc b { display: block; font-size: 24px; color: var(--c); font-weight: 700; }
+      /* As cores dos coletores são as do esquema "Os quatro coletores" da página. */
+      #svc-access { --c: var(--accent); } #svc-web { --c: var(--accent-2); }
+      #svc-ports { --c: var(--accent-3); } #svc-tarpit { --c: var(--accent-4); }
       .svc span { font-size: 14px; color: var(--muted); }
       .ev { width: 12px; height: 12px; border-radius: 3px; background: var(--accent-2); }
       .pill { height: 46px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 23px; background: var(--bg-raise); display: flex; align-items: center; font-size: 21px; }
@@ -77,17 +80,20 @@
 
         <div id="sensor" class="abs box" style="left:250px;top:170px;width:300px;height:380px">
           <div class="abs title" style="left:22px;top:18px">sensor · VPS</div>
-          <div id="svc-ssh" class="abs svc" style="top:62px"><b>ssh</b></div>
-          <div id="svc-http" class="abs svc" style="top:152px"><b>http</b></div>
-          <div id="svc-tarpit" class="abs svc" style="top:242px"><b>tarpit</b></div>
+          <div id="svc-access" class="abs svc" style="top:58px"><b>access</b></div>
+          <div id="svc-web" class="abs svc" style="top:136px"><b>web</b></div>
+          <div id="svc-ports" class="abs svc" style="top:214px"><b>ports</b></div>
+          <div id="svc-tarpit" class="abs svc" style="top:292px"><b>tarpit</b></div>
         </div>
 
-        <div class="abs ev" id="e0" style="left:524px;top:258px"></div>
-        <div class="abs ev" id="e1" style="left:524px;top:348px"></div>
-        <div class="abs ev" id="e2" style="left:524px;top:438px"></div>
-        <div class="abs ev" id="e3" style="left:524px;top:258px"></div>
-        <div class="abs ev" id="e4" style="left:524px;top:348px"></div>
-        <div class="abs ev" id="e5" style="left:524px;top:438px"></div>
+        <div class="abs ev" id="e0" style="left:524px;top:250px"></div>
+        <div class="abs ev" id="e1" style="left:524px;top:328px"></div>
+        <div class="abs ev" id="e2" style="left:524px;top:406px"></div>
+        <div class="abs ev" id="e3" style="left:524px;top:484px"></div>
+        <div class="abs ev" id="e4" style="left:524px;top:250px"></div>
+        <div class="abs ev" id="e5" style="left:524px;top:328px"></div>
+        <div class="abs ev" id="e6" style="left:524px;top:406px"></div>
+        <div class="abs ev" id="e7" style="left:524px;top:484px"></div>
 
         <div id="state" class="abs box" style="left:620px;top:300px;width:172px;height:92px;padding:16px 18px">
           <div style="font-size:22px;font-weight:700">state</div>
@@ -139,27 +145,28 @@
       tl.fromTo('#sensor', { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.6, ease }, 2.4);
 
       // 3–10 s: os scanners entram nos serviços (cada ponto vai para uma linha)
-      const rows = [258, 348, 438];
+      const rows = [250, 328, 406, 484];
       for (let i = 0; i < 18; i++) {
         const el = `#d${i}`;
-        const y = rows[i % 3];
+        const y = rows[i % 4];
         const top = [200, 214, 240, 262, 284, 302, 330, 350, 368, 392, 414, 430, 452, 476, 494, 516, 540, 556][i];
         const left = [52, 140, 96, 180, 60, 122, 170, 44, 104, 150, 70, 186, 118, 50, 160, 90, 134, 62][i];
         tl.to(el, { x: 290 - left, y: y - top, duration: 1.5, ease: 'power2.in' }, 3.2 + i * 0.32);
         tl.to(el, { opacity: 0, duration: 0.2 }, 4.6 + i * 0.32);
       }
-      tl.to('#svc-ssh', { opacity: 1, duration: 0.4, ease }, 6.0);
-      tl.to('#svc-http', { opacity: 1, duration: 0.4, ease }, 7.0);
-      tl.to('#svc-tarpit', { opacity: 1, duration: 0.4, ease }, 8.0);
+      tl.to('#svc-access', { opacity: 1, duration: 0.4, ease }, 6.0);
+      tl.to('#svc-web', { opacity: 1, duration: 0.4, ease }, 6.8);
+      tl.to('#svc-ports', { opacity: 1, duration: 0.4, ease }, 7.6);
+      tl.to('#svc-tarpit', { opacity: 1, duration: 0.4, ease }, 8.4);
 
       // 12–20 s: cada interação vira um evento, guardado no estado
       tl.to('#w1', { attr: { 'stroke-dashoffset': 0 }, duration: 0.8, ease }, 12);
       tl.to('#state', { opacity: 1, duration: 0.5, ease }, 12.3);
-      for (let i = 0; i < 6; i++) {
-        const top = [258, 348, 438][i % 3];
-        tl.set(`#e${i}`, { opacity: 1 }, 13 + i * 0.9);
-        tl.to(`#e${i}`, { x: 150, y: 339 - top, duration: 1.1, ease: 'power2.inOut' }, 13 + i * 0.9);
-        tl.to(`#e${i}`, { opacity: 0, duration: 0.2 }, 14 + i * 0.9);
+      for (let i = 0; i < 8; i++) {
+        const top = rows[i % 4];
+        tl.set(`#e${i}`, { opacity: 1 }, 13 + i * 0.7);
+        tl.to(`#e${i}`, { x: 150, y: 339 - top, duration: 1.1, ease: 'power2.inOut' }, 13 + i * 0.7);
+        tl.to(`#e${i}`, { opacity: 0, duration: 0.2 }, 14 + i * 0.7);
       }
 
       // 20–34 s: a cada 15 min, as saídas
