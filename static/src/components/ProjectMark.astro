@@ -1,0 +1,31 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// A project's mark (lib/projects.ts): its logo outline or a glyph, in a
+// small outlined square. The parent styles the square through .glyph;
+// decorative, the project's name sits next to it.
+import { projectMark } from '../lib/projects';
+
+interface Props { slug: string }
+const mark = projectMark(Astro.props.slug);
+---
+<span class="glyph" aria-hidden="true">
+  {mark.kind === 'logo'
+    ? <svg viewBox={mark.viewBox} focusable="false" set:html={mark.paths} />
+    : mark.glyph}
+</span>
+
+<style>
+  /* The square and its contents; the parent sets the size (width, height,
+     font-size) and the hover colour of the border. */
+  .glyph {
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    line-height: 1;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  svg { width: 1.1em; height: 1.1em; }
+</style>

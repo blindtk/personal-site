@@ -606,9 +606,12 @@ a.card:hover {
   color: var(--muted);
 }
 
-/* Home → Projects: a numbered editorial index. No box — ruled lines, a big
-   number that lights up on hover; distinct from the Projects page cards
-   (depth lives there, here it's the index). */
+/* Home → Projects: an editorial index. No tiles — ruled lines, and each
+   project's mark (ProjectMark.astro: its logo or a glyph) in a small
+   square that lights up on hover; distinct from the Tools mosaic below
+   (tiles there, a list here) and from the Projects page cards (depth lives
+   there). No running number: the section heading is already numbered, and
+   01…04 said nothing about the project. */
 .proj-index {
   list-style: none;
   margin: 0;
@@ -616,7 +619,7 @@ a.card:hover {
 }
 .proj-index a {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.2rem 1rem;
   padding: 1rem 0.4rem;
@@ -629,15 +632,13 @@ a.card:hover {
   background: linear-gradient(90deg, var(--accent-dim), transparent 70%);
   padding-left: 0.9rem;
 }
-.proj-index .idx {
-  font-family: var(--mono);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--faint);
-  transition: color 0.2s;
+.proj-index .glyph {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.35rem;
+  transition: border-color 0.2s;
 }
-.proj-index a:hover .idx, .proj-index a:focus-visible .idx { color: var(--accent); }
+.proj-index a:hover .glyph, .proj-index a:focus-visible .glyph { border-color: var(--accent); }
 .proj-index .body { display: grid; gap: 0.2rem; min-width: 0; }
 .proj-index .name {
   font-family: var(--mono);
@@ -653,8 +654,8 @@ a.card:hover {
 }
 .proj-index .go { display: none; }
 @media (max-width: 40rem) {
-  .proj-index a { grid-template-columns: 2.4rem minmax(0, 1fr); }
-  .proj-index .idx { font-size: 1.2rem; align-self: start; padding-top: 0.15rem; }
+  .proj-index a { grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: 0.85rem; }
+  .proj-index .glyph { width: 2.2rem; height: 2.2rem; font-size: 1.25rem; align-self: start; }
   .proj-index .tags { grid-column: 2; white-space: normal; }
 }
 
