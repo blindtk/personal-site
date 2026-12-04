@@ -22,6 +22,7 @@ import {
 import { parseCfStats, firewallBreakdown, firewallDetailBreakdown, asnNames, withAsnNames, CF_FIREWALL_MIN_COUNT } from '../src/lib/cf-analytics.js';
 import { serverView, normalizeIp } from '../src/lib/mirror.js';
 import { edgeKey, edgeGetJSON, edgePutJSON } from '../src/lib/edgecache.js';
+import { createKeyedLock } from '../src/lib/keyed-lock.js';
 import {
   normalizeAlpha2, normalizePct, normalizeRadarAttacks, radarWindow, radarAttacksUrl, RADAR_ATTACKS_MAX_PAIRS,
 } from '../src/lib/radar-attacks.js';
@@ -432,6 +433,117 @@ test('RATE_SALT missing: logs a loud warning but the request is still served', a
   }
 });
 
+// ---------- concurrency: shared counters under requests in flight ----------
+// Security audit 2026-12-04 (not published): every shared counter was a
+// read → decide → put with nothing in between to stop two requests reading
+// the same state. 100 concurrent /api/mirror from one IP were all allowed
+// (limit 30), and N stale reads each started their own refresh. The stores
+// below yield to the event loop on every operation, like the real ones do,
+// so requests in flight really interleave.
+
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+function slowKV() {
+  const kv = fakeKV();
+  const { get, put } = kv;
+  kv.puts = [];
+  kv.get = async (...a) => { await tick(); return get.apply(kv, a); };
+  kv.put = async (k, v, o) => { await tick(); kv.puts.push(k); return put.call(kv, k, v, o); };
+  return kv;
+}
+
+function slowEdgeCache() {
+  const store = new Map();
+  return {
+    store,
+    async match(url) { await tick(); const v = store.get(url); return v === undefined ? undefined : new Response(v); },
+    async put(url, res) { await tick(); store.set(url, await res.text()); },
+  };
+}
+
+async function withSlowEdgeCache(fn) {
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'caches');
+  const prev = globalThis.caches;
+  globalThis.caches = { default: slowEdgeCache() };
+  try {
+    return await fn();
+  } finally {
+    if (had) globalThis.caches = prev;
+    else delete globalThis.caches;
+  }
+}
+
+test('keyed lock: same key runs strictly in order, other keys do not wait', async () => {
+  const lock = createKeyedLock();
+  const log = [];
+  const job = (name, ms) => async () => { log.push(`${name}+`); await new Promise((r) => setTimeout(r, ms)); log.push(`${name}-`); return name; };
+  const [a, b, c] = await Promise.all([lock.run('k', job('a', 5)), lock.run('k', job('b', 0)), lock.run('other', job('c', 0))]);
+  assert.deepEqual([a, b, c], ['a', 'b', 'c']);
+  // b only starts after a ends; c (another key) starts before a ends.
+  assert.ok(log.indexOf('b+') > log.indexOf('a-'));
+  assert.ok(log.indexOf('c+') < log.indexOf('a-'));
+  assert.equal(lock.size(), 0, 'drained keys must not stay in the map');
+});
+
+test('keyed lock: a call that throws does not block the next one on the same key', async () => {
+  const lock = createKeyedLock();
+  const first = lock.run('k', async () => { throw new Error('boom'); });
+  const second = lock.run('k', async () => 'ran');
+  await assert.rejects(first, /boom/);
+  assert.equal(await second, 'ran');
+  await tick();
+  assert.equal(lock.size(), 0);
+});
+
+test('rate limit (Cache API): 100 concurrent requests from one IP → exactly the limit (30) allowed', async () => {
+  const env = { KV: fakeKV(), RATE_SALT: 's' };
+  const statuses = await withSlowEdgeCache(() => Promise.all(
+    Array.from({ length: 100 }, () => runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.50' }), env).then((r) => r.status)),
+  ));
+  assert.equal(statuses.filter((s) => s === 200).length, 30);
+  assert.equal(statuses.filter((s) => s === 429).length, 70);
+});
+
+test('rate limit (KV fallback): concurrent requests respect the limit and the global cap counts every write', async () => {
+  const env = { KV: slowKV(), RATE_SALT: 's' };
+  const statuses = await Promise.all(
+    Array.from({ length: 100 }, () => runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.52' }), env).then((r) => r.status)),
+  );
+  assert.equal(statuses.filter((s) => s === 200).length, 30);
+  const capKey = [...env.KV.store.keys()].find((k) => k.startsWith('rlcap:'));
+  // 30 accepted × 2 writes each — and exactly that many puts really happened.
+  assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 60);
+  assert.equal(env.KV.puts.length, 60);
+});
+
+test('cache: N concurrent stale reads share ONE refresh (one budget charge, one value put)', async () => {
+  const env = { KV: slowKV() };
+  env.KV.store.set('cache:vitals', JSON.stringify({ data: { stale: 1 }, exp: Date.now() - 1000 }));
+  await Promise.all(Array.from({ length: 50 }, () => runFetch(fakeRequest('/api/vitals'), env)));
+  const capKey = [...env.KV.store.keys()].find((k) => k.startsWith('cachecap:'));
+  assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 2);
+  assert.deepEqual(env.KV.puts.sort(), [capKey, 'cache:vitals'].sort());
+});
+
+test('cache write budget: two concurrent refreshes with room for one → only one is admitted', async () => {
+  const env = { KV: slowKV() };
+  const now = Date.now();
+  const capKey = `cachecap:d:${new Date(now).toISOString().slice(0, 10)}`;
+  env.KV.store.set(capKey, JSON.stringify({ count: 78, windowStart: now })); // max 80, cost 2
+  env.KV.store.set('cache:vitals', JSON.stringify({ data: { stale: 1 }, exp: now - 1000 }));
+  env.KV.store.set('cache:firewall7d', JSON.stringify({ data: { stale: 1 }, exp: now - 1000 }));
+  const origError = console.error;
+  console.error = () => {};
+  try {
+    await Promise.all([runFetch(fakeRequest('/api/vitals'), env), runFetch(fakeRequest('/api/threat-intel'), env)]);
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(JSON.parse(env.KV.store.get(capKey)).count, 80);
+  const refreshed = ['cache:vitals', 'cache:firewall7d'].filter((k) => env.KV.puts.includes(k));
+  assert.equal(refreshed.length, 1, 'the budget had room for exactly one refresh');
+});
+
 // ---------- CT watch: crt.sh parsing and the /api/ct endpoint ----------
 
 // A realistic crt.sh JSON entry (the fields the lib uses).
@@ -500,6 +612,27 @@ test('normalizeCtEntry: only names on the domain, sanitised; off the domain → 
     { domain: 'danielmala.co', expectedIssuers: DEFAULT_EXPECTED_ISSUERS },
   );
   assert.equal(forged, null);
+});
+
+test('normalizeCtEntry: a name longer than the 80-char display cut is still matched to the domain', () => {
+  const issuer_name = 'C=XX, O=Unexpected CA, CN=Rogue R1';
+  // Name lengths: 80 (the display limit), 81 (one past it) and 88 (a valid
+  // hostname: 63-char label + 10-char label + the domain).
+  const name80 = `${'a'.repeat(80 - '.danielmala.co'.length)}.danielmala.co`;
+  const name81 = `${'a'.repeat(81 - '.danielmala.co'.length)}.danielmala.co`;
+  const name88 = `${'a'.repeat(63)}.${'b'.repeat(10)}.danielmala.co`;
+  assert.equal(name80.length, 80);
+  assert.equal(name81.length, 81);
+  assert.equal(name88.length, 88);
+  const opts = { domain: 'danielmala.co', expectedIssuers: DEFAULT_EXPECTED_ISSUERS };
+  for (const name of [name80, name81, name88]) {
+    const e = normalizeCtEntry(crtshEntry({ issuer_name, name_value: name }), opts);
+    assert.ok(e, `a cert for ${name.length}-char ${name} must not be dropped`);
+    assert.equal(e.expected, false);
+    assert.ok(e.names[0].length <= 80, 'the displayed name is still cut to 80');
+  }
+  // A long name OFF the domain is still rejected.
+  assert.equal(normalizeCtEntry(crtshEntry({ issuer_name, name_value: `${'a'.repeat(90)}.example.com` }), opts), null);
 });
 
 test('parseCtEntries: precert/leaf dedupe, 90-day window, ordering and classification', () => {

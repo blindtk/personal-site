@@ -514,6 +514,9 @@ export async function fetchCfStats(env, { timeoutMs = 8000, now = Date.now(), wi
     },
     body: JSON.stringify({ query, variables }),
     signal: AbortSignal.timeout(timeoutMs),
+    // Carries the API token: a redirect is never followed with it ('manual'
+    // returns the 3xx as a non-ok response, handled like any other failure).
+    redirect: 'manual',
   });
 
   const res = await post(CF_STATS_QUERY);

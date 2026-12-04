@@ -89,9 +89,28 @@ export function decodeEntities(str) {
   });
 }
 
-/** Removes HTML tags (and comments) from a text, leaving a space in their place. */
+/**
+ * Removes HTML tags (and comments) from a text, leaving a space in their place.
+ *
+ * Linear in the input on purpose (security audit 2026-12-04, not published):
+ * the previous `/<!--[\s\S]*?-->/g` and `/<\/?[a-zA-Z][^>]*>/g` scanned to
+ * the end of the string from every `<!--` / `<a` with no terminator, so one
+ * hostile 64 KB title cost ~0.7 s of CPU. Comments are found with indexOf
+ * (an unterminated `<!--` is left as text, as the regex did), and a tag stops
+ * at the next `<`, so each start position fails fast.
+ */
 export function stripHtml(str) {
-  return String(str).replace(/<!--[\s\S]*?-->/g, ' ').replace(/<\/?[a-zA-Z][^>]*>/g, ' ');
+  const s = String(str);
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const open = s.indexOf('<!--', i);
+    const close = open < 0 ? -1 : s.indexOf('-->', open + 4);
+    if (close < 0) { out += s.slice(i); break; }
+    out += `${s.slice(i, open)} `;
+    i = close + 3;
+  }
+  return out.replace(/<\/?[a-zA-Z][^<>]*>/g, ' ');
 }
 
 /**
@@ -237,7 +256,13 @@ function tagEnd(xml, lt) {
 /** A tag's attributes (`href="…"`) → object, values with entities decoded. */
 function parseAttrs(src) {
   const attrs = {};
-  for (const m of src.matchAll(/([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
+  // `="value"` is OPTIONAL in the pattern so a run of name characters is
+  // consumed by one match and never re-scanned: with it required, a long
+  // run with no `=` was backtracked from every start position — O(n²), ~2 s
+  // of CPU for one hostile 64 KB tag head (security audit 2026-12-04, not
+  // published). Names without a value are skipped, as before.
+  for (const m of src.matchAll(/([A-Za-z_:][\w:.-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) {
+    if (m[2] === undefined && m[3] === undefined) continue;
     attrs[m[1].toLowerCase()] = decodeEntities(m[2] ?? m[3]);
   }
   return attrs;
