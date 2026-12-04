@@ -77,6 +77,11 @@ export function sanitizeText(input, maxLen = 160) {
     // in a firewall path or user-agent visually reverses the rest of the text
     // in the panel. They are invisible, so they're removed without a space.
     .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    // zero-width and invisible formatting characters (ZWSP, word joiner,
+    // invisible operators, BOM, soft hyphen): text that looks identical in
+    // the panel but differs underneath, e.g. a user-agent dressed up as a
+    // known bot. ZWNJ/ZWJ (U+200C/U+200D) stay: scripts and emoji need them.
+    .replace(/[\u00AD\u200B\u2060-\u2064\uFEFF]/g, '')
     // strip tag signs as a precaution (legitimate text doesn't have them)
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')

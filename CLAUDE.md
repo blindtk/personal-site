@@ -107,6 +107,9 @@ npm run preview   # serve the build locally
   **always a new PR** — restart the branch from `main`
   (`git checkout -B <branch> origin/main`) and open a new PR. Never stack on
   top of already-merged history.
-- Ideally, **keep one PR open** until the feature is confirmed (you can test
-  from the branch without merging: `git checkout <branch> && cd dynamic/worker &&
-  npx wrangler deploy`), instead of opening several PRs in a row.
+- Ideally, **keep one PR open** until the feature is confirmed, instead of
+  opening several PRs in a row. Check a Worker change from the branch with
+  `cd dynamic/worker && npx wrangler deploy --dry-run` (bundles, deploys
+  nothing). **Agents never run `npx wrangler deploy` without `--dry-run`:**
+  it publishes the branch's code to the production route. Only the repo
+  owner deploys by hand, and only on purpose.

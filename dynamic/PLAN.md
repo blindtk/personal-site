@@ -15,6 +15,36 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-04 — Hardening after validating the second `security-audit`
+  run** (requested by the repo owner; the report is not published). The
+  owner checked the dashboard: the native WAF rate-limiting rule is in
+  place (ADR 0003), Pages builds no previews, and the zone's
+  `sampleInterval` is 1. The remaining leads and hardening notes are
+  addressed:
+    1. The firewall URL/user-agent tables need k = 5 sampled **rows** as
+       well as a weighted count of 5, so one row with `sampleInterval ≥ 5`
+       no longer publishes a value (latent today).
+    2. CI sends the Access service token only to production and the Pages
+       project's production host, never to a preview alias.
+    3. CT watch: still-valid certificates stay in the watch past the 90-day
+       logging window; dedupe is per issuer+serial; crt.sh responses are
+       capped at 4 MiB and never follow redirects; a result with one failed
+       query is flagged `partial` (shown on the panel) and cached 30 min
+       instead of 6 h.
+    4. `/api/vitals` is warmed by the */30 cron with a 30 min KV TTL, so it
+       no longer spends the day's `CACHE_WRITE_CAP` alone and freezes.
+    5. The honeypot summary is fetched from `*.pages.dev` first: the zone's
+       WAF blocked the Worker's subrequest to the custom domain every tick.
+    6. `sanitizeText` also removes zero-width/invisible characters.
+    7. CI: `release.yml` only runs from a `v*` tag; `gh attestation verify`
+       is documented with `--source-ref`; `dynamic/worker/.npmrc` sets
+       `ignore-scripts` for Workers Builds' install; the secret-using
+       `verify-*` jobs declare the `production-checks` Environment.
+    8. `CLAUDE.md` no longer tells agents to run `npx wrangler deploy` from
+       a branch (it publishes to the production route).
+    9. The CT alert banner no longer implies an expected issuer rules out a
+       takeover.
+
 - **2026-12-04 — Fixes for the second `security-audit` run (`standard`
   profile)** (requested by the repo owner; the report is not published).
   Three confirmed findings and one of the three needs-validation leads are

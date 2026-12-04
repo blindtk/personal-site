@@ -70,21 +70,18 @@ export function configUrlMismatch(cfgUrl) {
 
 /**
  * May the target receive the Access/WAF secrets? Only HTTPS on the default
- * port, and only the production origin or a preview of this site's
- * Cloudflare Pages project. This covers the initial target; the redirect
- * hops are covered by each script's fetchSameOrigin.
+ * port, and only two exact origins: production and the Pages project's own
+ * production hostname (built from `main`). Preview aliases
+ * (<hash>.<project>.pages.dev, <branch>.<project>.pages.dev) used to pass
+ * too, so a preview built from branch or fork code would have received the
+ * Access service token (security audit 2026-12-04, not published). The
+ * project builds no previews today ("Preview branch: None"); this keeps the
+ * token safe if they are ever turned back on. This covers the initial
+ * target; the redirect hops are covered by each script's fetchSameOrigin.
  */
 export function isTrustedTarget(url) {
   if (url.protocol !== 'https:' || url.port !== '') return false;
-  if (url.origin === PROD_ORIGIN) return true;
-  if (url.hostname === PAGES_PROJECT_HOST) return true;
-  // The project's previews: exactly ONE label in front (<hash>.<project>.pages.dev
-  // or the branch alias). Two or more levels (a.b.<project>.pages.dev) are not
-  // a preview Pages creates, so they never get credentials.
-  const suffix = `.${PAGES_PROJECT_HOST}`;
-  if (!url.hostname.endsWith(suffix)) return false;
-  const label = url.hostname.slice(0, -suffix.length);
-  return label.length > 0 && !label.includes('.');
+  return url.origin === PROD_ORIGIN || url.hostname === PAGES_PROJECT_HOST;
 }
 
 /**
@@ -93,10 +90,10 @@ export function isTrustedTarget(url) {
  * danielmala.co zone — it means nothing to *.pages.dev (a Cloudflare-owned
  * domain outside the zone), so previews never need it. Before the
  * 2026-09-25 security audit (not published) it followed
- * isTrustedTarget, which also trusts every preview alias of the Pages
+ * isTrustedTarget, which then also trusted every preview alias of the Pages
  * project: a preview built from branch/PR code (e.g. with Pages Functions)
- * would have received the token. Access credentials still follow
- * isTrustedTarget, because the previews sit behind Access.
+ * would have received the token. Access credentials follow isTrustedTarget,
+ * which no longer trusts previews either.
  */
 export function isProductionTarget(url) {
   return url.protocol === 'https:' && url.port === '' && url.origin === PROD_ORIGIN;

@@ -25,15 +25,15 @@ test('isProductionTarget: only https://danielmala.co on the default port', () =>
   }
 });
 
-test('isTrustedTarget: production, the Pages project and ONE preview level', () => {
+test('isTrustedTarget: only production and the Pages project host', () => {
   assert.equal(trusted('https://danielmala.co/'), true);
   assert.equal(trusted(`https://${PAGES_PROJECT_HOST}/`), true);
-  assert.equal(trusted(`https://bec0dd7f.${PAGES_PROJECT_HOST}/`), true); // preview por commit
-  assert.equal(trusted(`https://claude-security-audit-fixes.${PAGES_PROJECT_HOST}/`), true); // branch alias
 });
 
-test('isTrustedTarget: two levels, glued suffix, other projects and ports/schemes do not pass', () => {
+test('isTrustedTarget: previews, other projects and ports/schemes do not pass', () => {
   for (const bad of [
+    `https://bec0dd7f.${PAGES_PROJECT_HOST}/`, // per-commit preview: built from branch/fork code
+    `https://claude-security-audit-fixes.${PAGES_PROJECT_HOST}/`, // branch alias
     `https://a.b.${PAGES_PROJECT_HOST}/`, // two labels
     `https://.${PAGES_PROJECT_HOST}/`, // empty label (WHATWG URL refuses or normalises it)
     `https://x${PAGES_PROJECT_HOST}/`, // no dot: another domain

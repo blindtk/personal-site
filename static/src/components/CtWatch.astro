@@ -74,6 +74,7 @@ const jsStrings = {
     </div>
 
     <p class="ctw-banner" id="ctw-banner" role="status"></p>
+    <p class="note warn" id="ctw-partial" hidden>{c.partialNote}</p>
 
     <div class="table-scroll" tabindex="0" role="region" aria-label={c.scrollLabel}>
       <table class="result-table ctw-table">
@@ -193,6 +194,7 @@ const jsStrings = {
       const banner = document.getElementById('ctw-banner')!;
       banner.classList.toggle('alert', alarmed);
       banner.textContent = alarmed ? `▲ ${S.alertBanner}` : `✓ ${S.okBanner}`;
+      document.getElementById('ctw-partial')!.hidden = data.partial !== true;
 
       renderLifecycle(Array.isArray(data.certs) ? data.certs : [], String(data.domain ?? ''));
       renderRows(data.certs ?? []);

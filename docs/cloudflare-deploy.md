@@ -159,6 +159,18 @@ dashboard and in the owner's private notes.
 The **Log** action (to observe without affecting traffic) is unavailable
 on the Free plan for Custom Rules — only `Managed Challenge`/`Block`/etc.
 
+**Rate limiting rule (2026-12-04).** `Security → WAF → Rate limiting
+rules`, the Free plan's single rule: `API rate limit`, matching
+`/api/pwned-range`, `/api/mirror`, `/api/vitals` and `/api/cf-stats`,
+20 requests per 10 s per IP, Block for 10 s. It replaced a "Leaked
+credential check" rule that could never fire (the site has no login). It
+is the limit that holds across isolates and data centers; the Worker's own
+per-route limiter (ADR 0003) stays as the finer, per-route layer.
+
+The external honeypot's `history.json` is fetched by the Worker from
+`intel-danielmalaco.pages.dev` first (outside the zone): the zone's WAF
+blocked the subrequest to `intel.danielmala.co` on every cron tick.
+
 ## 6. GitHub repository
 
 It was **private** during development — Cloudflare Pages/Workers Builds
@@ -183,17 +195,19 @@ the default branch. The settings below are still worth keeping as defence
 in depth — any future workflow on a commit-scoped event reopens the same
 gap:
 
-- **Pages → Settings → Builds:** make sure pull requests from forks are
-  not built. Preview deployments for this project's own branches are
-  fine, because only people with write access create those branches.
+- **Pages → Settings → Builds → Branch control:** "Preview branch: None"
+  (confirmed 2026-12-04) — no branch or fork PR builds a preview. The CI
+  scripts no longer send the Access token to preview hostnames either
+  (`isTrustedTarget` in `.github/scripts/lib/target.mjs`).
 - **GitHub → Settings → Actions → General:** require approval for all
   outside collaborators' fork workflows.
 - **GitHub → Settings → Environments:** create an environment such as
   `production-checks` restricted to the `main` branch. Move
   `CI_WAF_TOKEN`, `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET` from
-  repository secrets into it, and add `environment: production-checks` to
-  the jobs that use them (`verify-headers.yml`, `verify-worker.yml`,
-  `verify-tls.yml`). A workflow from any other ref then cannot read them.
+  repository secrets into it. The jobs that use them (`verify-headers.yml`,
+  `verify-worker.yml`, `verify-tls.yml`) already declare
+  `environment: production-checks` (2026-12-04). A workflow from any other
+  ref then cannot read them.
 
 ## 7. Current status and what's left
 
@@ -212,8 +226,9 @@ decisions confirmed as deliberate, not forgotten (section 5);
 - [ ] Confirm in GitHub's settings, and record the date here: approval
   required for fork-PR workflows (section 6).
 - [ ] Move `CI_WAF_TOKEN`, `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET`
-  into a `main`-only Environment, and keep Pages from building fork PRs
-  (section 6).
+  into the `production-checks` Environment, restricted to `main` — the
+  workflows already reference it (section 6). Pages no longer builds
+  previews (done 2026-12-04).
 - [ ] HSTS preload — CAA and DNSSEC are done (see
   [`docs/dns-tls.md`](dns-tls.md)); preload is the one item still pending
   there.
