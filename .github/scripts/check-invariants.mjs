@@ -26,6 +26,7 @@ import {
   resolveTarget,
 } from './lib/target.mjs';
 import { sanitizeForLog } from './lib/log.mjs';
+import { radarSourcesDownTooLong } from './lib/radar.mjs';
 
 const cfgPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'expected-headers.json');
 const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
@@ -159,7 +160,8 @@ function staleness(path, body, now = Date.now()) {
     const up = sources.filter((s) => s?.ok === true).length;
     if (!Number.isFinite(generated)) return 'no radar:feed document (the 13 */6 cron has not completed)';
     const ageH = ((now - generated) / 3600_000).toFixed(1);
-    const down = sources.filter((s) => s?.ok !== true).map((s) => sanitizeForLog(String(s?.id)));
+    const down = sources.filter((s) => s?.ok !== true)
+      .map((s) => sanitizeForLog(`${s?.id}${s?.err ? ` ${s.err}` : ''}${s?.since ? ` since ${s.since}` : ''}`));
     console.log(`    radar: generated ${new Date(generated).toISOString()} (${ageH} h ago), sources ok ${up}/${sources.length}${down.length ? ` (down: ${down.join(', ')})` : ''}`);
     if (now - generated > RADAR_MAX_AGE_MS) {
       return `radar:feed is ${ageH} h old — the 13 */6 cron is not completing (CPU limit? check Workers Observability)`;
@@ -205,6 +207,13 @@ for (const r of results) {
 // route).
 if (softFailures >= 2) {
   console.error(`::error::${softFailures} informational routes failed at the same time — this no longer looks like an isolated upstream.`);
+  hardFailures += 1;
+}
+
+const radar = results.find((r) => r.path === '/api/radar' && r.status === 200);
+const deadSources = radar ? radarSourcesDownTooLong(radar.body).map(sanitizeForLog) : [];
+if (deadSources.length > 0) {
+  console.error(`::error::Radar source(s) down for more than 3 days: ${deadSources.join(', ')} — check Workers Logs (radar_source_failed) and the source list in dynamic/worker/src/lib/radar-feed.js.`);
   hardFailures += 1;
 }
 
