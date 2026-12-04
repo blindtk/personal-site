@@ -42,6 +42,12 @@ jobs:
        github.event.check_run.name == 'Cloudflare Pages' &&
        github.event.check_run.conclusion == 'success' &&
        github.event.check_run.check_suite.head_branch == 'main')
+    # The Access/WAF secrets live in this Environment, which only the `main`
+    # branch may use (deployment branch rule, set in the repo settings). A
+    # workflow_dispatch from any other branch — whose copy of this file is
+    # unreviewed — gets no secrets (security audit 2026-12-04, not
+    # published). See docs/cloudflare-deploy.md.
+    environment: production-checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

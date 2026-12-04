@@ -89,14 +89,14 @@ async function fetchSameOrigin(url, opts, maxRedirects = 5) {
 // Same allowlist as check-headers.mjs (scripts/lib/target.mjs), applied here
 // for consistency: TARGET_URL only comes from a manual workflow_dispatch (no
 // DEPLOY_URL in this script — see the comment at the top), but the secrets
-// must only go out over HTTPS and to the production origin, or to a preview
-// of this site's Cloudflare Pages project (never any *.pages.dev).
+// must only go out over HTTPS and to the production origin or the Pages
+// project's own production hostname (never a preview, never any *.pages.dev).
 const trustedHost = isTrustedTarget(targetUrl);
 const sendAccessHeaders = trustedHost ? accessHeaders : {};
 // WAF token: production origin only (see isProductionTarget in lib/target.mjs).
 const sendWafHeaders = isProductionTarget(targetUrl) ? wafHeaders : {};
 if (!trustedHost && (accessHeaders['CF-Access-Client-Id'] || wafHeaders['x-ci-waf-token'])) {
-  console.log(`::warning::check-invariants: target (${targetUrl.origin}) outside the production/preview allowlist — Access/WAF secrets NOT sent.`);
+  console.log(`::warning::check-invariants: target (${targetUrl.origin}) outside the production allowlist — Access/WAF secrets NOT sent.`);
 }
 
 const UPSTREAM_TIMEOUT_MS = 8000;

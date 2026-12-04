@@ -10,6 +10,7 @@
 // testable) are separate from the FETCH ones (network).
 
 import { sanitizeText } from './sanitize.js';
+import { readCapped } from './radar-feed.js';
 
 // Expected issuers by default: Let's Encrypt + Google Trust Services is the
 // pair Cloudflare uses (primary + backup) for the site's certificates.
@@ -19,6 +20,13 @@ export const DEFAULT_EXPECTED_ISSUERS = ["Let's Encrypt", 'Google Trust Services
 export const CT_WINDOW_DAYS = 90;
 export const MAX_CERTS = 40;
 export const MAX_NAMES_PER_CERT = 8;
+// Upper bound on one crt.sh response. The %.domain query for a personal
+// domain is tens of KB; a body past this is cut, fails to parse and counts
+// as a failed query (the result is then flagged `partial`).
+export const CT_MAX_BYTES = 4 * 1024 * 1024;
+// A result with a failed query is kept for this long instead of the usual
+// 6 h, so the next cron tick retries soon.
+export const CT_PARTIAL_TTL_SEC = 1800;
 
 const DAY_MS = 86400_000;
 
@@ -143,13 +151,23 @@ export function collectCtEntries(entries, {
 } = {}) {
   const list = Array.isArray(entries) ? entries : [];
   const cutoff = now - windowDays * DAY_MS;
+  // The window covers issuances logged in the last `windowDays` days AND any
+  // certificate still valid now, however long ago it was logged: a rogue
+  // one-year certificate logged 100 days ago can still be used today, and
+  // used to drop out of the watch (security audit 2026-12-04, not published).
   const seen = new Set();
   const out = [];
   for (const raw of list) {
     const cert = normalizeCtEntry(raw, { domain, expectedIssuers });
-    if (!cert || cert.loggedAt < cutoff || cert.loggedAt > now + DAY_MS) continue;
-    // dedupe: serial when present; otherwise issuer+notBefore+names
-    const key = cert.serial || `${cert.issuer}|${cert.notBefore}|${cert.names.join(',')}`;
+    if (!cert || cert.loggedAt > now + DAY_MS) continue;
+    const stillValid = cert.notAfter !== null && cert.notAfter >= now;
+    if (cert.loggedAt < cutoff && !stillValid) continue;
+    // dedupe: issuer+serial when there is a serial (a serial is only unique
+    // per issuer, so two CAs' certificates sharing one must both count);
+    // otherwise issuer+notBefore+names
+    const key = cert.serial
+      ? `${cert.issuer}|${cert.serial}`
+      : `${cert.issuer}|${cert.notBefore}|${cert.names.join(',')}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(cert);
@@ -177,7 +195,7 @@ const CRTSH_URL = 'https://crt.sh/';
  * Fetches and aggregates the domain's CT issuances. Two queries (apex and
  * %.domain) because a certificate issued only for a subdomain would never
  * show up in the apex query — exactly the case worth catching. Degrades to
- * partial results if one query fails; throws if both fail (the route returns
+ * partial results (flagged `partial: true`) if one query fails; throws if both fail (the route returns
  * 502 and the panel shows the fallback — or the last good snapshot is served
  * through the stale-while-revalidate cache).
  */
@@ -192,13 +210,20 @@ export async function fetchCtWatch(env, { timeoutMs = 8000, now = Date.now() } =
       fetch(`${CRTSH_URL}?q=${encodeURIComponent(q)}&output=json`, {
         headers,
         signal: AbortSignal.timeout(timeoutMs),
+        // A 3xx is a failed query, never followed to another host.
+        redirect: 'manual',
         cf: { cacheTtl: 3600 },
       })
-        .then((r) => (r.ok ? r.json() : null))
+        .then(async (r) => (r.ok ? JSON.parse(await readCapped(r, CT_MAX_BYTES)) : null))
+        .then((body) => (Array.isArray(body) ? body : null))
         .catch(() => null),
     ),
   );
   if (results.every((r) => r === null)) throw new Error('crtsh_unavailable');
+  // One query failed: what is shown may be missing certificates (a failed
+  // %.domain query hides every subdomain-only one). Say so instead of
+  // presenting a partial list as complete.
+  const partial = results.some((r) => r === null);
 
   const merged = results.flatMap((r) => (Array.isArray(r) ? r : []));
   const opts = { domain, expectedIssuers, now };
@@ -211,6 +236,7 @@ export async function fetchCtWatch(env, { timeoutMs = 8000, now = Date.now() } =
     expectedIssuers,
     certs,
     summary: { ...ctStats(certs), unexpected },
+    partial,
     fetchedAt: now,
   };
 }

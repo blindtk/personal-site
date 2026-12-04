@@ -129,8 +129,8 @@ if (!explicitTarget && !isProductionConfigured(cfg.url)) {
   process.exit(0);
 }
 
-// Secrets only go out over HTTPS and to the production origin or a preview
-// of this site's Cloudflare Pages project — allowlist in
+// Secrets only go out over HTTPS and to the production origin or the
+// Pages project's own production hostname — allowlist in
 // scripts/lib/target.mjs (isTrustedTarget). This matters for TARGET_URL,
 // the free-text workflow_dispatch input. fetchSameOrigin above covers the
 // redirect hops; this covers the initial target.
@@ -145,7 +145,7 @@ const sendAccessHeaders = trustedHost ? accessHeaders : {};
 // WAF token: production origin only (see isProductionTarget in lib/target.mjs).
 const sendWafHeaders = isProductionTarget(targetUrl) ? wafHeaders : {};
 if (!trustedHost && (accessHeaders['CF-Access-Client-Id'] || wafHeaders['x-ci-waf-token'])) {
-  console.log(`::warning::check-headers: target (${targetUrl.origin}) outside the production/preview allowlist — Access/WAF secrets NOT sent.`);
+  console.log(`::warning::check-headers: target (${targetUrl.origin}) outside the production allowlist — Access/WAF secrets NOT sent.`);
 }
 
 console.log(`Checking ${target}${sendAccessHeaders['CF-Access-Client-Id'] ? ' (with Access Service Token)' : ''}${sendWafHeaders['x-ci-waf-token'] ? ' (with CI_WAF_TOKEN)' : ''}`);

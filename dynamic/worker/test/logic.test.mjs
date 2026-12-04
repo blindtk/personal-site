@@ -17,7 +17,7 @@ import { underCap } from '../src/lib/kvcap.js';
 import { normalizePrefix, parseRanges, fetchRange, relayFailureReason, MAX_RANGE_ENTRIES } from '../src/lib/pwned.js';
 import {
   issuerLabel, isExpectedIssuer, parseExpectedIssuers, normalizeCtEntry, parseCtEntries, ctStats,
-  DEFAULT_EXPECTED_ISSUERS, MAX_CERTS,
+  DEFAULT_EXPECTED_ISSUERS, MAX_CERTS, CT_PARTIAL_TTL_SEC, CT_MAX_BYTES, fetchCtWatch,
 } from '../src/lib/ct.js';
 import { parseCfStats, firewallBreakdown, firewallDetailBreakdown, asnNames, withAsnNames, CF_FIREWALL_MIN_COUNT } from '../src/lib/cf-analytics.js';
 import { serverView, normalizeIp } from '../src/lib/mirror.js';
@@ -64,6 +64,16 @@ test('sanitizeText removes C1 controls and bidi controls', () => {
   // an RLO in a user-agent would visually reverse the rest in the panel
   assert.equal(sanitizeText('curl\u202E1.8/exe'), 'curl1.8/exe');
   assert.equal(sanitizeText('\u200E\u200F\u061C\u202A\u202D\u2066\u2069x'), 'x');
+});
+
+test('sanitizeText removes zero-width/invisible characters but keeps ZWNJ/ZWJ', () => {
+  // a user-agent that renders exactly like "curl/8.0" but isn't
+  assert.equal(sanitizeText('cu\u200Brl/\u20608.\u00AD0\uFEFF'), 'curl/8.0');
+  // ends of the U+2060..U+2064 range
+  assert.equal(sanitizeText('a\u2060b\u2064c'), 'abc');
+  // ZWJ joins emoji sequences and ZWNJ is needed by some scripts: kept
+  assert.equal(sanitizeText('\u{1F468}\u200D\u{1F469}'), '\u{1F468}\u200D\u{1F469}');
+  assert.equal(sanitizeText('a\u200Cb'), 'a\u200Cb');
 });
 
 test('rate limit: a fixed window blocks on reaching the maximum', () => {
@@ -568,6 +578,13 @@ const CT_OPTS = { domain: 'danielmala.co', now: CT_NOW };
 // The endpoint tests run with the real clock (/api/ct filters to the
 // CT_WINDOW_DAYS window from Date.now()), so the fixture's dates must be
 // relative to now — fixed dates expire and the test breaks on its own.
+// crt.sh response as fetch returns it (the Worker reads the body as text,
+// capped at CT_MAX_BYTES).
+function crtshRes(body, { status = 200 } = {}) {
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  return { ok: status >= 200 && status < 300, status, text: async () => text };
+}
+
 function recentCrtshEntry() {
   const crtshDate = (ms) => new Date(ms).toISOString().replace(/Z$/, ''); // crt.sh: no timezone
   const now = Date.now();
@@ -646,8 +663,8 @@ test('parseCtEntries: precert/leaf dedupe, 90-day window, ordering and classific
     }),
     crtshEntry({
       entry_timestamp: '2026-01-02T09:00:00', not_before: '2026-01-02T08:00:00',
-      serial_number: '00ancient',
-    }), // outside the 90-day window
+      not_after: '2026-04-02T08:00:00', serial_number: '00ancient',
+    }), // logged outside the 90-day window and already expired
   ];
   const certs = parseCtEntries(entries, CT_OPTS);
   assert.equal(certs.length, 2);
@@ -660,6 +677,33 @@ test('parseCtEntries: precert/leaf dedupe, 90-day window, ordering and classific
 
   const stats = ctStats(certs);
   assert.deepEqual(stats, { total: 2, issuerCount: 2, nameCount: 3, unexpected: 1 });
+});
+
+test('parseCtEntries: a still-valid certificate logged before the window stays; one that expired at the boundary goes', () => {
+  // Logged 100 days before CT_NOW (outside the 90-day window).
+  const old = { entry_timestamp: '2026-04-08T12:00:00', not_before: '2026-04-08T11:00:00' };
+  const rogue = 'C=XX, O=Unexpected CA, CN=Rogue R1';
+  const certs = parseCtEntries([
+    // valid for a year: still usable today → must stay, flagged unexpected
+    crtshEntry({ ...old, issuer_name: rogue, serial_number: '0a', not_after: '2027-04-08T11:00:00' }),
+    // expires exactly at CT_NOW → still valid at the boundary, stays
+    crtshEntry({ ...old, issuer_name: rogue, serial_number: '0b', not_after: '2026-07-17T12:00:00' }),
+    // expired 1 s before CT_NOW → goes
+    crtshEntry({ ...old, issuer_name: rogue, serial_number: '0c', not_after: '2026-07-17T11:59:59' }),
+  ], CT_OPTS);
+  assert.equal(certs.length, 2);
+  assert.ok(certs.every((c) => c.expected === false));
+  assert.equal(ctStats(certs).unexpected, 2);
+});
+
+test('parseCtEntries: the same serial from two issuers is two certificates', () => {
+  const certs = parseCtEntries([
+    crtshEntry(),
+    crtshEntry({ issuer_name: 'C=XX, O=Unexpected CA, CN=Rogue R1' }), // same serial, other CA
+    crtshEntry({ id: 130000002 }), // leaf/precert pair of the first: still one
+  ], CT_OPTS);
+  assert.equal(certs.length, 2);
+  assert.equal(ctStats(certs).unexpected, 1);
 });
 
 test('parseCtEntries: dates without a timezone parse as UTC (deterministic)', () => {
@@ -675,7 +719,7 @@ test('/api/ct: merges both crt.sh queries, deduplicates and returns the summary'
   globalThis.fetch = async (url) => {
     urls.push(String(url));
     // both queries return the same certificate — dedupe handles the overlap
-    return { ok: true, status: 200, json: async () => [recentCrtshEntry()] };
+    return crtshRes([recentCrtshEntry()]);
   };
   try {
     const res = await runFetch(fakeRequest('/api/ct'), env);
@@ -692,6 +736,39 @@ test('/api/ct: merges both crt.sh queries, deduplicates and returns the summary'
   }
 });
 
+test('fetchCtWatch: a redirect or an oversized body is a failed query (partial), never followed or parsed', async () => {
+  const env = { SCAN_TARGET: 'https://danielmala.co/' };
+  const orig = globalThis.fetch;
+  const inits = [];
+  try {
+    // apex answers 301 (with redirect: 'manual' the Worker sees the 3xx)
+    globalThis.fetch = async (url, init) => {
+      inits.push(init);
+      return String(url).includes(encodeURIComponent('%.')) ? crtshRes([recentCrtshEntry()]) : crtshRes('', { status: 301 });
+    };
+    let out = await fetchCtWatch(env);
+    assert.ok(inits.every((i) => i.redirect === 'manual'));
+    assert.equal(out.partial, true);
+    assert.equal(out.certs.length, 1);
+
+    // %.domain answers a body one byte past the cap: cut, unparseable → failed
+    const entry = JSON.stringify(recentCrtshEntry());
+    // the closing ']' sits one byte past the cap
+    const big = `[${entry},`.padEnd(CT_MAX_BYTES - entry.length, ' ') + entry + ']';
+    assert.equal(big.length, CT_MAX_BYTES + 1);
+    globalThis.fetch = async (url) => (String(url).includes(encodeURIComponent('%.')) ? crtshRes(big) : crtshRes([recentCrtshEntry()]));
+    out = await fetchCtWatch(env);
+    assert.equal(out.partial, true);
+
+    // both fine → not partial
+    globalThis.fetch = async () => crtshRes([recentCrtshEntry()]);
+    out = await fetchCtWatch(env);
+    assert.equal(out.partial, false);
+  } finally {
+    globalThis.fetch = orig;
+  }
+});
+
 test('/api/ct: one failed query degrades to the other; both → 502', async () => {
   const env = { KV: fakeKV(), SCAN_TARGET: 'https://danielmala.co/' };
   const orig = globalThis.fetch;
@@ -699,12 +776,18 @@ test('/api/ct: one failed query degrades to the other; both → 502', async () =
   globalThis.fetch = async () => {
     call += 1;
     if (call === 1) throw new Error('timeout');
-    return { ok: true, status: 200, json: async () => [recentCrtshEntry()] };
+    return crtshRes([recentCrtshEntry()]);
   };
   try {
     const res = await runFetch(fakeRequest('/api/ct'), env);
     assert.equal(res.status, 200); // partial beats nothing
-    assert.equal((await res.json()).certs.length, 1);
+    const data = await res.json();
+    assert.equal(data.certs.length, 1);
+    assert.equal(data.partial, true); // said, not presented as complete
+    // kept for CT_PARTIAL_TTL_SEC, not the usual 6 h, so the next tick retries
+    const stored = JSON.parse(env.KV.store.get('cache:ct'));
+    const ttlMs = stored.exp - Date.now();
+    assert.ok(ttlMs > 0 && ttlMs <= CT_PARTIAL_TTL_SEC * 1000, `partial TTL ${ttlMs} ms`);
   } finally {
     globalThis.fetch = orig;
   }
@@ -981,14 +1064,14 @@ test('firewallBreakdown: firewallByCountry crosses the country with its dominant
 });
 
 test('firewallDetailBreakdown: aggregates by URL, user-agent and ASN, weighted by sampleInterval', () => {
+  const login = { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 2 };
   const raw = firewallFixture([
-    { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
-    { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
+    ...Array.from({ length: 5 }, () => login), // 5 rows × weight 2
     { clientRequestPath: '/.env', userAgent: 'python-requests/2.31', clientAsn: 64512 }, // no sampleInterval → 1
     { clientRequestPath: '/.env', userAgent: 'Mozilla/5.0', clientAsn: 4837 },
   ]);
   const fw = firewallDetailBreakdown(raw);
-  // /.env (weight 2) and the weight-1 UAs are below the k threshold: they don't come out.
+  // /.env (2 rows) and the 1-row UAs are below the k threshold: they don't come out.
   assert.deepEqual(fw.firewallByPath, [{ key: '/wp-login.php', count: 10 }]);
   assert.deepEqual(fw.firewallByUserAgent, [{ key: 'curl/8.0', count: 10 }]);
   // The ASN is a coarse aggregate: no threshold, everything counts.
@@ -998,17 +1081,21 @@ test('firewallDetailBreakdown: aggregates by URL, user-agent and ASN, weighted b
   ]);
 });
 
-test('firewallDetailBreakdown: exact k threshold — weight k-1 stays out, weight k comes out (path and user-agent)', () => {
+test('firewallDetailBreakdown: exact k threshold — needs k rows AND weight k (path and user-agent)', () => {
   assert.equal(CF_FIREWALL_MIN_COUNT, 5);
+  const k = CF_FIREWALL_MIN_COUNT;
+  const rows = (n, path, ua, sampleInterval) =>
+    Array.from({ length: n }, () => ({ clientRequestPath: path, userAgent: ua, sampleInterval }));
   const fw = firewallDetailBreakdown(firewallFixture([
-    { clientRequestPath: '/k-menos-1', userAgent: 'ua-k-menos-1', sampleInterval: CF_FIREWALL_MIN_COUNT - 1 },
-    { clientRequestPath: '/k-exato', userAgent: 'ua-k-exato', sampleInterval: CF_FIREWALL_MIN_COUNT },
-    // 4 + 1 = 5: the threshold applies to the aggregated total, not to each event.
-    { clientRequestPath: '/soma-k', userAgent: 'ua-soma-k', sampleInterval: 4 },
-    { clientRequestPath: '/soma-k', userAgent: 'ua-soma-k' },
+    // ONE sampled row worth k events: one client's value, must stay out.
+    ...rows(1, '/one-row-weight-k', 'ua-one-row-weight-k', k),
+    // k-1 rows, weight far above k: still out.
+    ...rows(k - 1, '/rows-k-minus-1', 'ua-rows-k-minus-1', 10),
+    // exactly k rows of weight 1: in (inclusive cut).
+    ...rows(k, '/rows-k', 'ua-rows-k', 1),
   ]));
-  assert.deepEqual(fw.firewallByPath.map((r) => r.key).sort(), ['/k-exato', '/soma-k']);
-  assert.deepEqual(fw.firewallByUserAgent.map((r) => r.key).sort(), ['ua-k-exato', 'ua-soma-k']);
+  assert.deepEqual(fw.firewallByPath.map((r) => r.key), ['/rows-k']);
+  assert.deepEqual(fw.firewallByUserAgent.map((r) => r.key), ['ua-rows-k']);
 });
 
 test('firewallDetailBreakdown: clientAsn as a string (as Cloudflare returns it) still counts', () => {
@@ -1026,8 +1113,9 @@ test('firewallDetailBreakdown: clientAsn as a string (as Cloudflare returns it) 
 });
 
 test('firewallDetailBreakdown: never processes clientIP (even if it came in the response), sanitises path/UA and ignores an invalid ASN', () => {
+  const hostile = { clientIP: '203.0.113.7', clientRequestPath: '/<script>x</script>', userAgent: 'a'.repeat(200), clientAsn: -1 };
   const fw = firewallDetailBreakdown(firewallFixture([
-    { clientIP: '203.0.113.7', clientRequestPath: '/<script>x</script>', userAgent: 'a'.repeat(200), clientAsn: -1, sampleInterval: 5 },
+    ...Array.from({ length: 5 }, () => hostile), // k rows, so path/UA come out
     { clientRequestPath: '', userAgent: '', clientAsn: 0, sampleInterval: 5 },
   ]));
   assert.ok(!JSON.stringify(fw).includes('203.0.113.7'));
@@ -1126,8 +1214,7 @@ test('/api/cf-stats: the 3rd request (firewall detail) fills firewallByPath/User
     const query = JSON.parse(init.body).query;
     if (query.includes('CfFirewallDetail')) {
       return { ok: true, json: async () => firewallFixture([
-        { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
-        { clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 5 },
+        ...Array.from({ length: 5 }, () => ({ clientRequestPath: '/wp-login.php', userAgent: 'curl/8.0', clientAsn: 64512, sampleInterval: 2 })),
         { clientRequestPath: '/rare', userAgent: 'ua-rare/1.0', clientAsn: 64512 }, // 1 event: below k
       ]) };
     }
@@ -1712,6 +1799,11 @@ test('scheduled: the cron warms the caches even with the request budget exhauste
   kv.store.set(`cachecap:d:${new Date(now).toISOString().slice(0, 10)}`, JSON.stringify({ count: 80, windowStart: now }));
   await runScheduled(env);
   assert.ok(kv.store.has('cache:firewall7d'), 'the cron does not go through the request budget');
+  // /api/vitals is warmed too: with the request budget spent, it used to
+  // freeze for the rest of the UTC day.
+  const vitals = JSON.parse(kv.store.get('cache:vitals'));
+  const ttlMs = vitals.exp - now;
+  assert.ok(ttlMs > 29 * 60_000 && ttlMs <= 30 * 60_000 + 5_000, `vitals TTL ${ttlMs} ms`);
 });
 
 // ---------- ADR 0022: cleaning up what the internal honeypot left in KV ----------
@@ -2183,7 +2275,7 @@ test('/api/ct: an unexpected issuer pushed out of the MAX_CERTS most recent stay
   entries.push(recent(5, 9999, { issuer_name: 'C=US, O=Emissor Estranho, CN=Evil CA' }));
   const env = { KV: fakeKV(), SCAN_TARGET: 'https://danielmala.co/' };
   const orig = globalThis.fetch;
-  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => entries });
+  globalThis.fetch = async () => crtshRes(entries);
   try {
     const data = await (await runFetch(fakeRequest('/api/ct'), env)).json();
     assert.equal(data.certs.length, MAX_CERTS);

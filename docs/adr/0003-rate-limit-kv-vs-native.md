@@ -118,3 +118,17 @@ per-key async lock (`src/lib/keyed-lock.js`). Consequences:
   daily DO quota is shared with `VITALS`. A flood could then exhaust it
   and take the vitals route down with the limiter.
 
+
+## Update — 2026-12-04: native WAF rule in place
+
+The owner configured the zone's native rate-limiting rule (the Free plan
+allows one): `API rate limit`, matching `/api/pwned-range`, `/api/mirror`,
+`/api/vitals` and `/api/cf-stats`, 20 requests per 10 s per IP, Block for
+10 s (`docs/cloudflare-deploy.md` §5). It replaced a "Leaked credential
+check" rule that could never fire, since the site has no login.
+
+This is the end state the previous updates pointed to. The rule runs before
+the Worker, in every data center, so it also bounds CPU. The Worker's own
+per-route limiter stays: it is finer (per route, 30 or 20 per minute
+against the WAF's 20 per 10 s across all four routes) and still covers a
+runtime outside the zone.

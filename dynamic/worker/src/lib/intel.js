@@ -17,12 +17,16 @@
  */
 import { readCapped } from './radar-feed.js';
 
-// Fixed URLs, in order. The second is the *.pages.dev address of the same
-// Pages project: it serves the same file and is the fallback if the zone's
-// WAF refuses the Worker's subrequest to its own domain.
+// Fixed URLs, in order. Both serve the same file from the same Pages
+// project. The *.pages.dev address comes first: it is outside the zone, so
+// the zone's WAF never sees the Worker's subrequest. With the custom domain
+// first, the WAF blocked every cron's fetch of /history.json (seen in the
+// firewall events, 2026-12-04) and each tick paid a wasted request before
+// the fallback — and the blocked hits showed up in the public firewall
+// panel. The custom domain stays as the fallback.
 export const INTEL_SOURCES = [
-  'https://intel.danielmala.co/history.json',
   'https://intel-danielmalaco.pages.dev/history.json',
+  'https://intel.danielmala.co/history.json',
 ];
 
 // history.json grows one row (~0.7 KB) per day and never shrinks: 1 MiB is

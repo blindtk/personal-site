@@ -30,6 +30,13 @@ permissions: {}
 
 jobs:
   build:
+    # Only from a v* tag, also on workflow_dispatch (run it "from" the tag,
+    # as the input says). Dispatched from a branch, the run used that
+    # branch's copy of this workflow, and the signed provenance would vouch
+    # for a build defined by unreviewed branch code (security audit
+    # 2026-12-04, not published). `release` needs `build`, so it is skipped
+    # too.
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -172,7 +179,9 @@ jobs:
       # signature). Without this, v2026.10.01 came out signed and Scorecard
       # still scored 0. Both forms are attached: the full Sigstore bundle
       # (verifiable with `gh attestation verify <tarball> --bundle
-      # provenance.sigstore.json`) and the DSSE envelope with the
+      # provenance.sigstore.json --repo blindtk/personal-site --source-ref
+      # refs/tags/<tag>` — without --source-ref, a provenance signed from any
+      # ref of the repo would also pass) and the DSSE envelope with the
       # in-toto/SLSA statement, on one line.
       - name: Export provenance to the Release
         env:

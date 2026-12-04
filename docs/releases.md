@@ -58,11 +58,18 @@ attestation store):
 gh release download v2026.11.14 --repo blindtk/personal-site
 gh attestation verify site-dist.tar.gz \
   --repo blindtk/personal-site \
-  --signer-workflow blindtk/personal-site/.github/workflows/release.yml
+  --signer-workflow blindtk/personal-site/.github/workflows/release.yml \
+  --source-ref refs/tags/v2026.11.14
 gh attestation verify worker-bundle.tar.gz \
   --repo blindtk/personal-site \
-  --signer-workflow blindtk/personal-site/.github/workflows/release.yml
+  --signer-workflow blindtk/personal-site/.github/workflows/release.yml \
+  --source-ref refs/tags/v2026.11.14
 ```
+
+`--source-ref` pins the ref the workflow ran from: without it, a
+provenance signed by the same workflow run from a branch would also pass.
+Since 2026-12-04 `release.yml` refuses to run from anything but a `v*` tag,
+so this is belt and braces.
 
 Or against the bundle attached to the release (no call to GitHub's
 attestation API; checked on `v2026.11.14`):
@@ -71,6 +78,7 @@ attestation API; checked on `v2026.11.14`):
 gh attestation verify site-dist.tar.gz \
   --repo blindtk/personal-site \
   --signer-workflow blindtk/personal-site/.github/workflows/release.yml \
+  --source-ref refs/tags/v2026.11.14 \
   --bundle provenance.sigstore.json
 ```
 

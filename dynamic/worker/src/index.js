@@ -25,7 +25,7 @@ import { vitalsDayKey } from './lib/vitals-counter.js';
 import { nextState, clientHash, dailySalt } from './lib/ratelimit.js';
 import { underCap } from './lib/kvcap.js';
 import { normalizePrefix, fetchRange, relayFailureReason } from './lib/pwned.js';
-import { fetchCtWatch } from './lib/ct.js';
+import { fetchCtWatch, CT_PARTIAL_TTL_SEC } from './lib/ct.js';
 import { fetchCfStats } from './lib/cf-analytics.js';
 import { fetchRadarAttacks } from './lib/radar-attacks.js';
 import { serverView } from './lib/mirror.js';
@@ -298,13 +298,19 @@ const STALE_GRACE_SEC = 86400;
 // accepted refresh costs 2 (value + counter). Sum of the Worker's daily
 // budgets: cache 80 + manual refresh 40 + cron (~16:
 // ct/cfstats/fw/threatintel; the old honeypot cleanup only writes once) +
+// vitals warm-up (48: 1 put per tick) +
 // Radar RSS (4: 1 put every 6 h) + Cloudflare Radar attacks (48: 1 put per
-// tick) ≈ 190 — below the account's ~1,000/day, with room for the overshoot
+// tick) ≈ 240 — below the account's ~1,000/day, with room for the overshoot
 // requests in other isolates or colos can cause (the lock below is per
 // isolate, see lib/kvcap.js).
 // The rate limiter is no longer part of this sum: it lives in the Cache API
 // (see rateLimit).
 const CACHE_WRITE_CAP = { windowMs: DAY_MS, max: 80 };
+
+// /api/vitals' KV copy: warmed by the */30 cron (48 writes/day, outside
+// CACHE_WRITE_CAP, like the other warmed keys). A p75 over 7 days doesn't
+// move in 30 minutes; the edge copy (120 s) is what keeps repeat visits off KV.
+const VITALS_CACHE_TTL_SEC = 1800;
 
 // Serialises every read → decide → put on a shared counter (rate-limit
 // state, daily write budgets) within this isolate: without it, N concurrent
@@ -334,7 +340,11 @@ async function consumeWriteBudget(env, prefix, cap, cost, now = Date.now()) {
   });
 }
 
-async function cached(env, ctx, key, ttlSec, producer, { capped = true } = {}) {
+const ctTtl = (data) => (data?.partial ? CT_PARTIAL_TTL_SEC : undefined);
+
+// `ttlFor(data)` may shorten the TTL for a given value (e.g. a partial CT
+// result, kept for minutes instead of hours so the next tick retries).
+async function cached(env, ctx, key, ttlSec, producer, { capped = true, ttlFor } = {}) {
   const now = Date.now();
   const hit = await getJSON(env, key);
   if (hit && hit.exp > now) return hit.data;
@@ -344,8 +354,9 @@ async function cached(env, ctx, key, ttlSec, producer, { capped = true } = {}) {
       return hit ? hit.data : producer();
     }
     const data = await producer();
-    await env.KV.put(key, JSON.stringify({ data, exp: Date.now() + ttlSec * 1000 }), {
-      expirationTtl: ttlSec + STALE_GRACE_SEC,
+    const ttl = (ttlFor && ttlFor(data)) || ttlSec;
+    await env.KV.put(key, JSON.stringify({ data, exp: Date.now() + ttl * 1000 }), {
+      expirationTtl: ttl + STALE_GRACE_SEC,
     });
     return data;
   };
@@ -716,7 +727,7 @@ export default {
       // histograms accumulated by the beacon. Aggregates only.
       if (path === '/api/vitals') {
         const data = await edgeCached(request, 'vitals', 120, () =>
-          cached(env, ctx, 'cache:vitals', 120, async () =>
+          cached(env, ctx, 'cache:vitals', VITALS_CACHE_TTL_SEC, async () =>
             vitalsStats(await readVitalsBuckets(env, Date.now())),
           ),
         );
@@ -730,7 +741,7 @@ export default {
       // queried now and then.
       if (path === '/api/ct') {
         const data = await edgeCached(request, 'ct', 1800, () =>
-          cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env)),
+          cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env), { ttlFor: ctTtl }),
         );
         return json(data, request, env, { maxAge: 1800 });
       }
@@ -870,7 +881,7 @@ export default {
         );
 
         await Promise.all([
-          cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env), { capped: false }).catch(() => {}),
+          cached(env, ctx, 'cache:ct', 6 * 3600, () => fetchCtWatch(env), { capped: false, ttlFor: ctTtl }).catch(() => {}),
           // Cloudflare status + the firewall's daily snapshot (accumulates
           // 7 d). The snapshot does NOT live in cached()'s producer:
           // `cache:cfstats` is also refreshed by requests (?refresh=1 and GET
@@ -881,6 +892,13 @@ export default {
           cached(env, ctx, 'cache:cfstats', 6 * 3600, () => fetchCfStats(env), { capped: false })
             .then((stats) => snapshotFirewall(env, stats))
             .catch(() => {}),
+          // Web Vitals p75 (7 d): warmed here like the rest. With a 120 s TTL
+          // refreshed only by requests, the route alone spent the day's
+          // CACHE_WRITE_CAP about 80 minutes after midnight UTC and then
+          // served a frozen value for the rest of the day (security audit
+          // 2026-12-04, not published).
+          cached(env, ctx, 'cache:vitals', VITALS_CACHE_TTL_SEC, async () =>
+            vitalsStats(await readVitalsBuckets(env, Date.now())), { capped: false }).catch(() => {}),
           // Firewall 7 d: warmed here so visits always hit the cache (6 h TTL,
           // see the /api/threat-intel route).
           cached(env, ctx, THREAT_INTEL_CACHE.kv, 6 * 3600, async () => ({

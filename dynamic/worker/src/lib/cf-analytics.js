@@ -379,7 +379,10 @@ const CF_FIREWALL_UA_MAXLEN = 140;
 // than this isn't published. A rare path or UA can identify a single visitor
 // (a UA with an exact version, a URL with a token in the path), and the panel
 // is public — with k = 5, every row shown describes at least 5 events
-// (weighted by sampleInterval). Only path/UA: action, source, country and ASN
+// (weighted by sampleInterval) AND at least 5 sampled rows. The weighted sum
+// alone was not enough: one sampled row with sampleInterval ≥ 5 published a
+// value only one client ever sent (security audit 2026-12-04, not
+// published; latent while the zone's sampleInterval stays 1). Only path/UA: action, source, country and ASN
 // are coarse aggregates without this risk. The cut is inclusive: an entry
 // with weight exactly k appears.
 export const CF_FIREWALL_MIN_COUNT = 5;
@@ -401,17 +404,29 @@ export function firewallDetailBreakdown(raw, limit = CF_STATS_TOP_STATUSES) {
   const byPath = new Map();
   const byUserAgent = new Map();
   const byAsn = new Map();
+  // Unweighted row counts for the k threshold (see CF_FIREWALL_MIN_COUNT).
+  const rowsByPath = new Map();
+  const rowsByUserAgent = new Map();
   for (const e of Array.isArray(events) ? events : []) {
     const weight = Math.max(1, Number(e?.sampleInterval) || 1);
     const path = sanitizeText(e?.clientRequestPath, CF_FIREWALL_PATH_MAXLEN);
-    if (path) byPath.set(path, (byPath.get(path) ?? 0) + weight);
+    if (path) {
+      byPath.set(path, (byPath.get(path) ?? 0) + weight);
+      rowsByPath.set(path, (rowsByPath.get(path) ?? 0) + 1);
+    }
     const ua = sanitizeText(e?.userAgent, CF_FIREWALL_UA_MAXLEN);
-    if (ua) byUserAgent.set(ua, (byUserAgent.get(ua) ?? 0) + weight);
+    if (ua) {
+      byUserAgent.set(ua, (byUserAgent.get(ua) ?? 0) + weight);
+      rowsByUserAgent.set(ua, (rowsByUserAgent.get(ua) ?? 0) + 1);
+    }
     const asn = normalizeAsn(e?.clientAsn);
     if (asn) {
       const key = `AS${asn}`;
       byAsn.set(key, (byAsn.get(key) ?? 0) + weight);
     }
+  }
+  for (const [map, rows] of [[byPath, rowsByPath], [byUserAgent, rowsByUserAgent]]) {
+    for (const [key, n] of rows) if (n < CF_FIREWALL_MIN_COUNT) map.delete(key);
   }
   return {
     firewallByPath: topEntries(byPath, limit, CF_FIREWALL_MIN_COUNT),
