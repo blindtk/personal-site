@@ -20,9 +20,10 @@ import { sanitizeText } from './sanitize.js';
 
 export const MAX_TITLE_LEN = 160;
 export const MAX_URL_LEN = 2048;
-// Items kept per source and in total. 8 sources × 10 = 80: one very prolific
+// Items kept per source and in total. 10 per source: one very prolific
 // source (Dark Reading publishes 50 at a time) doesn't push the alerts, which
-// come out less often, off the list.
+// come out less often, off the list. With 9 sources the total cut (the
+// oldest go first) only bites when nearly all of them are full.
 export const MAX_ITEMS_PER_SOURCE = 10;
 export const MAX_ITEMS = 80;
 // Ceiling on items read from a document before sorting: CNCS's feed comes
@@ -39,17 +40,38 @@ const DEFAULT_TIMEOUT_MS = 8000;
 /**
  * Sources confirmed (2026-10-29). Out: ENISA — the new site discontinued the
  * RSS feeds (ENISA's own press page) and the old URLs return 404. `maxBytes`
- * per source: CNCS's feed carries every alert since 2016 with the full body
- * (~1.7 MB, oldest first — cutting early lost exactly the new ones); the KEV
- * (~1.8 MB) comes newest first, so the first 64 KiB (~35 entries) are enough.
+ * per source: the KEV (~1.8 MB) comes newest first, so the first 64 KiB (~35
+ * entries) are enough.
+ *
+ * 2026-12-04: BleepingComputer answered every Worker request with 403 (its
+ * Cloudflare bot protection blocks requests coming from Workers) and was
+ * replaced by The Hacker News, served by Feedburner, whose links point at
+ * thehackernews.com (`linkHost`). Pplware's security section added as a
+ * second Portuguese source.
+ *
+ * CNCS answers requests from Cloudflare's network with a non-standard 513
+ * (its own anti-DDoS layer) since ~2026-11-23, on every cncs.gov.pt host. A
+ * scheduled GitHub Actions job (.github/workflows/radar-relay.yml) fetches
+ * `relay.url` instead, keeps the newest items and publishes them on the
+ * `radar-relay` branch; the Worker reads that copy. `linkHost` keeps the
+ * item links pinned to cncs.gov.pt, so the relay hop doesn't widen what a
+ * compromised feed can link to.
  */
+export const RELAY_BASE = 'https://raw.githubusercontent.com/blindtk/personal-site/radar-relay/';
+
 export const RADAR_SOURCES = [
-  { id: 'cncs', name: 'CNCS', type: 'alert', lang: 'pt', format: 'xml', url: 'https://www.cncs.gov.pt/docs/alertas-seguranca/feed-rss/index.xml', maxBytes: 4 * 1024 * 1024 },
+  {
+    id: 'cncs', name: 'CNCS', type: 'alert', lang: 'pt', format: 'xml', url: `${RELAY_BASE}cncs.xml`, linkHost: 'cncs.gov.pt',
+    // The upstream feed carries every alert since 2016 with the full body
+    // (~2 MB, oldest first): the relay reads it whole.
+    relay: { url: 'https://www.cncs.gov.pt/docs/alertas-seguranca/feed-rss/index.xml', maxBytes: 8 * 1024 * 1024 },
+  },
+  { id: 'pplware', name: 'Pplware', type: 'news', lang: 'pt', format: 'xml', url: 'https://pplware.sapo.pt/category/seguranca/feed/' },
   { id: 'cert-eu', name: 'CERT-EU', type: 'alert', lang: 'en', format: 'xml', url: 'https://cert.europa.eu/publications/security-advisories-rss' },
   { id: 'ncsc-uk', name: 'NCSC UK', type: 'alert', lang: 'en', format: 'xml', url: 'https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml' },
   { id: 'cisa-kev', name: 'CISA KEV', type: 'alert', lang: 'en', format: 'kev', url: 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', maxBytes: 64 * 1024 },
   { id: 'the-record', name: 'The Record', type: 'news', lang: 'en', format: 'xml', url: 'https://therecord.media/feed' },
-  { id: 'bleepingcomputer', name: 'BleepingComputer', type: 'news', lang: 'en', format: 'xml', url: 'https://www.bleepingcomputer.com/feed/' },
+  { id: 'thehackernews', name: 'The Hacker News', type: 'news', lang: 'en', format: 'xml', url: 'https://feeds.feedburner.com/TheHackersNews', linkHost: 'thehackernews.com' },
   { id: 'securityweek', name: 'SecurityWeek', type: 'news', lang: 'en', format: 'xml', url: 'https://www.securityweek.com/feed/' },
   { id: 'darkreading', name: 'Dark Reading', type: 'news', lang: 'en', format: 'xml', url: 'https://www.darkreading.com/rss.xml' },
 ];
@@ -404,6 +426,37 @@ export function parseFeed(xml, now = Date.now(), limit = MAX_ITEMS_PER_SOURCE, h
   return out;
 }
 
+// Items the radar-relay workflow keeps from a relayed feed: twice what the
+// Worker shows per source, so a few undated or off-host items don't leave
+// the source short.
+export const RELAY_KEEP_ITEMS = 20;
+
+/**
+ * For the radar-relay workflow: an RSS 2.0 document cut down to its `keep`
+ * newest items, each reduced to its raw <title>, <link> and date element —
+ * what parseFeed reads, nothing else (CNCS's full alert bodies are what make
+ * its feed ~2 MB). Items without a valid, non-future date are dropped, as
+ * parseFeed would. Returns null when no item is left, so the workflow never
+ * publishes an empty or junk document over a good one. The output still
+ * goes through parseFeed (and its link check) in the Worker.
+ */
+export function trimFeed(xml, now = Date.now(), keep = RELAY_KEEP_ITEMS) {
+  if (typeof xml !== 'string') return null;
+  const dated = [];
+  for (const el of elements(xml, 'item', MAX_PARSE_ITEMS)) {
+    const pub = first(el.inner, 'pubDate');
+    const date = pub ? ['pubDate', pub] : ['dc:date', first(el.inner, 'dc:date')];
+    const d = date[1] ? parseFeedDate(xmlValue(date[1].inner), now) : null;
+    const title = first(el.inner, 'title');
+    const link = first(el.inner, 'link');
+    if (d !== null && title && link) dated.push({ d, xml: `<item><title>${title.inner}</title><link>${link.inner}</link><${date[0]}>${date[1].inner}</${date[0]}></item>` });
+  }
+  if (dated.length === 0) return null;
+  dated.sort((a, b) => b.d - a.d);
+  const items = dated.slice(0, keep).map((it) => it.xml).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n${items}\n</channel></rss>\n`;
+}
+
 const CVE_RE = /^CVE-\d{4}-\d{4,7}$/;
 
 /**
@@ -440,20 +493,38 @@ export function parseKev(text, now = Date.now()) {
 
 // ---------- aggregation ----------
 
+/**
+ * A short, public-safe code for why a fetch failed: `http_<status>` for a
+ * non-2xx answer (3xx included: redirects are refused), `timeout`, or
+ * `fetch_failed` for anything else (DNS, TLS, reset, junk).
+ */
+export function failureCode(err) {
+  const m = /^radar_status_(\d{3})$/.exec(err?.message ?? '');
+  if (m) return `http_${m[1]}`;
+  if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return 'timeout';
+  return 'fetch_failed';
+}
+
 const byDateDesc = (a, b) => b.d - a.d || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0);
 
 /**
  * Merges each source's results into the document stored in KV:
- *   { generated, sources: [{ id, name, type, lang, ok }], items: [{ t, u, s, d }] }
- * `results[i]` is source i's item list, or null if it failed. A source only
+ *   { generated, sources: [{ id, name, type, lang, ok, err?, since? }], items: [{ t, u, s, d }] }
+ * `results[i]` is source i's item list, or null if it failed; `errors[i]`
+ * is why (see failureCode). A source that is down carries `err` (a code
+ * from a fixed vocabulary, never the raw message: the document is public)
+ * and `since`, when it was first seen down — carried over from `prev` while
+ * it stays down, so the health check can tell a blip from a source that has
+ * been dead for weeks. A source only
  * counts as ok if it produced at least one valid item; otherwise its items
  * from `prev` (the previous document in KV, revalidated) are kept. Per
  * source, the MAX_ITEMS_PER_SOURCE most recent; overall, deduplicated by URL
  * (the most recent occurrence wins) and cut at MAX_ITEMS, newest first. `d`
  * comes out as ISO 8601.
  */
-export function buildRadar(sources, results, now = Date.now(), prev = null) {
+export function buildRadar(sources, results, now = Date.now(), prev = null, errors = []) {
   const seen = new Set();
+  const prevSources = new Map((Array.isArray(prev?.sources) ? prev.sources : []).map((s) => [s?.id, s]));
   const items = [];
   const prevItems = Array.isArray(prev?.items) ? prev.items : [];
   sources.forEach((src, i) => {
@@ -482,10 +553,17 @@ export function buildRadar(sources, results, now = Date.now(), prev = null) {
   }
   return {
     generated: new Date(now).toISOString(),
-    sources: sources.map((src, i) => ({
-      id: src.id, name: src.name, type: src.type, lang: src.lang,
-      ok: Array.isArray(results[i]) && results[i].length > 0,
-    })),
+    sources: sources.map((src, i) => {
+      const entry = { id: src.id, name: src.name, type: src.type, lang: src.lang, ok: Array.isArray(results[i]) && results[i].length > 0 };
+      if (entry.ok) return entry;
+      const before = prevSources.get(src.id);
+      const prevSince = before?.ok === false ? Date.parse(before.since) : NaN;
+      return {
+        ...entry,
+        err: Array.isArray(results[i]) ? 'no_items' : failureCode(errors[i]),
+        since: new Date(Number.isFinite(prevSince) && prevSince <= now ? prevSince : now).toISOString(),
+      };
+    }),
     items: unique,
   };
 }
@@ -548,7 +626,7 @@ export async function fetchSource(src, { now = Date.now(), timeoutMs = DEFAULT_T
   // KEV doesn't need it: the link is built here (NVD), it doesn't come from the feed.
   return src.format === 'kev'
     ? parseKev(text, now)
-    : parseFeed(text, now, MAX_ITEMS_PER_SOURCE, sourceHost(src.url));
+    : parseFeed(text, now, MAX_ITEMS_PER_SOURCE, src.linkHost ?? sourceHost(src.url));
 }
 
 /**
@@ -563,5 +641,5 @@ export async function collectRadar(sources = RADAR_SOURCES, { now = Date.now(), 
     console.error('radar_source_failed', sources[i].id, r.reason?.message ?? String(r.reason));
     return null;
   });
-  return buildRadar(sources, results, now, prev);
+  return buildRadar(sources, results, now, prev, settled.map((r) => r.reason));
 }

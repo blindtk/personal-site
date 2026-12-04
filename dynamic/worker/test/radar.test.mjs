@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   parseFeed, parseKev, buildRadar, collectRadar, fetchSource, readCapped, safeHttpsUrl,
-  decodeEntities, parseRfc822, parseFeedDate, RADAR_SOURCES,
+  decodeEntities, parseRfc822, parseFeedDate, RADAR_SOURCES, RELAY_BASE, trimFeed,
   MAX_ITEMS, MAX_ITEMS_PER_SOURCE, MAX_TITLE_LEN, FUTURE_SKEW_MS,
 } from '../src/lib/radar-feed.js';
 import worker from '../src/index.js';
@@ -49,6 +49,16 @@ test('CERT-EU RSS: date in "CEST" (which Date.parse turns into NaN) and a link w
     u: 'https://cert.europa.eu/publications/security-advisories/2026-018/',
     d: '2026-10-23T14:36:26.000Z', // 16:36:26 CEST = UTC+2
   });
+});
+
+// Served by Feedburner, linking to thehackernews.com: without the source's
+// linkHost every item fails the link check and the source shows as down.
+test('The Hacker News via Feedburner: items kept thanks to linkHost, +0530 converted to UTC', async () => {
+  const thn = RADAR_SOURCES.find((s) => s.id === 'thehackernews');
+  const items = await withFetch(async () => new Response(fixture('thehackernews.xml')), () => fetchSource(thn, { now: Date.parse('2026-12-05T00:00:00Z') }));
+  assert.equal(items.length, 2);
+  assert.ok(items.every((it) => new URL(it.u).hostname === 'thehackernews.com'));
+  assert.equal(new Date(items[0].d).toISOString(), '2026-12-04T16:16:11.000Z'); // 21:46:11 +0530
 });
 
 test('CNCS RSS: comes oldest first — Radar keeps the new ones', () => {
@@ -315,7 +325,7 @@ test('buildRadar: sorts, deduplicates by URL across sources and cuts per source 
   assert.equal(doc.items.filter((it) => it.u === 'https://a.example/s0/0').length, 1);
   assert.equal(doc.items.find((it) => it.u === 'https://a.example/s0/0').s, 's0'); // ficou a mais recente
   for (const src of sources) assert.ok(doc.items.filter((it) => it.s === src.id).length <= MAX_ITEMS_PER_SOURCE);
-  assert.deepEqual(doc.sources[2], { id: 's2', name: 'S2', type: 'alert', lang: 'en', ok: false });
+  assert.deepEqual(doc.sources[2], { id: 's2', name: 'S2', type: 'alert', lang: 'en', ok: false, err: 'fetch_failed', since: new Date(NOW).toISOString() });
   assert.equal(doc.sources[0].ok, true);
 });
 
@@ -352,8 +362,53 @@ test('collectRadar: one source erroring, another with a 500 and another hanging 
       init.signal.addEventListener('abort', () => { clearTimeout(keepAlive); reject(init.signal.reason); });
     });
   }, () => collectRadar(sources, { now: NOW, timeoutMs: 20 }));
-  assert.deepEqual(doc.sources.map((s) => [s.id, s.ok]), [['ok', true], ['boom', false], ['err', false], ['hang', false]]);
+  assert.deepEqual(doc.sources.map((s) => [s.id, s.ok, s.err]),
+    [['ok', true, undefined], ['boom', false, 'fetch_failed'], ['err', false, 'http_500'], ['hang', false, 'timeout']]);
   assert.deepEqual(doc.items.map((it) => [it.s, it.t]), [['ok', 'fine']]);
+});
+
+// The public document says why a source is down, from a fixed vocabulary:
+// the raw error message never reaches it.
+test('collectRadar: the down reason is a fixed code, never the raw message', async () => {
+  const sources = [
+    { id: 'blocked', name: 'B', type: 'alert', lang: 'pt', format: 'xml', url: 'https://blocked.example/feed' },
+    { id: 'moved', name: 'M', type: 'news', lang: 'en', format: 'xml', url: 'https://moved.example/feed' },
+    { id: 'odd', name: 'O', type: 'news', lang: 'en', format: 'xml', url: 'https://odd.example/feed' },
+    { id: 'empty', name: 'E', type: 'news', lang: 'en', format: 'xml', url: 'https://empty.example/feed' },
+  ];
+  const doc = await withFetch(async (url) => {
+    const host = new URL(url).hostname;
+    if (host === 'blocked.example') return new Response('', { status: 513 });
+    if (host === 'moved.example') return new Response(null, { status: 301, headers: { location: 'https://x.example/' } });
+    if (host === 'odd.example') throw new Error('radar_status_4033 <script>');
+    return new Response(rss([]));
+  }, () => collectRadar(sources, { now: NOW }));
+  assert.deepEqual(doc.sources.map((s) => s.err), ['http_513', 'http_301', 'fetch_failed', 'no_items']);
+});
+
+test('buildRadar: `since` is kept while a source stays down and dropped once it is back', () => {
+  const sources = [
+    { id: 'still', name: 'S', type: 'alert', lang: 'pt' },
+    { id: 'fresh', name: 'F', type: 'alert', lang: 'pt' },
+    { id: 'back', name: 'B', type: 'news', lang: 'en' },
+    { id: 'clock', name: 'C', type: 'news', lang: 'en' },
+  ];
+  const before = new Date(NOW - 5 * 86400_000).toISOString();
+  const prev = {
+    sources: [
+      { id: 'still', ok: false, err: 'http_513', since: before },
+      { id: 'fresh', ok: true },
+      { id: 'back', ok: false, err: 'http_403', since: before },
+      { id: 'clock', ok: false, err: 'timeout', since: new Date(NOW + 1).toISOString() }, // from the future: not trusted
+    ],
+    items: [],
+  };
+  const up = [{ t: 'x', u: 'https://b.example/1', d: NOW - 1000 }];
+  const doc = buildRadar(sources, [null, null, up, null], NOW, prev);
+  const nowIso = new Date(NOW).toISOString();
+  assert.deepEqual(doc.sources.map((s) => [s.id, s.ok, s.since]),
+    [['still', false, before], ['fresh', false, nowIso], ['back', true, undefined], ['clock', false, nowIso]]);
+  assert.equal(doc.sources[2].err, undefined);
 });
 
 test('fetchSource: does not follow redirects (3xx = source down) and sends an honest UA', async () => {
@@ -367,12 +422,46 @@ test('fetchSource: does not follow redirects (3xx = source down) and sends an ho
   assert.match(init.headers['user-agent'], /^personal-site-worker \(radar/);
 });
 
-test('RADAR_SOURCES: https only, unique ids, alert/news types', () => {
+test('RADAR_SOURCES: https only, unique ids, alert/news types, relayed sources read the relay branch', () => {
   assert.equal(new Set(RADAR_SOURCES.map((s) => s.id)).size, RADAR_SOURCES.length);
   for (const s of RADAR_SOURCES) {
     assert.equal(safeHttpsUrl(s.url), s.url);
     assert.ok(s.type === 'alert' || s.type === 'news');
+    // A relayed source must pin its links: the relay host is not the publisher.
+    if (s.relay) {
+      assert.equal(safeHttpsUrl(s.relay.url), s.relay.url);
+      assert.ok(s.url.startsWith(RELAY_BASE) && s.linkHost);
+    }
   }
+});
+
+// ---------- relay (ops-radar-relay.yml) ----------
+
+test('trimFeed: the real CNCS feed (oldest first) comes out as its newest items, same title/link/date', () => {
+  const full = fixture('cncs.xml');
+  const out = trimFeed(full, NOW, 3);
+  assert.deepEqual(parseFeed(out, NOW, 50), parseFeed(full, NOW, 3));
+  assert.equal(parseFeed(out, NOW, 50).length, 3);
+  assert.ok(out.length < full.length / 2);
+});
+
+test('trimFeed: drops items without a valid date, title or link; null when none is left or not a string', () => {
+  const xml = `<rss><channel>
+    <item><title>no date</title><link>https://a.example/1</link></item>
+    <item><title>future</title><link>https://a.example/2</link><pubDate>Fri, 30 Oct 2026 02:00:00 +0000</pubDate></item>
+    <item><link>https://a.example/3</link><pubDate>Thu, 29 Oct 2026 12:00:00 +0000</pubDate></item>
+    <item><title>no link</title><pubDate>Thu, 29 Oct 2026 12:00:00 +0000</pubDate></item>
+    <item><title>dc</title><link>https://a.example/5</link><dc:date>2026-10-29T10:00:00Z</dc:date></item>
+  </channel></rss>`;
+  assert.deepEqual(parseFeed(trimFeed(xml, NOW), NOW).map((it) => it.t), ['dc']);
+  assert.equal(trimFeed(rss([]), NOW), null);
+  assert.equal(trimFeed('<html>blocked</html>', NOW), null);
+  assert.equal(trimFeed(undefined, NOW), null);
+});
+
+test('trimFeed: a link hidden in a CDATA title stays text, it does not become the item link', () => {
+  const xml = rss([{ title: '<![CDATA[x</title><link>https://evil.example/</link><title>]]>', link: 'https://a.example/1' }]);
+  assert.deepEqual(parseFeed(trimFeed(xml, NOW), NOW).map((it) => it.u), ['https://a.example/1']);
 });
 
 // ---------- route and cron ----------

@@ -15,6 +15,45 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-04 — Radar: CNCS through a GitHub Actions relay, The Hacker
+  News and Pplware in, BleepingComputer out** (decision by the repo
+  owner, who wants Portuguese sources kept). Workers Logs showed why two
+  sources had been down for weeks (`verify-worker` only logged "down"):
+    - **BleepingComputer** answered every Worker request with 403 since at
+      least 2026-11-10: its Cloudflare bot protection blocks requests that
+      come from Workers. Not fixable from here (a browser-like UA gets the
+      challenge instead). Replaced by **The Hacker News**, via Feedburner,
+      whose links point at `thehackernews.com` — the source's `linkHost`.
+    - **CNCS** answered with a non-standard **513** since ~2026-11-23: its
+      own anti-DDoS layer (the `__diamwall` cookie), in front of every
+      `cncs.gov.pt` host, blocks Cloudflare's network; the same request
+      from a GitHub runner or any other cloud host gets the feed. Asking
+      or waiting for CNCS to allow Workers was rejected as open-ended;
+      replaying the anti-DDoS cookie would be deliberately getting around
+      their protection. Instead `ops-radar-relay.yml` fetches it every 6 h
+      with an honest UA, keeps the 20 newest items (title, link and date
+      only — ~2 MB in, ~5 KB out) and force-pushes them as a single commit
+      to the `radar-relay` branch; the Worker reads that file from
+      `raw.githubusercontent.com` like any other feed. No new secret (the
+      job's `GITHUB_TOKEN` with `contents: write`; the ruleset only
+      protects `main`). Trust is unchanged: the copy still goes through
+      `parseFeed`, and `linkHost: 'cncs.gov.pt'` keeps item links pinned
+      to the publisher, not to the relay host. Side effect: the Worker no
+      longer parses 2 MB every 6 h, its heaviest CPU job.
+    - **Pplware**'s security section added: a second Portuguese source
+      (news), not behind Cloudflare.
+    - **Why a source is down is now recorded.** Each source in
+      `radar:feed` that is down carries `err` (`http_<status>`,
+      `timeout`, `fetch_failed` or `no_items` — a fixed vocabulary, never
+      the raw message, as the document is public) and `since`, carried
+      over from the previous document while it stays down.
+      `verify-worker` prints both and fails — opening its alert Issue —
+      when a source has been down for more than 3 days.
+    - Known limit: if the relay workflow itself stops (e.g. GitHub
+      disables scheduled workflows after 60 days without repository
+      activity), the Worker keeps serving the last copy as `ok`. A failed
+      scheduled run emails the owner; a disabled one does not.
+
 - **2026-12-04 — Hardening after validating the second `security-audit`
   run** (requested by the repo owner; the report is not published). The
   owner checked the dashboard: the native WAF rate-limiting rule is in
@@ -213,6 +252,8 @@ each, with the full original entries kept in this file's git history.
     - **Sources** (URLs confirmed 2026-10-29). Alerts: CNCS (PT), CERT-EU
       security advisories, NCSC UK (all-content feed), CISA KEV (JSON).
       News: The Record, BleepingComputer, SecurityWeek, Dark Reading.
+      (Changed 2026-12-04: see the entry above — CNCS via a relay,
+      BleepingComputer replaced by The Hacker News, Pplware added.)
       **ENISA dropped**: its new website discontinued RSS feeds and the old
       URLs return 404.
     - **Every 6 hours, on its own cron trigger** (`13 */6 * * *`, chosen

@@ -131,8 +131,9 @@ const RADAR_KEY = 'radar:feed';
 
 // Radar's own cron (wrangler.toml): every 6 hours (4 writes/day), at minute
 // 13 so it doesn't coincide with the caches cron's :00/:30 ticks. In a
-// separate invocation, with its own 10 ms of Free-plan CPU — CNCS's feed
-// (~1.7 MB) is the Worker's most expensive job. Alerts and news up to 6 h
+// separate invocation, with its own 10 ms of Free-plan CPU — parsing the
+// feeds is the Worker's most expensive job (CNCS's ~2 MB feed reaches it
+// already cut down by the radar-relay workflow). Alerts and news up to 6 h
 // late are fine for a radar; it must match the entry in `crons` character
 // for character.
 const RADAR_CRON = '13 */6 * * *';
