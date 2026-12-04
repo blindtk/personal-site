@@ -10,9 +10,12 @@
 // that budget. This fixed-window counter (global, not per IP) puts a hard
 // ceiling: past the maximum, extra events are dropped (the request returns
 // the same, indistinguishable response). It is best-effort — KV is
-// eventually consistent, so concurrent requests can go slightly over the
-// ceiling; the goal is to bound the order of magnitude of the cost, not to
-// count every single event.
+// eventually consistent, so requests in other isolates or data centers can
+// go over the ceiling; the goal is to bound the order of magnitude of the
+// cost, not to count every single event. Within one isolate the callers in
+// index.js run underCap's read → decide → put under a per-key lock
+// (lib/keyed-lock.js): without it, N concurrent requests all read the same
+// count and passed (security audit 2026-12-04, not published).
 //
 // The unit is WRITES, not events (security audit of 2026-09-25, not
 // published): a honeypot event (since retired, ADR 0022) cost 4-5 puts and

@@ -32,6 +32,7 @@ import { serverView } from './lib/mirror.js';
 import { collectRadar } from './lib/radar-feed.js';
 import { fetchIntelSummary } from './lib/intel.js';
 import { edgeCache, edgeKey, edgeGetJSON, edgePutJSON } from './lib/edgecache.js';
+import { createKeyedLock } from './lib/keyed-lock.js';
 
 // The Durable Object class has to be exported from the main module (wrangler.toml).
 export { VitalsCounter } from './lib/vitals-counter.js';
@@ -299,10 +300,22 @@ const STALE_GRACE_SEC = 86400;
 // ct/cfstats/fw/threatintel; the old honeypot cleanup only writes once) +
 // Radar RSS (4: 1 put every 6 h) + Cloudflare Radar attacks (48: 1 put per
 // tick) ≈ 190 — below the account's ~1,000/day, with room for the overshoot
-// concurrent requests can cause (underCap isn't atomic, see lib/kvcap.js).
+// requests in other isolates or colos can cause (the lock below is per
+// isolate, see lib/kvcap.js).
 // The rate limiter is no longer part of this sum: it lives in the Cache API
 // (see rateLimit).
 const CACHE_WRITE_CAP = { windowMs: DAY_MS, max: 80 };
+
+// Serialises every read → decide → put on a shared counter (rate-limit
+// state, daily write budgets) within this isolate: without it, N concurrent
+// requests read the same count and all pass (security audit 2026-12-04, not
+// published). See lib/keyed-lock.js and ADR 0027 for what it does not cover.
+const counterLock = createKeyedLock();
+
+// In-flight request-driven cache refreshes, by KV key: N concurrent requests
+// that find the same stale value share ONE refresh (one producer call, one
+// budget charge, one put) instead of starting N.
+const inflightRefresh = new Map();
 
 /**
  * Spends `cost` writes from the `prefix` daily budget (counter at
@@ -312,11 +325,13 @@ const CACHE_WRITE_CAP = { windowMs: DAY_MS, max: 80 };
  */
 async function consumeWriteBudget(env, prefix, cap, cost, now = Date.now()) {
   const capKey = `${prefix}:${dayKey(now)}`;
-  const { allowed, state } = underCap(await getJSON(env, capKey), { now, cost, ...cap });
-  if (allowed) {
-    await env.KV.put(capKey, JSON.stringify(state), { expirationTtl: Math.ceil(cap.windowMs / 1000) + 60 });
-  }
-  return allowed;
+  return counterLock.run(capKey, async () => {
+    const { allowed, state } = underCap(await getJSON(env, capKey), { now, cost, ...cap });
+    if (allowed) {
+      await env.KV.put(capKey, JSON.stringify(state), { expirationTtl: Math.ceil(cap.windowMs / 1000) + 60 });
+    }
+    return allowed;
+  });
 }
 
 async function cached(env, ctx, key, ttlSec, producer, { capped = true } = {}) {
@@ -334,11 +349,19 @@ async function cached(env, ctx, key, ttlSec, producer, { capped = true } = {}) {
     });
     return data;
   };
+  const shared = () => {
+    let p = inflightRefresh.get(key);
+    if (!p) {
+      p = refresh().finally(() => inflightRefresh.delete(key));
+      inflightRefresh.set(key, p);
+    }
+    return p;
+  };
   if (hit && ctx) {
-    ctx.waitUntil(refresh().catch((err) => console.error('cache_refresh_failed', key, err?.message ?? String(err))));
+    ctx.waitUntil(shared().catch((err) => console.error('cache_refresh_failed', key, err?.message ?? String(err))));
     return hit.data;
   }
-  return refresh();
+  return shared();
 }
 
 // ---------- rate limiting ----------
@@ -396,10 +419,14 @@ async function rateLimit(env, request, route, { windowMs, max }) {
   if (cache) {
     try {
       const url = edgeKey(request.url, key);
-      const { allowed, state, retryAfterSec } = nextState(await edgeGetJSON(cache, url), { now, windowMs, max });
-      // Blocked ⇒ the state didn't change — nothing to store.
-      if (allowed) await edgePutJSON(cache, url, state, (state.windowStart + windowMs - now) / 1000 + 1);
-      return { allowed, retryAfterSec };
+      // Under the per-key lock: concurrent requests from the same client see
+      // each other's count instead of all reading the same prior state.
+      return await counterLock.run(key, async () => {
+        const { allowed, state, retryAfterSec } = nextState(await edgeGetJSON(cache, url), { now, windowMs, max });
+        // Blocked ⇒ the state didn't change — nothing to store.
+        if (allowed) await edgePutJSON(cache, url, state, (state.windowStart + windowMs - now) / 1000 + 1);
+        return { allowed, retryAfterSec };
+      });
     } catch (err) {
       // Cache API failing: fall through to the KV path below (with its global
       // ceiling and fail-closed behaviour), instead of breaking the route with
@@ -408,35 +435,42 @@ async function rateLimit(env, request, route, { windowMs, max }) {
     }
   }
 
-  const prev = await getJSON(env, key);
-  const { allowed, state, retryAfterSec } = nextState(prev, { now, windowMs, max });
-  // Blocked ⇒ the state didn't change (nextState returns the same count) —
-  // no KV write is spent per refused request, otherwise hammering the route
-  // would turn each 429 into a paid put. The put only happens when it counts
-  // AND when the rate limiter's own GLOBAL daily cap still has room.
-  if (allowed) {
+  return counterLock.run(key, async () => {
+    const prev = await getJSON(env, key);
+    const { allowed, state, retryAfterSec } = nextState(prev, { now, windowMs, max });
+    // Blocked ⇒ the state didn't change (nextState returns the same count) —
+    // no KV write is spent per refused request, otherwise hammering the route
+    // would turn each 429 into a paid put. The put only happens when it
+    // counts AND when the rate limiter's own GLOBAL daily cap still has room.
+    if (!allowed) return { allowed, retryAfterSec };
     const capKey = `rlcap:${dayKey(now)}`;
-    const capPrev = await getJSON(env, capKey);
-    const { allowed: capAllowed, state: capState } = underCap(capPrev, {
-      now, cost: RATE_LIMIT_WRITE_COST, ...RATE_LIMIT_WRITE_CAP,
+    // The global cap is shared by every client: its read → decide → put runs
+    // under its own lock (always taken after the per-client one, so the
+    // order is fixed and the two cannot deadlock).
+    const cap = await counterLock.run(capKey, async () => {
+      const capPrev = await getJSON(env, capKey);
+      const { allowed: capAllowed, state: capState } = underCap(capPrev, {
+        now, cost: RATE_LIMIT_WRITE_COST, ...RATE_LIMIT_WRITE_CAP,
+      });
+      if (capAllowed) {
+        await env.KV.put(capKey, JSON.stringify(capState), {
+          expirationTtl: Math.ceil(RATE_LIMIT_WRITE_CAP.windowMs / 1000) + 60,
+        });
+      }
+      return { capAllowed, capState };
     });
-    if (!capAllowed) {
+    if (!cap.capAllowed) {
       // The day's write budget is exhausted: fail CLOSED (see the
       // RATE_LIMIT_WRITE_CAP comment above) instead of letting
       // `allowed: true` through without persisting state — writing nothing,
       // exactly like a normal 429.
       console.error('ratelimit_write_cap_exhausted', route);
-      const capRetrySec = Math.max(1, Math.ceil((capState.windowStart + RATE_LIMIT_WRITE_CAP.windowMs - now) / 1000));
+      const capRetrySec = Math.max(1, Math.ceil((cap.capState.windowStart + RATE_LIMIT_WRITE_CAP.windowMs - now) / 1000));
       return { allowed: false, retryAfterSec: capRetrySec };
     }
-    await Promise.all([
-      env.KV.put(key, JSON.stringify(state), { expirationTtl: Math.ceil(windowMs / 1000) + 1 }),
-      env.KV.put(capKey, JSON.stringify(capState), {
-        expirationTtl: Math.ceil(RATE_LIMIT_WRITE_CAP.windowMs / 1000) + 60,
-      }),
-    ]);
-  }
-  return { allowed, retryAfterSec };
+    await env.KV.put(key, JSON.stringify(state), { expirationTtl: Math.ceil(windowMs / 1000) + 1 });
+    return { allowed, retryAfterSec };
+  });
 }
 
 /**

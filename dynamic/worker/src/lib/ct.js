@@ -90,8 +90,15 @@ export function normalizeCtEntry(raw, { domain, expectedIssuers }) {
 
   const names = [];
   for (const line of String(raw.name_value ?? '').split('\n')) {
-    const name = sanitizeText(line, 80).toLowerCase();
-    if (name && nameBelongsTo(name, domain) && !names.includes(name)) names.push(name);
+    // Membership is decided on the whole name (a DNS name is at most 253
+    // chars); only the copy kept for display is cut to 80. Cutting first made
+    // every name longer than 80 lose its ".<domain>" suffix, and a
+    // certificate with only such names vanished from the watch — and from
+    // the "unexpected" count (security audit 2026-12-04, not published).
+    const full = sanitizeText(line, 253).toLowerCase();
+    if (!full || !nameBelongsTo(full, domain)) continue;
+    const name = sanitizeText(full, 80);
+    if (!names.includes(name)) names.push(name);
     if (names.length >= MAX_NAMES_PER_CERT) break;
   }
   if (names.length === 0) return null;

@@ -126,6 +126,48 @@ test('XSS in the title: tags (escaped or in CDATA) are removed, only text remain
   assert.equal(byUrl['https://a.example/4'], 'RLOtxt.exe');
 });
 
+// Security audit 2026-12-04 (not published): three regexes ran in O(n²) on
+// one oversized field — a hostile or compromised feed made a single item cost
+// seconds of CPU, killing the whole Radar collection (all 8 sources) before
+// its KV write. Each case below took 0.6–2 s before the fix; linear parsing
+// takes a few ms. The 150 ms budget leaves room for a slow CI runner while
+// still failing on the quadratic version.
+test('hostile feed: an oversized tag head or title parses in linear time', () => {
+  const link = 'https://a.example/1';
+  const date = 'Thu, 29 Oct 2026 12:00:00 +0000';
+  const cases = {
+    'tag head with no "="': `<rss><channel><item ${'a'.repeat(65536)}><title>x</title><link>${link}</link><pubDate>${date}</pubDate></item></channel></rss>`,
+    'title of unclosed tags': rss([{ title: `<![CDATA[${'<a'.repeat(32768)}]]>`, link }]),
+    'title of unclosed comments': rss([{ title: `<![CDATA[${'<!--'.repeat(32768)}]]>`, link }]),
+    'many 2 KB heads under the byte cap': `<rss><channel>${`<item ${'a'.repeat(2000)}><title>x</title><link>${link}</link><pubDate>${date}</pubDate></item>`.repeat(500)}</channel></rss>`,
+  };
+  for (const [name, xml] of Object.entries(cases)) {
+    const t0 = performance.now();
+    const items = parseFeed(xml, NOW);
+    const ms = performance.now() - t0;
+    assert.ok(items.length >= 1, `${name}: the item is still parsed`);
+    assert.ok(ms < 150, `${name}: took ${ms.toFixed(1)} ms`);
+  }
+});
+
+test('title markup: comments and tags become spaces; an unclosed comment stays as text', () => {
+  const items = parseFeed(rss([
+    { title: '<![CDATA[Zero<!-- hidden -->day <b>in</b> X]]>', link: 'https://a.example/1' },
+    { title: '<![CDATA[Patch <!-- never closed]]>', link: 'https://a.example/2' },
+  ]), NOW);
+  const byUrl = Object.fromEntries(items.map((it) => [it.u, it.t]));
+  assert.equal(byUrl['https://a.example/1'], 'Zero day in X');
+  assert.equal(byUrl['https://a.example/2'], 'Patch !-- never closed');
+});
+
+test('Atom link: a valueless attribute before rel/href does not hide them', () => {
+  const xml = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>t</title>'
+    + '<link hreflang rel="alternate" href="https://a.example/post"/>'
+    + '<published>2026-10-29T12:00:00Z</published></entry></feed>';
+  const [item] = parseFeed(xml, NOW);
+  assert.equal(item.u, 'https://a.example/post');
+});
+
 test('title: truncated at MAX_TITLE_LEN; markup only (empty once cleaned) → item dropped', () => {
   const items = parseFeed(rss([
     { title: 'a'.repeat(MAX_TITLE_LEN), link: 'https://a.example/exact' },

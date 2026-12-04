@@ -138,6 +138,9 @@ export async function fetchRadarAttacks(env, { now = Date.now(), timeoutMs = 800
   const res = await fetch(radarAttacksUrl(now), {
     headers: { authorization: `Bearer ${env.CF_API_TOKEN}`, accept: 'application/json' },
     signal: AbortSignal.timeout(timeoutMs),
+    // The request carries the account's API token: never follow a redirect
+    // with it. 'manual' hands a 3xx back as a non-ok response (http_30x).
+    redirect: 'manual',
   });
   if (res.status === 401 || res.status === 403) return { ok: false, error: 'forbidden' };
   if (!res.ok) return { ok: false, error: `http_${res.status}` };

@@ -15,6 +15,37 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-04 — Fixes for the second `security-audit` run (`standard`
+  profile)** (requested by the repo owner; the report is not published).
+  Three confirmed findings and one of the three needs-validation leads are
+  addressed in source:
+    1. *(medium, confirmed)* The per-client rate limiter was a non-atomic
+       get → `nextState` → put on the Cache API (and on KV in the fallback,
+       including the global `rlcap` counter): 100 concurrent requests from
+       one IP were all allowed against a limit of 30. Every shared counter
+       (rate-limit state, `rlcap`, `cachecap`, `refreshcap`) now runs its
+       read → decide → put under a per-key lock (`src/lib/keyed-lock.js`),
+       and concurrent stale reads of a cache key share one refresh. This is
+       exact within an isolate, not across isolates or data centers — the
+       native WAF rate-limiting rule (ADR 0003) is still the end state and
+       is now an owner action item.
+    2. *(needs validation → fixed in source)* `consumeWriteBudget` lost
+       increments under concurrency (50 stale reads → 100 puts, counter at
+       2). Same lock and single-flight as above.
+    3. *(low, confirmed)* The CT watch cut each SAN to 80 chars **before**
+       checking it belonged to the domain, so a certificate whose names were
+       all longer than 80 chars vanished from the watch and from the
+       `unexpected` count. Membership is now decided on the whole name.
+    4. *(low, confirmed)* Quadratic regexes in the Radar feed parser
+       (`parseAttrs`, `stripHtml`): one hostile 64 KB item cost ~2 s of CPU
+       and killed the whole collection. Both are now linear.
+    - Hardening: the GraphQL and Radar calls that carry `CF_API_TOKEN` use
+      `redirect: 'manual'`, like the other upstream fetches.
+    - Left to the owner (dashboard facts source can't decide): whether Pages
+      builds fork PRs (Access token sent to previews by `target.mjs`), and
+      the real `sampleInterval` distribution behind the firewall tables'
+      k=5 threshold.
+
 - **2026-11-14 — Product pass: fewer pages, a home that shows the proof**
   (approved point by point by the repo owner after a site review). One new
   read-only Worker route (`/api/intel`, below); no CSP change.

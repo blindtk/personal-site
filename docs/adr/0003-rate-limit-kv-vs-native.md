@@ -92,3 +92,29 @@ the HIBP cache moved there too. Consequences:
 - The native WAF rate-limiting rule is still the preferred end state. It
   enforces the limit before the Worker runs, so it also bounds CPU. It is
   still a dashboard change, pending the repo owner.
+
+## Update — 2026-12-04: same-isolate concurrency
+
+The second `security-audit` run (2026-12-04, not published) found that the
+Cache API move kept the same read → `nextState` → put sequence, and that
+neither the Cache API nor KV offers compare-and-swap. Every request a client
+had in flight read the same prior count and passed: 100 concurrent requests
+from one IP were all allowed against a limit of 30, and in the KV fallback
+the global `rlcap` counter recorded 200 writes as 2. The daily write budgets
+(`consumeWriteBudget`) had the same flaw.
+
+**Decision:** every shared counter runs its read → decide → put under a
+per-key async lock (`src/lib/keyed-lock.js`). Consequences:
+
+- Within one isolate, concurrent requests are serialised per key, so the
+  count is exact. A burst from one client pays its own latency; other keys
+  are unaffected.
+- Isolates and data centers are still independent. A client whose requests
+  land on several isolates or colos can still exceed the limit by that
+  factor. This is why the native WAF rate-limiting rule, enforced before
+  the Worker runs, remains the end state. It is an owner action item.
+- A Durable Object was considered and not chosen. Every request,
+  including blocked ones, would cost a DO request, and the Free plan's
+  daily DO quota is shared with `VITALS`. A flood could then exhaust it
+  and take the vitals route down with the limiter.
+
