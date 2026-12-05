@@ -18,7 +18,7 @@ on:
     types: [completed]
   schedule:
     # Once a day, at a different time from verify-headers (17 6) and
-    # security-supply-chain (0 6 * * 1) — no reason for them to collide.
+    # security-supply-chain (7 6 * * 1) — no reason for them to collide.
     - cron: '43 7 * * *'
   workflow_dispatch:
     inputs:

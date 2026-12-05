@@ -20,7 +20,7 @@ on:
     # Weekly (Monday; nominal time — crons start hours late,
     # docs/ci-cd.md "Cadence") — full scan with security-extended, slower
     # than the PR/push gate (which uses the default pack).
-    - cron: '30 5 * * 1'
+    - cron: '37 5 * * 1'
 
 permissions: {}
 

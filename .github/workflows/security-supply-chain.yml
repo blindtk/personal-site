@@ -14,7 +14,7 @@ on:
     # 5–8 h after schedule (docs/ci-cd.md, "Cadence") — there is no
     # guaranteed order relative to Renovate's window; Renovate's lockfile
     # changes are already checked on the PR itself (below).
-    - cron: '0 6 * * 1'
+    - cron: '7 6 * * 1'
   # Never make it a required check in the ruleset: with `paths`, a PR that
   # doesn't touch a lockfile would wait for a check that never comes.
   pull_request:

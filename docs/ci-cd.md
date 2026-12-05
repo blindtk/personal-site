@@ -72,7 +72,12 @@ lockfile would wait forever for it.
 (e.g. `verify-headers` at `17 6 * * *` ran between 10:38 and 14:47 UTC).
 GitHub queues scheduled runs behind other load; nothing here depends on
 the exact time, so don't add ordering assumptions between crons (e.g.
-"runs before Renovate's window") — they won't hold.
+"runs before Renovate's window") — they won't hold. For the same reason no
+cron here sits on minute :00 or :30, the busiest slots in GitHub's queue
+(moved off them on 2026-12-05: `security-supply-chain` 7 6 * * 1,
+`security-codeql` 37 5 * * 1, `security-scorecard` 37 5 * * 6). Delays
+up to ~20 h have been seen since (verify-tls, due 2026-12-03 08:11,
+started 2026-12-04 06:49).
 
 **Fuzzing — weekly, back from manual-only.** `ci-fuzzing.yml` ran only on
 manual dispatch while it failed on every run, for two reasons fixed in
