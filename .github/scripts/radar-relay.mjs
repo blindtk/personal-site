@@ -48,7 +48,11 @@ for (const src of RADAR_SOURCES.filter((s) => s.relay)) {
     console.log(`${src.id}: ${Buffer.byteLength(text)} bytes in, ${Buffer.byteLength(out)} bytes out`);
   } catch (err) {
     failed++;
-    console.error(`::error::radar-relay: ${src.id} — ${sanitizeForLog(err?.message ?? String(err))}`);
+    // Node's fetch reports every network or protocol failure as a bare
+    // "fetch failed"; the reason (ECONNRESET, a TLS code, a malformed
+    // response from an anti-DDoS layer…) is in `cause`.
+    const cause = err?.cause ? ` (cause: ${err.cause.code ?? ''} ${err.cause.message ?? String(err.cause)})` : '';
+    console.error(`::error::radar-relay: ${src.id} — ${sanitizeForLog(`${err?.message ?? String(err)}${cause}`, 400)}`);
   }
 }
 process.exit(failed ? 1 : 0);
