@@ -15,6 +15,27 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-05 — Radar: the CNCS relay moves to the homelab runner**
+  (decision by the repo owner). The first runs of `ops-radar-relay.yml`
+  failed: CNCS resets TCP connections from GitHub-hosted runners too
+  (`ECONNRESET`, logged after #299), so its block covers datacenter
+  ranges in general, not only Cloudflare's. The owner's homelab runner sits
+  on a residential line and gets the feed. The relay is now the
+  `ops-radar-relay` workflow of the owner's private homelab repo, on its
+  self-hosted runner. It checks out this repo's `main`, runs the same
+  `.github/scripts/radar-relay.mjs`, and pushes to the `radar-relay`
+  branch with a deploy key that can only write to this repo. The ruleset
+  keeps it away from `main`. This repo's `ops-radar-relay.yml` is
+  removed. A self-hosted runner was not registered here instead: this repo
+  is public, and a fork's pull request could then run code on the
+  owner's home network. The deploy key is in `docs/secrets.md`. Nothing
+  changes for the Worker: same `RELAY_BASE`, same `linkHost`, same checks.
+  The first test from the homelab runner hit `ECONNRESET` too, and the
+  next run, a minute later, got the feed: CNCS seems to reset the first
+  connection from a new address. The relay script now retries a network
+  error twice, 5 s and 10 s apart. It does not retry an HTTP status or a
+  timeout.
+
 - **2026-12-04 — Radar: CNCS through a GitHub Actions relay, The Hacker
   News and Pplware in, BleepingComputer out** (decision by the repo
   owner, who wants Portuguese sources kept). Workers Logs showed why two
@@ -30,7 +51,8 @@ each, with the full original entries kept in this file's git history.
       from a GitHub runner or any other cloud host gets the feed. Asking
       or waiting for CNCS to allow Workers was rejected as open-ended;
       replaying the anti-DDoS cookie would be deliberately getting around
-      their protection. Instead `ops-radar-relay.yml` fetches it every 6 h
+      their protection. Instead `ops-radar-relay.yml` (moved to the homelab
+      runner on 2026-12-05, see above) fetches it every 6 h
       with an honest UA, keeps the 20 newest items (title, link and date
       only — ~2 MB in, ~5 KB out) and force-pushes them as a single commit
       to the `radar-relay` branch; the Worker reads that file from

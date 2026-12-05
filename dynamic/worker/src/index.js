@@ -133,7 +133,7 @@ const RADAR_KEY = 'radar:feed';
 // 13 so it doesn't coincide with the caches cron's :00/:30 ticks. In a
 // separate invocation, with its own 10 ms of Free-plan CPU — parsing the
 // feeds is the Worker's most expensive job (CNCS's ~2 MB feed reaches it
-// already cut down by the radar-relay workflow). Alerts and news up to 6 h
+// already cut down by the radar relay, see radar-feed.js). Alerts and news up to 6 h
 // late are fine for a radar; it must match the entry in `crons` character
 // for character.
 const RADAR_CRON = '13 */6 * * *';
