@@ -92,6 +92,9 @@ jobs:
         run: |
           set -e
           mkdir -p tls-report
+          # The container runs as the image's own user (see the docker run
+          # below), which is not the runner's: let it write the report here.
+          chmod 0777 tls-report
           # An array instead of inline expansion: CodeRabbit flagged the
           # previous line (${CI_WAF_TOKEN:+--reqheader "..."} unquoted) as
           # broken word splitting — checked that in bash the literal quotes
@@ -107,14 +110,15 @@ jobs:
           # digest on the same line: that is what renovate.json5's
           # customManager reads to keep both current (a docker run inside a
           # `run:` has no native manager).
-          # -u "$(id -u):$(id -g)": the image runs as its own user, different
-          # from the owner (runner) of the mounted directory — without this
-          # the scan ran (the A+ grade showed in the log) but writing
-          # /data/testssl.json failed with "Permission denied", silently
-          # until check-tls.mjs blew up next with ENOENT (found on a first
-          # real run against production, 2026-08-02).
+          # Runs as the image's own user (`testssl`, uid 1000), not the
+          # runner's: since the 2026-11-27 image (Renovate, #265)
+          # /home/testssl/testssl.sh is 0750 owned by that user, so the old
+          # `-u "$(id -u):$(id -g)"` (uid 1001) got "Permission denied" and
+          # the 2026-12-04 run failed with exit 126. The report directory is
+          # made writable for it above instead — before 2026-08-02 the scan
+          # ran but writing /data/testssl.json failed silently, until
+          # check-tls.mjs blew up with ENOENT.
           docker run --rm \
-            -u "$(id -u):$(id -g)" \
             -v "$PWD/tls-report:/data" \
             drwetter/testssl.sh:3.2@sha256:4d416222ad11e88e16c715e99ebb159a8f535e2f052dd722099e0a3955202e82 \
             "${args[@]}" \
