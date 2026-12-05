@@ -50,10 +50,12 @@ const DEFAULT_TIMEOUT_MS = 8000;
  * second Portuguese source.
  *
  * CNCS answers requests from Cloudflare's network with a non-standard 513
- * (its own anti-DDoS layer) since ~2026-11-23, on every cncs.gov.pt host. A
- * scheduled GitHub Actions job (.github/workflows/radar-relay.yml) fetches
- * `relay.url` instead, keeps the newest items and publishes them on the
- * `radar-relay` branch; the Worker reads that copy. `linkHost` keeps the
+ * (its own anti-DDoS layer) since ~2026-11-23, on every cncs.gov.pt host,
+ * and resets connections from GitHub-hosted runners too. The owner's homelab
+ * runner, on a residential line, gets the feed: a scheduled job there runs
+ * .github/scripts/radar-relay.mjs, which fetches `relay.url`, keeps the
+ * newest items, and the job publishes them on the `radar-relay` branch; the
+ * Worker reads that copy. `linkHost` keeps the
  * item links pinned to cncs.gov.pt, so the relay hop doesn't widen what a
  * compromised feed can link to.
  */

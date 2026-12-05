@@ -35,6 +35,7 @@ when they are rotated. Who holds which account is in
 | `CF_API_TOKEN` (Analytics/Firewall **read**) | Worker secret | The Worker (`/api/cf-stats`) | At least every 12 months |
 | `ACCESS_CLIENT_ID` / `ACCESS_CLIENT_SECRET` (Cloudflare Access service token) | GitHub Actions secret | `verify-headers.yml`, `verify-worker.yml` | Before the service token's expiry, and at least every 12 months |
 | `CI_WAF_TOKEN` | GitHub Actions secret + the WAF rule | `verify-headers.yml`, `verify-tls.yml`, `verify-worker.yml` | At least every 12 months — in GitHub and the WAF rule at the same time |
+| Deploy key `radar-relay` (SSH, **write**, this repo only) | Public half: this repo's deploy keys. Private half: an Actions secret (`RADAR_RELAY_DEPLOY_KEY`) of the owner's private homelab repo | That repo's `ops-radar-relay` workflow, on its self-hosted runner: pushes the trimmed feed to the `radar-relay` branch (the ruleset keeps `main` out of its reach) | At least every 12 months — new key pair, swap both halves at once |
 | `GITHUB_TOKEN` | Issued per run by GitHub | Individual jobs, with per-job scopes | Automatic (expires at the end of each job) |
 
 **Rotate immediately**, regardless of schedule, when a secret may have been
