@@ -22,7 +22,7 @@ printed.
 | `.github/workflows/**` | read the workflow diff against CLAUDE.md and the repo's workflow ADRs; nothing runs it locally — say so |
 | docs only | nothing to run — say so |
 
-`npm run build` must finish with no errors **and no new warnings** (CLAUDE.md).
+`npm run build` must finish with no errors **and no new warnings**.
 
 ## 2. Run the change, not just the tests
 
@@ -38,7 +38,7 @@ fails on a non-200 route, a missing local asset, a JS error or horizontal
 scroll. `/api/` and other origins are blocked on purpose: a page must still
 load when the Worker is down. Then **look at the screenshots** it saved for
 the routes you changed — layout and copy are what the script cannot judge.
-A new page needs both languages (CLAUDE.md → Before finishing).
+A new page needs both languages (CLAUDE.md → Architecture rules 1 and 3).
 
 The smoke was checked against planted bugs (a deleted stylesheet, a thrown
 error, a 3000px element, a missing route): each one fails it.
