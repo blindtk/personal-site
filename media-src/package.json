@@ -10,6 +10,6 @@
   },
   "devDependencies": {
     "gsap": "3.15.1",
-    "hyperframes": "0.9.102"
+    "hyperframes": "0.10.15"
   }
 }

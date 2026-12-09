@@ -129,7 +129,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install Semgrep
-        run: pipx install semgrep==1.187.0
+        run: pipx install semgrep==1.188.0
       - name: SAST
         # Gates on ERROR **and** WARNING (it was ERROR only until the 2026-07
         # triage, see the 2026-07-29 security review, not published). The
