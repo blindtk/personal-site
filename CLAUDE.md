@@ -93,13 +93,11 @@ npm run preview   # serve the build locally
 
 ## Before finishing any change
 
-1. `cd static && npm run build` — must complete with no errors or new warnings.
-2. If you touched the tools, test the logic with known vectors.
-3. If you added a new page, create **both** versions (PT + EN) and the pair in
-   `routes.ts`.
-4. Use the `verify` skill (`.claude/skills/verify/`): it picks the checks
-   from the diff, runs a browser smoke of the built pages, and ends with a
-   `Verified:` commit trailer.
+Use the `verify` skill (`.claude/skills/verify/`). It picks the checks from
+the diff (build with no errors and no new warnings, tests, known vectors for
+tool logic, Worker dry-run), runs a browser smoke of the built pages, and
+ends with a `Verified:` commit trailer. A new page still needs both
+languages and its `routes.ts` pair (Architecture rules 1 and 3).
 
 ## PR flow
 
