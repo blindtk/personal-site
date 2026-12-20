@@ -1,0 +1,51 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git * --hard*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *auto_merge*)",
+      "Bash(gh api *repos/*/merges*)",
+      "Bash(*wrangler deploy)",
+      "Bash(*wrangler deploy --env*)",
+      "Bash(*wrangler versions deploy*)",
+      "Bash(*wrangler pages deploy*)",
+      "Bash(*wrangler secret *)",
+      "Bash(*wrangler kv * delete*)",
+      "Bash(*wrangler d1 execute* --remote*)",
+      "Bash(*wrangler r2 object delete*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/credentials*.json)",
+      "Read(**/.dev.vars)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/scripts/check.sh)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ],
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
