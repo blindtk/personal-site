@@ -1,5 +1,10 @@
 {
   "permissions": {
+    "ask": [
+      "Bash(gh pr merge *)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api *auto_merge*)"
+    ],
     "deny": [
       "Bash(git * --hard*)",
       "Bash(git checkout -- *)",
@@ -8,9 +13,6 @@
       "Bash(git clean *)",
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
-      "Bash(gh pr merge *)",
-      "Bash(gh api *pulls/*/merge*)",
-      "Bash(gh api *auto_merge*)",
       "Bash(gh api *repos/*/merges*)",
       "Bash(*wrangler deploy)",
       "Bash(*wrangler deploy --env*)",
