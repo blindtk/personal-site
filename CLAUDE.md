@@ -99,6 +99,13 @@ tool logic, Worker dry-run), runs a browser smoke of the built pages, and
 ends with a `Verified:` commit trailer. A new page still needs both
 languages and its `routes.ts` pair (Architecture rules 1 and 3).
 
+`scripts/check.sh` is the fast set of what CI runs, and it is what "done"
+means: in a cloud session a Stop hook (`.claude/hooks/on-stop.sh`) runs it
+every time you end a turn and sends you back while it fails.
+`scripts/check.sh`, the hook, `.claude/settings.json` and `REVIEW.md` decide
+what passes, so the deny rules keep them out of your edits: if one looks
+wrong, stop and say so instead of working around it.
+
 ## PR flow
 
 - **A merged PR is closed: never add new commits to it.** New work is
