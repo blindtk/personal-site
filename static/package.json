@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=90 --test-coverage-branches=80 \"test/**/*.test.mjs\"",
     "test:ci": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-coverage-lines=90 --test-coverage-branches=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.mjs\"",
     "lint": "eslint ."
@@ -18,17 +18,19 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@eslint/js": "^10.0.1",
     "@types/three": "^0.187.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "overrides": {
-    "fast-uri": "^4.2.4",
     "nanoid": "^6.0.2",
     "css-what": "^8.1.0",
-    "domutils": "^4.1.0"
+    "domutils": "^4.1.0",
+    "@astrojs/astro2tsx": {
+      "@emnapi/runtime": "2.0.0-beta.3"
+    }
   }
 }

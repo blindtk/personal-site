@@ -18,7 +18,7 @@
 //     hash passes) and, besides, never actually ran against production;
 //   · csp-lint.test.mjs tests the CSP analysis TOOL (/ferramentas/), not the
 //     site's own policy;
-//   · `astro check`/build know nothing about CSP.
+//   · `npm run check`/build know nothing about CSP.
 //
 // It also covers the architecture's second lever (astro.config.mjs): "zero
 // executable inline <script>". If an Astro update goes back to inlining
