@@ -15,11 +15,12 @@ printed.
 
 | Touched | Run (from the repo root) |
 | --- | --- |
-| `static/**`, `content/**` | `cd static && npm ci --ignore-scripts` (once per session) → `npm run build` → `npm run check` → `npm run test` |
+| `static/**`, `content/**` | `cd static && npm ci --ignore-scripts` (once per session) → `npm run lint` → `npm run build` → `npm run check` → `npm run test` |
 | `static/src/scripts/*.js` (tools logic) | the above, plus known vectors for the logic you changed (CLAUDE.md → Tools) |
 | any page, component, style or content | the browser smoke below, on the routes you changed |
-| `dynamic/worker/**` | `cd dynamic/worker && npm ci --ignore-scripts` (once) → `npm test` → `npx wrangler deploy --dry-run` |
-| `.github/workflows/**` | read the workflow diff against CLAUDE.md and the repo's workflow ADRs; nothing runs it locally — say so |
+| `dynamic/worker/**` | `cd dynamic/worker && npm ci --ignore-scripts` (once) → `npm run lint` → `npm test` → `npx wrangler deploy --dry-run` |
+| `.github/workflows/**` | `bash .github/scripts/check-workflow-names.sh`, then read the diff against CLAUDE.md and the repo's workflow ADRs; zizmor and actionlint are left for CI — say so |
+| any source file | `node .github/scripts/check-spdx.mjs` |
 | docs only | nothing to run — say so |
 
 `npm run build` must finish with no errors **and no new warnings**.
