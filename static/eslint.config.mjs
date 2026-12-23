@@ -3,7 +3,7 @@
 
 // Coding standard for static/ (CONTRIBUTING.md, "Coding standards"):
 // ESLint's recommended rules for the pure logic and tests. The .astro
-// components are type-checked by `astro check` (tsconfig strict) instead.
+// components are type-checked by `npm run check` (tsconfig strict) instead.
 import js from '@eslint/js';
 import globals from 'globals';
 

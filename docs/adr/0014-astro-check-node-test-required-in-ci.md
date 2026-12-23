@@ -40,3 +40,24 @@ Add both as required steps in `ci.yml`, gating every PR and every push to
 - Both are now unconditional steps in `ci.yml` — a PR cannot merge with a
   type error or a failing pure-logic test, regardless of what the author
   remembered to run locally.
+
+## Update (2026-12-23): `astro check` replaced by `tsc`
+
+The gate stays; the command behind `npm run check` changed. `astro check`
+does not support TypeScript 7 and upstream plans to deprecate it, so the
+script is now `astro sync && tsc --noEmit --runExternalCode`, with
+`@astrojs/ts-content-mapper` registered in `static/tsconfig.json`
+([issue #211](https://github.com/blindtk/personal-site/issues/211)).
+
+- `--runExternalCode` lets `tsc` run the mapper from `node_modules`. It is
+  TypeScript's opt-in for that, not a new exposure: `astro build` already
+  runs code from the same lockfile.
+- The mapper is still 0.x. A broken release fails the check on every
+  `.astro` file instead of passing silently.
+- `package.json` overrides `@emnapi/runtime` to `2.0.0-beta.3` under
+  `@astrojs/astro2tsx`. Without it npm pairs that package with the 1.x
+  runtime hoisted for `sharp`, and every `.astro` file fails with
+  "convertToTsx is not a function". Drop the override when a plain
+  `npm install` passes the check without it.
+- Unused imports and variables, which `astro check` printed as hints and
+  never failed on, are no longer reported.
