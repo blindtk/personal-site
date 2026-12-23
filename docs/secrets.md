@@ -21,8 +21,8 @@ when they are rotated. Who holds which account is in
    the GitHub side at all — deploys are Cloudflare-native
    ([ADR 0011](adr/0011-no-cloudflare-token-in-github-actions.md)).
 4. **Only trusted code can read them.** Workflows that use secrets run
-   only on `schedule`, `workflow_dispatch` or `check_run` from the default
-   branch — never on `pull_request` code from a fork. Every workflow starts
+   only on `schedule`, `workflow_dispatch`, `check_run` or `push` to
+   `main` — never on `pull_request` code from a fork. Every workflow starts
    from `permissions: {}`.
 5. **Access is the maintainer's alone** (see `GOVERNANCE.md`), behind MFA
    on both GitHub and Cloudflare.

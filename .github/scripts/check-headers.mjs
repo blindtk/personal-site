@@ -20,6 +20,7 @@ import {
   resolveTarget,
 } from './lib/target.mjs';
 import { sanitizeForLog } from './lib/log.mjs';
+import { servedCommit, servesCommit } from './lib/deploy.mjs';
 
 const cfgPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'expected-headers.json');
 const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
@@ -149,9 +150,43 @@ if (!trustedHost && (accessHeaders['CF-Access-Client-Id'] || wafHeaders['x-ci-wa
 }
 
 console.log(`Checking ${target}${sendAccessHeaders['CF-Access-Client-Id'] ? ' (with Access Service Token)' : ''}${sendWafHeaders['x-ci-waf-token'] ? ' (with CI_WAF_TOKEN)' : ''}`);
-const res = await fetchSameOrigin(target, {
+const request = () => fetchSameOrigin(target, {
   headers: { 'user-agent': 'headers-check (GitHub Actions; personal-site)', ...sendAccessHeaders, ...sendWafHeaders },
 });
+
+/**
+ * After a push to main (EXPECTED_COMMIT set): asks until production serves
+ * that commit, so the check covers the new deploy and not the previous one.
+ * Cloudflare Pages takes about a minute. A deploy that never arrives fails:
+ * the push did not reach production, and nothing else here would say so.
+ * A network error or a non-2xx is retried until the deadline too.
+ */
+async function waitForCommit(sha) {
+  const deadline = Date.now() + Number(process.env.DEPLOY_TIMEOUT_MS || 8 * 60_000);
+  for (;;) {
+    let seen;
+    try {
+      // eslint-disable-next-line no-await-in-loop -- polling
+      const res = await request();
+      // eslint-disable-next-line no-await-in-loop -- the home page is ~100 KB; the cap is against a huge foreign body
+      const html = await readBodyPrefix(res, 2_000_000);
+      if (res.ok && servesCommit(html, sha)) return res;
+      seen = `HTTP ${res.status}, commit ${servedCommit(html) ?? 'not found in the page'}`;
+    } catch (err) {
+      seen = sanitizeForLog(err?.message ?? String(err));
+    }
+    if (Date.now() >= deadline) {
+      console.error(`::error::check-headers: production does not serve commit ${sanitizeForLog(sha)} (last answer: ${seen}). Look at the "Cloudflare Pages" check on that commit.`);
+      process.exit(1);
+    }
+    console.log(`Waiting for the deploy: ${seen}`);
+    // eslint-disable-next-line no-await-in-loop -- polling
+    await new Promise((resolve) => { setTimeout(resolve, 10_000); });
+  }
+}
+
+const expectedCommit = process.env.EXPECTED_COMMIT || '';
+const res = expectedCommit ? await waitForCommit(expectedCommit) : await request();
 console.log(`HTTP ${res.status}`);
 if (!res.ok) {
   console.error(`::error::check-headers: response ${res.status} from ${target}`);

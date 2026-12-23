@@ -189,9 +189,9 @@ checks out the code from the **deployment's commit**, not from `main` — a
 fork PR deployed by Pages would have run its own version of the workflow,
 with whatever repository secrets it asked for. In practice that event
 never fired (Cloudflare's GitHub integration posts a check run per deploy,
-not a Deployment), so the workflow now runs on `check_run` (the
-"Cloudflare Pages" check on `main`), which always runs the workflow from
-the default branch. The settings below are still worth keeping as defence
+not a Deployment). Since then it ran on `check_run`, and since 2026-12-23
+it runs on `push` to `main`: both run the workflow and the code of the
+default branch. The settings below are still worth keeping as defence
 in depth — any future workflow on a commit-scoped event reopens the same
 gap:
 

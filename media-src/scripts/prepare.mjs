@@ -8,7 +8,7 @@
 //   2. gsap.min.js — from node_modules (pinned version), never from a CDN.
 //   3. ci-pipeline: the workflow lanes generated from
 //      .github/workflows/*.yml (those that run on pull_request and those that
-//      run after the deploy, via check_run), written between markers in
+//      run after the deploy, verify-* on push or check_run), written between markers in
 //      index.html — the diff shows when the list changes.
 import { readFileSync, writeFileSync, readdirSync, copyFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -45,7 +45,7 @@ const dir = at('../.github/workflows');
 const wfs = readdirSync(dir).filter((f) => f.endsWith('.yml')).sort()
   .map((f) => ({ name: f.replace(/\.yml$/, ''), on: triggers(readFileSync(`${dir}/${f}`, 'utf8')) }));
 const onPr = wfs.filter((w) => w.on.includes('pull_request')).map((w) => w.name);
-const afterDeploy = wfs.filter((w) => w.on.includes('check_run')).map((w) => w.name);
+const afterDeploy = wfs.filter((w) => w.name.startsWith('verify-') && (w.on.includes('check_run') || w.on.includes('push'))).map((w) => w.name);
 if (onPr.length === 0 || afterDeploy.length === 0) throw new Error('workflows: empty list — did the parser fail?');
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
