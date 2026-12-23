@@ -111,6 +111,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # gitleaks reads `git log -p`, which prints nothing for a file it takes as
+      # binary: one with a NUL byte, or marked `-diff` in a .gitattributes. A
+      # secret there passed. info/attributes wins over .gitattributes.
+      - name: Let gitleaks read every file as text
+        run: echo '* diff' > .git/info/attributes
       - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
