@@ -31,9 +31,10 @@ npm run preview   # serve the build locally
 ## Architecture rules
 
 1. **Bilingual by construction.** Every page exists in PT (`/`) and EN (`/en/`).
-   Routes in `static/src/pages/` are *thin* (3 lines): they import a
-   component from `src/components/pages/` and pass `lang`. All logic lives
-   in the shared component — never duplicate logic between PT and EN.
+   Routes in `static/src/pages/` are *thin*: they import a component from
+   `src/components/pages/` and pass `lang`; dynamic routes (`[slug]`,
+   `[...page]`) also hold their `getStaticPaths`. All other logic lives in
+   the shared component — never duplicate it between PT and EN.
 2. **UI strings** all go in `static/src/i18n/ui.ts` (PT and EN together,
    same structure). Zero hardcoded strings in components.
 3. **New routes** register in `static/src/i18n/routes.ts` (PT/EN pair) —
@@ -53,8 +54,8 @@ npm run preview   # serve the build locally
   The two exceptions (`pwned` — password breach check via k-anonymity;
   `mirror` — what the server sees about you) talk
   to the Worker in `dynamic/worker/` — they live in the same index, but
-  with a "requires server" badge (`ToolsIndexPage.astro`/`ToolPage.astro`,
-  a `kind` key per tool), never hidden as if they were client-side. New
+  with a "requires server" badge (from the tool's `kind` in
+  `static/src/lib/tools.ts`), never hidden as if they were client-side. New
   tools that need a server follow the same pattern — decision recorded in
   `dynamic/PLAN.md`.
 - When changing logic, validate with known vectors (e.g. RFC 1321 MD5,
@@ -101,10 +102,12 @@ languages and its `routes.ts` pair (Architecture rules 1 and 3).
 
 `scripts/check.sh` is the fast set of what CI runs, and it is what "done"
 means: in a cloud session a Stop hook (`.claude/hooks/on-stop.sh`) runs it
-every time you end a turn and sends you back while it fails.
-`scripts/check.sh`, the hook, `.claude/settings.json` and `REVIEW.md` decide
-what passes, so the deny rules keep them out of your edits: if one looks
-wrong, stop and say so instead of working around it.
+every time you end a turn and sends you back when it fails, up to three times
+in a row. After that it lets you stop with the check still red: that is not
+"done", so say what fails. `scripts/check.sh`, the hook,
+`.claude/settings.json` and `REVIEW.md` decide what passes, so don't edit
+them (deny rules block the first three): if one looks wrong, stop and say so
+instead of working around it.
 
 ## PR flow
 
