@@ -9,8 +9,7 @@
 #
 # It also runs right after every Worker deploy to main (Cloudflare's
 # "Workers Builds…" check run completing successfully) — before that, a
-# broken deploy was only caught by the next day's cron. Same pattern as
-# verify-headers.yml with the "Cloudflare Pages" check.
+# broken deploy was only caught by the next day's cron.
 name: verify-worker
 
 on:
