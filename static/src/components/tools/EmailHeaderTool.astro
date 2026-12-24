@@ -12,7 +12,10 @@ const s = t(lang).tools['email-headers'];
 const jsStrings = {
   invalid: s.invalid,
   noVerdict: s.noVerdict,
-  hopsEmpty: s.hopsEmpty,
+  headline: s.headline,
+  sampleSubject: s.sampleSubject,
+  spoofSubject: s.spoofSubject,
+  spoofName: s.spoofName,
   flagsNone: s.flagsNone,
   authservLabel: s.authservLabel,
   flagMsgs: s.flagMsgs,
@@ -28,17 +31,22 @@ const jsStrings = {
         rows="10"
         spellcheck="false"
         autocomplete="off"
+        autocapitalize="off"
+        aria-describedby="emailh-howto"
         placeholder="Received: from …&#10;Authentication-Results: …&#10;From: …"></textarea>
     </div>
-    <p class="note emailh-howto">{s.howTo}</p>
+    <p class="note emailh-howto" id="emailh-howto">{s.howTo}</p>
     <div class="btn-row">
       <button type="submit" class="btn">{s.analyze}</button>
       <button type="button" class="btn ghost" id="emailh-sample">{s.loadSample}</button>
+      <button type="button" class="btn ghost" id="emailh-spoof">{s.loadSpoof}</button>
+      <button type="button" class="btn ghost" id="emailh-clear">{s.clear}</button>
     </div>
   </form>
-  <p class="error-msg" id="emailh-error" hidden></p>
+  <p class="error-msg" id="emailh-error" role="alert" hidden></p>
 
   <div id="emailh-results" hidden>
+    <p class="emailh-headline" id="emailh-headline" role="status"></p>
     <h3>{s.authTitle}</h3>
     <div class="emailh-auth">
       <div class="emailh-auth-card">
@@ -87,6 +95,7 @@ const jsStrings = {
         <tbody id="emailh-hops"></tbody>
       </table>
     </div>
+    <p class="note" id="emailh-hops-note">{s.hopsNote}</p>
     <p class="note" id="emailh-hops-empty" hidden>{s.hopsEmpty}</p>
 
     <h3>{s.summaryTitle}</h3>
@@ -112,10 +121,11 @@ const jsStrings = {
 <script>
   import { analyze, formatDelay } from '../../scripts/email-headers.js';
 
-  // Synthetic example (.example domains / TEST-NET IPs) — a legitimate
-  // newsletter email sent by an ESP: everything "pass", but with the classic
-  // From ≠ Return-Path so the tool has something to point out.
-  const SAMPLE = [
+  // Synthetic examples (.example domains / TEST-NET IPs). The first is a
+  // legitimate newsletter sent by an ESP: everything "pass", but with the
+  // classic From ≠ Return-Path so the tool has something to point out. The
+  // second is a forged sender: everything fails.
+  const sample = (subject: string) => [
     'Delivered-To: you@example.net',
     'Received: from mail-out.esp-example.net (mail-out.esp-example.net [203.0.113.41])',
     '        by mx.example.net with ESMTPS id k7si123456',
@@ -129,13 +139,32 @@ const jsStrings = {
     '        dkim=pass header.d=acme-corp.example;',
     '        dmarc=pass header.from=acme-corp.example',
     'DKIM-Signature: v=1; a=rsa-sha256; d=acme-corp.example; s=news; h=from:to:subject;',
-    '        bh=frcCV1k9oG9oKj3dpUqdJg==; b=bm90LXVtYS1hc3NpbmF0dXJhLXJlYWw=',
+    '        bh=frcCV1k9oG9oKj3dpUqdJg==; b=bm90LWEtcmVhbC1zaWduYXR1cmU=',
     'Message-ID: <20250715091237.1A2B3C@app-queue-3.internal.esp-example.net>',
     'Date: Tue, 15 Jul 2025 09:12:37 +0000',
     'From: "ACME Newsletter" <news@acme-corp.example>',
     'To: you@example.net',
-    'Subject: Julho: novidades do lab',
+    `Subject: ${subject}`,
     'Return-Path: <bounce@mailer.esp-example.net>',
+  ].join('\n');
+  const spoof = (subject: string, name: string) => [
+    'Delivered-To: you@example.net',
+    'Return-Path: <www-data@vps-7731.example.org>',
+    'Received: from vps-7731.example.org (unknown [198.51.100.77])',
+    '        by mx.example.net with ESMTP id q9si556677',
+    '        for <you@example.net>;',
+    '        Wed, 16 Jul 2025 03:41:08 +0000',
+    'Received: by vps-7731.example.org (Postfix, from userid 33) id 4C1D0;',
+    '        Wed, 16 Jul 2025 03:47:52 +0000',
+    'Authentication-Results: mx.example.net;',
+    '        spf=softfail smtp.mailfrom=www-data@vps-7731.example.org;',
+    '        dkim=none;',
+    '        dmarc=fail (p=REJECT) header.from=acme-corp.example',
+    `From: "${name}" <security@acme-corp.example>`,
+    'Reply-To: acme.support@mailbox.example',
+    'To: you@example.net',
+    `Subject: ${subject}`,
+    'Date: Wed, 16 Jul 2025 03:41:02 +0000',
   ].join('\n');
 
   const root = document.getElementById('emailh-tool')!;
@@ -169,6 +198,10 @@ const jsStrings = {
       return;
     }
     errorEl.hidden = true;
+
+    const headline = el('emailh-headline');
+    headline.dataset.v = report.sender.state;
+    headline.textContent = fmt(S.headline[report.sender.state], { domain: report.sender.domain ?? 'From' });
 
     const sum = report.summary;
     setSummaryCell('emailh-s-from', sum.fromRaw);
@@ -213,6 +246,7 @@ const jsStrings = {
       tbody.append(tr);
     }
     el('emailh-hops-wrap').hidden = !report.hops.length;
+    el('emailh-hops-note').hidden = !report.hops.length;
     el('emailh-hops-empty').hidden = report.hops.length > 0;
 
     const flagsEl = el('emailh-flags');
@@ -239,7 +273,17 @@ const jsStrings = {
     run();
   });
   document.getElementById('emailh-sample')!.addEventListener('click', () => {
-    input.value = SAMPLE;
+    input.value = sample(S.sampleSubject);
     run();
+  });
+  document.getElementById('emailh-spoof')!.addEventListener('click', () => {
+    input.value = spoof(S.spoofSubject, S.spoofName);
+    run();
+  });
+  document.getElementById('emailh-clear')!.addEventListener('click', () => {
+    input.value = '';
+    results.hidden = true;
+    errorEl.hidden = true;
+    input.focus();
   });
 </script>

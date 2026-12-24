@@ -18,7 +18,8 @@ export function unfoldHeaders(raw) {
   if (typeof raw !== 'string') return [];
   const text = raw.replace(/\r\n?/g, '\n');
   // The header block ends at the first blank line — the rest is body.
-  const block = text.split(/\n[ \t]*\n/)[0] ?? '';
+  // Blank lines before the first header come from the copy and paste.
+  const block = text.replace(/^(?:[ \t]*\n)+/, '').split(/\n[ \t]*\n/)[0] ?? '';
   const headers = [];
   for (const line of block.split('\n')) {
     if (/^[ \t]/.test(line) && headers.length) {
@@ -103,6 +104,35 @@ function maskQuoted(value) {
   return out;
 }
 
+/**
+ * Decodes RFC 2047 encoded-words («=?UTF-8?B?…?=», «=?iso-8859-1?Q?…?=»),
+ * which is how any subject or name with an accent travels. A word that can't
+ * be decoded stays as it is.
+ */
+export function decodeWords(value) {
+  if (!value) return value;
+  const word = /=\?([^?\s*]+)(?:\*[^?\s]*)?\?([bq])\?([^?\s]*)\?=/gi;
+  // White space between two encoded-words isn't part of the text. A character
+  // can be cut between words with the same charset: decode the bytes together.
+  return value.replace(/(?:=\?[^?\s]+\?[bq]\?[^?\s]*\?=)(?:\s+(?:=\?[^?\s]+\?[bq]\?[^?\s]*\?=))*/gi, (run) => {
+    const parts = [];
+    try {
+      for (const [, charset, enc, data] of run.matchAll(word)) {
+        const cs = charset.toLowerCase();
+        const bin = enc.toLowerCase() === 'b'
+          ? atob(data)
+          : data.replace(/_/g, ' ').replace(/=([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+        const last = parts.at(-1);
+        if (last?.cs === cs) last.bin += bin;
+        else parts.push({ cs, bin });
+      }
+      return parts.map((p) => new TextDecoder(p.cs).decode(Uint8Array.from(p.bin, (c) => c.charCodeAt(0)))).join('');
+    } catch {
+      return run;
+    }
+  });
+}
+
 /** Extracts the addr-spec from "Name <a@b>" / "a@b (Name)" / "a@b". */
 export function extractAddress(value) {
   if (!value) return null;
@@ -120,16 +150,27 @@ export function domainOf(addr) {
 }
 
 /**
- * Relaxed alignment between two domains: equal, or one is a subdomain of
- * the other. An approximation of DMARC organisational alignment — without
- * the Public Suffix List we can't tell "example.co.uk" from "co.uk", and the
- * common case is assumed.
+ * The domain somebody registered («bounce.shop.example.com» → «example.com»).
+ * Without the whole Public Suffix List: the second levels that registries
+ * really sell under («co.uk», «com.pt», «gov.pt») count as part of the suffix.
+ */
+const SECOND_LEVEL = /^(ac|co|com|edu|go|gob|gouv|gov|gv|int|ltd|mil|ne|net|nom|nome|or|org|plc|publ|sch)$/;
+function orgDomain(domain) {
+  const labels = domain.split('.');
+  const n = labels.length;
+  const twoLevel = n >= 2 && labels[n - 1].length === 2 && SECOND_LEVEL.test(labels[n - 2]);
+  return labels.slice(-(twoLevel ? 3 : 2)).join('.');
+}
+
+/**
+ * Relaxed alignment between two domains (RFC 7489 §3.1): the same
+ * organisational domain. An approximation, see orgDomain().
  */
 export function domainsAligned(a, b) {
   if (!a || !b) return false;
   const x = a.toLowerCase().replace(/\.$/, '');
   const y = b.toLowerCase().replace(/\.$/, '');
-  return x === y || x.endsWith('.' + y) || y.endsWith('.' + x);
+  return x === y || x.endsWith('.' + y) || y.endsWith('.' + x) || orgDomain(x) === orgDomain(y);
 }
 
 const IPV4_RE = /\b(\d{1,3}(?:\.\d{1,3}){3})\b/g;
@@ -177,16 +218,19 @@ export function parseReceived(value) {
   const ips = [];
   if (fromRaw) {
     for (const m of fromRaw.matchAll(IPV4_RE)) {
-      if (!ips.includes(m[1])) ips.push(m[1]);
+      if (!ips.includes(m[1]) && m[1].split('.').every((o) => Number(o) <= 255)) ips.push(m[1]);
     }
-    for (const m of fromRaw.matchAll(/\[IPv6:([0-9a-fA-F:.]+)\]/g)) {
+    // «[IPv6:2001:db8::1]» (RFC 5321), «[2001:db8::1]» (Gmail), «(2001:db8::1)» (Exchange)
+    for (const m of fromRaw.matchAll(/[[(](?:IPv6:)?((?=[0-9a-f]*:[0-9a-f.]*:)[0-9a-f:.]+)[\])]/gi)) {
       if (!ips.includes(m[1])) ips.push(m[1]);
     }
   }
 
-  const proto = withMatch ? withMatch[1].toUpperCase() : null;
+  // «with Microsoft SMTP Server (version=TLS1_2, …)»: the protocol is SMTP.
+  const proto = withMatch ? withMatch[1].toUpperCase().replace(/^MICROSOFT$/, 'SMTP') : null;
   // ESMTPS/ESMTPSA/UTF8SMTPS… = SMTP session over TLS; HTTPS = web submission.
-  const tls = proto ? /SMTPSA?$/.test(proto) || proto === 'HTTPS' : null;
+  // Some servers write plain ESMTP and put the TLS version in a comment.
+  const tls = proto ? /SMTPSA?$/.test(proto) || proto === 'HTTPS' || /\b(?:version=|using )TLS/i.test(clauses) : null;
 
   return {
     raw: value,
@@ -272,9 +316,9 @@ export function analyze(raw) {
 
   const summary = {
     from: fromAddr,
-    fromRaw: val('From'),
+    fromRaw: decodeWords(val('From')),
     to: extractAddress(val('To')),
-    subject: val('Subject'),
+    subject: decodeWords(val('Subject')),
     date: parseDate(val('Date')),
     messageId: val('Message-ID') ?? val('Message-Id'),
     returnPath,
@@ -298,7 +342,17 @@ export function analyze(raw) {
   const method = (m) => ar?.results.find((r) => r.method === m) ?? null;
 
   const spf = method('spf');
-  const dkim = method('dkim');
+  // Mail sent through a provider often carries two signatures, the provider's
+  // and the sender's. DMARC needs only one that passes and aligns with From.
+  const dkims = (ar?.results ?? []).filter((r) => r.method === 'dkim');
+  const signer = (r) => {
+    const i = r.props['header.i'];
+    return r.props['header.d']?.toLowerCase() ?? (i ? domainOf(i) ?? i.replace(/^@/, '') : null);
+  };
+  const dkim =
+    dkims.find((r) => r.result === 'pass' && domainsAligned(signer(r), fromDomain)) ??
+    dkims.find((r) => r.result === 'pass') ??
+    dkims[0] ?? null;
   const dmarc = method('dmarc');
 
   let spfResult = spf?.result ?? null;
@@ -313,10 +367,7 @@ export function analyze(raw) {
   }
 
   // DKIM domain: from Authentication-Results, or from the signature's own d=.
-  let dkimDomain = dkim?.props['header.d'] ?? null;
-  if (!dkimDomain && dkim?.props['header.i']) {
-    dkimDomain = domainOf(dkim.props['header.i']) ?? dkim.props['header.i'].replace(/^@/, '');
-  }
+  let dkimDomain = dkim ? signer(dkim) : null;
   const dkimSig = val('DKIM-Signature');
   if (!dkimDomain && dkimSig) {
     const m = dkimSig.match(/(?:^|;)\s*d\s*=\s*([^;\s]+)/);
@@ -332,6 +383,14 @@ export function analyze(raw) {
     dmarc: { result: dmarc?.result ?? null, class: verdictClass(dmarc?.result ?? null) },
   };
 
+  // The one question a reader has: did it really come from that domain? DMARC
+  // answers it; without a DMARC result, an aligned DKIM pass does too.
+  const sender = auth.dmarc.class === 'fail'
+    ? 'failed'
+    : auth.dmarc.class === 'pass' || (auth.dkim.class === 'pass' && domainsAligned(dkimDomain, fromDomain))
+      ? 'confirmed'
+      : 'unknown';
+
   // --- Red flags, from the most serious to the informational.
   const flags = [];
   const flag = (id, level, params = {}) => flags.push({ id, level, params });
@@ -342,6 +401,12 @@ export function analyze(raw) {
     } else if (m.result && SOFT_RESULTS.includes(m.result)) {
       flag('authSoft', 'warn', { method: name, result: m.result });
     }
+  }
+
+  // «"apoio@banco.example" <x@evil.example>»: many mail apps show only the name.
+  const shown = summary.fromRaw?.match(/^([^<]*)</)?.[1].match(/[^\s"'<>(),;:]+@[^\s"'<>(),;:]+\.[^\s"'<>(),;:]+/)?.[0].toLowerCase();
+  if (shown && fromDomain && !domainsAligned(domainOf(shown), fromDomain)) {
+    flag('displayNameAddress', 'bad', { shown, from: fromAddr });
   }
 
   if (arHeaders.length > 1) flag('multipleAuth', 'warn', { count: arHeaders.length });
@@ -366,11 +431,14 @@ export function analyze(raw) {
     }
   });
 
+  for (const [name, m] of [['SPF', auth.spf], ['DKIM', auth.dkim], ['DMARC', auth.dmarc]]) {
+    if (m.result === 'none') flag('authNone', 'info', { method: name });
+  }
   if (!ar && !receivedSpf) flag('authMissing', 'info');
   if (!summary.messageId) flag('noMessageId', 'warn');
   if (!hops.length) flag('noHops', 'info');
 
-  return { headers, summary, hops, auth, flags };
+  return { headers, summary, hops, auth, sender: { state: fromDomain ? sender : 'unknown', domain: fromDomain }, flags };
 }
 
 /** 42 → "42s", 3700 → "1h 1m" — for the UI and for the flags' params. */

@@ -1685,6 +1685,17 @@ main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-
   margin-top: -0.4rem;
   margin-bottom: 1rem;
 }
+.emailh-headline {
+  margin: 1.4rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+}
+.emailh-headline[data-v='confirmed'] { border-left-color: var(--accent); }
+.emailh-headline[data-v='failed'] { border-left-color: var(--danger); }
+.emailh-headline[data-v='unknown'] { border-left-color: var(--accent-2); }
 .emailh-auth {
   display: grid;
   grid-template-columns: 1fr;
@@ -2314,7 +2325,7 @@ main > section > p:not([class]), main > p:not([class]) {
   margin: 1rem 0 1.4rem;
 }
 @media (min-width: 560px) {
-  .self-scan { grid-template-columns: 8rem 1fr; }
+  .self-scan { grid-template-columns: 10.5rem 1fr; }
 }
 .scan-grade {
   border: 1px solid var(--accent);
@@ -2341,9 +2352,11 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .grade-badge[data-grade='mid'] { color: var(--accent-2); }
 .grade-badge[data-grade='bad'] { color: var(--danger); }
+.grade-badge[data-grade='none'] { color: var(--muted); }
+.scan-grade:has([data-grade='none']) { border-color: var(--border-strong); background: none; }
 .grade-cap {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   margin-top: 0.4rem;
 }
@@ -2673,7 +2686,7 @@ main > section > p:not([class]), main > p:not([class]) {
 /* An extra line of counts under the grade badge (warnings · ok · directives). */
 .grade-sub {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   /* --muted, not --faint: it's the real count of warnings/ok/directives. */
   color: var(--muted);
   margin-top: 0.5rem;
@@ -2711,6 +2724,35 @@ main > section > p:not([class]), main > p:not([class]) {
    solution already used in .hp-table/.cspv-table: nothing breaks, the table
    grows and .table-scroll (horizontal scrolling) handles the overflow. */
 .csp-rows-table td { white-space: nowrap; }
+.csp-rows-table td:nth-child(2) { white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+/* On a phone each directive is a block with its reading in view (it used to
+   sit outside the screen, behind a horizontal scroll nobody notices). */
+@media (max-width: 559px) {
+  .csp-rows-table thead { display: none; }
+  .csp-rows-table tr, .csp-rows-table td { display: block; }
+  .csp-rows-table tr {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .csp-rows-table td {
+    padding: 0.15rem 0;
+    border: 0;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .csp-rows-table td[data-label] {
+    position: relative;
+    padding-left: 5.1rem;
+  }
+  .csp-rows-table td[data-label]::before {
+    position: absolute;
+    left: 0;
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+}
 .result-table td .tok-bad { color: var(--danger); font-weight: 600; }
 .result-table td .tok-warn { color: var(--accent-2); }
 /* --muted, not --faint: it's a real finding (a missing CSP directive), and

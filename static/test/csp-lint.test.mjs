@@ -3,7 +3,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsp, analyzeCsp, gradeFor, gradeTone } from '../src/scripts/csp-lint.js';
+import { readFileSync } from 'node:fs';
+import { parseCsp, splitPolicies, analyzeCsp, gradeFor, gradeTone } from '../src/scripts/csp-lint.js';
 
 const ids = (r) => r.findings.map((f) => f.id);
 const has = (r, id) => ids(r).includes(id);
@@ -58,11 +59,13 @@ test('full wildcard in script-src is a serious failure; host wildcard is a warni
   assert.equal(host.token, '*.googleapis.com');
 });
 
-test("bare scheme (https:) in script-src is a warning", () => {
+test("bare scheme (https:) in script-src is a serious failure: any host fits", () => {
   const r = analyzeCsp("script-src 'self' https:");
   const f = finding(r, 'script-scheme');
   assert.ok(f);
   assert.equal(f.token, 'https:');
+  assert.equal(f.level, 'bad');
+  assert.equal(finding(analyzeCsp("script-src 'self' blob:"), 'script-scheme').level, 'warn');
 });
 
 test('missing script-src falls back to default-src, with no missing-directive finding', () => {
@@ -154,4 +157,72 @@ test('a strong, complete policy has no serious findings', () => {
   const r = analyzeCsp(strong);
   assert.equal(r.counts.bad, 0);
   assert.ok(/^A/.test(r.grade));
+});
+
+// https://csp.withgoogle.com/docs/strict-csp.html: https: and 'unsafe-inline'
+// are there only for old browsers, and CSP3 browsers ignore both.
+test("the recommended strict CSP gets an A: 'strict-dynamic' voids its fallbacks", () => {
+  const r = analyzeCsp("object-src 'none'; script-src 'nonce-r4nd0m' 'unsafe-inline' 'strict-dynamic' https: http:; base-uri 'none'; frame-ancestors 'self'");
+  assert.equal(r.counts.bad, 0);
+  assert.equal(r.grade, 'A');
+  assert.equal(row(r, 'script-src').verdict, 'ok');
+});
+
+test("'strict-dynamic' with no nonce or hash is flagged: nothing would load", () => {
+  const r = analyzeCsp("script-src 'self' 'strict-dynamic'");
+  assert.ok(has(r, 'script-strict-dynamic-alone'));
+  assert.ok(!has(r, 'script-strict-dynamic'));
+});
+
+test('splitPolicies: the header line, several headers, comma lists and <meta>', () => {
+  assert.deepEqual(splitPolicies("Content-Security-Policy: default-src 'self'").policies, ["default-src 'self'"]);
+  assert.deepEqual(
+    splitPolicies("HTTP/2 200\r\ncontent-security-policy: default-src 'self';\r\n  img-src https://a.example\r\nx-frame-options: DENY\r\n").policies,
+    ["default-src 'self';\r\n  img-src https://a.example"],
+  );
+  assert.equal(splitPolicies("default-src 'self', script-src 'none'").policies.length, 2);
+  assert.deepEqual(splitPolicies(`<meta http-equiv="Content-Security-Policy" content="default-src 'none'">`).policies, ["default-src 'none'"]);
+  assert.equal(splitPolicies("Content-Security-Policy-Report-Only: default-src 'self'").reportOnly, true);
+  assert.deepEqual(splitPolicies(' , ;').policies, []);
+});
+
+test('a pasted header line gives the same verdict as its value', () => {
+  const v = "default-src 'none'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'";
+  assert.deepEqual(analyzeCsp(`Content-Security-Policy: ${v}`), analyzeCsp(v));
+});
+
+test('junk gets no grade', () => {
+  const r = analyzeCsp('hello world; <b>x</b>');
+  assert.equal(r.unrecognised, true);
+  assert.equal(r.grade, '—');
+});
+
+test('one serious finding caps the grade at D, however good the rest is', () => {
+  const r = analyzeCsp("default-src 'none'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+  assert.equal(r.counts.warn, 0);
+  assert.equal(r.grade, 'D');
+});
+
+test("an inherited or sub-directive 'unsafe-inline' is reported under the directive that has it", () => {
+  assert.equal(finding(analyzeCsp("default-src 'unsafe-inline'"), 'script-unsafe-inline').dir, 'default-src');
+  assert.equal(finding(analyzeCsp("script-src 'self'; script-src-elem 'unsafe-inline'"), 'script-unsafe-inline').dir, 'script-src-elem');
+});
+
+test('base-uri with a wildcard is not reported as safe', () => {
+  assert.ok(has(analyzeCsp("default-src 'none'; base-uri *"), 'base-uri-open'));
+  assert.ok(!has(analyzeCsp("default-src 'none'; base-uri *"), 'base-uri-ok'));
+});
+
+test("an empty source list counts as 'none'", () => {
+  const r = analyzeCsp("default-src 'self'; object-src; base-uri 'none'");
+  assert.ok(!has(r, 'object-src-open'));
+  assert.deepEqual(row(r, 'object-src').tokens, []);
+});
+
+test('ui: every finding the analyser can return has a message in both languages', async () => {
+  const { ui } = await import('../src/i18n/ui.ts');
+  const src = readFileSync(new URL('../src/scripts/csp-lint.js', import.meta.url), 'utf8');
+  const used = [...src.matchAll(/add\([^']*(?:'(?:bad|warn|ok|info)'[^']*)+'([a-z-]+)'/g)].map((m) => m[1]);
+  assert.ok(used.length > 25);
+  for (const lang of ['pt', 'en']) for (const id of used) assert.ok(ui[lang].tools.csp.findings[id], `${lang}: ${id}`);
 });

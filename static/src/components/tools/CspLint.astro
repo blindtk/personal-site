@@ -39,6 +39,7 @@ const jsStrings = {
   sumDirs: s.sumDirs,
   sumDirsOne: s.sumDirsOne,
   emptyHint: s.emptyHint,
+  notCsp: s.notCsp,
   exampleWeak: s.exampleWeak,
   exampleStrong: s.exampleStrong,
   siteCsp,
@@ -56,14 +57,16 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
 <div class="tool-panel" id="csp-tool" data-strings={JSON.stringify(jsStrings)}>
   <div class="field">
     <label for="csp-in">{s.inputLabel}</label>
-    <textarea id="csp-in" spellcheck="false" autocomplete="off">{s.exampleWeak}</textarea>
+    <textarea id="csp-in" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="csp-howto">{s.exampleWeak}</textarea>
   </div>
   <div class="btn-row">
     <button type="button" class="btn" id="csp-run">{s.analyze}</button>
     <button type="button" class="btn ghost small" id="csp-weak">{s.exWeak}</button>
     <button type="button" class="btn ghost small" id="csp-strong">{s.exStrong}</button>
     <button type="button" class="btn ghost small" id="csp-site">{s.exSite}</button>
+    <button type="button" class="btn ghost small" id="csp-clear">{s.clear}</button>
   </div>
+  <p class="note" id="csp-howto">{s.howTo}</p>
 
   <section class="self-scan" id="csp-result" aria-live="polite">
     <div class="scan-grade">
@@ -80,6 +83,7 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
     </div>
   </section>
 
+  <div id="csp-table">
   <div class="section-title"><h2>{s.tableTitle}</h2></div>
   <div class="table-scroll" tabindex="0" role="region" aria-label={s.scrollLabel}>
     <table class="result-table csp-rows-table">
@@ -90,16 +94,16 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
         {initial.rows.map((row) => (
           <tr>
             <td class="csp-dir">{row.name}</td>
-            <td>
-              {row.missing ? (
-                <span class="tok-miss">{s.missingValue}</span>
+            <td data-label={s.thValue}>
+              {row.missing || !row.tokens.length ? (
+                <span class="tok-miss">{row.missing ? s.missingValue : s.noValue}</span>
               ) : (
                 row.tokens.map((tok, i) => (
                   <>{i > 0 ? ' ' : ''}<span class={tokClass(tok.flag)}>{tok.t}</span></>
                 ))
               )}
             </td>
-            <td class={`verdict ${row.verdict}`}>
+            <td class={`verdict ${row.verdict}`} data-label={s.thRead}>
               {row.missing ? `∅ ${s.recommendPrefix} ${row.recommend}` : s.verdict[row.verdict]}
             </td>
           </tr>
@@ -107,7 +111,9 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
       </tbody>
     </table>
   </div>
+  </div>
 
+  <p class="note">{s.gradeNote}</p>
   <p class="note">{s.methodNote}</p>
 </div>
 
@@ -122,6 +128,9 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
   const subEl = document.getElementById('csp-gradesub')!;
   const findingsEl = document.getElementById('csp-findings')!;
   const rowsEl = document.getElementById('csp-rows')!;
+  // On a phone each directive is a block and every value carries its column's name.
+  const heads = [...rowsEl.closest('table')!.querySelectorAll('thead th')].map((th) => th.textContent ?? '');
+  const tableBlock = document.getElementById('csp-table')!;
 
   const tone = (g: string) => (/^A/.test(g) ? 'good' : /^[BC]/.test(g) ? 'mid' : 'bad');
   const tokClass = (flag: string | null) =>
@@ -136,9 +145,11 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
 
   function render(result: any) {
     gradeEl.textContent = result.grade;
+    tableBlock.hidden = result.empty;
     gradeEl.dataset.grade = tone(result.grade);
     if (result.empty) {
-      capEl.textContent = S.emptyHint;
+      capEl.textContent = result.unrecognised ? S.notCsp : S.emptyHint;
+      gradeEl.dataset.grade = 'none';
       subEl.replaceChildren();
       findingsEl.replaceChildren();
       rowsEl.replaceChildren();
@@ -169,8 +180,9 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
         dir.textContent = row.name;
 
         const val = document.createElement('td');
-        if (row.missing) {
-          val.append(makeSpan(S.missingValue, 'tok-miss'));
+        val.dataset.label = heads[1];
+        if (row.missing || !row.tokens.length) {
+          val.append(makeSpan(row.missing ? S.missingValue : S.noValue, 'tok-miss'));
         } else {
           row.tokens.forEach((tok: any, i: number) => {
             if (i > 0) val.append(document.createTextNode(' '));
@@ -180,6 +192,7 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
 
         const verdict = document.createElement('td');
         verdict.className = `verdict ${row.verdict}`;
+        verdict.dataset.label = heads[2];
         verdict.textContent = row.missing
           ? `∅ ${S.recommendPrefix} ${row.recommend}`
           : S.verdict[row.verdict];
@@ -199,6 +212,11 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
   document.getElementById('csp-strong')!.addEventListener('click', () => {
     input.value = S.exampleStrong;
     run();
+  });
+  document.getElementById('csp-clear')!.addEventListener('click', () => {
+    input.value = '';
+    run();
+    input.focus();
   });
   document.getElementById('csp-site')!.addEventListener('click', () => {
     input.value = S.siteCsp;
