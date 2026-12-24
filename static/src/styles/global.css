@@ -1442,6 +1442,9 @@ input[type='file']::file-selector-button:hover {
   padding: 0.3rem 0.7rem;
   font-weight: 600;
 }
+/* After .btn.small, which has the same specificity: the hidden attribute
+   must beat both displays (as in .card). */
+.btn[hidden] { display: none; }
 
 .btn-row {
   display: flex;
@@ -3160,4 +3163,27 @@ main > section > p:not([class]), main > p:not([class]) {
   .boot-panel {
     font-size: 0.78rem;
   }
+}
+
+/* ---------- Print ---------- */
+
+/* Browsers drop the dark background but keep the light text: on paper the
+   palette flips to ink on white. */
+@media print {
+  :root {
+    --bg: #fff;
+    --bg-raise: #fff;
+    --bg-raise-2: #fff;
+    --border: #ccc;
+    --border-strong: #999;
+    --text: #111;
+    --muted: #444;
+    --faint: #666;
+    --accent: #0b5d2e;
+    --accent-2: #7a4b00;
+    --accent-3: #0b4a80;
+    --danger: #9c1c1c;
+  }
+  .site-nav, .site-footer, .skip-link { display: none; }
+  main:has(> .page-head) > .page-prompt { display: none; }
 }

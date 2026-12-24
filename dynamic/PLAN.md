@@ -15,6 +15,24 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-24 — Register of cyberattacks in Portugal and a protection
+  guide** (requested by the repo owner, with ataques.pt, PTCyberattack and
+  the Shanti Cyber framework as references). Two static pages, no Worker
+  route and no CSP change:
+    - **`/ciberataques-portugal/`**: the confirmed 2026 cases, from
+      `content/incidents/2026.json`. The two public registers were used to
+      find cases; each one was then checked against its original sources.
+      Unconfirmed claims by attackers are left out, unlike in the
+      references, because this site carries the author's name. Rules and
+      update steps in `docs/incidents.md`.
+    - **`/guia/`**: own selection and texts, `content/guide/{pt,en}/`.
+      Progress is a list of measure ids in `localStorage`, never sent.
+    - Both sit in the "Resources" dropdown and on the home page, following
+      the 2026-11-14 decision to keep the top-level nav for the pages that
+      present the author.
+    - Not done: automatic updates. The page states the date of the last
+      review instead.
+
 - **2026-12-05 — Radar: the CNCS relay moves to the homelab runner**
   (decision by the repo owner). The first runs of `ops-radar-relay.yml`
   failed: CNCS resets TCP connections from GitHub-hosted runners too

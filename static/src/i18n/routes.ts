@@ -11,6 +11,11 @@ export const routes = {
   projects: { pt: '/projetos/', en: '/en/projects/' },
   tools: { pt: '/ferramentas/', en: '/en/tools/' },
   radar: { pt: '/radar/', en: '/en/radar/' },
+  // Register of attacks on Portuguese organisations. The slug says both
+  // "cyber" and "Portugal" to stay apart from /attack/ (the ATT&CK matrix)
+  // and from the attack map, which is about this zone.
+  incidents: { pt: '/ciberataques-portugal/', en: '/en/cyberattacks-portugal/' },
+  guide: { pt: '/guia/', en: '/en/guide/' },
   links: { pt: '/links/', en: '/en/links/' },
   contact: { pt: '/contactos/', en: '/en/contact/' },
   lab: { pt: '/lab/', en: '/en/lab/' },

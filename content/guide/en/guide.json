@@ -1,0 +1,1220 @@
+{
+  "version": "1.0.0",
+  "reviewed": "2026-12-24",
+  "areas": [
+    {
+      "id": "scams",
+      "title": "Scams",
+      "lead": "Most start with a call or a message; these habits take away the hurry that makes them work."
+    },
+    {
+      "id": "accounts",
+      "title": "Accounts",
+      "lead": "Your email opens all your other accounts, so that is where you start."
+    },
+    {
+      "id": "money",
+      "title": "Money",
+      "lead": "Low limits, alerts switched on, and the payee’s name read before you confirm."
+    },
+    {
+      "id": "phone",
+      "title": "Phone",
+      "lead": "It is the key to your bank, your email and the State: prepare it for the day you lose it."
+    },
+    {
+      "id": "devices",
+      "title": "Computer and home",
+      "lead": "Updates, an encrypted disk, and a router that is not still as it came out of the box."
+    },
+    {
+      "id": "recovery",
+      "title": "Recovery",
+      "lead": "What you do today so that a bad day does not cost you your photos or your accounts."
+    }
+  ],
+  "measures": [
+    {
+      "id": "scams-hang-up-call-back",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Hang up and call the official number yourself",
+      "why": "A caller can make your bank’s number show on your screen. Banco de Portugal has warned about calls that imitated its own number.",
+      "steps": [
+        "If a call is about money, codes or an account at risk, hang up. You do not owe an explanation.",
+        "Find the number on the back of your card or in the bank’s app, and place the call yourself.",
+        "Do not use the number or link you were given in the call or message."
+      ],
+      "check": "Your bank’s number is saved in your contacts, copied from the back of the card and not from a message.",
+      "tool": "phishing",
+      "sources": [
+        {
+          "name": "Banco de Portugal: fake contact from your bank (PT)",
+          "url": "https://www.bportugal.pt/page/recebeu-um-contacto-supostamente-do-seu-banco-pedir-lhe-dados-pessoais-saiba-o-que-fazer"
+        },
+        {
+          "name": "Banco de Portugal: misuse of its phone number (PT)",
+          "url": "https://www.bportugal.pt/comunicado/alerta-sobre-utilizacao-indevida-do-nome-e-do-numero-de-telefone-do-banco-de-portugal"
+        }
+      ]
+    },
+    {
+      "id": "scams-keep-codes-private",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Give codes to no one, not even “the bank”",
+      "why": "The code you get by SMS authorises a payment or a sign-in. Whoever hears it holds that authorisation.",
+      "steps": [
+        "Read the whole message before using the code: it says what it is for and, for payments, the amount.",
+        "Type the code only into the page or app where you started the operation yourself.",
+        "If someone asks for it by call or message, it is a scam. If you did not request a code, do not use it."
+      ],
+      "check": "For the last code you received, you can say which operation you started, and on which site.",
+      "tool": "phishing",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Banco de Portugal: buying online by card (PT)",
+          "url": "https://www.bportugal.pt/page/vai-fazer-uma-compra-online-com-cartao-saiba-como-manter-se-seguro"
+        },
+        {
+          "name": "MB WAY: security (PT)",
+          "url": "https://www.mbway.pt/seguranca-mb-way/"
+        }
+      ]
+    },
+    {
+      "id": "scams-type-the-address",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Type the address yourself, skip the link",
+      "why": "Texts in the name of CTT, the tax authority (AT) or EDP lead to copied pages or fake payments. AT says it never sends links to confirm data or to pay.",
+      "steps": [
+        "Bookmark your bank, the Portal das Finanças, CTT and your energy supplier.",
+        "Faced with a fee, a debt or a cut-off notice, ignore the link and check your account from the bookmark.",
+        "Play ten rounds of the link game, to learn to recognise the real domain."
+      ],
+      "check": "You open the Portal das Finanças and your bank from bookmarks, without a message or a search.",
+      "tool": "link-game",
+      "sources": [
+        {
+          "name": "AT: security alert of 2 November 2026 (PT)",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Alerta-seguranca-02-11-2026.aspx"
+        },
+        {
+          "name": "CTT: phishing alerts (PT)",
+          "url": "https://www.ctt.pt/transversais/alertas-de-phishing"
+        }
+      ]
+    },
+    {
+      "id": "scams-family-word",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Agree on a word with your family",
+      "why": "In the “olá pai, olá mãe” scam, someone poses as your child on a new number and asks for an urgent transfer.",
+      "steps": [
+        "Agree, in person, on a word only you know. Do not write it in messages.",
+        "House rule: a request for money from a new number is only paid after a call to the old number.",
+        "Explain it to those who get most of these calls, such as parents and grandparents."
+      ],
+      "check": "Ask a relative for the word a week from now. If they say it unprompted, it has stuck.",
+      "sources": [
+        {
+          "name": "PJ: \"Olá pai, olá mãe\" scams (PT)",
+          "url": "https://www.policiajudiciaria.pt/burlas-ola-pai-ola-mae/"
+        }
+      ]
+    },
+    {
+      "id": "scams-mbway-buyer",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Do not follow a buyer’s MB WAY instructions",
+      "why": "The fake buyer walks you to a Multibanco machine to join MB WAY with their number. From then on, they move your money.",
+      "steps": [
+        "Link only your own number to MB WAY, and never with a stranger dictating the steps.",
+        "To get paid, giving your number is enough. Anyone who sends you to a Multibanco machine or asks for a code is scamming you.",
+        "Read the screen before accepting: “Pedir dinheiro” takes money from you, “Enviar dinheiro” is what pays you."
+      ],
+      "check": "Your bank confirms that only your own number is linked to your cards in MB WAY.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: buying and selling second-hand (PT)",
+          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
+        },
+        {
+          "name": "MB WAY: security (PT)",
+          "url": "https://www.mbway.pt/seguranca-mb-way/"
+        }
+      ]
+    },
+    {
+      "id": "scams-no-remote-access",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Refuse to install apps during a call",
+      "why": "Fake technicians and fake bank staff ask you to install an app. It lets them see your screen and act on your account.",
+      "steps": [
+        "If you are asked to install an app or share your screen on a call you did not request, hang up.",
+        "If you already installed it, take the device offline and call your bank from another phone.",
+        "Then remove the app and, on another device, change the passwords you used on that one."
+      ],
+      "check": "The app lists on your phone and computer show no remote-access program you do not recognise.",
+      "incidents": [
+        "account-compromise",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Banco de Portugal: misuse of its phone number (PT)",
+          "url": "https://www.bportugal.pt/comunicado/alerta-sobre-utilizacao-indevida-do-nome-e-do-numero-de-telefone-do-banco-de-portugal"
+        }
+      ]
+    },
+    {
+      "id": "scams-check-the-firm",
+      "area": "scams",
+      "level": 2,
+      "minutes": 5,
+      "title": "Check the firm before investing or borrowing",
+      "why": "Guaranteed profit and no-questions credit are common bait. Money handed to an unauthorised firm lacks the legal guarantees.",
+      "steps": [
+        "Look the firm up with Banco de Portugal (credit and banks) and CMVM (investments).",
+        "Read the alerts too, but absence proves nothing: CMVM itself says its list is not complete.",
+        "Do not pay advance fees to receive a loan or to withdraw profits."
+      ],
+      "check": "You found the firm’s exact name and website in the official list of authorised firms, not just in an advert.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: list of unauthorised activity",
+          "url": "https://www.bportugal.pt/en/page/list-unauthorized-activity"
+        },
+        {
+          "name": "CMVM: investor alerts (PT)",
+          "url": "https://investidor.cmvm.pt/PInvestidor/Alertas"
+        }
+      ]
+    },
+    {
+      "id": "scams-public-footprint",
+      "area": "scams",
+      "level": 3,
+      "minutes": 30,
+      "title": "Shrink what is publicly known about you",
+      "why": "Address, family, holidays and bosses, all public, give someone who wants to fool you a believable made-to-measure story.",
+      "steps": [
+        "Search for your name, phone number and email, and note what comes up.",
+        "Close your friends list and old posts on social networks, and take your phone number off the profile.",
+        "Check whether the photos you publish on your own sites carry the location in their metadata."
+      ],
+      "check": "In a private window, signed out, a search for your name no longer shows your address or phone number.",
+      "tool": "exif",
+      "sources": []
+    },
+    {
+      "id": "accounts-password-manager",
+      "area": "accounts",
+      "level": 1,
+      "minutes": 30,
+      "title": "Use a password manager",
+      "why": "A reused password opens every account you used it on, as soon as just one of those sites is breached.",
+      "steps": [
+        "Pick a manager: the one built into iPhone or Android will do, as will Bitwarden or 1Password.",
+        "Create a long master password, made of several words, that you use nowhere else.",
+        "Write it on paper and keep it at home, apart from your emergency sheet. If you forget it, the service may have no way to recover it.",
+        "Today, change the ones for email, bank and your Apple or Google account. The rest, as you use them."
+      ],
+      "check": "The manager fills in your email sign-in, and the password it holds is different from all the others.",
+      "tool": "passwords",
+      "incidents": [
+        "data-breach",
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "CNCS: using passwords",
+          "url": "https://www.cncs.gov.pt/en/good-habits-passwords/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-two-step",
+      "area": "accounts",
+      "level": 1,
+      "minutes": 15,
+      "title": "Turn on two-step verification for your email",
+      "why": "Whoever gets into your email can reset every other account. The second step stops someone who only has the password.",
+      "steps": [
+        "Google: at myaccount.google.com, in the security section, turn on 2-Step Verification.",
+        "Apple: Settings, your name, Sign-In & Security. Confirm it is on.",
+        "Prefer an authenticator app or a passkey over SMS whenever the service allows it."
+      ],
+      "check": "Sign in to your email in a private window: after the password, it must ask for another proof.",
+      "incidents": [
+        "account-compromise",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Google: 2-Step Verification",
+          "url": "https://support.google.com/accounts/answer/185839"
+        },
+        {
+          "name": "Apple: two-factor authentication",
+          "url": "https://support.apple.com/en-gb/102660"
+        }
+      ]
+    },
+    {
+      "id": "accounts-whatsapp-two-step",
+      "area": "accounts",
+      "level": 1,
+      "minutes": 5,
+      "title": "Protect WhatsApp with a second code",
+      "why": "With the six-digit SMS code, someone else registers your number on their phone and asks your contacts for money.",
+      "steps": [
+        "In the account settings, turn on two-step verification and create the PIN or password it asks for.",
+        "Add an email address, so you can recover that code.",
+        "Open linked devices and log out any you do not recognise."
+      ],
+      "check": "In the account settings, two-step verification shows as on, with your email address.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "WhatsApp: two-step verification",
+          "url": "https://faq.whatsapp.com/1920866721452534/"
+        },
+        {
+          "name": "WhatsApp: linked devices",
+          "url": "https://faq.whatsapp.com/378279804439436/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-breach-check",
+      "area": "accounts",
+      "level": 1,
+      "minutes": 10,
+      "title": "See whether your data is already in breaches",
+      "why": "Lists of stolen emails and passwords are tried on other sites, years after the attack that exposed them.",
+      "steps": [
+        "Search for your email at haveibeenpwned.com and read which data leaked from each service.",
+        "Test your oldest passwords with the tool on this site, which does not send the password.",
+        "Change the ones that show up, everywhere you used them."
+      ],
+      "check": "Your current email password returns zero matches in the tool.",
+      "tool": "pwned",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": []
+    },
+    {
+      "id": "accounts-passkeys",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 15,
+      "title": "Create passkeys on your main accounts",
+      "why": "A fake page can copy a password and a code. A passkey only works on the real site.",
+      "steps": [
+        "In your Google Account security settings, create a passkey on your phone.",
+        "Do the same on other important services that offer it.",
+        "Create a second one on another device of yours, so you do not depend on just one."
+      ],
+      "check": "You sign in with your fingerprint, face or device PIN, without typing the password.",
+      "incidents": [
+        "account-compromise",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Google: passkeys",
+          "url": "https://support.google.com/accounts/answer/13548313"
+        }
+      ]
+    },
+    {
+      "id": "accounts-sessions-forwarding",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 15,
+      "title": "Review open sessions and forwarding rules",
+      "why": "Someone who already got into your email can leave a rule that sends them a copy of everything, even after you change the password.",
+      "steps": [
+        "Go to google.com/devices, or your account’s device list, and sign out what you do not recognise.",
+        "In Gmail, open the settings and read the forwarding tab and the filters.",
+        "Check the recovery phone and email, and remove connected apps you no longer use."
+      ],
+      "check": "Every device on the list is yours, and there is no forwarding you did not create.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Google: devices with account access",
+          "url": "https://support.google.com/accounts/answer/3067630"
+        },
+        {
+          "name": "Google: Gmail forwarding",
+          "url": "https://support.google.com/mail/answer/10957"
+        }
+      ]
+    },
+    {
+      "id": "accounts-chave-movel-digital",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 10,
+      "title": "Treat your Chave Móvel Digital like your wallet",
+      "why": "The Chave Móvel Digital signs you in to public and private portals, and can sign documents in your name.",
+      "steps": [
+        "Sign in to the reserved area at autenticacao.gov.pt and check that the email shown there is yours.",
+        "Use a PIN that is neither your date of birth nor your phone’s passcode.",
+        "Enter the temporary code only when you started the sign-in yourself."
+      ],
+      "check": "You can sign in to the reserved area, it shows your current email, and the PIN differs from your phone’s.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Autenticação.gov: Chave Móvel Digital (PT)",
+          "url": "https://www.autenticacao.gov.pt/web/guest/a-chave-movel-digital"
+        },
+        {
+          "name": "Autenticação.gov: cancelling the Chave Móvel Digital (PT)",
+          "url": "https://www.autenticacao.gov.pt/web/guest/desbloquear-alterar-pin-e-cancelar-a-chave-m%C3%B3vel-digital"
+        }
+      ]
+    },
+    {
+      "id": "accounts-id-copies",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 5,
+      "title": "Ask why before handing over an ID copy",
+      "why": "A copy of your Cartão de Cidadão helps someone open accounts or credit in your name, and you never know where it ends up.",
+      "steps": [
+        "Ask which law the request rests on. As a rule, a copy needs a law, a court order or your consent.",
+        "If there is no such law, ask for another way to prove who you are, such as showing the card.",
+        "If you do have to give one, cover the data they do not need and write the purpose and date on the copy."
+      ],
+      "check": "Search your email for “cartão de cidadão”: no old, forgotten copies are left there.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "CNPD: copies of the Cartão de Cidadão (PT)",
+          "url": "https://www.cnpd.pt/cidadaos/areas-tematicas/reproducao-cartao-cidadao/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-security-keys",
+      "area": "accounts",
+      "level": 3,
+      "minutes": 60,
+      "title": "Use two physical security keys",
+      "why": "If you are a chosen target, people will try pages made just for you. A physical key does not answer to a fake site.",
+      "steps": [
+        "Buy two FIDO2-compatible keys: one to carry, one to keep at home.",
+        "Register both with your email and your password manager.",
+        "Then remove SMS as a second step on the accounts that allow it."
+      ],
+      "check": "You can sign in to your email with either key, and SMS is no longer offered as an alternative.",
+      "incidents": [
+        "account-compromise",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Google: passkeys",
+          "url": "https://support.google.com/accounts/answer/13548313"
+        },
+        {
+          "name": "Google: Advanced Protection Program",
+          "url": "https://landing.google.com/advancedprotection/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-advanced-programmes",
+      "area": "accounts",
+      "level": 3,
+      "minutes": 30,
+      "title": "Turn on Google’s or Apple’s stronger protection",
+      "why": "Journalists, activists, politicians and executives face prepared attacks. These modes trade comfort for tighter rules.",
+      "steps": [
+        "Sort out recovery first: at Apple, with this option on, only you or your recovery contact can get the data back.",
+        "Google: enrol in the Advanced Protection Program.",
+        "Apple: under iCloud, turn on Advanced Data Protection, after updating all your devices."
+      ],
+      "check": "Your account page shows it as active, and your recovery method is on paper or with someone you trust.",
+      "incidents": [
+        "account-compromise",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Google: Advanced Protection Program",
+          "url": "https://landing.google.com/advancedprotection/"
+        },
+        {
+          "name": "Apple: Advanced Data Protection",
+          "url": "https://support.apple.com/en-gb/108756"
+        }
+      ]
+    },
+    {
+      "id": "money-alerts",
+      "area": "money",
+      "level": 1,
+      "minutes": 10,
+      "title": "Turn on alerts for every transaction",
+      "why": "As a rule, once you alert the bank, further unauthorised payments are its responsibility. The sooner you know, the less you lose.",
+      "steps": [
+        "In your bank’s app, turn on notifications for purchases, transfers and withdrawals, with no minimum.",
+        "Do the same in the MB WAY app and for any other cards you have.",
+        "Find out now where the app lets you block the card, so you are not searching in a hurry."
+      ],
+      "check": "Pay for a coffee: the notification with the amount reaches your phone within moments.",
+      "incidents": [
+        "account-compromise",
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Banco de Portugal: a transaction you do not recognise (PT)",
+          "url": "https://www.bportugal.pt/page/consultou-os-movimentos-da-sua-conta-e-ha-uma-operacao-que-nao-reconhece-saiba-o-que-fazer"
+        }
+      ]
+    },
+    {
+      "id": "money-read-payee-name",
+      "area": "money",
+      "level": 1,
+      "minutes": 0,
+      "title": "Read the account holder’s name before confirming",
+      "why": "An IBAN swapped on an invoice, or by a virus on your computer, sends the money to someone else, and recovery is uncertain.",
+      "steps": [
+        "With a Portuguese IBAN, the bank shows the first account holder before you confirm. Compare it.",
+        "For other euro-area countries, type the payee’s name and read the verification result.",
+        "If the name does not match or the IBAN has changed, call the number you already had."
+      ],
+      "check": "On your next transfer, you can say which name the bank showed you before you confirmed.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: confirmation of payee",
+          "url": "https://www.bportugal.pt/en/page/faq-single-confirmation-payee"
+        },
+        {
+          "name": "Banco de Portugal: verification of payee",
+          "url": "https://www.bportugal.pt/en/page/verification-payee-0"
+        }
+      ]
+    },
+    {
+      "id": "money-mbway-limits",
+      "area": "money",
+      "level": 1,
+      "minutes": 5,
+      "title": "Lower your MB WAY purchase limit",
+      "why": "The daily purchase limit starts at €1,000 and can go up to €10,000. Transfers have separate limits: up to €2,000 each time.",
+      "steps": [
+        "In the app, open Mais, Definições, Segurança, Limites para compras, and pick an everyday amount.",
+        "Use an MB WAY PIN that differs from your phone’s passcode. Tell it to no one.",
+        "Under “Os meus dispositivos”, in Definições, remove old devices.",
+        "Ask your bank whether it can also lower the limit for MB WAY transfers: this menu only covers purchases."
+      ],
+      "check": "A purchase above the new limit is refused, and the limits screen shows the amount you chose.",
+      "sources": [
+        {
+          "name": "MB WAY: daily purchase limit (PT)",
+          "url": "https://www.mbway.pt/perguntas/compras-online-com-mb-way/qual-e-o-limite-de-valor-diario-de-compras-quem-o-define-o-banco-ou-o-utilizador/"
+        },
+        {
+          "name": "MB WAY: frequently asked questions (in Portuguese)",
+          "url": "https://www.mbway.pt/perguntas-frequentes/"
+        }
+      ]
+    },
+    {
+      "id": "money-virtual-card",
+      "area": "money",
+      "level": 2,
+      "minutes": 5,
+      "title": "Pay online with a virtual card",
+      "why": "When a shop is breached, the saved cards leave with everything else. A virtual card does not expose your real number.",
+      "steps": [
+        "In the MB WAY app, choose “Criar Cartão MB NET” and the type: single purchase, several or recurring.",
+        "For several purchases or recurring payments, set a maximum close to what you will spend.",
+        "Delete the real card from the shops where it was saved."
+      ],
+      "check": "In your account at the shop you use most, the saved card is no longer your physical one.",
+      "incidents": [
+        "data-breach",
+        "supply-chain"
+      ],
+      "sources": [
+        {
+          "name": "MB WAY: MB NET cards (PT)",
+          "url": "https://www.mbway.pt/accordions/mb-net/"
+        }
+      ]
+    },
+    {
+      "id": "money-transfer-limits",
+      "area": "money",
+      "level": 2,
+      "minutes": 10,
+      "title": "Lower your transfer limits at the bank",
+      "why": "An instant transfer lands in seconds. A low limit is what stands between a mistake and an empty account.",
+      "steps": [
+        "In home banking or with your bank, look up the daily limits for transfers, withdrawals and purchases.",
+        "Lower each daily limit to the most you usually spend or transfer in one day. Raise it only on the day you need to.",
+        "For instant transfers, the bank must let you set a maximum, per day or per transfer. Ask too how long it takes to raise the other limits."
+      ],
+      "check": "Home banking shows the new limit, and you can recall the amount from memory.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Regulation (EU) 2024/886, instant transfers",
+          "url": "https://eur-lex.europa.eu/eli/reg/2024/886/oj"
+        }
+      ]
+    },
+    {
+      "id": "money-credit-map",
+      "area": "money",
+      "level": 2,
+      "minutes": 10,
+      "title": "Check your credit map",
+      "why": "Credit opened with your data only surfaces when the bill arrives, unless you look at the map first.",
+      "steps": [
+        "On the Banco de Portugal site, open Central de Responsabilidades de Crédito and choose “obter mapa”.",
+        "Sign in with your Portal das Finanças credentials. The map is free and comes as a PDF.",
+        "If you see credit that is not yours, contact the institution named on the map and file a complaint."
+      ],
+      "check": "You have this year’s PDF and recognise every loan, card and guarantee on it.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Banco de Portugal: central credit register (PT)",
+          "url": "https://www.bportugal.pt/area-cidadao/formulario/227"
+        }
+      ]
+    },
+    {
+      "id": "money-direct-debits",
+      "area": "money",
+      "level": 2,
+      "minutes": 15,
+      "title": "Review your authorised direct debits",
+      "why": "An old or fake mandate keeps charging every month, in small amounts no one notices.",
+      "steps": [
+        "Open the list of mandates in home banking and cancel those you no longer recognise.",
+        "Where the bank allows it, set a maximum amount and an end date for each mandate.",
+        "Ask for refunds in time: 8 weeks if you authorised the debit, 13 months if you did not."
+      ],
+      "check": "Every company on the list matches a contract you still have.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: direct debits (PT)",
+          "url": "https://www.bportugal.pt/page/debitos-diretos-sete-informacoes-que-vai-querer-saber"
+        }
+      ]
+    },
+    {
+      "id": "money-separate-savings",
+      "area": "money",
+      "level": 3,
+      "minutes": 60,
+      "title": "Keep savings away from your everyday account",
+      "why": "If your phone reaches everything you have, one theft or one well-made call reaches everything too.",
+      "steps": [
+        "Keep an everyday account, with a small balance, linked to MB WAY and your cards.",
+        "Put savings in another account, with no card and not in the app on the phone you carry outside.",
+        "Ask the bank whether it can require a second person or a delay for large transfers."
+      ],
+      "check": "With your unlocked phone in hand, someone could only reach the everyday balance.",
+      "sources": []
+    },
+    {
+      "id": "phone-screen-lock",
+      "area": "phone",
+      "level": 1,
+      "minutes": 5,
+      "title": "Set a passcode of six digits or more",
+      "why": "Someone who watches you type four digits and takes the phone gets your email, your photos and your bank codes.",
+      "steps": [
+        "Change the screen lock to six digits or more, with no dates or repeats.",
+        "Turn on face or fingerprint unlock, so you type the code in public less often.",
+        "In notifications, hide the content while the screen is locked."
+      ],
+      "check": "Lock your phone and ask someone to text you: the message cannot be read on the screen.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Google: Android screen lock",
+          "url": "https://support.google.com/android/answer/9079129"
+        }
+      ]
+    },
+    {
+      "id": "phone-updates",
+      "area": "phone",
+      "level": 1,
+      "minutes": 10,
+      "title": "Let your phone update itself",
+      "why": "Flaws fixed in an update become public. Those who do not update keep them open.",
+      "steps": [
+        "iPhone: Settings, General, Software Update. Install what is there and turn on automatic updates.",
+        "Android: open Settings and look for the Android version and the security update.",
+        "If the device no longer gets security updates, plan to replace it and take your bank off it."
+      ],
+      "check": "The update screen says you are up to date, and the last fix is only a few months old.",
+      "incidents": [
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Apple: update your iPhone or iPad",
+          "url": "https://support.apple.com/en-gb/118575"
+        },
+        {
+          "name": "Google: update Android",
+          "url": "https://support.google.com/android/answer/7680439"
+        }
+      ]
+    },
+    {
+      "id": "phone-theft-protection",
+      "area": "phone",
+      "level": 1,
+      "minutes": 10,
+      "title": "Turn on theft protection",
+      "why": "Whoever steals an unlocked phone goes straight for your account password, to lock you out.",
+      "steps": [
+        "iPhone: Settings, Face ID & Passcode, Stolen Device Protection. It needs iOS 17.3 or later.",
+        "Android: Settings, Google, All services, Theft protection. The options vary with the version."
+      ],
+      "check": "The protection screen shows it as on; on Android, with remote lock turned on too.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Apple: Stolen Device Protection",
+          "url": "https://support.apple.com/en-gb/120340"
+        },
+        {
+          "name": "Google: Android theft protection",
+          "url": "https://support.google.com/android/answer/15146908"
+        }
+      ]
+    },
+    {
+      "id": "phone-find-and-lock",
+      "area": "phone",
+      "level": 1,
+      "minutes": 10,
+      "title": "Rehearse finding and locking your phone",
+      "why": "Location has to be on before you lose the device. After a theft, you can no longer turn it on.",
+      "steps": [
+        "iPhone: check that Find My is on, and open icloud.com/find on a computer.",
+        "Android: open google.com/android/find, check the device is listed, and get to know android.com/lock.",
+        "Memorise, or keep on paper, what you need to sign in without your phone in hand."
+      ],
+      "check": "From another device, you can see your phone on the map and make it ring.",
+      "sources": [
+        {
+          "name": "Apple: lost iPhone or iPad",
+          "url": "https://support.apple.com/en-gb/101593"
+        },
+        {
+          "name": "Google: find a lost Android device",
+          "url": "https://support.google.com/accounts/answer/6160491"
+        }
+      ]
+    },
+    {
+      "id": "phone-operator-account",
+      "area": "phone",
+      "level": 2,
+      "minutes": 10,
+      "title": "Protect your mobile operator account",
+      "why": "Whoever moves your number to another SIM card gets your calls and the SMS with your codes.",
+      "steps": [
+        "Set a unique password on the customer area, with a second step if the operator offers one.",
+        "Do not share the portability validation code (CVP), used to move your number between operators.",
+        "If you lose signal for no reason, call the operator from another phone right then."
+      ],
+      "check": "You can sign in to the customer area with the new password, and the contacts listed are yours.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "ANACOM: number portability code (PT)",
+          "url": "https://www.anacom.pt/render.jsp?contentId=1471909"
+        }
+      ]
+    },
+    {
+      "id": "phone-apps",
+      "area": "phone",
+      "level": 2,
+      "minutes": 15,
+      "title": "Keep only the apps you use",
+      "why": "An app installed outside the store, from a link, can read your messages and your bank’s notifications.",
+      "steps": [
+        "Install only from the App Store or Google Play, and never from a link you were sent.",
+        "Delete apps you have not opened in months, and review what can use SMS, microphone and location.",
+        "On Android, open the Play Store, tap your profile and check that Play Protect is on."
+      ],
+      "check": "You recognise every app on the list, and only those that need it can use SMS and the microphone.",
+      "incidents": [
+        "supply-chain",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Google: Play Protect",
+          "url": "https://support.google.com/googleplay/answer/2812853"
+        }
+      ]
+    },
+    {
+      "id": "phone-lockdown",
+      "area": "phone",
+      "level": 3,
+      "minutes": 15,
+      "title": "Know lockdown mode, and use it if targeted",
+      "why": "Expensive spyware exists and is used against few people. If your work puts you in that group, there is a mode built for it.",
+      "steps": [
+        "iPhone: in Settings, Privacy & Security, turn on Lockdown Mode. Some features stop being available.",
+        "Android: in Settings, Security & privacy, turn on Advanced Protection, if your device has it.",
+        "Try it for a week before a trip or a sensitive job, and note what stops working."
+      ],
+      "check": "Settings show the mode as on, and you know which everyday features changed.",
+      "incidents": [
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Apple: Lockdown Mode",
+          "url": "https://support.apple.com/en-gb/105120"
+        },
+        {
+          "name": "Google: Android Advanced Protection",
+          "url": "https://support.google.com/android/answer/16339980"
+        }
+      ]
+    },
+    {
+      "id": "devices-updates",
+      "area": "devices",
+      "level": 1,
+      "minutes": 15,
+      "title": "Update your computer and check it is supported",
+      "why": "Windows 10 lost support on 14 October 2025. Without the extension programme, it stopped getting fixes.",
+      "steps": [
+        "Windows 11: Settings, Windows Update. Windows 10: Settings, Update & Security, Windows Update. Mac: System Settings, General, Software Update.",
+        "On Windows 10, move to 11 or enrol in the ESU programme, which runs until 12 October 2027.",
+        "Let your browser update itself, and restart it when it asks."
+      ],
+      "check": "The computer says it is up to date, and you know how long your version will get fixes.",
+      "incidents": [
+        "ransomware",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Microsoft: end of Windows 10 support",
+          "url": "https://support.microsoft.com/en-gb/windows/windows-10-support-has-ended-on-october-14-2025-2ca8b313-1946-43d3-b55c-2b95b107f281"
+        },
+        {
+          "name": "Microsoft: protect your PC from ransomware",
+          "url": "https://support.microsoft.com/en-gb/windows/protect-your-pc-from-ransomware-08ed68a7-939f-726c-7e84-a72ba92c01c3"
+        }
+      ]
+    },
+    {
+      "id": "devices-disk-encryption",
+      "area": "devices",
+      "level": 2,
+      "minutes": 15,
+      "title": "Encrypt your laptop’s disk",
+      "why": "Without encryption, whoever takes the laptop can read the disk on another computer, even without your password.",
+      "steps": [
+        "Windows: Settings, Privacy & security, Device encryption. If it is not there, that computer or that account does not support it.",
+        "Mac: System Settings, Privacy & Security, FileVault.",
+        "Keep the recovery key away from the computer. Without it, you could lose everything."
+      ],
+      "check": "Settings show encryption as on, and the recovery key is somewhere you can reach without the laptop.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Microsoft: device encryption",
+          "url": "https://support.microsoft.com/en-gb/windows/cf7e2b6f-3e70-4882-9532-18633605b7df"
+        },
+        {
+          "name": "Apple: FileVault",
+          "url": "https://support.apple.com/en-gb/guide/mac-help/mh11785/mac"
+        }
+      ]
+    },
+    {
+      "id": "devices-home-wifi",
+      "area": "devices",
+      "level": 2,
+      "minutes": 30,
+      "title": "Change your router’s passwords",
+      "why": "The password on the label is known to anyone who has seen it, and the admin one may be the same on many units.",
+      "steps": [
+        "Open the router’s page and change both the admin password and the Wi-Fi password.",
+        "Choose the strongest encryption it offers: WPA3 or, failing that, WPA2.",
+        "Create a guest network for visitors, cameras, TVs and smart plugs."
+      ],
+      "check": "The password on the label no longer opens the router, and visitors join the other network.",
+      "incidents": [
+        "intrusion",
+        "ddos"
+      ],
+      "sources": [
+        {
+          "name": "CNCS: safer home Wi-Fi in 4 steps (PT)",
+          "url": "https://www.cncs.gov.pt/pt/boaspraticas/wi-fi/"
+        }
+      ]
+    },
+    {
+      "id": "recovery-automatic-backup",
+      "area": "recovery",
+      "level": 1,
+      "minutes": 30,
+      "title": "Turn on automatic backup",
+      "why": "A stolen phone, a failed disk and ransomware end the same way: what was not copied is lost.",
+      "steps": [
+        "iPhone: Settings, your name, iCloud. Turn on iCloud Backup and Photos, and check there is enough space.",
+        "Android: Settings, Google services, and turn on backup, including the one for photos.",
+        "On the computer, keep documents in a synced folder that stores earlier versions."
+      ],
+      "check": "The last backup is from today or yesterday, and you can open one of your photos from another device.",
+      "incidents": [
+        "ransomware"
+      ],
+      "sources": [
+        {
+          "name": "Apple: iCloud Backup",
+          "url": "https://support.apple.com/en-gb/108366"
+        },
+        {
+          "name": "Google: back up Android",
+          "url": "https://support.google.com/android/answer/2819582"
+        }
+      ]
+    },
+    {
+      "id": "recovery-codes-on-paper",
+      "area": "recovery",
+      "level": 1,
+      "minutes": 10,
+      "title": "Keep recovery codes on paper",
+      "why": "The second step also locks you out, if the phone it arrives on is the one you lost.",
+      "steps": [
+        "Google: under 2-Step Verification, create backup codes and print them. Each one works once.",
+        "Apple: under Sign-In & Security, add someone you trust as a recovery contact.",
+        "Keep the paper with your important documents, away from the phone and computer."
+      ],
+      "check": "Spend one code: you can sign in without your phone. Cross it off the sheet.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Google: backup codes",
+          "url": "https://support.google.com/accounts/answer/1187538"
+        },
+        {
+          "name": "Apple: recovery contact",
+          "url": "https://support.apple.com/en-gb/102641"
+        }
+      ]
+    },
+    {
+      "id": "recovery-emergency-sheet",
+      "area": "recovery",
+      "level": 1,
+      "minutes": 15,
+      "title": "Write an emergency sheet",
+      "why": "The numbers you need to block everything are usually on the phone you have just lost.",
+      "steps": [
+        "Note your bank’s number and SIBS’s card-cancelling line: 808 201 251, or +351 217 918 780 from abroad.",
+        "Add your operator’s contact and the phone’s IMEI, which it uses to block the device.",
+        "Keep one copy at home and another with someone you trust. Write no PINs or passwords on it."
+      ],
+      "check": "Without touching your phone, you can say whom you would call first.",
+      "sources": [
+        {
+          "name": "gov.pt: lost or stolen cards (PT)",
+          "url": "https://www.gov.pt/guias/comunicar-e-cancelar-os-cartoes-perdidos-ou-roubados"
+        },
+        {
+          "name": "ANACOM: stolen phone (PT)",
+          "url": "https://www.anacom.pt/render.jsp?contentId=1822010"
+        }
+      ]
+    },
+    {
+      "id": "recovery-offline-copy",
+      "area": "recovery",
+      "level": 2,
+      "minutes": 60,
+      "title": "Make a copy that stays unplugged",
+      "why": "Ransomware also encrypts disks connected to the computer and shared folders. An unplugged copy is out of its reach.",
+      "steps": [
+        "Copy your photos, documents and anything you could not get again to an external disk.",
+        "Unplug the disk when done and store it elsewhere. Encrypt it if it holds sensitive data.",
+        "Put the next copy in your calendar, every three months."
+      ],
+      "check": "With the disk plugged into another computer, you can open three files picked at random.",
+      "incidents": [
+        "ransomware"
+      ],
+      "sources": [
+        {
+          "name": "CNCS: ransomware (PT)",
+          "url": "https://www.cncs.gov.pt/pt/contexto-atual-ransomware/"
+        },
+        {
+          "name": "Microsoft: protect your PC from ransomware",
+          "url": "https://support.microsoft.com/en-gb/windows/protect-your-pc-from-ransomware-08ed68a7-939f-726c-7e84-a72ba92c01c3"
+        }
+      ]
+    },
+    {
+      "id": "recovery-digital-legacy",
+      "area": "recovery",
+      "level": 2,
+      "minutes": 15,
+      "title": "Decide who looks after your accounts",
+      "why": "If something happens to you, your family may lose the photos and not know which accounts exist.",
+      "steps": [
+        "Google: open the Inactive Account Manager and choose who is told and what they receive.",
+        "Make a paper list of the accounts that matter, without passwords, and tell someone where it is."
+      ],
+      "check": "The person you chose knows you chose them, and where the list is.",
+      "sources": [
+        {
+          "name": "Google: Inactive Account Manager",
+          "url": "https://support.google.com/accounts/answer/3036546"
+        }
+      ]
+    },
+    {
+      "id": "recovery-drill",
+      "area": "recovery",
+      "level": 3,
+      "minutes": 60,
+      "title": "Rehearse a day without your phone",
+      "why": "A plan that was never tested fails at the step no one thought of. Better to find it on a quiet Saturday.",
+      "steps": [
+        "Switch your phone off and, on another device, try to get into your email with just the sheet and codes.",
+        "Check that you know how to block your cards, SIM and phone without your own device.",
+        "Note what failed, fix it, and repeat in six months."
+      ],
+      "check": "You got into your email and password manager in under an hour, without your phone.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": []
+    }
+  ],
+  "playbooks": [
+    {
+      "id": "data-leaked",
+      "title": "Your data leaked in a breach",
+      "when": "You were notified, or read in the news, that a company you have an account with was attacked.",
+      "steps": [
+        "Confirm the breach on the company’s official site, typed by you. The notice itself may be phishing.",
+        "Change the password on that service and everywhere you reused it, starting with your email.",
+        "Turn on two-step verification on those accounts and end open sessions.",
+        "If card or bank details leaked, call your bank on the number on the card and ask for a replacement.",
+        "If your ID document leaked, check your credit map at Banco de Portugal now, and again in a few months.",
+        "Ask the company in writing which of your data leaked. As a rule, it has one month to answer.",
+        "If it does not answer, complain to CNPD. In the weeks after, be wary of anyone using that data to convince you."
+      ],
+      "sources": [
+        {
+          "name": "CNPD: your rights (PT)",
+          "url": "https://www.cnpd.pt/cidadaos/direitos/"
+        },
+        {
+          "name": "CNPD: complaints (PT)",
+          "url": "https://www.cnpd.pt/cidadaos/participacoes/"
+        }
+      ]
+    },
+    {
+      "id": "scammed",
+      "title": "You fell for a scam",
+      "when": "You paid, or gave out a code or your card details, and realised it was a lie.",
+      "steps": [
+        "Call your bank now. If you installed an app for them, first take that device offline and use another phone. Ask the bank to block cards and access and to try to stop the transfer.",
+        "If you cannot reach the bank, cancel your cards with SIBS: 808 201 251, or +351 217 918 780 from abroad.",
+        "If you installed an app, change your passwords from another device, and do not use that one again until it is cleaned.",
+        "Keep everything: messages, numbers, IBAN, receipts and screenshots. Do not delete the conversation.",
+        "File a complaint with PSP, GNR, PJ or the Ministério Público, or online. It is free and, as a rule, you have 6 months.",
+        "If you did not authorise the payment, dispute it in writing. As a rule you bear up to €50, barring gross negligence or fraud on your part.",
+        "If the bank refuses, complain through the online Livro de Reclamações: it has 15 working days to answer.",
+        "Ignore anyone promising to recover the money for a fee: that is the second scam.",
+        "For free support in Portugal, call Linha Internet Segura: 800 21 90 90, weekdays, 8:00 to 23:00."
+      ],
+      "sources": [
+        {
+          "name": "Banco de Portugal: a transaction you do not recognise (PT)",
+          "url": "https://www.bportugal.pt/page/consultou-os-movimentos-da-sua-conta-e-ha-uma-operacao-que-nao-reconhece-saiba-o-que-fazer"
+        },
+        {
+          "name": "Ministério Público: filing a complaint (PT)",
+          "url": "https://www.ministeriopublico.pt/perguntas-frequentes/queixa"
+        },
+        {
+          "name": "Queixas Eletrónicas, online complaints (PT)",
+          "url": "https://queixaselectronicas.mai.gov.pt/"
+        },
+        {
+          "name": "Livro de Reclamações, online complaints book (PT)",
+          "url": "https://www.livroreclamacoes.pt/Inicio/"
+        },
+        {
+          "name": "Linha Internet Segura, helpline (PT)",
+          "url": "https://apav.pt/estatisticas-apav-linha-internet-segura-2025"
+        }
+      ]
+    },
+    {
+      "id": "phone-stolen",
+      "title": "Your phone was stolen",
+      "when": "Your phone is gone and you do not know who has it, or whether it was unlocked.",
+      "steps": [
+        "Lock it from another device: icloud.com/find (Lost Mode) for iPhone. For Android, android.com/lock or, if that fails, google.com/android/find.",
+        "Call your bank and ask it to block the app, MB WAY and the cards that were on the phone. Cards can also go through SIBS: 808 201 251, or +351 217 918 780 from abroad.",
+        "If the bank does not cancel MB WAY, do it at a Multibanco machine, with a card that is linked to it and still active. Do that before cancelling that card.",
+        "Ask your operator to block the SIM card and the phone itself, by its IMEI.",
+        "On a device you trust, change your email password and sign the lost phone out. Do not remove an iPhone from Find My: you would lose Activation Lock.",
+        "Cancel the Chave Móvel Digital at autenticacao.gov.pt, with your Cartão de Cidadão and a card reader, or at an Espaço Cidadão.",
+        "Report it to the police. If your Cartão de Cidadão went too, cancel it now: 210 990 111, at any hour. The legal deadline is 10 days.",
+        "If you lost ID documents, also tell Banco de Portugal through its lost-documents form, with the police report attached.",
+        "If a message says your phone was found and asks for your passcode, ignore it. Apple never makes that contact."
+      ],
+      "sources": [
+        {
+          "name": "ANACOM: stolen phone (PT)",
+          "url": "https://www.anacom.pt/render.jsp?contentId=1822010"
+        },
+        {
+          "name": "MB WAY: security questions (PT)",
+          "url": "https://www.mbway.pt/accordions/seguranca/"
+        },
+        {
+          "name": "gov.pt: lost or stolen cards (PT)",
+          "url": "https://www.gov.pt/guias/comunicar-e-cancelar-os-cartoes-perdidos-ou-roubados"
+        },
+        {
+          "name": "Autenticação.gov: cancelling the Chave Móvel Digital (PT)",
+          "url": "https://www.autenticacao.gov.pt/web/guest/desbloquear-alterar-pin-e-cancelar-a-chave-m%C3%B3vel-digital"
+        },
+        {
+          "name": "Banco de Portugal: lost ID documents (PT)",
+          "url": "https://clientebancario.bportugal.pt/pt-pt/formulario-extravio"
+        }
+      ]
+    },
+    {
+      "id": "account-hijacked",
+      "title": "You lost control of an account",
+      "when": "Your password stopped working, or your contacts are getting messages you did not send.",
+      "steps": [
+        "Start with your email, if you lost that too. Your other accounts are recovered through it.",
+        "Use only the official page: g.co/recover, iforgot.apple.com, instagram.com/hacked or facebook.com/hacked.",
+        "WhatsApp: register your number again with the SMS code. If it asks for a PIN or password you did not set, wait 7 days and retry.",
+        "Warn your contacts some other way: they should not pay anything or send codes in your name.",
+        "Once back in, change the password, end other sessions and turn on two-step verification.",
+        "Check that the recovery phone and email are yours, and delete forwarding rules and apps you do not know.",
+        "If someone paid, or you were blackmailed, keep the evidence and file a complaint. Do not pay to get the account back."
+      ],
+      "sources": [
+        {
+          "name": "Google: compromised account",
+          "url": "https://support.google.com/accounts/answer/6294825"
+        },
+        {
+          "name": "Apple: compromised account",
+          "url": "https://support.apple.com/en-gb/102560"
+        },
+        {
+          "name": "WhatsApp: compromised account",
+          "url": "https://faq.whatsapp.com/1131652977717250/"
+        },
+        {
+          "name": "Facebook: hacked account",
+          "url": "https://www.facebook.com/help/203305893040179"
+        }
+      ]
+    },
+    {
+      "id": "ransomware-home",
+      "title": "Your files were encrypted",
+      "when": "Your files stopped opening and there is a message asking for money to give them back.",
+      "steps": [
+        "Take the computer off the network: pull the cable, turn off the Wi-Fi and unplug external disks.",
+        "Do not pay. Paying does not guarantee you get your files back.",
+        "Photograph the ransom note and keep a few encrypted files. They will help identify the attack.",
+        "On another computer, use No More Ransom’s Crypto Sheriff to see whether a free key already exists.",
+        "Change your email and bank passwords from a clean device.",
+        "File a complaint with the PJ and report to CERT.PT (cert@cert.pt) before you wipe the disk. Reporting does not replace the complaint.",
+        "If anything has no backup, first save the encrypted files to a separate disk: a key may appear later. Only then reinstall the system and, last of all, plug in your backup disk."
+      ],
+      "sources": [
+        {
+          "name": "No More Ransom",
+          "url": "https://www.nomoreransom.org/crypto-sheriff.php"
+        },
+        {
+          "name": "CNCS: ransomware (PT)",
+          "url": "https://www.cncs.gov.pt/pt/contexto-atual-ransomware/"
+        },
+        {
+          "name": "CNCS: how to report an incident (PT)",
+          "url": "https://www.cncs.gov.pt/pt/como-reportar-um-incidente/"
+        },
+        {
+          "name": "PJ: online complaint (PT)",
+          "url": "https://qe.pj.pt/"
+        }
+      ]
+    }
+  ]
+}

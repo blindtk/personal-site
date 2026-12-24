@@ -47,10 +47,13 @@ const navItemsAfterSecurity: { key: RouteKey; label: string }[] = [
   { key: 'contact', label: dict.nav.contact },
 ];
 
-// "Resources" groups the Radar and the Links: reference material, not my
-// work. They're one click away (a dropdown like "This site"'s), on the home
-// page and in the footer, and the main nav keeps what presents the author.
+// "Resources" groups the Portuguese register, the protection guide, the
+// Radar and the Links: material for the visitor. They're one click away (a
+// dropdown like "This site"'s), on the home page and in the footer, and the
+// main nav keeps what presents the author.
 const resourcesGroup: { href: string; label: string }[] = [
+  { href: routes.incidents[lang], label: dict.nav.incidents },
+  { href: routes.guide[lang], label: dict.nav.guide },
   { href: routes.radar[lang], label: dict.nav.radar },
   { href: routes.links[lang], label: dict.nav.links },
 ];
@@ -259,6 +262,8 @@ import XRay from '../components/site/XRay.astro';
         </span>
         <span class="footer-group">
           {dict.footer.resourcesLabel}{' '}
+          <a href={routes.incidents[lang]}>{dict.nav.incidents}</a> ·{' '}
+          <a href={routes.guide[lang]}>{dict.nav.guide}</a> ·{' '}
           <a href={routes.radar[lang]}>{dict.nav.radar}</a> ·{' '}
           <a href={routes.links[lang]}>{dict.nav.links}</a>
         </span>
