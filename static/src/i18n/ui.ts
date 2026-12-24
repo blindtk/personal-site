@@ -507,11 +507,12 @@ export const ui = {
       metaTitle: 'Cobertura MITRE ATT&CK',
       title: 'Heatmap ATT&CK pessoal',
       intro:
-        'As {n} táticas do MITRE ATT&CK Enterprise (versão {v}), com as técnicas que cubro do lado defensivo acesas. É o meu CV na linguagem da indústria. Passa o rato (ou o foco) por uma técnica para ver o que a cobre; no telemóvel, isso aparece por baixo de cada uma.',
+        'As {n} táticas do MITRE ATT&CK Enterprise (versão {v}) e, em cada uma, as técnicas que cubro com um controlo em produção ou que já pratiquei. É o meu CV na linguagem da indústria, não a matriz inteira: o que não está aqui não está mapeado. Passa o rato (ou o foco) por uma técnica para ver o que a cobre; em ecrãs táteis, isso aparece por baixo de cada uma. O nome abre a página da técnica no MITRE.',
       legendProd: 'Controlo em produção',
       legendExp: 'Experiência pontual / lab',
       coveredBy: 'Coberto por',
-      counts: '{total} técnicas mapeadas · {prod} em produção · {exp} em lab',
+      practisedIn: 'Experiência',
+      counts: '{total} técnicas mapeadas · {prod} em produção · {exp} de experiência pontual ou lab',
       seeMap: 'Do outro lado, ao vivo: o mapa de ataques, a este site e no mundo →',
     },
     attackMap: {
@@ -2041,11 +2042,12 @@ export const ui = {
       metaTitle: 'MITRE ATT&CK coverage',
       title: 'Personal ATT&CK heatmap',
       intro:
-        "The {n} tactics of MITRE ATT&CK Enterprise (version {v}), with the techniques I cover on the defensive side lit up. It is my CV in the industry’s own language. Hover over (or focus) a technique to see what covers it; on a phone, that shows under each one.",
+        "The {n} tactics of MITRE ATT&CK Enterprise (version {v}) and, under each one, the techniques I cover with a control in production or have practised. It is my CV in the industry’s own language, not the whole matrix: what is not here is not mapped. Hover over (or focus) a technique to see what covers it; on touch screens, that shows under each one. The name opens the technique’s page at MITRE.",
       legendProd: 'Control in production',
       legendExp: 'Occasional experience / lab',
       coveredBy: 'Covered by',
-      counts: '{total} techniques mapped · {prod} in production · {exp} in the lab',
+      practisedIn: 'Experience',
+      counts: '{total} techniques mapped · {prod} in production · {exp} from occasional experience or a lab',
       seeMap: 'The other side, live: the attack map, on this site and worldwide →',
     },
     attackMap: {

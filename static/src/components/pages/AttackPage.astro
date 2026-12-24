@@ -5,6 +5,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
+import { techniqueUrl } from '../../scripts/intel-summary.js';
+import { coverageCounts } from '../../scripts/attack-coverage.js';
 // content/ is the source of truth; JSON imported directly (see CLAUDE.md).
 import attack from '../../../../content/attack.json';
 
@@ -14,10 +16,8 @@ const dict = t(lang);
 const a = dict.attack;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
-const techniques = attack.tactics.flatMap((tactic) => tactic.techniques);
-const prod = techniques.filter((tech) => tech.level === 'prod').length;
-const exp = techniques.filter((tech) => tech.level === 'exp').length;
-const counts = a.counts.replace('{total}', String(prod + exp)).replace('{prod}', String(prod)).replace('{exp}', String(exp));
+const n = coverageCounts(attack.tactics);
+const counts = a.counts.replace('{total}', String(n.total)).replace('{prod}', String(n.prod)).replace('{exp}', String(n.exp));
 const nTactics = String(attack.tactics.length);
 
 // Anchor per technique for deep links (e.g. coming from /perimetro). The
@@ -29,6 +29,8 @@ const anchorFor = (id: string): string | undefined => {
   seenAnchors.add(id);
   return id;
 };
+// Each cell has tabindex -1: a click on it shows what covers the technique;
+// the keyboard stops at the link inside.
 ---
 
 <BaseLayout lang={lang} title={a.metaTitle} altUrl={routes.attack[other]}>
@@ -48,15 +50,12 @@ const anchorFor = (id: string): string | undefined => {
     <div class="atk-col">
       <h2 class="atk-tactic">{tactic.name}</h2>
       {tactic.techniques.map((tech) => (
-        <div
-          id={anchorFor(tech.id)}
-          class={`atk-cell ${tech.level}`}
-          tabindex="0"
-          aria-label={`${tech.id} ${tech.name}. ${a.coveredBy}: ${tech.by[lang]}`}
-        >
-          <span class="atk-tid mono">{tech.id}</span>
-          <span class="atk-tname">{tech.name}</span>
-          <span class="atk-tip" role="tooltip">{a.coveredBy}: {tech.by[lang]}</span>
+        <div id={anchorFor(tech.id)} class={`atk-cell ${tech.level}`} tabindex="-1">
+          <a class="atk-link" href={techniqueUrl(tech.id)} rel="noopener" aria-describedby={`tip-${tactic.id}-${tech.id}`}>
+            <span class="atk-tid mono">{tech.id}</span>
+            <span class="atk-tname">{tech.name}</span>
+          </a>
+          <span class="atk-tip" role="tooltip" id={`tip-${tactic.id}-${tech.id}`}>{tech.level === 'prod' ? a.coveredBy : a.practisedIn}: {tech.by[lang]}</span>
         </div>
       ))}
     </div>

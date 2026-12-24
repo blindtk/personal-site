@@ -2488,32 +2488,46 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .atk-tactic {
   font-family: var(--mono);
-  font-size: 0.66rem;
+  display: flex;
+  align-items: flex-end;
+  font-size: 0.75rem;
   font-weight: 400;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   /* --muted, not --faint: it's the tactic's real name (a column header),
      not decoration — --faint is below 4.5:1 on the background. */
   color: var(--muted);
   margin: 0 0 0.2rem;
-  min-height: 2.4em;
+  min-height: 2.6em;
   line-height: 1.3;
 }
 .atk-cell {
   position: relative;
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 5px 6px;
   background: var(--bg-raise-2);
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   line-height: 1.3;
 }
 .atk-cell .atk-tid {
   display: block;
-  font-size: 0.6rem;
-  opacity: 0.7;
+  font-size: 0.75rem;
+  opacity: 0.8;
 }
+/* The ID and name are the link to MITRE and fill the cell; the padding is
+   theirs, so the whole box is the target. */
+.atk-link {
+  display: block;
+  height: 100%;
+  padding: 5px 7px;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.atk-link:hover .atk-tname { text-decoration: underline; text-underline-offset: 0.2em; }
+.atk-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .atk-cell.prod {
   border-color: var(--accent);
   background: var(--accent-dim);
@@ -2524,11 +2538,7 @@ main > section > p:not([class]), main > p:not([class]) {
   background: rgba(120, 200, 90, 0.08);
   color: #9fd48a;
 }
-.atk-cell.prod, .atk-cell.exp { cursor: help; }
-.atk-cell.prod:focus-visible, .atk-cell.exp:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+.atk-cell:focus { outline: none; }
 /* Deep link (/attack#<id>): highlights the anchor's target technique. */
 .atk-cell:target {
   outline: 2px solid var(--accent-2);
@@ -2548,7 +2558,7 @@ main > section > p:not([class]), main > p:not([class]) {
   border-radius: 6px;
   background: var(--bg);
   color: var(--text);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   line-height: 1.4;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   opacity: 0;
@@ -2568,25 +2578,22 @@ main > section > p:not([class]), main > p:not([class]) {
   visibility: visible;
 }
 
-/* Phone: the tooltip depended on hover. Below 48rem the tactics stack and
-   each technique's "covered by" shows below it, always visible. */
+/* Phone: the tactics stack. */
 @media (max-width: 47.99rem) {
   .atk { grid-template-columns: 1fr; }
-  .atk-tactic {
-    min-height: 0;
-    font-size: 0.72rem;
-  }
-  .atk-cell {
-    font-size: 0.8rem;
-    padding: 0.5rem 0.6rem;
-  }
+  .atk-tactic { min-height: 0; }
+  .atk-cell { font-size: 0.85rem; }
+}
+/* Phone, or any touch screen: the tooltip depended on hover, so each
+   technique's "covered by" shows below it, always visible. */
+@media (max-width: 47.99rem), (hover: none) {
+  .atk-link { height: auto; min-height: 44px; padding: 0.5rem 0.6rem 0.2rem; }
   .atk-tip {
     position: static;
     display: block;
     width: auto;
     max-width: none;
-    margin-top: 0.3rem;
-    padding: 0;
+    padding: 0 0.6rem 0.5rem;
     border: 0;
     background: none;
     box-shadow: none;
@@ -2594,7 +2601,6 @@ main > section > p:not([class]), main > p:not([class]) {
     opacity: 1;
     visibility: visible;
   }
-  .atk-cell.prod, .atk-cell.exp { cursor: default; }
 }
 
 /* ---------- Footer ---------- */
