@@ -1,0 +1,2032 @@
+{
+  "year": 2026,
+  "reviewed": "2026-12-24",
+  "stats": [
+    {
+      "id": "cncs-2026",
+      "value": 5797,
+      "label": {
+        "pt": "incidentes registados pelo CERT.PT em 2026, até 14 de dezembro",
+        "en": "incidents recorded by CERT.PT in 2026, up to 14 December"
+      },
+      "note": {
+        "pt": "Exclui a deteção automática. O CNCS fala em cerca de mais 50% do que em todo o ano de 2025 e atribui parte da subida a mais deteção e notificação.",
+        "en": "Excludes automatic detection. The CNCS puts it at about 50% more than in all of 2025, and attributes part of the rise to better detection and reporting."
+      },
+      "sources": [
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/sociedade/cibersegurana-nacional-registou-mais-50-de-incidentes-do-que-em-2025"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/especiais/reunioes-e-plano-para-catastrofe-como-o-governo-se-esta-a-preparar-para-perigosos-ciberataques/"
+        }
+      ]
+    },
+    {
+      "id": "cncs-2025",
+      "value": 3864,
+      "label": {
+        "pt": "incidentes registados pelo CERT.PT em todo o ano de 2025",
+        "en": "incidents recorded by CERT.PT in the whole of 2025"
+      },
+      "note": {
+        "pt": "Mais 40% do que em 2024, segundo o CNCS. A notícia não diz se este total também exclui a deteção automática.",
+        "en": "Up 40% on 2024, according to the CNCS. The report does not say whether this total also excludes automatic detection."
+      },
+      "sources": [
+        {
+          "name": "Sábado",
+          "url": "https://www.sabado.pt/portugal/detalhe/incidentes-de-seguranca-informatica-em-portugal-aumentaram-40-em-2025"
+        }
+      ]
+    },
+    {
+      "id": "ransomware-growth-2026",
+      "value": 41,
+      "unit": "%",
+      "label": {
+        "pt": "crescimento dos incidentes de ransomware em 2026",
+        "en": "growth in ransomware incidents in 2026"
+      },
+      "note": {
+        "pt": "Indicado pelo CNCS na mesma resposta à Lusa, sem número absoluto de casos. É uma percentagem de crescimento, não o peso do ransomware no total.",
+        "en": "Given by the CNCS in the same reply to the Lusa news agency, with no absolute number of cases. It is a growth rate, not ransomware's share of the total."
+      },
+      "sources": [
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/sociedade/cibersegurana-nacional-registou-mais-50-de-incidentes-do-que-em-2025"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "date": "2026-12-22",
+      "title": {
+        "pt": "Gabinete de crise ativado em modo de alerta",
+        "en": "Crisis cabinet activated in alert mode"
+      },
+      "text": {
+        "pt": "O Conselho Superior de Segurança do Ciberespaço ativou o gabinete de crise para coordenar as entidades nacionais e falou num agravamento significativo nas últimas semanas. O modo de alerta responde a um risco identificado; não significa que exista uma crise em grande escala.",
+        "en": "The national cyberspace security council activated the crisis cabinet to coordinate national bodies and spoke of a significant worsening in recent weeks. Alert mode responds to an identified risk; it does not mean a large-scale crisis is under way."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/agravamento-significativo-gabinete-de-crise-para-a-ciberseguranca-ativado-em-modo-de-alerta_n1787325"
+        },
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/sociedade/gabinete-de-crise-para-a-cibersegurana-ativado-em-modo-de-alerta"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/22/orgao-maximo-de-ciberseguranca-em-portugal-ativa-gabinete-de-crise-em-modo-de-alerta/"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "title": {
+        "pt": "Governo aprova plano de resposta e estratégia",
+        "en": "Government approves response plan and strategy"
+      },
+      "text": {
+        "pt": "O Conselho de Ministros aprovou o Plano Nacional de Resposta a Crises e Incidentes de Cibersegurança em Grande Escala e a nova estratégia nacional, que seguiu para consulta pública e apreciação no Parlamento.",
+        "en": "The cabinet approved the national plan for responding to large-scale cybersecurity crises and incidents, and the new national strategy, which went to public consultation and parliamentary review."
+      },
+      "sources": [
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/sociedade/gabinete-de-crise-para-a-cibersegurana-ativado-em-modo-de-alerta"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/especiais/reunioes-e-plano-para-catastrofe-como-o-governo-se-esta-a-preparar-para-perigosos-ciberataques/"
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "suppliers",
+      "title": {
+        "pt": "O ataque entra pela porta de outro",
+        "en": "The attack comes in through someone else’s door"
+      },
+      "text": {
+        "pt": "Um banco, uma elétrica, uma loja e até os serviços de informações foram afetados através de uma empresa contratada. Quem guarda os teus dados raramente é só a marca que conheces: entrega o mínimo e usa dados que possas trocar.",
+        "en": "A bank, a power company, a retailer and even the intelligence services were affected through a contractor. The brand you know is rarely the only one holding your data: hand over the minimum and use details you can replace."
+      },
+      "cases": [
+        "credibom",
+        "endesa-portugal",
+        "brico-depot",
+        "sirp-fornecedor",
+        "canvas-universidade-europeia-ipam"
+      ],
+      "measures": [
+        "money-virtual-card",
+        "accounts-password-manager",
+        "accounts-id-copies"
+      ]
+    },
+    {
+      "id": "credentials",
+      "title": {
+        "pt": "Uma conta basta",
+        "en": "One account is enough"
+      },
+      "text": {
+        "pt": "As credenciais de um médico deram acesso a dados de mais de 100 mil pessoas, segundo a PJ. As contas de email de autarquias serviram para enviar uma fatura falsa e pedidos de pagamento. Um segundo passo não resolve tudo, mas a palavra-passe sozinha deixa de chegar.",
+        "en": "One doctor’s credentials gave access to data on more than 100,000 people, according to the criminal police. Local councils’ email accounts were used to send a fake invoice and payment requests. A second step does not solve everything, but the password alone stops being enough."
+      },
+      "cases": [
+        "sns-credenciais-medico",
+        "camara-cartaxo-email",
+        "junta-adaufe-email",
+        "jscrambler-npm"
+      ],
+      "measures": [
+        "accounts-two-step",
+        "accounts-passkeys",
+        "accounts-sessions-forwarding"
+      ]
+    },
+    {
+      "id": "old-systems",
+      "title": {
+        "pt": "Não foi preciso nada de novo",
+        "en": "Nothing new was needed"
+      },
+      "text": {
+        "pt": "Um servidor Windows desatualizado, um telemóvel que já não recebia atualizações, falhas já conhecidas exploradas por um agente de IA. Atualizar é aborrecido e continua a ser das defesas que mais ataques evita.",
+        "en": "An outdated Windows server, a phone that no longer got updates, already known flaws exploited by an AI agent. Updating is dull, and it is still one of the defences that stops the most attacks."
+      },
+      "cases": [
+        "libax",
+        "telemovel-ministro-defesa",
+        "campanha-agente-ia-setor-publico"
+      ],
+      "measures": [
+        "phone-updates",
+        "devices-updates"
+      ]
+    },
+    {
+      "id": "after-the-leak",
+      "title": {
+        "pt": "Depois da fuga vem a mensagem",
+        "en": "After the leak comes the message"
+      },
+      "text": {
+        "pt": "Nome, contacto e NIF chegam para escrever uma mensagem convincente. Em Oeiras, a câmara alertou para SMS falsos em nome da própria plataforma atacada. Se os teus dados saíram, saberem o teu nome não prova nada.",
+        "en": "A name, a contact and a tax number are enough to write a convincing message. In Oeiras, the council warned of fake texts in the name of the very platform that was attacked. If your data got out, knowing your name proves nothing."
+      },
+      "cases": [
+        "oeiras-o-meu-bairro",
+        "smas-sintra-formularios",
+        "worten-dados-clientes",
+        "jogos-santa-casa"
+      ],
+      "measures": [
+        "scams-hang-up-call-back",
+        "scams-type-the-address",
+        "money-credit-map"
+      ]
+    },
+    {
+      "id": "kept-too-long",
+      "title": {
+        "pt": "O que se guarda também se rouba",
+        "en": "What is kept can be stolen"
+      },
+      "text": {
+        "pt": "Na OutSystems foram roubados backups de um antigo cliente, que este esperava ver eliminados em setembro. Na Dominios.pt saiu o que os clientes escreveram e anexaram em pedidos de suporte. Não envies documentos a mais e apaga os que já cumpriram o seu fim.",
+        "en": "At OutSystems, the stolen backups belonged to a former client, which expected them to have been deleted in September. At Dominios.pt, what customers wrote and attached in support tickets got out. Do not send more documents than needed, and delete those that have served their purpose."
+      },
+      "cases": [
+        "outsystems",
+        "dominios-pt"
+      ],
+      "measures": [
+        "accounts-id-copies",
+        "scams-public-footprint"
+      ]
+    },
+    {
+      "id": "backups",
+      "title": {
+        "pt": "A cópia de segurança decide o resto",
+        "en": "The backup decides the rest"
+      },
+      "text": {
+        "pt": "Na CIM da Região de Leiria recuperaram-se os dados até à hora da infeção, segundo a própria. Em Serpa, o presidente da câmara disse ter cópia de tudo até à véspera do ataque. A Universidade de Aveiro retomou a atividade com cópias de segurança. Em casa é igual: só conta a cópia que já testaste.",
+        "en": "The Leiria region’s community says it recovered its data up to the time of infection. In Serpa, the mayor said there was a copy of everything up to the day before the attack. The University of Aveiro resumed work from backups. At home it is the same: only the backup you have tested counts."
+      },
+      "cases": [
+        "cim-regiao-de-leiria",
+        "camara-serpa",
+        "universidade-de-aveiro"
+      ],
+      "measures": [
+        "recovery-automatic-backup",
+        "recovery-offline-copy",
+        "recovery-drill"
+      ]
+    }
+  ],
+  "incidents": [
+    {
+      "id": "credibom",
+      "date": "2026-12-24",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Banco Credibom",
+        "en": "Banco Credibom"
+      },
+      "sector": "finance",
+      "type": "supply-chain",
+      "status": "resolved",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O banco comunicou um acesso não autorizado numa plataforma externa que utiliza e diz ter resolvido o incidente. Segundo o Pplware, estão em causa dados de quem usou o simulador de crédito: nome, contactos, NIF e rendimento mensal.",
+        "en": "The bank reported unauthorised access to an external platform it uses and says the incident has been resolved. According to Pplware, it involves people who used the credit simulator: name, contact details, tax number and monthly income."
+      },
+      "advice": {
+        "pt": "Se fizeste uma simulação, desconfia de contactos em nome do banco que peçam pagamentos, códigos ou dados bancários, mesmo que saibam o teu NIF.",
+        "en": "If you ran a simulation, be wary of anyone contacting you as the bank to ask for payments, codes or bank details, even if they know your tax number."
+      },
+      "sources": [
+        {
+          "name": "Banco Credibom",
+          "url": "https://www.credibom.pt/institucional/informacoes-gerais"
+        },
+        {
+          "name": "Pplware",
+          "url": "https://pplware.sapo.pt/informacao/banco-credibom-alvo-de-incidente-informatico-acesso-nao-autorizado-a-dados-de-clientes/"
+        }
+      ]
+    },
+    {
+      "id": "endesa-portugal",
+      "date": "2026-12-23",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Endesa Portugal",
+        "en": "Endesa Portugal"
+      },
+      "sector": "energy-water",
+      "type": "supply-chain",
+      "status": "ongoing",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A Endesa desligou o portal My Endesa como medida preventiva, depois de um incidente num fornecedor de tecnologia cujo nome não revelou. Afirma que nada aponta para consultas ilegítimas de dados. A 24 de dezembro, o site ainda indicava a área de cliente e a contratação online como indisponíveis.",
+        "en": "The My Endesa customer area was suspended as a precaution after an incident at a technology supplier the company has not named. Endesa says it has no sign of improper access to data. On 24 December its website still listed the customer area and online sign-up as unavailable."
+      },
+      "advice": {
+        "pt": "Para assuntos urgentes, usa a linha de apoio telefónico. Confirma sempre pelo teu contrato qualquer aviso de dívida ou de novo IBAN.",
+        "en": "For urgent matters, use the telephone support line. Check any notice about a debt or a new IBAN against your contract."
+      },
+      "sources": [
+        {
+          "name": "Endesa",
+          "url": "https://www.endesa.pt/"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/tech/3104359/endesa-suspende-plataforma-de-clientes-apos-incidente-de-ciberseguranca"
+        },
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t96301-endesa-suspende-portal-my-endesa-apos-incidente-de-ciberseguranca-num-fornecedor"
+        },
+        {
+          "name": "24 Notícias",
+          "url": "https://24noticias.sapo.pt/atualidade/artigos/site-da-endesa-indisponivel-impede-clientes-de-acederem-as-suas-contas"
+        }
+      ]
+    },
+    {
+      "id": "caixas-agricolas-mafra-bombarral",
+      "date": "2026-12-21",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Caixas Agrícolas de Mafra e do Bombarral",
+        "en": "Caixas Agrícolas of Mafra and Bombarral"
+      },
+      "sector": "finance",
+      "type": "unspecified",
+      "status": "ongoing",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "As duas caixas detetaram ataques dirigidos à sua infraestrutura e suspenderam o homebanking por prevenção; não indicam se houve intrusão. A 24 de dezembro, Mafra já o tinha reposto para particulares, mas não para empresas. No Bombarral continuava suspenso.",
+        "en": "Both banks detected attacks aimed at their infrastructure and suspended online banking as a precaution; they do not say whether anyone got in. By 24 December, Mafra had restored it for individuals but not for businesses. In Bombarral it was still suspended."
+      },
+      "advice": {
+        "pt": "Para operações urgentes, vai ao balcão. Nenhum contacto legítimo te pede códigos para reativar o acesso.",
+        "en": "For urgent transactions, go to a branch. No legitimate contact will ask you for codes to reactivate your access."
+      },
+      "sources": [
+        {
+          "name": "Caixa Agrícola de Mafra",
+          "url": "https://net.ccammafra.pt/"
+        },
+        {
+          "name": "Caixa Agrícola do Bombarral, comunicado",
+          "url": "https://ccambombarral.pt/comunicados/indisponibilidade-temporaria-do-servico-de-homebanking/"
+        },
+        {
+          "name": "Caixa Agrícola do Bombarral, homebanking",
+          "url": "https://ccambonline.ccambombarral.pt/"
+        },
+        {
+          "name": "ZAP",
+          "url": "https://zap.aeiou.pt/caixa-geral-de-depositos-alvo-de-ciberataque-781943"
+        }
+      ]
+    },
+    {
+      "id": "brico-depot",
+      "date": "2026-12-21",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Brico Depôt",
+        "en": "Brico Depôt"
+      },
+      "sector": "retail",
+      "type": "supply-chain",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A falha deu-se no prestador que trata das opiniões de clientes. Ficaram expostos emails e detalhes de encomendas, como referência, data e artigos. A Brico Depôt admite que a morada de entrega e o número do Cartão de Cidadão também possam ter sido vistos. O site e as apps da loja ficaram de fora, segundo a marca.",
+        "en": "An incident at the outside company that handles reviews exposed customers' emails, order references and dates, and products bought. Brico Depôt says delivery addresses and citizen card numbers may also have been accessed. It says its own website and apps were not affected."
+      },
+      "advice": {
+        "pt": "Desconfia de mensagens que citem uma compra tua para pedir pagamentos ou dados. Contacta a loja pelo formulário oficial.",
+        "en": "Be wary of messages that quote one of your purchases to ask for payments or data. Contact the shop through its official form."
+      },
+      "sources": [
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t96234-brico-depot-alerta-em-portugal-para-fuga-de-dados-que-pode-expor-cartao-de-cidadao"
+        },
+        {
+          "name": "Escudo Digital",
+          "url": "https://www.escudodigital.com/ciberseguridad/brico-depot-alerta-a-sus-clientes-de-una-filtracion-de-datos-personales-tras-un-incidente-de-seguridad.html"
+        }
+      ]
+    },
+    {
+      "id": "protecao-civil-acores",
+      "date": "2026-12-20",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Proteção Civil dos Açores (SRPCBA)",
+        "en": "Azores Civil Protection (SRPCBA)"
+      },
+      "sector": "public-admin",
+      "type": "defacement",
+      "status": "investigating",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A página principal do site foi substituída por mensagens dos atacantes e reposta na mesma manhã. O serviço diz não ter evidências de que dados pessoais sensíveis tenham sido comprometidos e que o socorro não foi afetado. A Polícia Judiciária está a investigar.",
+        "en": "The website's home page was replaced with messages from the attackers and restored the same morning. The service says it has no evidence that sensitive personal data was compromised and that emergency response was unaffected. The criminal police are investigating."
+      },
+      "sources": [
+        {
+          "name": "DNotícias (comunicado do SRPCBA)",
+          "url": "https://www.dnoticias.pt/2026/12/20/516934-proteccao-civil-dos-acores-diz-que-nao-ha-evidencia-de-dados-pessoais-comprometidos-em-ciberataque/"
+        },
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/sociedade/pj-preocupada-com-elevado-nmero-de-ataques-informticos-em-portugal"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/12/20/site-do-servico-de-protecao-civil-dos-acores-alvo-de-ataque-informatico/"
+        }
+      ]
+    },
+    {
+      "id": "caixa-geral-de-depositos",
+      "date": "2026-12-20",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Caixa Geral de Depósitos",
+        "en": "Caixa Geral de Depósitos"
+      },
+      "sector": "finance",
+      "type": "unspecified",
+      "status": "ongoing",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O banco detetou um ciberataque e suspendeu o site, a app e o homebanking. O site voltou a 21; a 24, a app e o homebanking continuavam em baixo, com regresso prometido para breve. A CGD diz não ter evidências de dados comprometidos; o Observador noticiou que alguns podem ter sido vistos.",
+        "en": "The bank detected a cyberattack and suspended its website, app and online banking. The website returned on the 21st; on the 24th the app and online banking were still down, promised back soon. CGD says it has no evidence of compromised data; Observador reported some may have been viewed."
+      },
+      "advice": {
+        "pt": "Os cartões e o Multibanco funcionam. A Caixa nunca pede códigos, palavras-passe ou dados de cartões por SMS, email ou telefone.",
+        "en": "Cards and Multibanco machines work. The bank never asks for codes, passwords or card details by text message, email or phone."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/24/cgd-diz-que-app-e-homebanking-vao-estar-brevemente-disponiveis/"
+        },
+        {
+          "name": "DN",
+          "url": "https://www.dn.pt/empresas/caixa-geral-de-depsitos-promete-app-e-homebanking-brevemente-disponveis"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/internet/artigos/acesso-a-homebanking-e-app-da-cgd-continuam-em-baixo-o-que-devem-saber-os-clientes-depois-do-ciberataque-que-atingiu-o-banco/"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/especiais/dados-podem-ter-sido-expostos-mas-nucleo-informatico-do-banco-nao-foi-afetado-o-que-se-sabe-sobre-o-ciberataque-a-caixa/"
+        }
+      ]
+    },
+    {
+      "id": "gofit",
+      "date": "2026-12-19",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Ginásios GoFit",
+        "en": "GoFit gyms"
+      },
+      "sector": "other",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O grupo de ginásios, espanhol e com espaço em Lisboa, escreveu aos clientes a comunicar que alguém consultou contactos, moradas e datas de nascimento. Segundo a Lusa, há também cartões de cidadão. A GoFit afirma que travou o acesso e informou a CNPD, a autoridade de proteção de dados.",
+        "en": "The chain, based in Madrid and present in Lisbon, warned customers of access to addresses, mobile numbers, emails and dates of birth. The Lusa news agency also mentions citizen cards. The company says it blocked the access and notified the Portuguese data protection authority."
+      },
+      "advice": {
+        "pt": "Se és ou foste cliente, pergunta ao ginásio que dados teus foram expostos e desconfia de contactos que os usem.",
+        "en": "If you are or were a customer, ask the gym which of your data was exposed and be wary of contacts that use it."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/23/ginasio-gofit-sofre-ciberataque-que-permitiu-acesso-a-dados-pessoais/"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/tech/3104292/ginasio-gofit-sofre-ciberataque-que-permitiu-acesso-a-dados-pessoais"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/computadores/artigos/cgd-continua-em-baixo-endesa-ginasios-gofit-ikea-e-mais-empresas-nao-escapam-a-onda-de-ciberataques/"
+        }
+      ]
+    },
+    {
+      "id": "vorwerk-portugal",
+      "date": "2026-12-17",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Vorwerk Portugal (Bimby e Kobold)",
+        "en": "Vorwerk Portugal (Bimby and Kobold)"
+      },
+      "sector": "retail",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A empresa confirmou a cópia e a publicação de dados de clientes e agentes, retirados de uma aplicação local em Portugal. Podem constar nomes, contactos e moradas. Segundo a Vorwerk, nada indica que os aparelhos Bimby ou a Cookidoo tenham sido atingidos. A análise continua.",
+        "en": "The company confirmed that third parties accessed a local application in Portugal, copied customer and agent data and published it. It may include names, addresses, emails and phone numbers. It says there is no sign of impact on Bimby devices or Cookidoo and is still investigating."
+      },
+      "advice": {
+        "pt": "Desconfia de chamadas, SMS e emails inesperados em nome da Vorwerk, da Bimby ou da Kobold e não partilhes códigos.",
+        "en": "Be wary of unexpected calls, texts and emails in the name of Vorwerk, Bimby or Kobold, and do not share codes."
+      },
+      "sources": [
+        {
+          "name": "Vorwerk Portugal",
+          "url": "https://www.vorwerk.com/pt/pt/c/home/landingpages/informacoes-importantes-sobre-um-incidente-de-seguranca"
+        },
+        {
+          "name": "Correio da Manhã",
+          "url": "https://www.cmjornal.pt/tecnologia/detalhe/bimby-confirma-ciberataque-e-pede-desculpa-aos-lesados"
+        },
+        {
+          "name": "24 Notícias",
+          "url": "https://24noticias.sapo.pt/atualidade/artigos/empresa-responsavel-pela-bimby-alvo-de-ataque-informatico-em-portugal-dados-de-clientes-divulgados"
+        }
+      ]
+    },
+    {
+      "id": "autenticacao-gov",
+      "date": "2026-12-17",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Autenticação.gov (ARTE)",
+        "en": "Autenticação.gov (ARTE)"
+      },
+      "sector": "public-admin",
+      "type": "account-compromise",
+      "status": "resolved",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Um utilizador comunicou uma autenticação não autorizada no serviço. A ARTE, a agência responsável, aplicou a correção na madrugada de sábado, dia 19, e terminou todas as sessões abertas. Afirma que não encontrou provas de que alguém tenha consultado dados de cidadãos sem autorização.",
+        "en": "A user reported an unauthorised login on the service. The agency that runs it fixed the vulnerability in the early hours of 19 December and ended all active sessions. It says it found no evidence of improper access to citizens' personal data."
+      },
+      "advice": {
+        "pt": "É normal teres de iniciar sessão outra vez. Um código da Chave Móvel Digital que chegue sem o teres pedido é sinal de alerta: não o dês a ninguém.",
+        "en": "Having to sign in again is expected. If you receive a Chave Móvel Digital code you did not request, do not share it."
+      },
+      "sources": [
+        {
+          "name": "ARTE",
+          "url": "https://www.arte.gov.pt/arte-corrige-incidente-de-seguranca-no-servico-autenticacao-gov/"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/12/19/agencia-para-a-reforma-do-estado-corrige-falha-apos-incidente-de-seguranca-em-servico-de-autenticacao-nao-ha-provas-de-acessos-indevidos/"
+        }
+      ]
+    },
+    {
+      "id": "cemah",
+      "date": "2026-12-16",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Caixa Económica da Misericórdia de Angra do Heroísmo",
+        "en": "Caixa Económica da Misericórdia de Angra do Heroísmo"
+      },
+      "sector": "finance",
+      "type": "unspecified",
+      "status": "unknown",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O banco açoriano diz ter neutralizado uma tentativa de ciberataque, sem contas de clientes comprometidas nem acesso indevido aos seus dados. A 16 de dezembro, alguns serviços estavam indisponíveis por precaução; as fontes não dizem quando voltaram.",
+        "en": "The Azorean bank says it stopped an attempted cyberattack, with no customer accounts compromised and no improper access to their data. On 16 December some services were unavailable as a precaution; the sources do not say when they came back."
+      },
+      "sources": [
+        {
+          "name": "RTP Açores",
+          "url": "https://acores.rtp.pt/local/caixa-economica-da-misericordia-alvo-de-ataque-informatico/"
+        },
+        {
+          "name": "Açoriano Oriental",
+          "url": "https://www.acorianooriental.pt/noticia/contas-de-clientes-na-cemah-seguras-apos-tentativa-de-ataque-383040"
+        }
+      ]
+    },
+    {
+      "id": "universidade-da-madeira",
+      "date": "2026-12-15",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Universidade da Madeira",
+        "en": "University of Madeira"
+      },
+      "sector": "education",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A universidade confirmou que foram retirados e tornados públicos dados pessoais de quem lá estuda e trabalha. Ativou o plano de resposta e avisou as autoridades. Nas notícias de 15 e 16 de dezembro, o acesso às plataformas académicas e administrativas estava limitado.",
+        "en": "The university confirmed that personal data from its academic community was extracted and released. It activated its response plan and informed the authorities. In reports from 15 and 16 December, access to academic and administrative platforms was restricted."
+      },
+      "advice": {
+        "pt": "Se tens conta na universidade, troca já a palavra-passe e não a repitas noutros sítios. Conta com tentativas de burla que usem os teus dados.",
+        "en": "If you have a university account, change its password now and do not reuse it elsewhere. Expect scam attempts that use your data."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/dados-pessoais-expostos-apos-ataque-informatico-a-universidade-da-madeira_n1785830"
+        },
+        {
+          "name": "JM Madeira",
+          "url": "https://www.jm-madeira.pt/not%C3%ADcias/regi-o/30011469/universidade-da-madeira-alvo-de-ataque-informatico.html"
+        },
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t96032-universidade-da-madeira-sofre-ciberataque-com-fuga-de-dados-e-limita-plataformas"
+        }
+      ]
+    },
+    {
+      "id": "outsystems",
+      "date": "2026-12-15",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "OutSystems",
+        "en": "OutSystems"
+      },
+      "sector": "tech-telecom",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "authority",
+      "summary": {
+        "pt": "O Conselho de Investigação da Noruega, ex-cliente, revelou o roubo de backups seus que a OutSystems ainda guardava, com informação sobre perto de 28 mil pessoas. Diz que a eliminação estava prevista para setembro. O caso está na polícia norueguesa. As fontes não referem dados de pessoas em Portugal.",
+        "en": "The Research Council of Norway, a former customer, disclosed the theft of its backup files, which OutSystems still held, with data on around 28,000 people. It says they should have been deleted in September. Norwegian police are investigating. The sources mention no data on people in Portugal."
+      },
+      "sources": [
+        {
+          "name": "Research Council of Norway",
+          "url": "https://www.forskningsradet.no/en/news/2026/data-breach-supplier/"
+        },
+        {
+          "name": "Khrono",
+          "url": "https://www.khrono.no/nye-detaljer-om-det-omfattende-datatyveriet/1109304"
+        },
+        {
+          "name": "ITJobs (Expresso)",
+          "url": "https://www.itjobs.pt/noticias/2040/ex-cliente-noruegues-da-outsystems-denuncia-roubo-de-dados-de-28-mil-pessoas-empresa-devia-te-los-apagado-em-setembro"
+        }
+      ]
+    },
+    {
+      "id": "junta-aljustrel",
+      "date": "2026-12-15",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Junta de Freguesia de Aljustrel",
+        "en": "Aljustrel parish council"
+      },
+      "sector": "local-gov",
+      "type": "unspecified",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Mais de 20 mil euros saíram da conta da junta para uma conta desconhecida, situação detetada a 13 de novembro. O Correio da Manhã noticiou que a junta confirmou um ataque informático; outros jornais falavam ainda em suspeita. A Polícia Judiciária está a investigar.",
+        "en": "More than 20,000 euros left the parish council's bank account for an unknown one, which was noticed on 13 November. Correio da Manhã reported that the council confirmed a cyberattack; other papers still described it as a suspicion. The criminal police (PJ) are investigating."
+      },
+      "sources": [
+        {
+          "name": "Correio da Manhã",
+          "url": "https://www.cmjornal.pt/cmtv/videos/detalhe/pj-investiga-ataque-informatico-que-tera-desviado-verbas-na-junta-de-freguesia-de-aljustrel"
+        },
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/ataque-informatico-tera-desviado-mais-de-20-mil-euros-da-junta-de-freguesia-de-aljustrel/18159037"
+        },
+        {
+          "name": "Lidador Notícias",
+          "url": "https://lidadornoticias.pt/aljustrel-mais-de-20-mil-euros-desapareceram-da-conta-bancaria-da-junta-de-freguesia-suspeita-de-ciberataque/"
+        }
+      ]
+    },
+    {
+      "id": "dominios-pt",
+      "date": "2026-12-14",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Dominios.pt",
+        "en": "Dominios.pt"
+      },
+      "sector": "tech-telecom",
+      "type": "data-breach",
+      "status": "resolved",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A empresa confirmou a extração de contactos e moradas de clientes e do que escreveram ou anexaram em tickets de suporte desde 21 de outubro. Houve ainda acesso a nomes de utilizador e a palavras-passe guardadas de forma protegida. Diz ter contido o incidente, repôs todas as palavras-passe e avisou a CNPD.",
+        "en": "The company confirmed that third parties extracted customers' contact details, addresses and what they wrote or attached in support tickets since 21 October. They also accessed usernames and protected passwords. It says it contained the incident, reset all passwords and notified the data protection authority."
+      },
+      "advice": {
+        "pt": "Entra pelo endereço oficial, escolhe outra palavra-passe e reativa o segundo fator. Se a usavas noutros sites, troca-a também aí.",
+        "en": "Type the website address yourself, set a new password and set up two-step login again. Change it anywhere you reused it."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/22/tecnologica-dominios-pt-alvo-de-ciberataque-que-acede-a-dados-pessoais-de-clientes/"
+        },
+        {
+          "name": "IOL",
+          "url": "https://www.iol.pt/ciberataque/portugal/depois-da-caixa-geral-de-depositos-ha-mais-uma-empresa-portuguesa-alvo-de-ciberataque-dados-dos-clientes-foram-roubados"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/internet/artigos/ataque-informatico-a-dominios-pt-clientes-obrigados-a-redefinir-palavra-passe-e-2fa/"
+        }
+      ]
+    },
+    {
+      "id": "banco-bai-europa",
+      "date": "2026-12-11",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Banco BAI Europa",
+        "en": "Banco BAI Europa"
+      },
+      "sector": "finance",
+      "type": "unspecified",
+      "status": "ongoing",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O banco confirmou um incidente entre 11 e 12 de dezembro e fechou os canais digitais por segurança. Afirma que os clientes não sofreram prejuízos. A 24 de dezembro, o site ainda os indicava como estando em manutenção.",
+        "en": "The bank confirmed an incident between 11 and 12 December that affected its digital channels, which were suspended for security. It says customers suffered no loss. On 24 December its website still listed them as under maintenance."
+      },
+      "advice": {
+        "pt": "Fala com o banco pelos contactos que já tinhas. Segundo o banco, os cartões e o MB WAY continuam a permitir operações.",
+        "en": "Contact the bank through the details you already had. The bank says cards and MB WAY can still be used for transactions."
+      },
+      "sources": [
+        {
+          "name": "Banco BAI Europa",
+          "url": "https://www.bancobaieuropa.pt/pt/ajuda/"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/16/banco-bai-europa-suspende-canais-digitais-apos-ataque-informatico/"
+        },
+        {
+          "name": "ITJobs (Expresso)",
+          "url": "https://www.itjobs.pt/noticias/2041/bai-europa-alvo-de-ataque-informatico-clientes-continuam-sem-acesso-aos-canais-digitais"
+        }
+      ]
+    },
+    {
+      "id": "libax",
+      "date": "2026-12-10",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Libax",
+        "en": "Libax"
+      },
+      "sector": "tech-telecom",
+      "type": "intrusion",
+      "status": "investigating",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Os atacantes entraram num servidor Windows desatualizado e usaram-no para minerar criptomoedas. Cerca de 600 mediadores de seguros usam a plataforma. A Libax não encontrou sinais de acesso à base de dados, mas admite que algumas credenciais possam ter ficado expostas. A sua seguradora vai analisar o caso.",
+        "en": "Attackers got into an outdated Windows server and used it to mine cryptocurrency. About 600 insurance brokers use the platform. Libax found no sign of access to its database but admits some credentials may have been exposed. Its insurer will analyse the case."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/16/ciberataque-a-libax-usou-servidor-para-minerar-criptomoedas-hiscox-quer-investigar/"
+        }
+      ]
+    },
+    {
+      "id": "jogos-santa-casa",
+      "date": "2026-12-10",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Jogos Santa Casa",
+        "en": "Jogos Santa Casa (state lottery)"
+      },
+      "sector": "other",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O portal e a app foram atacados e já voltaram a funcionar. A Santa Casa admite a exposição de dados pessoais de uma pequena parte dos jogadores, mas garante que apostas, saldos e prémios ficaram intactos. Avisou por email todos os registados e iniciou uma perícia forense.",
+        "en": "The attack hit the website and app, since restored, and exposed the personal data of a \"small fraction\" of players. Santa Casa says bets, balances and prizes were not affected. It emailed all registered players and opened a forensic investigation."
+      },
+      "advice": {
+        "pt": "Troca a palavra-passe da conta e verifica se ninguém alterou os teus contactos ou dados de pagamento.",
+        "en": "Change your account password and check that nobody has altered your contact or payment details."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/dados-de-pequena-fracao-de-apostadores-foram-expostos-no-ciberataque-aos-jogos-santa-casa_n1785027"
+        },
+        {
+          "name": "JN",
+          "url": "https://www.jn.pt/nacional/artigo/santa-casa-faz-recomendacoes-de-seguranca-aos-apostadores-apos-ciberataque/18158086"
+        }
+      ]
+    },
+    {
+      "id": "vimagua-servidor-sig",
+      "date": "2026-12-09",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Vimágua (Guimarães e Vizela)",
+        "en": "Vimágua (Guimarães and Vizela water utility)"
+      },
+      "sector": "energy-water",
+      "type": "intrusion",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A empresa detetou atividade maliciosa em alguns servidores, a 9 e 10 de dezembro, e isolou da internet o sistema de informação geográfica. Não confirma nem exclui o acesso a nomes e contactos de clientes. Notificou a CNPD.",
+        "en": "The utility detected malicious activity on some of its servers, on 9 and 10 December, and cut its geographic information system off from the internet. It neither confirms nor rules out access to customers' names and contact details. It notified the data protection authority (CNPD)."
+      },
+      "sources": [
+        {
+          "name": "Vimágua",
+          "url": "https://www.vimagua.pt/n/i/1045"
+        }
+      ]
+    },
+    {
+      "id": "epal-aguas-de-portugal",
+      "date": "2026-12-08",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "EPAL (Águas de Portugal)",
+        "en": "EPAL (Lisbon water company)"
+      },
+      "sector": "energy-water",
+      "type": "intrusion",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque afetou parte dos sistemas e o site foi desativado. A 10 de dezembro a empresa confirmou acesso a dados pessoais de trabalhadores e clientes, com a extensão por apurar. Diz que o abastecimento e a qualidade da água não foram afetados.",
+        "en": "The attack hit part of the company's systems and its website was taken offline. On 10 December it confirmed access to personal data of staff and customers, extent still unknown. It says water supply and quality were not affected."
+      },
+      "advice": {
+        "pt": "Se és cliente, desconfia de faturas, reembolsos ou mudanças de IBAN pedidos por mensagem. Confirma na app MyAqua ou pelo telefone oficial.",
+        "en": "If you are a customer, distrust bills, refunds or IBAN changes sent by message. Check in the MyAqua app or on the official phone line."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/ataque-informatico-a-epal-acede-a-dados-de-trabalhadores-e-clientes_n1784596"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/12/10/ciberataque-a-epal-acedeu-a-dados-de-trabalhadores-e-clientes-empresa-apresentou-queixa-crime/"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/09/ciberataque-a-epal-sem-impacto-no-abastecimento-e-qualidade-da-agua/"
+        },
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/sociedade/ataque-informtico-epal-acede-a-dados-de-trabalhadores-e-clientes"
+        }
+      ]
+    },
+    {
+      "id": "biblioteca-nacional",
+      "date": "2026-12-08",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Biblioteca Nacional de Portugal",
+        "en": "National Library of Portugal"
+      },
+      "sector": "public-admin",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A biblioteca confirmou, no início de dezembro, um acesso não autorizado aos seus servidores e disse não ter encontrado indícios de roubo ou extração de dados, segundo o Jornal de Mafra. O JN relata que páginas do site foram alteradas.",
+        "en": "In early December the library confirmed unauthorised access to its servers and said it found no sign of data theft or extraction, according to Jornal de Mafra. The daily JN reports that pages on its website were altered."
+      },
+      "sources": [
+        {
+          "name": "Jornal de Mafra",
+          "url": "https://jornaldemafra.pt/jogos-santa-casa-juntam-se-a-justica-e-a-epal-na-onda-de-ciberataques/"
+        },
+        {
+          "name": "Euronews",
+          "url": "https://pt.euronews.com/2026/12/16/agente-de-ia-explora-falhas-antigas-e-invade-sistemas-de-quatro-organismos-publicos-portug"
+        },
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/site-do-ministerio-da-justica-alvo-de-ataque-informatico/18156624"
+        }
+      ]
+    },
+    {
+      "id": "plataforma-digital-justica",
+      "date": "2026-12-07",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Ministério da Justiça (Plataforma Digital da Justiça)",
+        "en": "Ministry of Justice (Digital Justice Platform)"
+      },
+      "sector": "public-admin",
+      "type": "defacement",
+      "status": "investigating",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A página inicial foi alterada e o portal ficou em baixo até à manhã de 9 de dezembro. O ministério disse que o Citius não foi afetado e a ministra que não há indícios de acesso a dados pessoais. A PJ e o CNCS acompanham o caso.",
+        "en": "The home page was altered and the portal was down until the morning of 9 December. The ministry said the Citius court system was not affected and the minister that there is no sign of access to personal data. The criminal police (PJ) and CNCS are on the case."
+      },
+      "sources": [
+        {
+          "name": "Governo de Portugal",
+          "url": "https://portugal.gov.pt/pt/gc25/comunicacao/comunicados/incidente-de-ciberseguranca"
+        },
+        {
+          "name": "Governo de Portugal (reposição)",
+          "url": "https://portugal.gov.pt/gc25/comunicacao/comunicados/plataforma-digital-da-justica-e-sitios-institucionais-ja-se-encontram-novamente-acessiveis"
+        },
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/pol%C3%ADtica/ministra-da-justia-garante-que-ciberataque-no-nenhum-episdio-com-impacto-nos-tribunais-e-que-j-est-tudo-reposto"
+        },
+        {
+          "name": "IT Security",
+          "url": "https://www.itsecurity.pt/news/analysis/cncs-esclarece-ciberataque-ao-ministerio-da-justica"
+        }
+      ]
+    },
+    {
+      "id": "oeiras-o-meu-bairro",
+      "date": "2026-11-26",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal de Oeiras (O Meu Bairro)",
+        "en": "Oeiras city council (O Meu Bairro platform)"
+      },
+      "sector": "local-gov",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O município confirmou um acesso não autorizado à plataforma de ocorrências na via pública, com obtenção indevida de dados dos utilizadores. Bloqueou o acesso, anulou todas as palavras-passe e alertou para SMS falsos em nome da plataforma.",
+        "en": "The council confirmed unauthorised access to its street issue reporting platform, in which user data was taken. It blocked the access, voided all passwords and warned of fake text messages sent in the platform's name."
+      },
+      "advice": {
+        "pt": "Não abras ligações de SMS em nome da plataforma. Se usavas a mesma palavra-passe noutros sites, muda-a também aí.",
+        "en": "Do not open links in texts sent in the platform's name. If you used the same password on other sites, change it there too."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/11/27/municipio-de-oeiras-alvo-de-ataque-informatico-obtencao-indevida-de-dados-levou-autarquia-a-implementar-medidas-de-seguranca/"
+        },
+        {
+          "name": "TSF",
+          "url": "https://www.tsf.pt/sociedade/artigo/plataforma-da-camara-de-oeiras-alvo-de-ciberataque-que-obteve-dados-de-utilizadores/18153200"
+        },
+        {
+          "name": "M80 (Lusa)",
+          "url": "https://m80.pt/noticia/plataforma-da-camara-de-oeiras-alvo-de-ciberataque"
+        }
+      ]
+    },
+    {
+      "id": "adene-certificacao-energetica",
+      "date": "2026-11-23",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "ADENE (Portal SCE)",
+        "en": "ADENE energy agency (building certification portal)"
+      },
+      "sector": "energy-water",
+      "type": "intrusion",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Uma intrusão levou a agência a suspender o portal de certificação energética dos edifícios. O portal voltou dias depois num servidor novo, com algumas funções ainda limitadas. A ADENE estava a avaliar se houve acesso a dados pessoais.",
+        "en": "An intrusion led the agency to suspend the building energy certification portal. It returned days later on a new server, with some functions still limited. ADENE was assessing whether personal data had been accessed."
+      },
+      "advice": {
+        "pt": "A ADENE diz que nunca pede palavras-passe por email, mensagem ou telefone. Ignora contactos que o façam em seu nome.",
+        "en": "ADENE says it never asks for passwords by email, message or phone. Ignore anyone who does so in its name."
+      },
+      "sources": [
+        {
+          "name": "Jornal Económico",
+          "url": "https://jornaleconomico.sapo.pt/noticias/portal-do-sistema-de-certificacao-energetica-ja-esta-novamente-operacional/"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/11/24/adene-suspende-acesso-ao-sistema-de-certificacao-energetica-dos-edificios-apos-ciberataque/"
+        },
+        {
+          "name": "Diário do Distrito",
+          "url": "https://diariodistrito.sapo.pt/adene-recupera-portal-sce-apos-intrusao/"
+        }
+      ]
+    },
+    {
+      "id": "camara-do-porto-site",
+      "date": "2026-11-21",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal do Porto",
+        "en": "Porto city council"
+      },
+      "sector": "local-gov",
+      "type": "defacement",
+      "status": "investigating",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Legendas de imagens e textos de ligações da página inicial foram alterados e o site esteve em baixo algumas horas. O município disse que os serviços ficaram restabelecidos e que não encontrou indícios de acesso a dados pessoais.",
+        "en": "Image captions and link texts on the home page were altered and the site was down for some hours. The council said services were restored and that it found no sign of access to personal data."
+      },
+      "sources": [
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/pais/artigo/site-da-camara-do-porto-tera-sido-alvo-de-ataque-informatico/18150698"
+        },
+        {
+          "name": "Rádio Metropolitana Porto",
+          "url": "https://www.radiometropolitanaporto.pt/website-da-camara-do-porto-alvo-de-ataque-informatico/"
+        },
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t94978-site-da-camara-municipal-do-porto-sofre-ataque-informatico-com-alteracao-de-conteudos"
+        }
+      ]
+    },
+    {
+      "id": "imt-servicos-digitais",
+      "date": "2026-11-19",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "IMT",
+        "en": "IMT (mobility and transport institute)"
+      },
+      "sector": "transport",
+      "type": "unspecified",
+      "status": "unknown",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O instituto disse ter sido alvo de \"vários ciberataques\" e suspendeu serviços digitais por precaução. Nessa data não tinha indícios de dados comprometidos. O site regressou, mas não há confirmação oficial conhecida de reposição total.",
+        "en": "The institute said it was hit by \"several cyberattacks\" and suspended digital services as a precaution. At that date it had no sign of compromised data. The website came back, but there is no known official confirmation of full recovery."
+      },
+      "sources": [
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/sociedade/imt-alvo-de-vrios-ciberataques-obrigam-suspenso-de-servios-por-precauo"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/internet/artigos/imt-e-alvo-de-varios-ciberataques-e-suspende-os-servicos/"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/tech/3087137/imt-alvo-de-varios-ciberataques-obrigam-a-suspensao-de-servicos-por-precaucao"
+        },
+        {
+          "name": "ONDEBUS",
+          "url": "https://ondebus.pt/imt-online-constrangimentos-cam-cqm-2026/"
+        }
+      ]
+    },
+    {
+      "id": "asae-site",
+      "date": "2026-11-15",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "ASAE",
+        "en": "ASAE (food safety and economic authority)"
+      },
+      "sector": "public-admin",
+      "type": "defacement",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A página inicial foi substituída por uma montagem dos atacantes e o site ficou indisponível nesse domingo. A iniciativa Cidadãos pela Cibersegurança encontrou a mesma imagem num segundo sistema público, que não identificou.",
+        "en": "The home page was replaced with a montage left by the attackers and the site was down that Sunday. The civic group Cidadãos pela Cibersegurança found the same image on a second public system, which it did not name."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/11/15/site-da-asae-indisponivel-apos-ataque-informatico-que-usou-imagem-de-jose-socrates/"
+        },
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/ataque-informatico-a-asae-podera-ter-comprometido-segundo-sistema-ligado-ao-estado/18148884"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/tech/3084458/hacked-by-jose-socrates-pagina-da-asae-foi-alvo-de-ataque-informatico"
+        }
+      ]
+    },
+    {
+      "id": "smas-sintra-formularios",
+      "date": "2026-11-12",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "SMAS de Sintra",
+        "en": "SMAS de Sintra (water utility)"
+      },
+      "sector": "energy-water",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Foram copiados dados enviados através dos formulários do site. Segundo os SMAS, podem incluir contactos, morada, NIF, número de documento de identificação e IBAN, e a maioria dos clientes não foi afetada. CNPD e CNCS foram informados.",
+        "en": "Data submitted through the website's forms was copied. The utility says it may include contacts, address, tax number, ID document number and IBAN, and that most customers were not affected. The CNPD and CNCS were informed."
+      },
+      "advice": {
+        "pt": "Se usaste estes formulários, vigia os débitos na tua conta e confirma nos canais oficiais dos SMAS qualquer pedido de dados ou de pagamento.",
+        "en": "If you used these forms, watch the debits on your bank account and check any request for data or payment through the utility's official channels."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/11/12/servicos-municipalizados-de-agua-e-saneamento-de-sintra-alvo-de-ataque-informatico-que-expos-dados-de-alguns-clientes/"
+        },
+        {
+          "name": "CNN Portugal",
+          "url": "https://cnnportugal.iol.pt/smas/smas-sintra/smas-de-sintra-alvo-de-ataque-informatico-incidente-envolveu-a-copia-de-dados-de-alguns-clientes/20261112/6af5b45fd34e9ce6f1b442af"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/pais/3083011/smas-de-sintra-confirma-ataque-informatico-que-expos-dados-de-clientes"
+        }
+      ]
+    },
+    {
+      "id": "worten-dados-clientes",
+      "date": "2026-11-11",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Worten",
+        "en": "Worten (electronics retailer)"
+      },
+      "sector": "retail",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A empresa confirmou o acesso não autorizado a dados de um grupo reduzido de clientes e de prestadores de serviços, como NIF, telefone e email. Diz que não foram acedidos dados financeiros nem credenciais e que corrigiu a vulnerabilidade.",
+        "en": "The company confirmed unauthorised access to data on a small group of customers and on service providers, such as tax number, phone and email. It says no financial data or credentials were accessed and that the flaw is fixed."
+      },
+      "advice": {
+        "pt": "Desconfia de mensagens que usem o teu NIF ou número de encomenda para parecerem legítimas. Não sigas ligações: entra no site pelo endereço habitual.",
+        "en": "Be wary of messages that use your tax or order number to look genuine. Do not follow links: go to the site by typing its address."
+      },
+      "sources": [
+        {
+          "name": "Notícias ao Minuto (Lusa)",
+          "url": "https://www.noticiasaominuto.com/tech/3082733/worten-alvo-de-ciberataque-que-acedeu-a-dados-de-clientes-e-prestadores-de-servicos"
+        },
+        {
+          "name": "ECO (Lusa)",
+          "url": "https://eco.sapo.pt/2026/11/12/worten-alvo-de-ciberataque-que-acedeu-a-dados-de-clientes-e-prestadores-de-servicos/"
+        },
+        {
+          "name": "Sábado",
+          "url": "https://www.sabado.pt/dinheiro/amp/worten-alvo-de-ataque-informatico-dados-pessoais-de-clientes-afetados"
+        }
+      ]
+    },
+    {
+      "id": "junta-adaufe-email",
+      "date": "2026-11-05",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Junta de Freguesia de Adaúfe (Braga)",
+        "en": "Adaúfe parish council (Braga)"
+      },
+      "sector": "local-gov",
+      "type": "account-compromise",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A junta comunicou acessos indevidos às caixas de correio da contabilidade e geral. Foram enviados pedidos de pagamento falsos a encarregados de educação de alunos das escolas da freguesia.",
+        "en": "The parish council reported unauthorised access to its accounting and general mailboxes. Fake payment requests were sent to parents of children at the parish schools."
+      },
+      "advice": {
+        "pt": "Se receberes um pedido de pagamento inesperado, confirma-o por telefone antes de pagar. Se já pagaste, fala de imediato com o teu banco.",
+        "en": "If you get an unexpected payment request, confirm it by phone before paying. If you have already paid, contact your bank at once."
+      },
+      "sources": [
+        {
+          "name": "Braga TV",
+          "url": "https://bragatv.pt/braga-contas-de-e-mail-da-junta-de-freguesia-de-adaufe-alvo-de-ataque-informatico/"
+        }
+      ]
+    },
+    {
+      "id": "camara-santa-maria-da-feira",
+      "date": "2026-11-05",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal de Santa Maria da Feira",
+        "en": "Santa Maria da Feira city council"
+      },
+      "sector": "local-gov",
+      "type": "unspecified",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque, de madrugada, afetou os sistemas do município e deixou o email e os telefones fixos indisponíveis. No dia seguinte o atendimento continuava, mas sem acesso às aplicações municipais. O CNCS foi informado.",
+        "en": "The attack, in the early hours, affected the council's systems and took down email and landlines. The next day service desks were open but had no access to municipal applications. The national cybersecurity centre was informed."
+      },
+      "sources": [
+        {
+          "name": "Executive Digest (Lusa)",
+          "url": "https://executivedigest.sapo.pt/camara-da-feira-com-perturbacoes-nos-servicos-apos-ataque-informatico/"
+        },
+        {
+          "name": "Notícias de Aveiro",
+          "url": "https://www.noticiasdeaveiro.pt/camara-de-feira-atendimento-sem-acesso-a-aplicacoes-informaticas/"
+        },
+        {
+          "name": "Azeméis.Net",
+          "url": "https://azemeisnet.sapo.pt/ataque-informatico-camara-feira-depois-ovar-servicos-afetados/"
+        }
+      ]
+    },
+    {
+      "id": "ihru-portal-habitacao",
+      "date": "2026-11-04",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "IHRU (Portal da Habitação)",
+        "en": "IHRU (national housing institute website)"
+      },
+      "sector": "public-admin",
+      "type": "defacement",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "press",
+      "summary": {
+        "pt": "As imagens das páginas sobre áreas de reabilitação urbana foram trocadas por um panda numa tenda, alusão aos protestos pela habitação. A imprensa verificou a alteração no próprio site. O instituto não tinha comentado à data das notícias.",
+        "en": "Images on the urban rehabilitation pages were replaced with a panda in a tent, a reference to the housing protests. Reporters saw the change on the site itself. The institute had not commented when the stories were published."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/11/05/ataque-ao-site-do-instituto-de-habitacao-substituiu-fotos-originais-por-panda-acampado/"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/11/05/ataque-informatico-coloca-panda-numa-tenda-no-site-do-instituto-da-habitacao-e-da-reabilitacao-urbana/"
+        },
+        {
+          "name": "Euronews",
+          "url": "https://pt.euronews.com/2026/11/05/pandas-punk-em-tendas-da-acampada-substituem-fotos-no-portal-da-habitacao"
+        },
+        {
+          "name": "Executive Digest (Lusa)",
+          "url": "https://executivedigest.sapo.pt/habitacao-site-do-ihru-alvo-de-ataque-que-substituiu-fotos-originais-por-panda-acampado/"
+        }
+      ]
+    },
+    {
+      "id": "psp-seguranca-privada",
+      "date": "2026-11-03",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "PSP (serviço online de Segurança Privada)",
+        "en": "PSP police (private security online service)"
+      },
+      "sector": "public-admin",
+      "type": "defacement",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Uma mensagem depreciativa apareceu no serviço online de Segurança Privada. A PSP disse que a situação ficou limitada a esse serviço, sem evidências de intrusão nos seus sistemas informáticos, e acionou o Centro Nacional de Cibersegurança.",
+        "en": "A derogatory message appeared on the private security online service. The police force said the problem was limited to that service, with no evidence of intrusion into its IT systems, and called in the national cybersecurity centre."
+      },
+      "sources": [
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/pagina-de-seguranca-privada-da-psp-alvo-de-ataque-informatico/18144185"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/internet/artigos/site-da-asae-alvo-de-ataque-informatico-hackers-usam-imagem-de-jose-socrates-para-deixar-mensagem-no-portal/"
+        }
+      ]
+    },
+    {
+      "id": "telemovel-ministro-defesa",
+      "date": "2026-11-02",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Ministro da Defesa Nacional (telemóvel)",
+        "en": "Minister of National Defence (mobile phone)"
+      },
+      "sector": "public-admin",
+      "type": "account-compromise",
+      "status": "resolved",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ministro revelou que terceiros usaram o seu número para enviar mensagens de WhatsApp em seu nome. Segundo o ministério, foi pedida uma transferência de dinheiro. O ministro disse que o telemóvel já não recebia atualizações e que o problema ficou resolvido com a troca do aparelho.",
+        "en": "The minister said third parties used his number to send WhatsApp messages in his name. According to the ministry, a money transfer was requested. The minister said the phone no longer received updates and that replacing it solved the problem."
+      },
+      "advice": {
+        "pt": "Confirma por chamada qualquer pedido de dinheiro recebido por mensagem, mesmo de um contacto conhecido. Troca o telemóvel quando deixar de receber atualizações.",
+        "en": "Confirm any request for money sent by message with a phone call, even from a known contact. Replace your phone once it stops getting updates."
+      },
+      "sources": [
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/pais/3077143/ministro-da-defesa-alvo-de-ataque-informatico-que-permitiu-enviar-mensagens-em-seu-nome"
+        },
+        {
+          "name": "Sábado",
+          "url": "https://www.sabado.pt/portugal/detalhe/ministro-da-defesa-alvo-de-ataque-informatico-que-permitiu-enviar-mensagens-em-seu-nome"
+        }
+      ]
+    },
+    {
+      "id": "intermarche-refrigeracao",
+      "date": "2026-11-02",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Intermarché (sete lojas)",
+        "en": "Intermarché (seven stores)"
+      },
+      "sector": "retail",
+      "type": "supply-chain",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Os sistemas de refrigeração de sete lojas foram afetados por um ataque que terá visado o fornecedor externo que os gere, segundo o Grupo Mosqueteiros. Três lojas perderam produtos. O CNCS acompanhou o caso e, a 3 de novembro, a análise forense ainda decorria.",
+        "en": "The refrigeration systems of seven stores were hit by an attack thought to have targeted the outside supplier that manages them, according to the parent group. Three stores lost products. The national cybersecurity centre (CNCS) followed the case and, on 3 November, forensic analysis was still under way."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/sete-lojas-do-intermarche-atingidas-por-ciberataque-em-portugal_n1776375"
+        },
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/centro-nacional-de-ciberseguranca-esta-a-analisar-ataque-a-intermarche/18144247"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/11/02/ataque-informatico-atinge-frigorificos-e-congeladores-de-supermercados-na-belgica-luxemburgo-e-suecia/"
+        }
+      ]
+    },
+    {
+      "id": "anepc-recenseamento-bombeiros",
+      "date": "2026-10-24",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "ANEPC (Recenseamento Nacional dos Bombeiros)",
+        "en": "ANEPC (national firefighters' register)"
+      },
+      "sector": "public-admin",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Os atacantes copiaram dados pessoais do registo de bombeiros, incluindo números de identificação, moradas, contactos, fotografia e grupo sanguíneo. A base tem cerca de 60 mil registos; não foi dito quantos foram copiados. A aplicação foi suspensa.",
+        "en": "Attackers copied personal data from the firefighters' register, including ID numbers, addresses, contact details, photos and blood groups. It holds about 60,000 records; how many were copied has not been stated. The application was suspended."
+      },
+      "advice": {
+        "pt": "Se estás no registo, desconfia de chamadas, SMS, emails e códigos QR que usem os teus dados. Confirma com o teu corpo de bombeiros.",
+        "en": "If you are on the register, be wary of calls, texts, emails and QR codes that use your details. Check with your fire brigade."
+      },
+      "sources": [
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/sociedade/base-de-dados-dos-bombeiros-foi-alvo-de-ciberataque-comprometendo-dados-pessoais"
+        },
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/10/24/piratas-informaticos-atacam-base-de-dados-dos-bombeiros-e-acedem-a-dados-pessoais/"
+        }
+      ]
+    },
+    {
+      "id": "camara-ovar",
+      "date": "2026-10-18",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Câmara Municipal de Ovar",
+        "en": "Ovar Municipal Council"
+      },
+      "sector": "local-gov",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque, no fim de semana de 17 e 18 de outubro, deixou os sistemas inoperacionais. Os serviços reabriram a 22, com pedidos em papel, e a 27 o email e várias aplicações continuavam em baixo. A câmara admite que possam estar envolvidos dados pessoais.",
+        "en": "The attack, over the weekend of 17 and 18 October, knocked out the council's systems. Services reopened on the 22nd using paper forms, and on the 27th email and several applications were still down. The council says personal data may be involved."
+      },
+      "advice": {
+        "pt": "Desconfia de contactos em nome da câmara que usem os teus dados. Não dês credenciais nem dados bancários sem confirmares quem é.",
+        "en": "Be wary of contacts claiming to be from the council that use your details. Do not share credentials or bank data without checking who it is."
+      },
+      "sources": [
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/pais/artigo/camara-de-ovar-reabre-servicos-apos-ataque-informatico-mas-de-forma-condicionada/18139652"
+        },
+        {
+          "name": "Jornal de Notícias (dados pessoais)",
+          "url": "https://www.jn.pt/pais/artigo/ataque-informatico-a-camara-de-ovar-pode-ter-comprometido-dados-pessoais/18139301"
+        },
+        {
+          "name": "Diário de Aveiro",
+          "url": "https://www.diarioaveiro.pt/2026/10/27/camara-de-ovar-retoma-atendimento-telefonico-apos-ataque-mas-com-resposta-diferida/"
+        },
+        {
+          "name": "Aveiro Mag",
+          "url": "https://www.aveiromag.pt/artigo?a=12112&ainda-a-recuperar-do-ataque-informatico-camara-de-ovar-reabre-servicos="
+        }
+      ]
+    },
+    {
+      "id": "sirp-fornecedor",
+      "date": "2026-10-08",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "SIRP (servidor de um fornecedor)",
+        "en": "SIRP, Portugal's intelligence system (supplier's server)"
+      },
+      "sector": "public-admin",
+      "type": "supply-chain",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque foi ao servidor de testes da empresa que desenhou os sites públicos do SIRP, SIS e SIED. O SIRP diz que estarão em causa elementos de algumas candidaturas e que não houve intrusão nos seus sistemas nem sinais de acesso a informação classificada.",
+        "en": "The attack was on a test server at the company that designed the SIRP, SIS and SIED public websites. SIRP says parts of some applications submitted to it are thought to be involved, with no intrusion into its own systems and no sign that classified information was accessed."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/ciberataque-expoe-na-internet-dados-nao-classificados-das-secretas-portuguesas_n1770309"
+        },
+        {
+          "name": "Pplware",
+          "url": "https://pplware.sapo.pt/internet/seguranca/dados-das-secretas-portuguesas-expostos-na-internet-apos-ciberataque-a-fornecedor/"
+        }
+      ]
+    },
+    {
+      "id": "campanha-agente-ia-setor-publico",
+      "date": "2026-09-25",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Quatro entidades públicas e um fornecedor de alojamento (não identificados)",
+        "en": "Four public bodies and a hosting provider (not named)"
+      },
+      "sector": "public-admin",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "authority",
+      "summary": {
+        "pt": "De 25 de setembro a 8 de outubro, um agente de IA dirigido por uma pessoa atacou cinco organizações, segundo a Modat e o CERT.PT. Numa delas foram desencriptados 170.328 registos de utilizadores. O relatório não identifica as vítimas.",
+        "en": "From 25 September to 8 October, an AI agent directed by a person attacked five organisations, according to Modat and CERT.PT. At one of them, 170,328 user records were decrypted. The report does not name the victims."
+      },
+      "sources": [
+        {
+          "name": "Modat e CERT.PT",
+          "url": "https://modat.io/blog/when-the-attacker-is-an-ai-agent/"
+        },
+        {
+          "name": "Pplware",
+          "url": "https://pplware.sapo.pt/internet/seguranca/um-agente-de-ia-atacou-o-setor-publico-portugues-e-nao-precisou-de-nada-novo/"
+        }
+      ]
+    },
+    {
+      "id": "cim-regiao-de-leiria",
+      "date": "2026-09-15",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Comunidade Intermunicipal da Região de Leiria",
+        "en": "Leiria Region Intermunicipal Community"
+      },
+      "sector": "local-gov",
+      "type": "ransomware",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ransomware atingiu o servidor de email da CIM, que foi isolado. Segundo o secretário executivo, recuperaram-se todos os dados até à hora da infeção. No dia seguinte, só Porto de Mós continuava sem email, por precaução.",
+        "en": "Ransomware hit the community's email server, which was isolated. According to its executive secretary, all data up to the time of infection was recovered. The next day only Porto de Mós was still without email, as a precaution."
+      },
+      "sources": [
+        {
+          "name": "Diário de Notícias (Lusa)",
+          "url": "https://www.dn.pt/sociedade/comunidade-intermunicipal-da-regio-de-leiria-alvo-de-ataque-informtico"
+        },
+        {
+          "name": "Executive Digest (Lusa)",
+          "url": "https://executivedigest.sapo.pt/comunidade-intermunicipal-da-regiao-de-leiria-alvo-de-ataque-informatico/"
+        }
+      ]
+    },
+    {
+      "id": "meo-ddos",
+      "date": "2026-09-14",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "MEO",
+        "en": "MEO"
+      },
+      "sector": "tech-telecom",
+      "type": "ddos",
+      "status": "resolved",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Três vagas de negação de serviço, entre a madrugada de 14 e a de 15 de setembro, congestionaram as ligações internacionais e dificultaram o acesso a sites. A MEO diz que o serviço estabilizou e que não houve intrusão nem acesso a dados de clientes.",
+        "en": "Three denial-of-service waves, from the early hours of 14 to those of 15 September, congested international links and made websites hard to reach. MEO says service has stabilised and there was no intrusion or access to customer data."
+      },
+      "sources": [
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/economia/incidentes-na-meo-foram-provocados-por-ataque-de-negacao-de-servico_n1765613"
+        },
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/economia/incidentes-na-meo-foram-provocados-por-ataque-de-negao-de-servio"
+        },
+        {
+          "name": "Portugal Resident",
+          "url": "https://www.portugalresident.com/meo-confirms-mass-attack-behind-internet-disruption-across-portugal/"
+        }
+      ]
+    },
+    {
+      "id": "aguas-de-portugal",
+      "date": "2026-07-31",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Grupo Águas de Portugal",
+        "en": "Águas de Portugal group"
+      },
+      "sector": "energy-water",
+      "type": "intrusion",
+      "status": "investigating",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Um ataque de «elevada complexidade», segundo o grupo, afetou processos administrativos, o site e os contactos com clientes de várias empresas. O abastecimento e a qualidade da água não foram afetados. O grupo disse não haver indícios de acesso a dados pessoais.",
+        "en": "An attack the group called highly complex affected administrative processes, the website and customer contact channels at several companies. Water supply and quality were not affected. The group said it had no sign of access to personal data."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/08/05/aguas-de-portugal-sofreu-ciberataque-de-elevada-complexidade/"
+        },
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/aguas-de-portugal-alvo-de-ciberataque-abastecimento-nao-esta-comprometido_n1757695"
+        },
+        {
+          "name": "Lusa (AMAN)",
+          "url": "https://aman-alliance.org/Home/ContentDetail/105634"
+        }
+      ]
+    },
+    {
+      "id": "universidade-de-aveiro",
+      "date": "2026-07-29",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Universidade de Aveiro",
+        "en": "University of Aveiro"
+      },
+      "sector": "education",
+      "type": "ransomware",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O CNCS, notificado a 20 de julho, classifica o caso como ransomware e diz que foram extraídos emails e pelo menos uma base de dados. A universidade confirmou a 29 de julho a exposição de dados pessoais e obrigou toda a gente a mudar a palavra-passe.",
+        "en": "The CNCS, notified on 20 July, classes this as ransomware and says emails and at least one database were extracted. On 29 July the university confirmed that personal data had been exposed and made everyone change their password."
+      },
+      "advice": {
+        "pt": "Se tens ou tiveste conta na UA, não reutilizes essa palavra-passe e desconfia de contactos que citem os teus dados.",
+        "en": "If you have or had a UA account, do not reuse that password and be wary of contacts quoting your details."
+      },
+      "sources": [
+        {
+          "name": "RTP (CNCS)",
+          "url": "https://www.rtp.pt/noticias/economia/equipa-de-resposta-a-incidentes-de-ciberseguranca-notificada-a-20-julho-de-ocorrencia-na-universidade-de-aveiro_n1756821"
+        },
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/universidade-de-aveiro-alvo-de-ataque-informatico_n1756542"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/07/29/universidade-de-aveiro-sofreu-ataque-informatico-contas-de-e-mail-violadas-e-dados-pessoais-expostos/"
+        }
+      ]
+    },
+    {
+      "id": "ccdr-algarve",
+      "date": "2026-07-19",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "CCDR Algarve",
+        "en": "CCDR Algarve"
+      },
+      "sector": "public-admin",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Um acesso indevido a partir do exterior, na noite de 18 para 19 de julho, deixou indisponíveis as comunicações e o email institucional. A entidade ativou os protocolos de resposta e notificou as autoridades. Não disse se houve acesso a dados.",
+        "en": "Unauthorised external access on the night of 18 to 19 July took down communications and institutional email. The body activated its response protocols and notified the authorities. It did not say whether any data was accessed."
+      },
+      "sources": [
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/justica/artigo/ataque-informatico-afeta-ccdr-algarve-e-deixa-servicos-indisponiveis/18108038"
+        },
+        {
+          "name": "Barlavento",
+          "url": "https://www.barlavento.pt/ataque-informatico-ccdr-algarve-servicos-indisponiveis/"
+        },
+        {
+          "name": "Portugal Resident",
+          "url": "https://www.portugalresident.com/ccdr-algarve-cyberattack/"
+        }
+      ]
+    },
+    {
+      "id": "jscrambler-npm",
+      "date": "2026-07-11",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Jscrambler (pacote npm)",
+        "en": "Jscrambler (npm package)"
+      },
+      "sector": "tech-telecom",
+      "type": "supply-chain",
+      "status": "resolved",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Com um token npm roubado, um atacante publicou cinco versões maliciosas do pacote jscrambler e quatro de pacotes auxiliares. A empresa publicou uma versão limpa no mesmo dia e diz não ter encontrado indícios de que os seus sistemas de produção ou dados de clientes tenham sido afetados.",
+        "en": "Using a stolen npm token, an attacker published five malicious versions of the jscrambler package and four of its helper packages. The company released a clean version the same day and says it found no evidence that its production systems or customer data were affected."
+      },
+      "advice": {
+        "pt": "Se instalaste as versões 8.14.0, 8.16.0, 8.17.0, 8.18.0 ou 8.20.0, atualiza para a 8.22.0 e troca as credenciais guardadas nessa máquina.",
+        "en": "If you installed version 8.14.0, 8.16.0, 8.17.0, 8.18.0 or 8.20.0, update to 8.22.0 and rotate any credentials stored on that machine."
+      },
+      "sources": [
+        {
+          "name": "Jscrambler",
+          "url": "https://jscrambler.com/blog/security-incident-postmortem-jscrambler/"
+        },
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/hackers-backdoor-jscrambler-npm-package-with-infostealer-malware/"
+        },
+        {
+          "name": "Socket",
+          "url": "https://socket.dev/blog/jscrambler-supply-chain-attack"
+        }
+      ]
+    },
+    {
+      "id": "metro-mondego",
+      "date": "2026-07-06",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Metro Mondego",
+        "en": "Metro Mondego"
+      },
+      "sector": "transport",
+      "type": "ransomware",
+      "status": "investigating",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque de ransomware atingiu sistemas internos, sem afetar o serviço de transporte. A empresa considera provável que tenha sido copiada informação, que pode incluir dados de titulares de passe personalizado. Diz que os dados de cartões bancários não foram afetados.",
+        "en": "The ransomware attack hit internal systems without affecting transport services. The company thinks data was probably copied, possibly including details of personalised pass holders. It says bank card data was not affected."
+      },
+      "advice": {
+        "pt": "Se tens passe personalizado, desconfia de mensagens em nome da Metro Mondego que peçam dados ou pagamentos.",
+        "en": "If you hold a personalised pass, be wary of messages claiming to be from Metro Mondego that ask for data or payments."
+      },
+      "sources": [
+        {
+          "name": "Observador (Lusa)",
+          "url": "https://observador.pt/2026/07/26/dados-pessoais-poderao-ter-sido-copiados-durante-ataque-informatico-a-metro-mondego/"
+        },
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/economia/dados-pessoais-poderao-ter-sido-copiados-durante-ataque-informatico-a-metro-mondego_n1755936"
+        },
+        {
+          "name": "Correio da Manhã",
+          "url": "https://www.cmjornal.pt/portugal/detalhe/metro-mondego-foi-alvo-de-ataque-informatico-que-afetou-sistemas-internos"
+        }
+      ]
+    },
+    {
+      "id": "junta-agueda-facebook",
+      "date": "2026-06-22",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Junta de Freguesia de Águeda (página de Facebook)",
+        "en": "Águeda Parish Council (Facebook page)"
+      },
+      "sector": "local-gov",
+      "type": "account-compromise",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A página oficial no Facebook foi tomada por terceiros e passou a publicar conteúdos alheios à junta. O presidente confirmou que estavam a tentar recuperar o acesso.",
+        "en": "The council's official Facebook page was taken over and began posting unrelated content. The council president confirmed they were working to regain access."
+      },
+      "sources": [
+        {
+          "name": "Notícias de Águeda",
+          "url": "https://noticiasdeagueda.sapo.pt/pagina-de-facebook-da-junta-de-freguesia-de-agueda-alvo-de-ataque-informatico/"
+        }
+      ]
+    },
+    {
+      "id": "misericordia-santo-tirso",
+      "date": "2026-06-09",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Santa Casa da Misericórdia de Santo Tirso",
+        "en": "Santa Casa da Misericórdia de Santo Tirso"
+      },
+      "sector": "health",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque foi detetado a 8 de junho e terá ocorrido no fim de semana anterior. Obrigou a cancelar consultas externas, mas os lares não foram afetados. A PJ foi informada. A 16 de junho, o TugaTech noticiou a publicação de ficheiros internos na dark web.",
+        "en": "The attack was detected on 8 June and is thought to have happened over the weekend before. Outpatient appointments were cancelled, but care homes were not affected. The PJ was informed. On 16 June, TugaTech reported that internal files had been published on the dark web."
+      },
+      "advice": {
+        "pt": "Se és utente, desconfia de contactos que usem os teus dados pessoais. A instituição tem um encarregado de proteção de dados a quem podes pedir esclarecimentos.",
+        "en": "If you use its services, be wary of contacts that quote your personal details. The institution has a data protection officer you can ask for information."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/06/09/santa-casa-da-misericordia-de-santo-tirso-alvo-de-ciberataque-no-fim-de-semana/"
+        },
+        {
+          "name": "Jornal de Notícias",
+          "url": "https://www.jn.pt/pais/artigo/santa-casa-da-misericordia-de-santo-tirso-alvo-de-ciberataque/18093444"
+        },
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t85651-ataque-informatico-expoe-dados-da-misericordia-de-santo-tirso-na-dark-web"
+        }
+      ]
+    },
+    {
+      "id": "camara-serpa",
+      "date": "2026-05-27",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal de Serpa",
+        "en": "Serpa Municipal Council"
+      },
+      "sector": "local-gov",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O ataque, de madrugada, deixou a câmara sem comunicações e com pagamentos suspensos. O presidente disse que houve ficheiros encriptados, que podem ter sido copiados para o exterior, e que os sistemas estavam a ser refeitos com cópias de segurança.",
+        "en": "The early-morning attack left the council without landline or mobile communications and with payments suspended. The mayor said files had been encrypted and may have been copied out, and that systems were being rebuilt from backups."
+      },
+      "sources": [
+        {
+          "name": "TSF",
+          "url": "https://www.tsf.pt/sociedade/artigo/camara-de-serpa-com-servicos-condicionados-devido-a-ataque-informatico/18089651"
+        },
+        {
+          "name": "Jornal de Notícias (Lusa)",
+          "url": "https://www.jn.pt/pais/artigo/camara-de-serpa-com-servicos-condicionados-devido-a-ataque-informatico/18089536"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/pais/2997522/camara-de-serpa-com-servicos-condicionados-devido-a-ataque-informatico"
+        }
+      ]
+    },
+    {
+      "id": "sns-credenciais-medico",
+      "date": "2026-05-22",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "SNS (SPMS)",
+        "en": "National Health Service (SNS / SPMS)"
+      },
+      "sector": "health",
+      "type": "account-compromise",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "authority",
+      "summary": {
+        "pt": "As credenciais comprometidas de um médico foram usadas para aceder a dados de utentes. A PJ fala em mais de 100 mil vítimas em todo o país. As contas foram desativadas e, a 1 de junho, o CNCS dava a situação como contida, com a investigação em curso.",
+        "en": "A doctor's compromised credentials were used to access patient data. The criminal police (PJ) put the number of victims at over 100,000 nationwide. The accounts were disabled and on 1 June the CNCS said the situation was contained, with the investigation continuing."
+      },
+      "advice": {
+        "pt": "Desconfia de contactos que usem os teus dados pessoais para te pedir pagamentos ou códigos, mesmo que pareçam vir do SNS.",
+        "en": "Be wary of anyone who uses your personal details to ask for payments or codes, even if they appear to be from the SNS."
+      },
+      "sources": [
+        {
+          "name": "Observador (Lusa)",
+          "url": "https://observador.pt/2026/06/01/centro-de-ciberseguranca-continua-a-realizar-acoes-forenses-sobre-ataque-ao-sistema-nacional-de-saude-com-policia-judiciaria/"
+        },
+        {
+          "name": "Diário de Notícias",
+          "url": "https://www.dn.pt/sociedade/pj-revela-que-acesso-indevido-a-dados-do-sns-atinge-mais-de-100000-vtimas-de-todo-o-pais"
+        },
+        {
+          "name": "RTP",
+          "url": "https://www.rtp.pt/noticias/pais/pj-investiga-acesso-indevido-a-dados-de-centenas-de-utentes_n1742852"
+        }
+      ]
+    },
+    {
+      "id": "canvas-universidade-europeia-ipam",
+      "date": "2026-05-08",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "Universidade Europeia e IPAM (via Canvas)",
+        "en": "Universidade Europeia and IPAM (via Canvas)"
+      },
+      "sector": "education",
+      "type": "supply-chain",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "As duas instituições foram abrangidas pelo ataque à plataforma Canvas, da Instructure. Admitem que dados de identificação e mensagens académicas possam ter sido expostos, dizem não haver sinais de palavras-passe comprometidas e notificaram a CNPD.",
+        "en": "Both institutions were caught up in the attack on Instructure's Canvas platform. They say identification data and academic messages may have been exposed, report no sign of compromised passwords, and notified the data protection authority."
+      },
+      "advice": {
+        "pt": "Se usas o Canvas, desconfia de mensagens que pareçam vir da universidade e peçam credenciais ou pagamentos.",
+        "en": "If you use Canvas, be wary of messages that appear to come from your university and ask for credentials or payments."
+      },
+      "sources": [
+        {
+          "name": "Executive Digest",
+          "url": "https://executivedigest.sapo.pt/hackers-atacam-plataforma-canvas-usada-por-universidades-portuguesas-exigem-resgate-por-dados-de-275-milhoes-de-utilizadores/"
+        },
+        {
+          "name": "Pplware",
+          "url": "https://pplware.sapo.pt/internet/tem-conta-no-canvas-a-sua-conta-esta-em-risco/"
+        }
+      ]
+    },
+    {
+      "id": "ctt-locky",
+      "date": "2026-04-27",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "CTT (cacifos Locky)",
+        "en": "CTT (Locky parcel lockers)"
+      },
+      "sector": "transport",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Os CTT confirmaram a exposição de dados de contacto usados nas notificações de entrega dos cacifos Locky. Dizem que o incidente foi contido, que o sistema não foi comprometido e que não há moradas completas, palavras-passe ou dados financeiros em causa.",
+        "en": "CTT confirmed that contact data used for Locky locker delivery notifications was exposed. It says the incident was contained, its system was not compromised, and no full addresses, passwords or financial data were involved."
+      },
+      "advice": {
+        "pt": "Desconfia de SMS e emails sobre encomendas que peçam pagamentos ou tragam ligações. Confirma sempre na app ou no site dos CTT.",
+        "en": "Be wary of texts and emails about parcels that ask for payment or contain links. Always check in the CTT app or on its website."
+      },
+      "sources": [
+        {
+          "name": "Executive Digest",
+          "url": "https://executivedigest.sapo.pt/ctt-admitem-exposicao-limitada-de-dados-dos-cacifos-locky-apos-alegado-ataque-informatico/"
+        },
+        {
+          "name": "CNN Portugal",
+          "url": "https://cnnportugal.iol.pt/ctt/hackers/hacker-anuncia-roubo-de-um-milhao-de-dados-de-clientes-dos-cacifos-dos-ctt/20260427/69ef7f85d34e28842c8363fe"
+        },
+        {
+          "name": "Tek Notícias",
+          "url": "https://tek.sapo.pt/noticias/internet/artigos/ctt-confirma-roubo-de-dados-do-locky-mas-garante-exposicao-limitada-de-dados-dos-clientes-afetados/"
+        },
+        {
+          "name": "Notícias ao Minuto",
+          "url": "https://www.noticiasaominuto.com/tech/2980280/hacker-tera-roubado-um-milhao-de-dados-dos-cacifos-dos-ctt"
+        }
+      ]
+    },
+    {
+      "id": "navigator",
+      "date": "2026-04-16",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "The Navigator Company",
+        "en": "The Navigator Company"
+      },
+      "sector": "industry",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A empresa confirmou um incidente de cibersegurança e disse tê-lo comunicado às autoridades. Segundo a imprensa, o ataque foi em março e documentos internos, como contratos e orçamentos, acabaram na dark web. A empresa não revelou se houve pagamento de resgate.",
+        "en": "The company confirmed a cybersecurity incident and said it had reported it to the authorities. According to the press, the attack was in March and internal documents such as contracts and budgets ended up on the dark web. The company did not disclose whether a ransom was paid."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/04/16/ciberataque-expoe-contratos-e-dados-da-navigator-na-dark-web/"
+        },
+        {
+          "name": "Executive Digest",
+          "url": "https://executivedigest.sapo.pt/navigator-alvo-de-ciberataque-ve-dados-sensiveis-expostos-na-dark-web/"
+        }
+      ]
+    },
+    {
+      "id": "camara-cartaxo-email",
+      "date": "2026-03-03",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal do Cartaxo",
+        "en": "Cartaxo Municipal Council"
+      },
+      "sector": "local-gov",
+      "type": "account-compromise",
+      "status": "resolved",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A conta de email institucional do presidente da câmara foi usada para enviar uma fatura falsa. O município bloqueou a conta, mudou as credenciais, avisou a CNPD e o CNCS e apresentou queixa-crime.",
+        "en": "The mayor's official email account was used to send out a fake invoice. The council locked the account, reset its credentials, told the data protection authority and the national cybersecurity centre, and filed a criminal complaint."
+      },
+      "advice": {
+        "pt": "Se abriste o anexo dessa mensagem, analisa o dispositivo com um antivírus. Se introduziste credenciais, muda-as e ativa a verificação em dois passos.",
+        "en": "If you opened the attachment, scan your device with antivirus software. If you entered any credentials, change them and turn on two-step verification."
+      },
+      "sources": [
+        {
+          "name": "O Mirante",
+          "url": "https://omirante.pt/sociedade/2026-03-04-conta-de-email-do-presidente-do-cartaxo-usada-para-enviar-mensagem-fraudulenta-d3474fea"
+        }
+      ]
+    },
+    {
+      "id": "camara-guarda",
+      "date": "2026-02-12",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Câmara Municipal da Guarda",
+        "en": "Guarda City Council"
+      },
+      "sector": "local-gov",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Os serviços informáticos e o site ficaram indisponíveis e alguns prazos administrativos foram suspensos com efeitos a 12 de fevereiro. Em março, a reposição ainda era gradual. O presidente da câmara disse que os dados pessoais dos munícipes estavam salvaguardados.",
+        "en": "IT services and the website went down, and some administrative deadlines were suspended with effect from 12 February. In March, services were still being restored gradually. The mayor said residents' personal data was safe."
+      },
+      "sources": [
+        {
+          "name": "Observador (Lusa)",
+          "url": "https://observador.pt/2026/02/20/camara-da-guarda-com-varios-servicos-bloqueados-apos-incidente-cibernetico-complexo/"
+        },
+        {
+          "name": "Correio da Manhã (Lusa)",
+          "url": "https://www.cmjornal.pt/sociedade/detalhe/camara-da-guarda-suspende-prazos-administrativos-devido-a-ataque-informatico-de-12-de-fevereiro"
+        },
+        {
+          "name": "O Interior",
+          "url": "https://www.ointerior.pt/sociedade/camara-da-guarda-suspende-prazos-administrativos-devido-a-ataque-informatico/"
+        }
+      ]
+    }
+  ]
+}

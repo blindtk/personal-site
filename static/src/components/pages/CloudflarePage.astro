@@ -46,29 +46,29 @@ const jsStrings = {
       </div>
 
       <div class="widget-grid an-mt">
-        <Widget title={s.tlThreats} tone="warn" meta={s.windowNote} class="wide-widget">
+        <Widget title={s.tlThreats} level={2} tone="warn" meta={s.windowNote} class="wide-widget">
           <div class="spark warn" id="cf-tl-threats"><Skeleton block /></div>
         </Widget>
       </div>
       <div class="widget-grid an-mt">
-        <Widget title={s.wTopCountries} tone="warn" meta={s.windowNote}>
+        <Widget title={s.wTopCountries} level={2} tone="warn" meta={s.windowNote}>
           <div id="cf-countries"><Skeleton rows={4} /></div>
         </Widget>
       </div>
       <div class="widget-grid an-mt">
-        <Widget title={s.wFirewallPaths} tone="warn" meta={s.firewallMinNote}><div id="cf-fw-paths"><Skeleton rows={4} /></div></Widget>
-        <Widget title={s.wFirewallUserAgents} tone="warn" meta={s.firewallMinNote}><div id="cf-fw-uas"><Skeleton rows={4} /></div></Widget>
-        <Widget title={s.wFirewallAsns} tone="warn"><div id="cf-fw-asns"><Skeleton rows={4} /></div></Widget>
+        <Widget title={s.wFirewallPaths} level={2} tone="warn" meta={s.firewallMinNote}><div id="cf-fw-paths"><Skeleton rows={4} /></div></Widget>
+        <Widget title={s.wFirewallUserAgents} level={2} tone="warn" meta={s.firewallMinNote}><div id="cf-fw-uas"><Skeleton rows={4} /></div></Widget>
+        <Widget title={s.wFirewallAsns} level={2} tone="warn"><div id="cf-fw-asns"><Skeleton rows={4} /></div></Widget>
       </div>
 
       {/* Mitigation per day and firewall per action side by side: the same
          7-day window seen from two angles. Alone at full width, the chart
          was capped at 44rem and left half the widget empty. */}
       <div class="split-grid an-mt">
-        <Widget title={s.tiDailyTitle} tone="warn" meta={s.windowNote}>
+        <Widget title={s.tiDailyTitle} level={2} tone="warn" meta={s.windowNote}>
           <div id="cf-daily"><Skeleton block /></div>
         </Widget>
-        <Widget title={s.tiFirewallAction} tone="warn" meta={s.windowNote}><div id="cf-fwaction"></div></Widget>
+        <Widget title={s.tiFirewallAction} level={2} tone="warn" meta={s.windowNote}><div id="cf-fwaction"></div></Widget>
       </div>
 
     </div>

@@ -21,11 +21,12 @@ import awards from '../../../../content/awards.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).aboutPage.career;
+const forClient = t(lang).cv.client;
 
 type Text = { pt: string; en: string };
 type Detail = { label: Text; text: Text; link?: { href: string; text: Text } };
 type Station = {
-  id: string; line: 'school' | 'rail' | 'offense' | 'defense'; period: Text; org: string; role?: Text;
+  id: string; line: 'school' | 'rail' | 'offense' | 'defense'; period: Text; org: string; client?: string; role?: Text;
   country: string; place: Text; summary: Text; details: Detail[];
 };
 const stations = about.stations as Station[];
@@ -51,7 +52,7 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
             <span class="dot" aria-hidden="true"></span>
             <div class="card">
               {changes && i > 0 && <p class="line-change mono" aria-hidden="true">↳ {s.lines[st.line]}</p>}
-              <p class="when mono">{st.period[lang]} · {st.org}</p>
+              <p class="when mono">{st.period[lang]} · {st.org}{st.client && ` (${forClient.replace('{client}', st.client)})`}</p>
               <h3>
                 {flagged.has(st.country) && (
                   <img class="flag" src={`/flags/${st.country.toLowerCase()}.svg`} alt="" width="20" height="15" decoding="async" />

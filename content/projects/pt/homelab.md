@@ -11,6 +11,7 @@ ponto pequeno, o que faço no trabalho: segmentação de rede, acesso remoto
 controlado, automação e verificação. O desenho e as decisões estão
 documentados num repositório próprio.
 
+<div class="diagram-scroll" role="region" aria-label="Esquema do homelab" tabindex="0">
 <svg class="diagram-homelab" viewBox="0 0 640 214" role="img" aria-label="Esquema simplificado do homelab: uma firewall que liga quatro segmentos (vault, archive, workshop e bench) e bloqueia tudo por omissão">
   <rect class="diagram-node" x="40" y="20" width="560" height="44" rx="6"></rect>
   <text class="diagram-node-title" x="320" y="47" text-anchor="middle">firewall · deny all por omissão</text>
@@ -31,6 +32,7 @@ documentados num repositório próprio.
   <text class="diagram-node-title" x="560" y="146" text-anchor="middle">bench</text>
   <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">de onde giro tudo</text>
 </svg>
+</div>
 
 *Os segmentos só comunicam através da firewall, que bloqueia tudo o que não tenha uma regra explícita.*
 

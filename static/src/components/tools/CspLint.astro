@@ -65,9 +65,9 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
   <section class="self-scan" id="csp-result" aria-live="polite">
     <div class="scan-grade">
       <div class="grade-badge" id="csp-grade" data-grade={tone}>{initial.grade}</div>
-      <div class="grade-cap" id="csp-gradecap">{initial.counts.bad} {s.sumBadGrave}</div>
+      <div class="grade-cap" id="csp-gradecap">{initial.counts.bad} {initial.counts.bad === 1 ? s.sumBadGraveOne : s.sumBadGrave}</div>
       <div class="grade-sub" id="csp-gradesub">
-        {initial.counts.warn} {s.sumWarn} · {initial.counts.ok} {s.sumOk}<br />{initial.counts.directives} {s.sumDirs}
+        {initial.counts.warn} {initial.counts.warn === 1 ? s.sumWarnOne : s.sumWarn} · {initial.counts.ok} {s.sumOk}<br />{initial.counts.directives} {initial.counts.directives === 1 ? s.sumDirsOne : s.sumDirs}
       </div>
     </div>
     <div class="scan-body">
@@ -142,11 +142,11 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
       return;
     }
     const c = result.counts;
-    capEl.textContent = `${c.bad} ${S.sumBadGrave}`;
+    capEl.textContent = `${c.bad} ${c.bad === 1 ? S.sumBadGraveOne : S.sumBadGrave}`;
     subEl.replaceChildren(
-      document.createTextNode(`${c.warn} ${S.sumWarn} · ${c.ok} ${S.sumOk}`),
+      document.createTextNode(`${c.warn} ${c.warn === 1 ? S.sumWarnOne : S.sumWarn} · ${c.ok} ${S.sumOk}`),
       document.createElement('br'),
-      document.createTextNode(`${c.directives} ${S.sumDirs}`),
+      document.createTextNode(`${c.directives} ${c.directives === 1 ? S.sumDirsOne : S.sumDirs}`),
     );
 
     findingsEl.replaceChildren(

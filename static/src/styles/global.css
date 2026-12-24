@@ -1442,6 +1442,9 @@ input[type='file']::file-selector-button:hover {
   padding: 0.3rem 0.7rem;
   font-weight: 600;
 }
+/* After .btn.small, which has the same specificity: the hidden attribute
+   must beat both displays (as in .card). */
+.btn[hidden] { display: none; }
 
 .btn-row {
   display: flex;
@@ -2140,6 +2143,13 @@ main > section > p:not([class]), main > p:not([class]) {
 
 /* ---------- Homelab diagram (project /projetos/homelab) ---------- */
 
+.diagram-scroll {
+  overflow-x: auto;
+}
+/* Scaled down to a phone the labels are 6px: keep the size and scroll. */
+@media (max-width: 700px) {
+  .diagram-scroll .diagram-homelab { width: 44rem; }
+}
 .diagram-homelab {
   width: 100%;
   height: auto;
@@ -2351,7 +2361,6 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .atk-legend .sw.prod { background: var(--accent-dim); border-color: var(--accent); }
 .atk-legend .sw.exp { background: rgba(120, 200, 90, 0.12); border-color: #5f9e46; }
-.atk-legend .sw.off { background: var(--bg-raise-2); }
 /* --muted, not --faint: it's the real count of covered techniques. */
 .atk-legend .atk-count { margin-left: auto; color: var(--muted); }
 
@@ -2397,9 +2406,10 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .atk {
   display: grid;
-  /* ATT&CK's 14 Enterprise tactics (the canonical number). Columns in CSS
-     and not inline — the strict CSP blocks style="" (no 'unsafe-inline'). */
-  grid-template-columns: repeat(14, minmax(9.5rem, 1fr));
+  /* One column per tactic, however many ATT&CK has (it went from 14 to 15 in
+     2026): the count lives only in content/attack.json. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(9.5rem, 1fr);
   gap: 6px;
   padding: 12px;
   min-width: max-content;
@@ -2428,9 +2438,6 @@ main > section > p:not([class]), main > p:not([class]) {
   border-radius: 4px;
   padding: 5px 6px;
   background: var(--bg-raise-2);
-  /* var(--muted) and not the earlier literal grey (~2.3:1 on this
-     background): "not covered" techniques stay readable, just with less
-     emphasis than .prod/.exp — without dropping below 4.5:1. */
   color: var(--muted);
   font-size: 0.68rem;
   line-height: 1.3;
@@ -2489,7 +2496,7 @@ main > section > p:not([class]), main > p:not([class]) {
   visibility: visible;
 }
 
-/* Phone: the 14 columns in a horizontal scroll showed 1.5 tactics at a time
+/* Phone: the 15 columns in a horizontal scroll showed 1.5 tactics at a time
    and the tooltip depended on hover. Below 48rem the tactics stack, with no
    scrolling, and each technique's "covered by" shows below it, always
    visible. */
@@ -2498,6 +2505,8 @@ main > section > p:not([class]), main > p:not([class]) {
   .atk-fade { display: none; }
   .atk-scroll { overflow-x: visible; }
   .atk {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
     grid-template-columns: 1fr;
     min-width: 0;
     gap: 1.1rem;
@@ -3011,6 +3020,7 @@ main > section > p:not([class]), main > p:not([class]) {
   .atk-col:nth-child(12) .atk-cell { animation-delay: 770ms; }
   .atk-col:nth-child(13) .atk-cell { animation-delay: 840ms; }
   .atk-col:nth-child(14) .atk-cell { animation-delay: 910ms; }
+  .atk-col:nth-child(15) .atk-cell { animation-delay: 980ms; }
 
   @supports (animation-timeline: view()) {
     .journey .stop,
@@ -3153,4 +3163,27 @@ main > section > p:not([class]), main > p:not([class]) {
   .boot-panel {
     font-size: 0.78rem;
   }
+}
+
+/* ---------- Print ---------- */
+
+/* Browsers drop the dark background but keep the light text: on paper the
+   palette flips to ink on white. */
+@media print {
+  :root {
+    --bg: #fff;
+    --bg-raise: #fff;
+    --bg-raise-2: #fff;
+    --border: #ccc;
+    --border-strong: #999;
+    --text: #111;
+    --muted: #444;
+    --faint: #666;
+    --accent: #0b5d2e;
+    --accent-2: #7a4b00;
+    --accent-3: #0b4a80;
+    --danger: #9c1c1c;
+  }
+  .site-nav, .site-footer, .skip-link { display: none; }
+  main:has(> .page-head) > .page-prompt { display: none; }
 }
