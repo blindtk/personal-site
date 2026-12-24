@@ -1404,9 +1404,13 @@ export const ui = {
     lab: {
       title: 'Lab',
       mobileTitle: 'O Lab quer um ecrã maior',
-      mobileBody: 'O Lab é um desktop interativo, com janelas, barra de tarefas e um terminal a sério. Em ecrãs pequenos a experiência não presta, por isso preferi não fingir. Abre-o num computador, ou usa as ferramentas no formato normal:',
+      mobileBody: 'O Lab é um desktop interativo, com janelas, barra de tarefas e um terminal a sério. As janelas não cabem num ecrã pequeno e preferi não fingir: para isso, abre-o num computador. O terminal funciona aqui em baixo, e as ferramentas abrem no formato normal:',
       mobileCta: 'Ir para as ferramentas',
-      desktopHint: 'Duplo clique (ou toque) nos ícones para abrir. Experimenta o terminal: `help`.',
+      desktopHint: 'Clica num ícone para abrir a janela. No terminal, começa por help; Tab completa e ↑ repete.',
+      chips: ['help', 'whoami', 'ls -la', 'projetos', 'stars', 'attack', 'intel', 'provas'],
+      chipsLabel: 'Comandos para experimentar',
+      termInput: 'Linha de comandos',
+      termOutput: 'Saída do terminal',
       icons: {
         terminal: 'terminal',
         about: 'sobre.md',
@@ -2926,9 +2930,13 @@ export const ui = {
     lab: {
       title: 'Lab',
       mobileTitle: 'The Lab wants a bigger screen',
-      mobileBody: 'The Lab is an interactive desktop, with windows, a taskbar and a real terminal. On small screens the experience is poor, so I chose not to fake it. Open it on a computer, or use the tools in their regular form:',
+      mobileBody: 'The Lab is an interactive desktop, with windows, a taskbar and a real terminal. The windows don’t fit a small screen and I chose not to fake it: for those, open it on a computer. The terminal works right below, and the tools open in their regular form:',
       mobileCta: 'Go to the tools',
-      desktopHint: 'Double-click (or tap) the icons to open. Try the terminal: `help`.',
+      desktopHint: 'Click an icon to open its window. In the terminal, start with help; Tab completes and ↑ repeats.',
+      chips: ['help', 'whoami', 'ls -la', 'projects', 'stars', 'attack', 'intel', 'evidence'],
+      chipsLabel: 'Commands to try',
+      termInput: 'Command line',
+      termOutput: 'Terminal output',
       icons: {
         terminal: 'terminal',
         about: 'about.md',

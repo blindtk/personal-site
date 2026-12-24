@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 import { getEntry, getCollection, render } from 'astro:content';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
-import { routes, projectUrl } from '../../i18n/routes';
+import { routes, projectUrl, toolUrl } from '../../i18n/routes';
 import { getCatalog } from '../../lib/catalog';
 import SubnetCalc from '../tools/SubnetCalc.astro';
 import HashTool from '../tools/HashTool.astro';
@@ -79,9 +79,19 @@ const termCtx = {
   ],
   aboutMd: aboutEntry.body ?? '',
   welcome: lab.termWelcome,
+  subnetLabels: dict.tools.subnets,
   projects,
   attack: attackSummary,
   evidence,
+};
+
+// On a small screen there are no windows: `open` goes to the page instead.
+const pages: Record<string, string> = {
+  subnets: toolUrl(lang, 'subnets'),
+  hashes: toolUrl(lang, 'hashes'),
+  passwords: toolUrl(lang, 'passwords'),
+  'email-headers': toolUrl(lang, 'email-headers'),
+  sobre: routes.about[lang],
 };
 
 const windows = [
@@ -110,14 +120,20 @@ const windows = [
   data-xray="lab"
   data-ctx={JSON.stringify(termCtx)}
   data-catalog={JSON.stringify(slimCatalog)}
+  data-pages={JSON.stringify(pages)}
 >
   <p class="lab-label mono">// {lab.title}</p>
   <p class="lab-hint mono">{lab.desktopHint}</p>
 
+  {/* Small screens: the usual commands one tap away, no keyboard needed. */}
+  <div class="term-chips" role="group" aria-label={lab.chipsLabel}>
+    {lab.chips.map((c) => <button type="button" class="btn ghost small" data-cmd={c}>{c}</button>)}
+  </div>
+
   <div class="desk" id="desk">
     <div class="icons">
       {windows.map((win) => (
-        <button class="dicon" data-open={win.id}>
+        <button type="button" class="dicon" data-open={win.id}>
           <span class="glyph">{win.icon}</span>
           <span class="ilabel">{win.title}</span>
         </button>
@@ -125,21 +141,21 @@ const windows = [
     </div>
 
     {/* ---- windows ---- */}
-    <div class="win closed" data-win="terminal">
+    <div class="win closed" data-win="terminal" role="group" aria-label="terminal">
       <div class="win-bar"><span class="wt">>_ terminal</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
       <div class="win-body term">
-        <div class="term-out" data-term-out></div>
+        <div class="term-out" data-term-out role="log" aria-label={lab.termOutput} tabindex="0"></div>
         <div class="term-in">
           <span class="ps mono">~$</span>
-          <input data-term-input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="terminal" />
+          <input data-term-input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" aria-label={lab.termInput} />
         </div>
       </div>
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
-    <div class="win closed" data-win="subnets">
+    <div class="win closed" data-win="subnets" role="group" aria-label={dict.tools.subnets.name}>
       <div class="win-bar"><span class="wt">⌗ {dict.tools.subnets.name}</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
@@ -147,7 +163,7 @@ const windows = [
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
-    <div class="win closed" data-win="hashes">
+    <div class="win closed" data-win="hashes" role="group" aria-label={dict.tools.hashes.name}>
       <div class="win-bar"><span class="wt"># {dict.tools.hashes.name}</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
@@ -155,7 +171,7 @@ const windows = [
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
-    <div class="win closed" data-win="passwords">
+    <div class="win closed" data-win="passwords" role="group" aria-label={dict.tools.passwords.name}>
       <div class="win-bar"><span class="wt">⚿ {dict.tools.passwords.name}</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
@@ -163,7 +179,7 @@ const windows = [
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
-    <div class="win closed" data-win="email-headers">
+    <div class="win closed" data-win="email-headers" role="group" aria-label={dict.tools['email-headers'].name}>
       <div class="win-bar"><span class="wt">@ {dict.tools['email-headers'].name}</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
@@ -171,11 +187,11 @@ const windows = [
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
-    <div class="win closed" data-win="sobre">
+    <div class="win closed" data-win="sobre" role="group" aria-label={lab.windowAbout}>
       <div class="win-bar"><span class="wt">☰ {lab.windowAbout}</span>
         <span class="wa"><button data-act="min" aria-label={lab.winMinimize}>–</button><button data-act="max" aria-label={lab.winMaximize} data-label-maximize={lab.winMaximize} data-label-restore={lab.winRestore}>□</button><button data-act="close" aria-label={lab.winClose}>×</button></span>
       </div>
-      <div class="win-body prose-scroll"><div class="prose"><AboutContent /></div></div>
+      <div class="win-body prose-scroll" tabindex="0" data-focus><div class="prose"><AboutContent /></div></div>
       <div class="win-resize" aria-hidden="true"></div>
     </div>
 
@@ -191,12 +207,8 @@ const windows = [
 <style>
   /* ---- mobile fallback ---- */
   .lab-mobile { display: none; }
+  .term-chips { display: none; }
   .lab-mobile .intro { color: var(--muted); max-width: 42rem; }
-  @media (max-width: 900px) {
-    .lab-mobile { display: block; }
-    .lab-desktop { display: none; }
-  }
-
   .lab-label {
     font-size: 0.78rem;
     color: var(--muted);
@@ -243,7 +255,7 @@ const windows = [
     flex-direction: column;
     align-items: center;
     gap: 0.3rem;
-    width: 84px;
+    width: 96px;
     padding: 0.55rem 0.3rem;
     background: transparent;
     border: 1px solid transparent;
@@ -262,7 +274,8 @@ const windows = [
     line-height: 1;
   }
   .dicon .ilabel {
-    font-size: 0.62rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
     color: var(--muted);
     text-align: center;
     word-break: break-word;
@@ -276,6 +289,7 @@ const windows = [
     min-width: 320px;
     min-height: 200px;
     max-width: 96%;
+    max-height: calc(100% - 8px);
     background: var(--bg);
     border: 1px solid var(--border-strong);
     border-radius: 8px;
@@ -302,7 +316,7 @@ const windows = [
     width: auto !important;
     height: auto !important;
     max-width: none;
-    z-index: 999;
+    max-height: none;
   }
   .win.maxed .win-resize { display: none; }
 
@@ -329,8 +343,8 @@ const windows = [
   .win.focused .win-bar .wt { color: var(--accent); }
   .win-bar .wa { display: flex; gap: 0.3rem; }
   .win-bar button {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
     border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--bg-raise);
@@ -353,6 +367,12 @@ const windows = [
     padding: 0.6rem 0.4rem;
   }
   .prose-scroll { padding: 0.8rem 1.1rem; }
+  .prose-scroll:focus-visible, .term-out:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+  /* The About page's highlighter; without this the browser paints it yellow. */
+  .prose-scroll :global(mark) {
+    color: inherit;
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 35%, transparent) 62%);
+  }
 
   .win-resize {
     position: absolute;
@@ -384,6 +404,7 @@ const windows = [
     color: var(--text);
   }
   .term-out :global(.t-cmd) { color: var(--accent); }
+  .term-out :global(a) { color: var(--accent-3); text-decoration: underline; }
   .term-out :global(.t-dim) { color: var(--muted); }
   .term-in {
     display: flex;
@@ -393,7 +414,8 @@ const windows = [
     padding-top: 0.45rem;
     margin-top: 0.45rem;
   }
-  .term-in .ps { color: var(--faint); font-size: 0.8rem; }
+  .term-in:focus-within { border-top-color: var(--accent); }
+  .term-in .ps { color: var(--muted); font-size: 0.8rem; }
   .term-in input {
     flex: 1;
     background: transparent;
@@ -429,7 +451,7 @@ const windows = [
   }
   .tb-items :global(button) {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     background: var(--bg-raise);
     border: 1px solid var(--border);
@@ -443,31 +465,69 @@ const windows = [
     border-color: var(--accent);
   }
   .tb-clock {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     white-space: nowrap;
+  }
+
+  /* ---- small screens ---- */
+  @media (max-width: 900px) {
+    .lab-mobile { display: block; }
+    .lab-desktop { margin-top: 2rem; }
+    .lab-hint, .icons, .taskbar { display: none; }
+    .term-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+    /* Only the terminal, in the page's flow: the class/id selectors beat the
+       position and size a drag may have written before the screen shrank. */
+    .desk { height: auto; min-height: 0; border-radius: 10px; }
+    .win { display: none; }
+    .win[data-win="terminal"] {
+      display: flex;
+      position: static;
+      width: auto !important;
+      height: clamp(20rem, 60svh, 34rem) !important;
+      max-width: none;
+      max-height: none;
+      min-width: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .win-bar { cursor: default; touch-action: auto; }
+    .win-bar .wa, .win-resize { display: none !important; }
+    /* 16px: below that iOS zooms the page when the field takes the focus. */
+    .term-in input { font-size: 1rem; min-height: 44px; }
   }
 </style>
 
 <script>
-  import { createTerminal } from '../../scripts/lab-terminal.js';
+  import { createTerminal, splitLinks } from '../../scripts/lab-terminal.js';
 
   const root = document.getElementById('lab-desktop');
-  const isDesktop = root && getComputedStyle(root).display !== 'none';
 
-  if (root && isDesktop) {
+  if (root) {
+    // Same breakpoint as the CSS: below it there is only the terminal.
+    const compact = window.matchMedia('(max-width: 900px)');
     const desk = document.getElementById('desk')!;
     const tbItems = document.getElementById('tb-items')!;
     const wins = new Map<string, HTMLElement>();
     for (const el of desk.querySelectorAll<HTMLElement>('.win')) {
       wins.set(el.dataset.win!, el);
     }
-    let zTop = 10;
+    // Stacking order, last on top. A maximised window has to cover the site's
+    // sticky header too (its buttons were under it), and whatever opens over
+    // it has to stay above: while one is maximised all of them move up.
+    const order: HTMLElement[] = [];
+    function restack() {
+      const base = order.some((w) => w.matches('.maxed:not(.closed)')) ? 1000 : 10;
+      order.forEach((w, i) => { w.style.zIndex = String(base + i); });
+    }
 
     // ---------- window manager ----------
     function focusWin(win: HTMLElement) {
-      zTop += 1;
-      win.style.zIndex = String(zTop);
+      const at = order.indexOf(win);
+      if (at >= 0) order.splice(at, 1);
+      order.push(win);
+      restack();
       for (const other of wins.values()) other.classList.toggle('focused', other === win);
     }
 
@@ -482,14 +542,27 @@ const windows = [
     // the close button as a last resort (a window with nothing focusable).
     function focusWinContent(win: HTMLElement) {
       if (win.dataset.win === 'terminal') {
-        termInput.focus();
+        // On a phone the focus would open the keyboard over the page.
+        if (!compact.matches) termInput.focus({ preventScroll: true });
         return;
       }
       const body = win.querySelector<HTMLElement>('.win-body');
-      const focusable = body?.querySelector<HTMLElement>(
+      // A text window takes the focus itself: its first link can be far down.
+      const focusable = body?.matches('[data-focus]') ? body : body?.querySelector<HTMLElement>(
         'input, textarea, select, button, a[href], [tabindex]:not([tabindex="-1"])',
       );
       (focusable ?? win.querySelector<HTMLButtonElement>('[data-act="close"]'))?.focus();
+    }
+
+    // The window that was on top goes away: the focus goes to the one below,
+    // or to `fallback`, never to the top of the page.
+    function afterHide(fallback: HTMLElement | null | undefined) {
+      restack();
+      const next = order.filter((w) => !w.classList.contains('closed')).pop();
+      if (next) focusWin(next);
+      syncTaskbar();
+      if (next) focusWinContent(next);
+      else fallback?.focus();
     }
 
     function openWin(id: string) {
@@ -497,6 +570,12 @@ const windows = [
       if (!win) return;
       win.classList.remove('closed');
       focusWin(win);
+      // First opening: pull it up if its end would fall below the desk, where
+      // neither the last lines nor the resize corner can be reached.
+      if (!compact.matches && !taskButton(id) && !win.classList.contains('maxed')) {
+        const over = win.offsetTop + win.offsetHeight - desk.clientHeight + 4;
+        if (over > 0) win.style.top = `${Math.max(0, win.offsetTop - over)}px`;
+      }
       if (!taskButton(id)) {
         const btn = document.createElement('button');
         btn.dataset.task = id;
@@ -508,8 +587,7 @@ const windows = [
             focusWinContent(win);
           } else if (win.classList.contains('focused')) {
             win.classList.add('closed'); // minimise
-            btn.classList.remove('active');
-            return;
+            restack();
           } else {
             focusWin(win);
           }
@@ -524,7 +602,9 @@ const windows = [
     function syncTaskbar() {
       for (const btn of tbItems.querySelectorAll<HTMLButtonElement>('button')) {
         const win = wins.get(btn.dataset.task!)!;
-        btn.classList.toggle('active', !win.classList.contains('closed') && win.classList.contains('focused'));
+        const active = !win.classList.contains('closed') && win.classList.contains('focused');
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       }
     }
 
@@ -535,10 +615,11 @@ const windows = [
       win.querySelector('[data-act="close"]')!.addEventListener('click', () => {
         win.classList.add('closed');
         taskButton(id)?.remove();
+        afterHide(root.querySelector<HTMLElement>(`.dicon[data-open="${id}"]`));
       });
       win.querySelector('[data-act="min"]')!.addEventListener('click', () => {
         win.classList.add('closed');
-        syncTaskbar();
+        afterHide(taskButton(id));
       });
       const maxBtn = win.querySelector<HTMLButtonElement>('[data-act="max"]')!;
       maxBtn.addEventListener('click', () => {
@@ -546,13 +627,17 @@ const windows = [
         maxBtn.textContent = isMaxed ? '❐' : '□';
         maxBtn.setAttribute('aria-label', (isMaxed ? maxBtn.dataset.labelRestore : maxBtn.dataset.labelMaximize)!);
         focusWin(win);
+        syncTaskbar();
+      });
+      win.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && win.classList.contains('maxed')) maxBtn.click();
       });
 
       // drag by the title bar
       const bar = win.querySelector<HTMLElement>('.win-bar')!;
       bar.addEventListener('pointerdown', (e) => {
         if ((e.target as HTMLElement).closest('button')) return;
-        if (win.classList.contains('maxed')) return;
+        if (compact.matches || win.classList.contains('maxed')) return;
         const startX = e.clientX, startY = e.clientY;
         const startL = win.offsetLeft, startT = win.offsetTop;
         bar.setPointerCapture(e.pointerId);
@@ -565,9 +650,11 @@ const windows = [
         function up() {
           bar.removeEventListener('pointermove', move);
           bar.removeEventListener('pointerup', up);
+          bar.removeEventListener('pointercancel', up);
         }
         bar.addEventListener('pointermove', move);
         bar.addEventListener('pointerup', up);
+        bar.addEventListener('pointercancel', up);
       });
 
       // resize from the corner
@@ -584,9 +671,11 @@ const windows = [
         function up() {
           grip.removeEventListener('pointermove', move);
           grip.removeEventListener('pointerup', up);
+          grip.removeEventListener('pointercancel', up);
         }
         grip.addEventListener('pointermove', move);
         grip.addEventListener('pointerup', up);
+        grip.addEventListener('pointercancel', up);
       });
     }
 
@@ -613,18 +702,46 @@ const windows = [
     const termInput = root.querySelector<HTMLInputElement>('[data-term-input]')!;
     const history: string[] = [];
     let histIdx = 0;
+    let lastTab = ''; // the line the last Tab left: the second one moves on
+    const pages = JSON.parse(root.dataset.pages!) as Record<string, string>;
 
     function print(text: string, cls = '') {
       const div = document.createElement('div');
       if (cls) div.className = cls;
-      div.textContent = text;
+      // Text and links are built as nodes, never as markup.
+      for (const seg of splitLinks(text)) {
+        if (!seg.href) { div.append(seg.text); continue; }
+        const a = document.createElement('a');
+        a.href = seg.href;
+        a.rel = 'noopener';
+        a.textContent = seg.text;
+        div.append(a);
+      }
       termOut.appendChild(div);
       termOut.scrollTop = termOut.scrollHeight;
     }
 
     for (const line of ctx.welcome) print(line, 't-dim');
 
-    termInput.addEventListener('keydown', async (e) => {
+    async function run(raw: string) {
+      if (raw.trim()) {
+        history.push(raw);
+        histIdx = history.length;
+      }
+      print(`~$ ${raw}`, 't-cmd');
+      const echo = termOut.lastElementChild as HTMLElement;
+      const result = await term.exec(raw);
+      if (result.clear) termOut.replaceChildren();
+      for (const line of result.lines ?? []) print(line);
+      // A long answer starts at its first line on a small screen, where the
+      // end is all that would be left in view.
+      if (compact.matches && echo.isConnected) termOut.scrollTop = echo.offsetTop - termOut.offsetTop;
+      if (!result.open) return;
+      if (compact.matches) window.location.assign(pages[result.open]);
+      else openWin(result.open);
+    }
+
+    termInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (histIdx > 0) termInput.value = history[--histIdx] ?? '';
@@ -635,19 +752,25 @@ const windows = [
         termInput.value = histIdx < history.length - 1 ? history[++histIdx] : ((histIdx = history.length), '');
         return;
       }
+      if (e.key === 'Tab' && !e.shiftKey) {
+        // With nothing to complete, Tab moves the focus on as usual.
+        const c = term.complete(termInput.value);
+        if (!c || (c.value === termInput.value && lastTab === termInput.value)) return;
+        e.preventDefault();
+        termInput.value = c.value;
+        lastTab = c.value;
+        if (c.options.length) print(c.options.join('  '), 't-dim');
+        return;
+      }
       if (e.key !== 'Enter') return;
       const raw = termInput.value;
       termInput.value = '';
-      if (raw.trim()) {
-        history.push(raw);
-        histIdx = history.length;
-      }
-      print(`~$ ${raw}`, 't-cmd');
-      const result = await term.exec(raw);
-      if (result.clear) termOut.replaceChildren();
-      for (const line of result.lines ?? []) print(line);
-      if (result.open) openWin(result.open);
+      run(raw);
     });
+
+    for (const chip of root.querySelectorAll<HTMLElement>('[data-cmd]')) {
+      chip.addEventListener('click', () => run(chip.dataset.cmd!));
+    }
 
     desk.addEventListener('dblclick', (e) => {
       if (e.target === desk) openWin('terminal');

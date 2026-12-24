@@ -8,6 +8,7 @@
  *   { lines: string[] }  — text to print
  *   { clear: true }      — clear the screen
  *   { open: string }     — ask the UI to open a window/app
+ * and complete(input), what the Tab key does (see below).
  */
 
 import { calcSubnet, intToIp } from './subnet.js';
@@ -17,7 +18,39 @@ import { codecs } from './encoding.js';
 // CTF flag: not in help; found with `ls -la` + `cat .flag`.
 const FLAG = 'flag{wh04m1_l4b_pwn3d}';
 
-const APPS = ['subnets', 'hashes', 'passwords', 'email-headers', 'sobre'];
+const TOOLS = ['subnets', 'hashes', 'passwords', 'email-headers'];
+const ALGS = ['md5', 'sha1', 'sha256', 'sha512'];
+
+/** Text after the first `n` words of a command line, spaces inside kept. */
+function restAfter(input, n) {
+  return input.replace(new RegExp(`^(?:\\S+\\s+){${n}}`), '');
+}
+
+/** "a  b" → a  b: one pair of matching outer quotes, as a shell would drop. */
+function unquote(text) {
+  const m = /^(["'])(.*)\1$/s.exec(text);
+  return m ? m[2] : text;
+}
+
+/**
+ * Splits a line of output so the UI can turn addresses into real links:
+ * absolute https URLs and this site's own paths (only after a space or at
+ * the start, so "10.0.0.0/8" and a Markdown link's target stay text).
+ * The segments joined give the line back.
+ * @param {string} line
+ * @returns {{ text: string, href?: string }[]}
+ */
+export function splitLinks(line) {
+  const out = [];
+  let last = 0;
+  for (const m of line.matchAll(/(?<=^|\s)(?:https:\/\/[^\s<>"']+|\/(?:[a-z][a-z0-9-]*\/?)+)(?=\s|$)/g)) {
+    if (m.index > last) out.push({ text: line.slice(last, m.index) });
+    out.push({ text: m[0], href: m[0] });
+    last = m.index + m[0].length;
+  }
+  if (last < line.length) out.push({ text: line.slice(last) });
+  return out;
+}
 
 async function sha(alg, text) {
   const bytes = new TextEncoder().encode(text);
@@ -28,9 +61,20 @@ async function sha(alg, text) {
 export function createTerminal(ctx) {
   // ctx: { lang, bio, aboutMd, catalog, host }
   const pt = ctx.lang === 'pt';
+  // Names as the reader's language has them; both languages are accepted.
+  const n = pt
+    ? { projects: 'projetos', evidence: 'provas', tools: 'ferramentas', about: 'sobre', text: '<texto>', file: '<ficheiro>', category: '[categoria]' }
+    : { projects: 'projects', evidence: 'evidence', tools: 'tools', about: 'about', text: '<text>', file: '<file>', category: '[category]' };
+  const DIRS = { projects: ['projetos', 'projects'], tools: ['ferramentas', 'tools'] };
+  const dirOf = (name) => Object.keys(DIRS).find((k) => DIRS[k].includes(name.replace(/\/$/, '')));
+  const apps = [...TOOLS, n.about];
+  const COMMANDS = ['help', 'whoami', 'ls', 'cat', 'subnet', 'hash', 'encode', 'decode', 'stars', 'attack', n.projects, 'intel', n.evidence, 'open', 'clear'];
+  const row = (cmd, desc) => `  ${cmd.padEnd(25)}  ${desc}`;
   const t = {
     notFound: (cmd) => (pt ? `comando não encontrado: ${cmd} (tenta 'help')` : `command not found: ${cmd} (try 'help')`),
     fileNotFound: (f) => (pt ? `cat: ${f}: ficheiro não encontrado` : `cat: ${f}: no such file`),
+    isDir: (f) => (pt ? `cat: ${f}: é um diretório (tenta 'ls ${f}')` : `cat: ${f}: is a directory (try 'ls ${f}')`),
+    lsNotFound: (f) => (pt ? `ls: ${f}: não existe` : `ls: ${f}: no such file or directory`),
     usage: (u) => (pt ? `uso: ${u}` : `usage: ${u}`),
     invalidCidr: pt ? 'CIDR inválido. Exemplo: subnet 192.168.1.10/24' : 'Invalid CIDR. Example: subnet 192.168.1.10/24',
     unknownAlg: pt ? 'algoritmo desconhecido. usa: md5 | sha1 | sha256 | sha512' : 'unknown algorithm. use: md5 | sha1 | sha256 | sha512',
@@ -42,27 +86,30 @@ export function createTerminal(ctx) {
     sudo: 'daniel is not in the sudoers file. This incident will be reported. 🙃',
     help: [
       pt ? 'comandos disponíveis:' : 'available commands:',
-      '  whoami                     ' + (pt ? 'quem sou' : 'who I am'),
-      '  ls [-la]                   ' + (pt ? 'listar ficheiros' : 'list files'),
-      `  cat <${pt ? 'ficheiro' : 'file'}>              ` + (pt ? 'mostrar um ficheiro' : 'print a file'),
-      '  subnet <ip/cidr>           ' + (pt ? 'calcular subnet (ex: subnet 10.0.0.1/20)' : 'subnet math (e.g. subnet 10.0.0.1/20)'),
-      '  hash <alg> <texto>         md5 | sha1 | sha256 | sha512',
-      '  encode <fmt> <texto>       base64 | url | hex',
-      '  decode <fmt> <texto>       base64 | url | hex',
-      '  stars [categoria]          ' + (pt ? 'catálogo de estrelas do GitHub' : 'GitHub stars catalog'),
-      '  attack [--list]            ' + (pt ? 'cobertura MITRE ATT&CK' : 'MITRE ATT&CK coverage'),
-      '  projetos                   ' + (pt ? 'listar projetos do site' : 'list the site projects'),
-      '  intel                      ' + (pt ? 'o honeypot e o feed de threat intel' : 'the honeypot and the threat-intel feed'),
-      '  provas                     ' + (pt ? 'transparência verificável' : 'verifiable transparency'),
-      `  open <${APPS.join('|')}>`,
+      row('whoami', pt ? 'quem sou' : 'who I am'),
+      row('ls [-la]', pt ? 'listar ficheiros' : 'list files'),
+      row(`cat ${n.file}`, pt ? 'mostrar um ficheiro' : 'print a file'),
+      row('subnet <ip/cidr>', pt ? 'calcular subnet (ex: subnet 10.0.0.1/20)' : 'subnet math (e.g. subnet 10.0.0.1/20)'),
+      row(`hash <alg> ${n.text}`, ALGS.join(' | ')),
+      row(`encode <fmt> ${n.text}`, 'base64 | url | hex'),
+      row(`decode <fmt> ${n.text}`, 'base64 | url | hex'),
+      row(`stars ${n.category}`, pt ? 'catálogo de estrelas do GitHub' : 'GitHub stars catalog'),
+      row('attack [--list]', pt ? 'cobertura MITRE ATT&CK' : 'MITRE ATT&CK coverage'),
+      row(n.projects, pt ? 'listar projetos do site' : 'list the site projects'),
+      row('intel', pt ? 'o honeypot e o feed de threat intel' : 'the honeypot and the threat-intel feed'),
+      row(n.evidence, pt ? 'transparência verificável' : 'verifiable transparency'),
+      `  open <${apps.join('|')}>`,
       '  clear · help',
+      pt ? 'Tab completa o comando, ↑ e ↓ percorrem o histórico.' : 'Tab completes a command, ↑ and ↓ walk the history.',
     ],
   };
 
   async function exec(raw) {
     const input = raw.trim();
     if (!input) return { lines: [] };
-    const [cmd, ...rest] = input.split(/\s+/);
+    const [name, ...rest] = input.split(/\s+/);
+    // Phone keyboards capitalise the first letter.
+    const cmd = name.toLowerCase();
     const arg = rest.join(' ');
 
     switch (cmd) {
@@ -73,22 +120,29 @@ export function createTerminal(ctx) {
         return { lines: ctx.bio };
 
       case 'ls': {
-        // `ls projetos` (or projects) lists the slugs of the real projects.
+        // `ls projetos` lists the slugs of the real projects, `ls ferramentas`
+        // the tools `open` knows.
         const target = rest.find((a) => !a.startsWith('-'));
-        if (target === 'projetos' || target === 'projetos/' || target === 'projects' || target === 'projects/') {
+        if (target && dirOf(target) === 'projects') {
           const slugs = (ctx.projects ?? []).map((p) => p.slug);
           return { lines: [slugs.length ? slugs.join('  ') : '—'] };
         }
+        if (target && dirOf(target) === 'tools') return { lines: [TOOLS.join('  ')] };
+        if (target && !['.', './', '~', '~/'].includes(target)) return { lines: [t.lsNotFound(target)] };
         const all = rest.includes('-la') || rest.includes('-a') || rest.includes('-al');
-        const files = [pt ? 'sobre.md' : 'about.md', 'projetos/', 'ferramentas/'];
+        const files = [`${n.about}.md`, `${n.projects}/`, `${n.tools}/`];
         if (all) files.unshift('.flag');
         return { lines: [files.join('  ')] };
       }
 
       case 'cat': {
-        if (!arg) return { lines: [t.usage('cat <ficheiro>')] };
+        if (!arg) return { lines: [t.usage(`cat ${n.file}`)] };
         if (arg === '.flag') return { lines: [FLAG] };
-        if (arg === 'sobre.md' || arg === 'about.md') return { lines: ctx.aboutMd.split('\n') };
+        if (arg === 'sobre.md' || arg === 'about.md') {
+          // The Markdown as it is, minus the page's highlight tags.
+          return { lines: ctx.aboutMd.replace(/<\/?mark>/g, '').trimEnd().split('\n') };
+        }
+        if (dirOf(arg)) return { lines: [t.isDir(arg)] };
         return { lines: [t.fileNotFound(arg)] };
       }
 
@@ -99,22 +153,24 @@ export function createTerminal(ctx) {
         if (!arg) return { lines: [t.usage('subnet <ip/cidr>')] };
         const r = calcSubnet(arg);
         if (!r) return { lines: [t.invalidCidr] };
+        const labels = ctx.subnetLabels ?? {};
         return {
           lines: [
-            `${pt ? 'rede' : 'network'}      ${intToIp(r.network)}/${r.prefix}`,
+            `${(pt ? 'rede' : 'network').padEnd(12)}${intToIp(r.network)}/${r.prefix}`,
             `broadcast   ${intToIp(r.broadcast)}`,
-            `${pt ? 'máscara' : 'netmask'}     ${intToIp(r.mask)}`,
+            `${(pt ? 'máscara' : 'netmask').padEnd(12)}${intToIp(r.mask)}`,
             `wildcard    ${intToIp(r.wildcard)}`,
-            `hosts       ${r.hosts.toLocaleString()} (${intToIp(r.firstHost)} → ${intToIp(r.lastHost)})`,
-            `${pt ? 'tipo' : 'type'}        ${r.kind}${r.special ? ` · ${r.special}` : ''}`,
+            // The page's locale, not the browser's.
+            `hosts       ${r.hosts.toLocaleString(pt ? 'pt-PT' : 'en-GB')} (${intToIp(r.firstHost)} → ${intToIp(r.lastHost)})`,
+            `${(pt ? 'tipo' : 'type').padEnd(12)}${labels[r.kind] ?? r.kind}${r.special ? ` · ${labels[r.special] ?? r.special}` : ''}`,
           ],
         };
       }
 
       case 'hash': {
-        const [alg, ...txt] = rest;
-        const text = txt.join(' ');
-        if (!alg || !text) return { lines: [t.usage('hash <md5|sha1|sha256|sha512> <texto>')] };
+        const [alg] = rest;
+        const text = rest.length > 1 ? unquote(restAfter(input, 2)) : '';
+        if (!alg || !text) return { lines: [t.usage(`hash <${ALGS.join('|')}> ${n.text}`)] };
         const a = alg.toLowerCase();
         if (a === 'md5') return { lines: [md5(new TextEncoder().encode(text))] };
         const map = { sha1: 'SHA-1', sha256: 'SHA-256', sha512: 'SHA-512' };
@@ -125,18 +181,18 @@ export function createTerminal(ctx) {
 
       case 'encode':
       case 'decode': {
-        const [fmt, ...txt] = rest;
-        const text = txt.join(' ');
+        const [fmt] = rest;
+        const text = rest.length > 1 ? unquote(restAfter(input, 2)) : '';
         // Not HTML: `<base64|url|hex>` is the terminal's usage notation, and
         // the rule only catches it because `<b` looks like a tag. Terminal
         // lines are printed with `div.textContent` (the `print` function in
         // LabDesktop.astro), never as markup — there's no HTML sink here.
         // nosemgrep: javascript.lang.security.html-in-template-string
-        if (!fmt || !text) return { lines: [t.usage(`${cmd} <base64|url|hex> <texto>`)] };
+        if (!fmt || !text) return { lines: [t.usage(`${cmd} <base64|url|hex> ${n.text}`)] };
         const key = fmt.toLowerCase();
         const codec = Object.hasOwn(codecs, key) ? codecs[key] : undefined;
         // nosemgrep: javascript.lang.security.html-in-template-string -- see above
-        if (!codec) return { lines: [t.usage(`${cmd} <base64|url|hex> <texto>`)] };
+        if (!codec) return { lines: [t.usage(`${cmd} <base64|url|hex> ${n.text}`)] };
         try {
           return { lines: [codec[cmd === 'encode' ? 'encode' : 'decode'](text)] };
         } catch {
@@ -146,8 +202,9 @@ export function createTerminal(ctx) {
 
       case 'stars': {
         if (!arg) {
+          const width = Math.max(28, ...ctx.catalog.categories.map((c) => c.name.length));
           const lines = ctx.catalog.categories.map(
-            (c) => `  ${c.name.padEnd(28)} ${String(c.count).padStart(3)} repos`,
+            (c) => `  ${c.name.padEnd(width)} ${String(c.count).padStart(3)} repos`,
           );
           return {
             lines: [
@@ -179,7 +236,7 @@ export function createTerminal(ctx) {
         const rows = a.techniques.map(
           (te) => `  ${te.level === 'prod' ? '●' : '○'} ${te.id.padEnd(7)} ${te.name}  [${te.tactic}]`,
         );
-        return { lines: [head, ...rows, pt ? '● produção · ○ lab · heatmap completo em /attack' : '● production · ○ lab · full heatmap at /en/attack'] };
+        return { lines: [head, ...rows, pt ? '● produção · ○ lab · heatmap completo em /attack/' : '● production · ○ lab · full heatmap at /en/attack/'] };
       }
 
       case 'projetos':
@@ -197,16 +254,18 @@ export function createTerminal(ctx) {
         return {
           lines: pt
             ? [
-                'threat intel: sensor numa VPS à parte: acesso SSH emulado, um',
-                'labirinto HTTP e tarpits. o que apanha é enriquecido, mapeado',
-                'para MITRE ATT&CK e publicado em intel.danielmala.co.',
-                'detalhes em /projetos/threat-intel',
+                'threat intel: sensor numa VPS à parte, com quatro coletores: uma',
+                'shell SSH emulada, um labirinto HTTP, portas de serviços cloud e',
+                'um tarpit SSH. o que apanha é enriquecido, mapeado para MITRE',
+                'ATT&CK e publicado em https://intel.danielmala.co/',
+                'detalhes em /projetos/threat-intel/',
               ]
             : [
-                'threat intel: a sensor on its own VPS: an emulated SSH access, an',
-                'HTTP maze and tarpits. what it catches is enriched, mapped to',
-                'MITRE ATT&CK and published at intel.danielmala.co.',
-                'details at /en/projects/threat-intel',
+                'threat intel: a sensor on its own VPS, with four collectors: an',
+                'emulated SSH shell, an HTTP maze, cloud-service ports and an SSH',
+                'tarpit. what it catches is enriched, mapped to MITRE ATT&CK and',
+                'published at https://intel.danielmala.co/',
+                'details at /en/projects/threat-intel/',
               ],
         };
       }
@@ -220,15 +279,18 @@ export function createTerminal(ctx) {
         }
         lines.push(
           pt
-            ? 'cabeçalhos, vigia de CT e workflows em /este-site/provas'
-            : 'headers, CT watch and workflows at /en/this-site/evidence',
+            ? 'cabeçalhos, vigia de CT e workflows em /este-site/provas/'
+            : 'headers, CT watch and workflows at /en/this-site/evidence/',
         );
         return { lines };
       }
 
       case 'open': {
-        if (!APPS.includes(arg)) return { lines: [t.usage(`open <${APPS.join('|')}>`)] };
-        return { open: arg, lines: [t.opening(arg)] };
+        const app = arg.toLowerCase();
+        const isAbout = app === 'sobre' || app === 'about';
+        if (!isAbout && !TOOLS.includes(app)) return { lines: [t.usage(`open <${apps.join('|')}>`)] };
+        // The window's id is the same in both languages.
+        return { open: isAbout ? 'sobre' : app, lines: [t.opening(isAbout ? `${n.about}.md` : app)] };
       }
 
       case 'sudo':
@@ -243,9 +305,44 @@ export function createTerminal(ctx) {
         return { lines: [pt ? 'não há saída. só há Lab. 😌' : "there's no exit. only Lab. 😌"] };
 
       default:
-        return { lines: [t.notFound(cmd)] };
+        return { lines: [t.notFound(name)] };
     }
   }
 
-  return { exec };
+  /**
+   * Tab completion. Returns the new value of the line and, when more than
+   * one name still fits, the options to print; null when there is nothing to
+   * complete, so the UI lets Tab move the focus as usual.
+   * @param {string} raw
+   * @returns {{ value: string, options: string[] } | null}
+   */
+  function complete(raw) {
+    const line = raw.replace(/^\s+/, '');
+    if (!line) return null;
+    const m = /^(\S+)\s+(.*)$/s.exec(line);
+    const cmd = m?.[1].toLowerCase();
+    const word = m ? m[2] : line;
+    const args = {
+      ls: [`${n.projects}/`, `${n.tools}/`],
+      cat: word.startsWith('.') ? ['.flag'] : [`${n.about}.md`],
+      hash: ALGS,
+      encode: Object.keys(codecs),
+      decode: Object.keys(codecs),
+      open: apps,
+      attack: ['--list'],
+      stars: ctx.catalog.categories.map((c) => c.name),
+    };
+    const pool = m ? (Object.hasOwn(args, cmd) ? args[cmd] : []) : COMMANDS;
+    const hits = pool.filter((c) => c.toLowerCase().startsWith(word.toLowerCase()));
+    if (!hits.length) return null;
+    let common = hits[0];
+    for (const h of hits) while (!h.startsWith(common)) common = common.slice(0, -1);
+    // Only these take something after the word just completed.
+    const more = m ? ['hash', 'encode', 'decode'].includes(cmd) : Object.hasOwn(args, common) || common === 'subnet';
+    const value = `${m ? `${cmd} ` : ''}${common}${hits.length === 1 && more ? ' ' : ''}`;
+    if (value === raw && hits.length === 1) return null;
+    return { value, options: hits.length > 1 ? hits : [] };
+  }
+
+  return { exec, complete };
 }
