@@ -899,7 +899,7 @@ export const ui = {
         years: 'anos a trabalhar em redes e segurança',
         countries: 'países onde trabalhei',
         ctfs: 'CTFs vencidos, 1.º lugar',
-        certs: 'certificações e formações',
+        certs: 'certificações, cursos e eventos',
       },
       career: {
         title: 'Percurso',
@@ -921,7 +921,7 @@ export const ui = {
     },
     awards: {
       title: 'CTFs vencidos',
-      intro: '1.º lugar, com foto e coin como prova. Nada escrito à mão.',
+      intro: '1.º lugar em todos, com a foto do dia ou a coin como prova.',
       firstPlace: '1.º lugar',
     },
     tools: {
@@ -2421,7 +2421,7 @@ export const ui = {
         years: 'years working in networks and security',
         countries: 'countries worked in',
         ctfs: 'CTFs won, 1st place',
-        certs: 'certifications and courses',
+        certs: 'certifications, courses and events',
       },
       career: {
         title: 'Experience',
@@ -2443,7 +2443,7 @@ export const ui = {
     },
     awards: {
       title: 'CTFs won',
-      intro: '1st place, with a photo and the coin as proof. Nothing hand-typed.',
+      intro: '1st place in all of them, with the photo of the day or the coin as proof.',
       firstPlace: '1st place',
     },
     tools: {

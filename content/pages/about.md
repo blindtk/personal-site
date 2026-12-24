@@ -10,7 +10,7 @@ catches.</mark>
 
 I came to security through networks. Between 2017 and 2020 I designed,
 installed and commissioned IP networks on metro and rail projects: the Doha
-Metro, the Santos VLT, and the Odense and Bergen light metros. In a transport
+Metro, the Santos VLT, and the Odense and Bergen light rail lines. In a transport
 system a network failure is not just an inconvenience: <mark>the trains stop and
 thousands of people are left waiting.</mark> That is where I learned to design for
 redundancy, to document for whoever comes next, and to test everything in the

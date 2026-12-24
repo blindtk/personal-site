@@ -23,6 +23,8 @@ const skills = about.skills as Skill[];
 const layers = skills.filter((k) => k.layer);
 const others = skills.filter((k) => !k.layer);
 const R = [188, 146, 104, 62];
+// The labels sit on an arc of their own, clear of the ring's line.
+const LABEL_GAP = 6;
 ---
 
 <section aria-labelledby="h-skills">
@@ -33,7 +35,7 @@ const R = [188, 146, 104, 62];
       {layers.map((k, i) => (
         <g class="ring" data-layer={k.layer}>
           <circle r={R[i]} class:list={['ring-line', { dashed: i % 2 === 1 }]} />
-          <path id={`ring-path-${k.layer}`} d={`M ${-R[i]} 0 A ${R[i]} ${R[i]} 0 0 1 ${R[i]} 0`} fill="none" />
+          <path id={`ring-path-${k.layer}`} d={`M ${-R[i] - LABEL_GAP} 0 A ${R[i] + LABEL_GAP} ${R[i] + LABEL_GAP} 0 0 1 ${R[i] + LABEL_GAP} 0`} fill="none" />
           <text class="ring-label"><textPath href={`#ring-path-${k.layer}`} startOffset="50%" text-anchor="middle">{(k.ring ?? k.area)[lang].toUpperCase()}</textPath></text>
         </g>
       ))}
@@ -146,8 +148,8 @@ const R = [188, 146, 104, 62];
   .ring-label {
     fill: var(--c);
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 3px;
+    font-size: 14px;
+    letter-spacing: 2px;
   }
   .core {
     fill: var(--accent-dim);
@@ -156,7 +158,7 @@ const R = [188, 146, 104, 62];
   .core-label {
     fill: var(--accent);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 13px;
   }
   .rings :global(.shot) { fill: var(--danger); }
   .rings :global(.flash) {
@@ -168,7 +170,7 @@ const R = [188, 146, 104, 62];
     transform-origin: center;
   }
   .list-title {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.12em;

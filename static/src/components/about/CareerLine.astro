@@ -14,7 +14,7 @@
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
-import { splitLink } from '../../scripts/about.js';
+import { awardId, splitLink } from '../../scripts/about.js';
 import about from '../../../../content/about.json';
 import awards from '../../../../content/awards.json';
 
@@ -63,12 +63,12 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
               <p class="summary">{st.summary[lang]}</p>
               {st.line === 'defense' && ctfs.length > 0 && (
                 <ul class="spur mono" aria-label={t(lang).awards.title}>
-                  {ctfs.map((c) => <li><a href="#h-awards">⚑ {c.org.replace(' Institute', '')} {c.year}</a></li>)}
+                  {ctfs.map((c) => <li><a href={`#${awardId(c)}`} aria-label={`${c.event}, ${c.org.replace(' Institute', '')} ${c.year}`}><span>⚑ {c.org.replace(' Institute', '')} {c.year}</span></a></li>)}
                 </ul>
               )}
               {st.details.length > 0 && (
                 <details>
-                  <summary class="mono">{s.more}</summary>
+                  <summary class="mono">{s.more}<span class="visually-hidden">: {st.place[lang]}</span></summary>
                   <ul>
                     {st.details.map((d) => {
                       const parts = d.link ? splitLink(d.text[lang]) : null;
@@ -184,7 +184,7 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     list-style: none;
     padding: 0;
     margin: 0 0 1.4rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .legend li::before {
@@ -259,14 +259,14 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
   .card p { margin: 0; }
   .line-change {
     color: var(--c);
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     margin-bottom: 0.35rem !important;
   }
   .when {
     color: var(--c);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
   }
   .card h3 {
     display: flex;
@@ -298,28 +298,29 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     padding: 0;
     margin: 0.6rem 0 0;
   }
-  .spur a {
-    display: inline-block;
-    font-size: 0.72rem;
+  .spur a { display: inline-flex; align-items: center; text-decoration: none; }
+  .spur span {
+    font-size: 0.75rem;
     color: var(--accent-2);
     border: 1px solid color-mix(in srgb, var(--accent-2) 45%, transparent);
     background: color-mix(in srgb, var(--accent-2) 8%, transparent);
     border-radius: 999px;
     padding: 0.05rem 0.6rem;
-    text-decoration: none;
   }
-  .spur a:hover { background: color-mix(in srgb, var(--accent-2) 18%, transparent); }
+  .spur a:hover span { background: color-mix(in srgb, var(--accent-2) 18%, transparent); }
   .st:has(details) :is(.card, .dot) { cursor: pointer; }
   .st:has(details) .card:hover { border-color: var(--border-strong); border-left-color: var(--c); }
   details { margin-top: 0.5rem; }
   summary {
     cursor: pointer;
     list-style: none;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     color: var(--muted);
     width: fit-content;
   }
   @media (max-width: 47.99rem) {
+    .spur { gap: 0 0.4rem; }
+    .spur a { min-height: 44px; }
     summary {
       display: flex;
       align-items: center;

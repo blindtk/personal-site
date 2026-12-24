@@ -7,7 +7,7 @@
     },
     "path": {
       "pt": "redes → ataque → defesa",
-      "en": "networks → offense → defense"
+      "en": "networks → offence → defence"
     },
     "focus": {
       "pt": "NGFW · SIEM · EDR · IAM · IR",
@@ -185,7 +185,7 @@
           },
           "text": {
             "pt": "projeto do metro ligeiro de Odense.",
-            "en": "the Odense light metro project."
+            "en": "the Odense light rail project."
           }
         },
         {
@@ -242,7 +242,7 @@
       },
       "summary": {
         "pt": "Troço D42 do metro ligeiro, pronto a entrar em serviço.",
-        "en": "Section D42 of the light metro, ready to enter service."
+        "en": "Section D42 of the light rail line, ready to enter service."
       },
       "details": [
         {
@@ -252,7 +252,7 @@
           },
           "text": {
             "pt": "projeto do metro ligeiro de Bergen, troço D42.",
-            "en": "the Bergen light metro project, section D42."
+            "en": "the Bergen light rail project, section D42."
           }
         },
         {
