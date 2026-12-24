@@ -37,13 +37,15 @@ function unquote(text) {
  * absolute https URLs and this site's own paths (only after a space or at
  * the start, so "10.0.0.0/8" and a Markdown link's target stay text).
  * The segments joined give the line back.
+ * A path's parts are separated by a slash that is required, so there is one way
+ * to read each path and a long word cannot make the match exponential.
  * @param {string} line
  * @returns {{ text: string, href?: string }[]}
  */
 export function splitLinks(line) {
   const out = [];
   let last = 0;
-  for (const m of line.matchAll(/(?<=^|\s)(?:https:\/\/[^\s<>"']+|\/(?:[a-z][a-z0-9-]*\/?)+)(?=\s|$)/g)) {
+  for (const m of line.matchAll(/(?<=^|\s)(?:https:\/\/[^\s<>"']+|\/[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*\/?)(?=\s|$)/g)) {
     if (m.index > last) out.push({ text: line.slice(last, m.index) });
     out.push({ text: m[0], href: m[0] });
     last = m.index + m[0].length;

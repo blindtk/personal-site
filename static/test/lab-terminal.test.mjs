@@ -196,3 +196,10 @@ test('splitLinks: site paths and https URLs become links, addresses and Markdown
     assert.ok(splitLinks(line).every((s) => !s.href), line);
   }
 });
+
+test('splitLinks: a long word that is almost a path does not hang the terminal', () => {
+  const line = `/${'a'.repeat(5000)}!`;
+  const start = performance.now();
+  assert.deepEqual(splitLinks(line), [{ text: line }]);
+  assert.ok(performance.now() - start < 500);
+});
