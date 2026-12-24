@@ -3198,9 +3198,11 @@ main > section > p:not([class]), main > p:not([class]) {
 /* ---------- Print ---------- */
 
 /* Browsers drop the dark background but keep the light text: on paper the
-   palette flips to ink on white. */
+   palette flips to ink on white. The exception is the dark PDF of the CV,
+   which asks for the site's own colours (scripts/gen-cv-pdf.mjs). */
 @media print {
-  :root {
+  :root:not([data-print='dark']) {
+    color-scheme: light;
     --bg: #fff;
     --bg-raise: #fff;
     --bg-raise-2: #fff;

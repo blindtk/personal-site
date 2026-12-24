@@ -2,12 +2,13 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * The CV: one page to read, print or save as PDF. It holds no facts of its
- * own: the career comes from content/about.json, certifications from
+ * The CV: one A4 page, to read here or to download as a PDF rendered from
+ * this same page (scripts/gen-cv-pdf.mjs). It holds no facts of its own: the career comes from content/about.json, certifications from
  * certs.json (badges not past their expiry date at build time, and the
  * courses marked `cv`), CTFs from awards.json and
  * projects from the collection, so it cannot disagree with those pages.
  */
+import { createHash } from 'node:crypto';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, SITE_URL, type Lang } from '../../config';
@@ -16,7 +17,8 @@ import { routes, projectUrl } from '../../i18n/routes';
 import about from '../../../../content/about.json';
 import certs from '../../../../content/certs.json';
 import awards from '../../../../content/awards.json';
-import { aboutIssues, yearsWorking } from '../../scripts/about.js';
+import pdfStamp from '../../lib/cv-pdf.json';
+import { aboutIssues, initials, monogram } from '../../scripts/about.js';
 import { splitCerts } from '../../scripts/certs.js';
 import { cvFrom, sentence } from '../../scripts/cv.js';
 
@@ -36,7 +38,7 @@ type Cert = { name: string; full?: string; issuer: string; group: string; issued
 
 const now = new Date();
 const { jobs, education } = cvFrom(about.stations) as { jobs: Job[]; education: Station[] };
-const profile = about.cv.profile[lang].replace('{years}', String(yearsWorking(about.stations, now)));
+const profile = about.cv.profile[lang];
 const bullets = (s: Station) => s.details.filter((d) => d.cv).map((d) => sentence(d.text[lang]));
 
 const { current, training } = splitCerts(certs, now) as { current: Cert[]; training: Cert[] };
@@ -46,106 +48,159 @@ const year = (x: Cert) => x.issued?.slice(0, 4);
 const ctfs = awards.items.slice().sort((a, b) => b.year - a.year);
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
 
+// The bar at the foot: languages and platforms, with the vendors the Home
+// names. The other skills go in the column.
+const inBar = (k: { area: Text }) => ['Languages', 'Platforms'].includes(k.area.en);
+const list = (en: string) => about.skills.find((k) => k.area.en === en)!.detail[lang].split(', ');
+const tech = [...new Set([...dict.home.stack.split(' · '), ...list('Platforms')])];
+
 const bare = (url: string) => url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
 // Same treatment as on Contact: the address never goes in the served HTML.
 const [emailUser, emailDomain] = SITE.email.split('@');
 const rev = (s: string) => [...s].reverse().join('');
+
+// The PDFs are files in public/cv/, made by hand with the script. The stamp
+// says which content they were made from: when it no longer matches, the page
+// stops offering them and falls back to the browser's own print, so nobody
+// downloads a CV that disagrees with this page.
+const stamp = createHash('sha256').update(JSON.stringify([
+  SITE, c, profile, jobs, education, about.skills, about.frameworks, badges, courses, ctfs, tech,
+  projects.map((p) => [p.data.title, p.data.description]),
+])).digest('hex').slice(0, 16);
+const pdf = (pdfStamp as Record<string, string>)[lang] === stamp ? `/cv/daniel-malaco-cv-${lang}` : null;
+if (!pdf) console.warn(`[cv] the ${lang} PDF is out of date: run "node scripts/gen-cv-pdf.mjs"`);
+// The monogram as pixels, not as text: a CV gets read by machines, and the
+// About page's 0s and 1s would come out ahead of the name.
+const pixels = monogram(initials(SITE.name)).flatMap((row, y) =>
+  (row.match(/../g) ?? []).flatMap((cell, x) => (cell.trim() ? [`M${x} ${y}h.8v.8h-.8z`] : [])));
+const pixelCols = Math.max(...monogram(initials(SITE.name)).map((row) => Math.ceil(row.length / 2)));
+const pins = [14, 26, 38, 50, 62, 74, 86];
 ---
 
 <BaseLayout lang={lang} title={c.metaTitle} altUrl={routes.cv[other]}>
   <div class="cv-bar">
-    <button type="button" class="btn small" id="cv-print" hidden>{c.save}</button>
-    <span class="cv-hint" id="cv-hint" hidden>{c.saveHint}</span>
-    <a href={routes.cv[other]} hreflang={other} lang={other}>{c.switchLang}</a>
+    {pdf ? (
+      <>
+        <a class="btn" href={`${pdf}.pdf`} download>{c.download} ↓</a>
+        <a class="btn ghost" href={`${pdf}-light.pdf`} download>{c.downloadLight}</a>
+      </>
+    ) : (
+      <button type="button" class="btn" id="cv-print" hidden>{c.save}</button>
+    )}
+    <a class="cv-other" href={routes.cv[other]} hreflang={other} lang={other}>{c.switchLang}</a>
   </div>
 
-  <article class="cv">
+  <article class="cv" data-stamp={stamp}>
     <header>
-      <h1>{SITE.name}</h1>
-      <p class="cv-role">{SITE.role[lang]}</p>
-      <ul class="cv-contact mono">
+      <svg class="traces" viewBox="0 0 400 60" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
+        <path d="M400 10H318L306 22H214M400 24H346L332 38H262M400 38H374L362 50H306" />
+        <circle cx="214" cy="22" r="2.4" /><circle cx="262" cy="38" r="2.4" /><circle cx="306" cy="50" r="2.4" />
+      </svg>
+      <div class="portrait" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          {pins.map((x) => <path d={`M${x} 9V3M${x} 91V97M9 ${x}H3M91 ${x}H97`} />)}
+          {pins.map((x) => <><circle cx={x} cy="2.5" r="1.7" /><circle cx={x} cy="97.5" r="1.7" /><circle cx="2.5" cy={x} r="1.7" /><circle cx="97.5" cy={x} r="1.7" /></>)}
+          <rect x="9" y="9" width="82" height="82" rx="3" />
+        </svg>
+        <svg class="face" viewBox={`0 0 ${pixelCols} 7`}><path d={pixels.join('')} /></svg>
+      </div>
+      <div class="who">
+        <h1>{SITE.name}</h1>
+        <p class="role mono">{SITE.role[lang]}</p>
+        <p class="profile">{profile}</p>
+      </div>
+      <ul class="contact mono">
         <li>{c.place}</li>
         <li><a id="cv-email" data-u={rev(emailUser)} data-d={rev(emailDomain)}>{emailUser} [at] {emailDomain.replaceAll('.', ' [dot] ')}</a></li>
-        <li><a href={routes.home[lang]}>{bare(SITE_URL)}</a></li>
+        <li><a href={new URL(routes.home[lang], SITE_URL).href}>{bare(SITE_URL)}</a></li>
         {SITE.linkedin && <li><a href={SITE.linkedin} rel="noopener">{bare(SITE.linkedin)}</a></li>}
         {SITE.github && <li><a href={SITE.github} rel="noopener">{bare(SITE.github)}</a></li>}
       </ul>
     </header>
 
-    <section aria-labelledby="cv-profile">
-      <h2 id="cv-profile">{c.profile}</h2>
-      <p>{profile}</p>
-    </section>
+    <div class="cols">
+      <div>
+        <section aria-labelledby="cv-experience">
+          <h2 id="cv-experience">{c.experience}</h2>
+          <ol class="line">
+            {jobs.map((job) => (
+              <li>
+                <h3>{job.role[lang]}</h3>
+                <p class="at mono"><strong>{job.org}</strong>{job.client && ` (${c.client.replace('{client}', job.client)})`} · {job.period[lang]}</p>
+                {job.stations.length === 1 ? (
+                  <Fragment>
+                    <p>{job.stations[0].summary[lang]}</p>
+                    <ul>{bullets(job.stations[0]).map((b) => <li>{b}</li>)}</ul>
+                  </Fragment>
+                ) : (
+                  <ul>
+                    {job.stations.map((s) => <li><strong>{s.place[lang]}.</strong> {bullets(s).join(' ')}</li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
 
-    <section aria-labelledby="cv-experience">
-      <h2 id="cv-experience">{c.experience}</h2>
-      {jobs.map((job) => (
-        <div class="cv-item">
-          <div class="cv-head">
-            <h3>{job.role[lang]} · {job.org}{job.client && ` (${c.client.replace('{client}', job.client)})`}</h3>
-            <span class="cv-when mono">{job.period[lang]}</span>
-          </div>
-          {job.stations.length === 1 ? (
-            <Fragment>
-              <p>{job.stations[0].summary[lang]}</p>
-              <ul>{bullets(job.stations[0]).map((b) => <li>{b}</li>)}</ul>
-            </Fragment>
-          ) : (
-            <ul>
-              {job.stations.map((s) => <li><strong>{s.place[lang]}.</strong> {bullets(s).join(' ')}</li>)}
-            </ul>
-          )}
-        </div>
-      ))}
-    </section>
+        <section aria-labelledby="cv-projects">
+          <h2 id="cv-projects">{c.projects}</h2>
+          <ul class="plain">
+            {projects.map((p) => (
+              <li><a href={new URL(projectUrl(lang, p.id.slice(3)), SITE_URL).href}><strong>{p.data.title}</strong></a>. {p.data.description}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
-    <section aria-labelledby="cv-skills">
-      <h2 id="cv-skills">{c.skills}</h2>
-      <dl>
-        {about.skills.map((k) => <div><dt>{k.area[lang]}</dt><dd>{k.detail[lang]}</dd></div>)}
-        <div><dt>{c.frameworks}</dt><dd>{about.frameworks.map((f) => f.name).join(', ')}</dd></div>
-      </dl>
-    </section>
+      <div>
+        <section aria-labelledby="cv-skills">
+          <h2 id="cv-skills">{c.skills}</h2>
+          <dl>
+            {about.skills.filter((k) => !inBar(k)).map((k) => <div><dt>{k.area[lang]}</dt><dd>{k.detail[lang]}</dd></div>)}
+            <div><dt>{c.frameworks}</dt><dd>{about.frameworks.map((f) => f.name).join(', ')}</dd></div>
+          </dl>
+        </section>
 
-    <section aria-labelledby="cv-certs">
-      <h2 id="cv-certs">{c.certs}</h2>
-      <ul>
-        {badges.map((b) => (
-          <li>{b.url ? <a href={b.url} rel="noopener">{b.full ?? b.name}</a> : (b.full ?? b.name)}{year(b) && `, ${year(b)}`}</li>
-        ))}
-      </ul>
-      <p class="cv-more">{c.certsMore} <a href={routes.certifications[lang]}>{bare(SITE_URL + routes.certifications[lang])}</a></p>
-    </section>
+        <section aria-labelledby="cv-certs">
+          <h2 id="cv-certs">{c.certs}</h2>
+          <ul class="dated">
+            {badges.map((b) => (
+              <li><span>{b.url ? <a href={b.url} rel="noopener">{b.full ?? b.name}</a> : (b.full ?? b.name)}</span><span class="mono">{year(b)}</span></li>
+            ))}
+          </ul>
+          <p class="more">{c.certsMore} <a href={new URL(routes.certifications[lang], SITE_URL).href}>{bare(SITE_URL + routes.certifications[lang])}</a></p>
+        </section>
 
-    {courses.length > 0 && (
-      <section aria-labelledby="cv-training">
-        <h2 id="cv-training">{c.training}</h2>
-        <ul>{courses.map((x) => <li>{x.name}, {x.issuer}{year(x) && `, ${year(x)}`}</li>)}</ul>
-      </section>
-    )}
+        <section aria-labelledby="cv-awards">
+          <h2 id="cv-awards">{c.awards}</h2>
+          <ul class="dated">{ctfs.map((a) => <li><span>{a.event}, {a.org}</span><span class="mono">{a.year}</span></li>)}</ul>
+        </section>
 
-    <section aria-labelledby="cv-education">
-      <h2 id="cv-education">{c.education}</h2>
-      {education.map((e) => (
-        <div class="cv-item">
-          <div class="cv-head"><h3>{e.place[lang]}</h3><span class="cv-when mono">{e.period[lang]}</span></div>
-          <p>{e.summary[lang]}</p>
-        </div>
-      ))}
-    </section>
+        {courses.length > 0 && (
+          <section aria-labelledby="cv-training">
+            <h2 id="cv-training">{c.training}</h2>
+            <ul class="dated">{courses.map((x) => <li><span>{x.name}, {x.issuer}</span><span class="mono">{year(x)}</span></li>)}</ul>
+          </section>
+        )}
 
-    <section aria-labelledby="cv-awards">
-      <h2 id="cv-awards">{c.awards}</h2>
-      <ul>{ctfs.map((a) => <li>{a.event}, {a.org}, {a.year}</li>)}</ul>
-    </section>
+        <section aria-labelledby="cv-education">
+          <h2 id="cv-education">{c.education}</h2>
+          {education.map((e) => (
+            <>
+              <h3>{e.place[lang]}</h3>
+              <p class="at mono"><strong>{e.org}</strong> · {e.period[lang]}</p>
+              <p>{e.summary[lang]}</p>
+            </>
+          ))}
+        </section>
+      </div>
+    </div>
 
-    <section aria-labelledby="cv-projects">
-      <h2 id="cv-projects">{c.projects}</h2>
-      <ul>
-        {projects.map((p) => {
-          const url = projectUrl(lang, p.id.slice(3));
-          return <li><a href={url}>{p.data.title}</a>: {p.data.description}</li>;
-        })}
+    <section class="tech" aria-labelledby="cv-tech">
+      <h2 id="cv-tech">{c.tech}</h2>
+      <ul class="mono">
+        {tech.map((x) => <li>{x}</li>)}
+        {list('Languages').map((x) => <li class="lang">{x}</li>)}
       </ul>
     </section>
   </article>
@@ -162,77 +217,97 @@ const rev = (s: string) => [...s].reverse().join('');
   const btn = document.getElementById('cv-print');
   if (btn) {
     btn.hidden = false;
-    document.getElementById('cv-hint')!.hidden = false;
     btn.addEventListener('click', () => window.print());
   }
 </script>
 
 <style>
-  .cv-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 1rem;
-    margin: 1.6rem 0 1.2rem;
-    font-size: 0.85rem;
-  }
-  .cv-bar > a { margin-left: auto; }
-  .cv-hint { color: var(--muted); }
-  .cv-hint[hidden], .cv-bar .btn[hidden] { display: none; }
+  .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 1.2rem 0; }
+  .cv-bar .btn[hidden] { display: none; }
+  .cv-other { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; }
+
+  /* Sizes in em, from .cv's font size: on paper only that one changes. */
   .cv {
-    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius);
     background: var(--bg-raise);
-    padding: clamp(1.1rem, 4vw, 2.6rem);
+    padding: clamp(1.1rem, 3.4vw, 2.2rem);
+    font-size: 0.93rem;
+    line-height: 1.5;
   }
-  .cv header { border-bottom: 1px solid var(--border-strong); padding-bottom: 1rem; }
-  .cv h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.1rem); }
-  .cv-role { margin: 0.2rem 0 0.7rem; color: var(--accent); font-weight: 600; }
-  .cv-contact {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem 1.2rem;
-    font-size: 0.8rem;
-  }
-  .cv section { margin: 1.5rem 0 0; }
-  .cv h2 {
-    margin: 0 0 0.6rem;
-    font-size: 0.82rem;
-    font-family: var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .cv h3 { margin: 0; font-size: 1rem; }
-  .cv p { margin: 0.3rem 0; }
-  .cv ul:not(.cv-contact) { margin: 0.4rem 0 0; padding-left: 1.1rem; }
-  .cv li { margin: 0.2rem 0; }
-  .cv-item + .cv-item { margin-top: 1.1rem; }
-  .cv-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; align-items: baseline; }
-  .cv-when { color: var(--muted); font-size: 0.8rem; }
-  .cv-more { color: var(--muted); font-size: 0.85rem; }
-  .cv dl { margin: 0; }
-  .cv dl > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; margin: 0.2rem 0; }
-  .cv dt { font-weight: 600; }
-  .cv dd { margin: 0; }
-  @media (max-width: 560px) {
-    .cv dl > div { grid-template-columns: 1fr; margin: 0.6rem 0; }
-    .cv-bar > a { margin-left: 0; }
-  }
+  .cv p, .cv ul, .cv ol, .cv dl, .cv dd { margin: 0; }
+  .cv ul, .cv ol { padding: 0; list-style: none; }
+  .cv a { color: inherit; text-decoration: none; }
+  .cv a:hover { color: var(--accent); text-decoration: underline; }
 
+  header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1em 1.8em; align-items: center; }
+  .traces { position: absolute; top: 0; right: 0; width: min(62%, 30em); pointer-events: none; }
+  .traces path, .portrait path { fill: none; stroke: var(--accent); stroke-width: 0.9; }
+  .traces path { opacity: 0.45; }
+  .traces circle { fill: var(--accent); opacity: 0.6; }
+
+  .portrait { position: relative; width: 10.5em; aspect-ratio: 1; }
+  .portrait svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .portrait circle { fill: var(--accent-2); }
+  .portrait rect { fill: var(--bg); stroke: var(--accent); stroke-width: 1.4; }
+  .portrait .face { inset: 22%; width: 56%; height: 56%; }
+  .portrait .face path { fill: var(--accent); stroke: none; }
+
+  .who { position: relative; }
+  h1 { margin: 0; font-size: 2.5em; line-height: 1.05; letter-spacing: -0.02em; }
+  .role { color: var(--accent); font-weight: 600; font-size: 1.08em; padding: 0.25em 0 0.6em; }
+  .contact { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3em 1.4em; padding: 0.7em 0; border-block: 1px solid var(--border-strong); font-size: 0.86em; }
+
+  .cols { display: grid; gap: 0 2.4em; }
+  .cols section { margin-top: 1.4em; }
+  h2 { display: flex; align-items: center; gap: 0.7em; margin: 0 0 0.6em; font-family: var(--mono); font-size: 0.95em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  /* The heading's own trace: a line that ends in a node. */
+  .cols h2::after { content: ''; flex: 1; height: 1px; background: var(--border-strong); }
+  .cols h2::before { content: ''; order: 2; width: 0.45em; height: 0.45em; margin-left: -0.7em; border-radius: 50%; background: var(--accent); }
+  h3 { margin: 0; font-size: 1.08em; line-height: 1.3; }
+  .at { color: var(--muted); font-size: 0.86em; padding: 0.1em 0 0.3em; }
+  .at strong { color: var(--text); }
+
+  .line { border-left: 1px solid var(--accent); margin-left: 0.3em !important; }
+  .line > li { position: relative; padding: 0 0 1.1em 1.3em; }
+  .line > li:last-child { padding-bottom: 0; }
+  .line > li::before { content: ''; position: absolute; left: -0.36em; top: 0.42em; width: 0.66em; height: 0.66em; border-radius: 50%; background: var(--bg-raise); border: 2px solid var(--accent); box-sizing: border-box; }
+  .line > li:first-child::before { background: var(--accent); }
+  .line ul li { position: relative; padding: 0.15em 0 0.15em 1em; color: var(--text); }
+  .line ul li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 0.8em; top: 0.35em; }
+  .plain li { padding: 0.15em 0; }
+
+  dl > div { padding: 0.18em 0; }
+  dt { font-weight: 600; }
+  dd { color: var(--muted); }
+  .dated li { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: 0.15em 0; }
+  .dated .mono { color: var(--accent); font-size: 0.86em; }
+  .more { color: var(--muted); font-size: 0.86em; padding-top: 0.3em; }
+
+  .tech { margin: 1.6em 0 0; padding: 0.9em 1.1em; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg); }
+  .tech h2 { margin-bottom: 0.6em; }
+  .tech ul { display: flex; flex-wrap: wrap; gap: 0.4em; font-size: 0.84em; }
+  .tech li { border: 1px solid var(--border-strong); border-radius: 4px; padding: 0.1em 0.6em; }
+  .tech .lang { border-color: var(--accent); color: var(--accent); }
+
+  @media screen and (max-width: 640px) {
+    header { grid-template-columns: minmax(0, 1fr); }
+    .portrait { width: 8.5em; }
+    .traces { width: 70%; }
+    .contact { flex-direction: column; gap: 0; }
+    .contact a { display: inline-flex; align-items: center; min-height: 44px; }
+    .cv-other { margin-left: 0; }
+  }
+  @media screen and (min-width: 860px) { .cols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+
+  @page { size: A4; margin: 0; }
   @media print {
+    :global(main.container) { max-width: none; padding: 0; }
     .cv-bar { display: none; }
-    .cv { border: 0; padding: 0; background: none; font-size: 9.5pt; line-height: 1.38; }
-    .cv section { margin-top: 0.9rem; }
-    .cv h1 { font-size: 20pt; }
-    .cv h2 { font-size: 8.5pt; margin-bottom: 0.3rem; break-after: avoid; }
-    .cv h3 { font-size: 10.5pt; }
-    .cv li { margin: 0.1rem 0; }
-    .cv-contact, .cv-when, .cv-more { font-size: 8pt; }
-    .cv a { color: inherit; text-decoration: none; }
-    .cv-item, .cv li, .cv dl > div { break-inside: avoid; }
+    .cv { display: flex; flex-direction: column; min-height: 296.5mm; padding: 9mm 11mm 8mm; border: 0; border-radius: 0; font-size: 8.4pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .cols { flex: 1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-content: start; }
+    .cols section { margin-top: 1.2em; }
   }
 </style>

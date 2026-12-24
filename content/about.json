@@ -1,5 +1,5 @@
 {
-  "_comment": "Structured part of the About page (the prose stays in content/pages/{sobre,about}.md). 'line' picks the colour of the career line: school, rail, offense, defense. 'start' is YYYY-MM and feeds the years counter; 'country' (ISO 3166-1 alpha-2) feeds the countries counter. In a detail text, {link} is replaced by the detail's link. A skill's optional 'ring' is a shorter label for its ring, when the area name does not fit the arc. 'client' is who the employer placed the work with. The CV page (/cv/) is built from this file too: 'cv.profile' is its opening paragraph ({years} is computed) and a detail with \"cv\": true becomes a bullet there.",
+  "_comment": "Structured part of the About page (the prose stays in content/pages/{sobre,about}.md). 'line' picks the colour of the career line: school, rail, offense, defense. 'start' is YYYY-MM and feeds the years counter; 'country' (ISO 3166-1 alpha-2) feeds the countries counter. In a detail text, {link} is replaced by the detail's link. A skill's optional 'ring' is a shorter label for its ring, when the area name does not fit the arc. 'client' is who the employer placed the work with. The CV page (/cv/) is built from this file too: 'cv.profile' is its opening paragraph and a detail with \"cv\": true becomes a bullet there.",
   "whoami": {
     "where": {
       "pt": "Porto, PT · Ascendi",
@@ -16,8 +16,8 @@
   },
   "cv": {
     "profile": {
-      "pt": "Information Security Engineer com {years} anos de experiência em redes e segurança. Comecei nas redes IP de projetos de metro e ferrovia em quatro países, passei pelos testes de intrusão e hoje desenho, implemento e opero a segurança de infraestrutura rodoviária: firewalls, SIEM, EDR, identidades, gestão de vulnerabilidades e resposta a incidentes.",
-      "en": "Information Security Engineer with {years} years of experience in networks and security. I started with the IP networks of metro and rail projects in four countries, moved through penetration testing, and today I design, deploy and run the security of road infrastructure: firewalls, SIEM, EDR, identity, vulnerability management and incident response."
+      "pt": "Trabalho em redes e segurança desde 2017. Comecei nas redes IP de projetos de metro e ferrovia em quatro países, passei pelos testes de intrusão e hoje desenho, implemento e opero a segurança de infraestrutura rodoviária: firewalls, SIEM, EDR, identidades, gestão de vulnerabilidades e resposta a incidentes.",
+      "en": "I have worked in networks and security since 2017. I started with the IP networks of metro and rail projects in four countries, moved through penetration testing, and today I design, deploy and run the security of road infrastructure: firewalls, SIEM, EDR, identity, vulnerability management and incident response."
     }
   },
   "stations": [

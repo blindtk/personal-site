@@ -453,7 +453,9 @@ export const ui = {
     cv: {
       metaTitle: 'CV de Daniel Malaco',
       save: 'Guardar em PDF',
-      saveHint: 'Abre a impressão do browser: escolhe «Guardar como PDF».',
+      download: 'Descarregar PDF',
+      downloadLight: 'PDF claro, para imprimir',
+      tech: 'Tecnologias',
       switchLang: 'Read it in English →',
       place: 'Porto, Portugal',
       client: 'para a {client}',
@@ -1958,7 +1960,9 @@ export const ui = {
     cv: {
       metaTitle: 'CV of Daniel Malaco',
       save: 'Save as PDF',
-      saveHint: 'Opens the browser’s print dialog: choose “Save as PDF”.',
+      download: 'Download PDF',
+      downloadLight: 'Light PDF, for printing',
+      tech: 'Technologies',
       switchLang: 'Ler em português →',
       place: 'Porto, Portugal',
       client: 'for {client}',
