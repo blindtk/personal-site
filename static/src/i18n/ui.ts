@@ -2244,7 +2244,7 @@ export const ui = {
             years: '2019–20',
             name: 'Efacec',
             role: 'Systems Engineer',
-            note: 'Networks and security in light metro',
+            note: 'Networks and security in light rail',
             projects: [
               { flag: 'dk', name: 'Odense Letbane' },
               { flag: 'no', name: 'Bergen D42' },

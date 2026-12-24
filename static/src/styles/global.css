@@ -166,7 +166,7 @@ img {
   top: 0;
   background: var(--accent);
   color: #08120c;
-  padding: 0.5rem 1rem;
+  padding: 0.65rem 1rem;
   z-index: 100;
   font-family: var(--mono);
 }
@@ -1592,7 +1592,7 @@ input[type='file']::file-selector-button:hover {
   .contact-list th { width: 14.05rem; }
 }
 .contact-list tr:hover { background: linear-gradient(90deg, var(--accent-dim), transparent 75%); }
-main .contact-list td a { display: inline-block; padding-block: 0.5rem; margin-block: -0.5rem; text-decoration: none; }
+main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-block: -0.65rem; text-decoration: none; }
 .contact-list .btn { margin-left: 0.6rem; vertical-align: middle; }
 .contact-list td a::after {
   content: '→';
