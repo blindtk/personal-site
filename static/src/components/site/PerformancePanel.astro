@@ -99,7 +99,7 @@ const jsStrings = {
 
 
 <script>
-  import { formatBytes, formatPercent, formatNumber, formatVital, sparkPath, plural, agoText, isStale } from '../../scripts/observability.js';
+  import { formatBytes, formatPercent, formatNumber, formatCompact, formatVital, sparkPath, plural, agoText, isStale } from '../../scripts/observability.js';
 
   const root = document.getElementById('perf-root')!;
   const base = root.dataset.api ?? '';
@@ -204,11 +204,11 @@ const jsStrings = {
       const zone = data.zone ?? {};
       const worker = data.worker ?? {};
 
-      setText('perf-requests', formatNumber(zone.requests ?? 0, locale));
-      setText('perf-visitors', formatNumber(zone.visitors ?? 0, locale));
+      setText('perf-requests', formatCompact(zone.requests ?? 0, locale));
+      setText('perf-visitors', formatCompact(zone.visitors ?? 0, locale));
       setText('perf-bandwidth', formatBytes(zone.bytes ?? 0, locale));
       setText('perf-cache', formatPercent(zone.cacheRatio ?? 0, locale));
-      setText('perf-w-req', formatNumber(worker.requests ?? 0, locale));
+      setText('perf-w-req', formatCompact(worker.requests ?? 0, locale));
       setText('perf-w-err', formatPercent(worker.errorRatio ?? 0, locale));
 
       renderSpark('perf-tl-requests', Array.isArray(zone.series) ? zone.series : [], 'requests', Number(data.fetchedAt), S.tlRequests);

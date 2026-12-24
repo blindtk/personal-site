@@ -13,6 +13,17 @@ export function formatNumber(n, locale = 'en-GB') {
   return Number.isFinite(v) ? v.toLocaleString(locale) : '—';
 }
 
+/**
+ * Like formatNumber, but from `from` upwards in compact notation with three
+ * significant digits ("6.91m"), for places a long number does not fit: a
+ * stat card on a phone, a label above a chart bar.
+ */
+export function formatCompact(n, locale = 'en-GB', from = 1_000_000) {
+  const v = Number(n);
+  if (!Number.isFinite(v) || Math.abs(v) < from) return formatNumber(n, locale);
+  return v.toLocaleString(locale, { notation: 'compact', maximumSignificantDigits: 3 });
+}
+
 /** Bytes → readable string (B/KB/MB/GB/TB), base 1024, 1 decimal place. */
 export function formatBytes(bytes, locale = 'en-GB') {
   const v = Number(bytes);
@@ -139,16 +150,22 @@ export function withBars(rows, valueKey = 'value') {
 export function sparkPath(values, { width = 100, height = 30, pad = 2 } = {}) {
   const arr = (Array.isArray(values) ? values : []).map((v) => Number(v) || 0);
   if (arr.length === 0) return { line: '', area: '', max: 0 };
-  const max = Math.max(...arr, 1);
+  // `max` is shown as the peak, so it stays the real one; only the scale is
+  // kept off zero, for a window with nothing in it.
+  const max = Math.max(...arr);
+  const scale = Math.max(max, 1);
   const n = arr.length;
   const innerW = width - pad * 2;
   const innerH = height - pad * 2;
-  const x = (i) => pad + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
-  const y = (v) => pad + innerH - (v / max) * innerH;
-  const pts = arr.map((v, i) => [x(i), y(v)]);
+  const x = (i) => pad + (i / (n - 1)) * innerW;
+  const y = (v) => pad + innerH - (v / scale) * innerH;
+  // One value is a level line: a path with a single point draws nothing.
+  const pts = n === 1
+    ? [[pad, y(arr[0])], [width - pad, y(arr[0])]]
+    : arr.map((v, i) => [x(i), y(v)]);
   const line = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'}${px.toFixed(2)} ${py.toFixed(2)}`).join(' ');
   const base = height - pad;
-  const area = `${line} L${x(n - 1).toFixed(2)} ${base.toFixed(2)} L${x(0).toFixed(2)} ${base.toFixed(2)} Z`;
+  const area = `${line} L${(width - pad).toFixed(2)} ${base.toFixed(2)} L${pad.toFixed(2)} ${base.toFixed(2)} Z`;
   return { line, area, max };
 }
 

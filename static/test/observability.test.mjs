@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   formatNumber,
+  formatCompact,
   formatBytes,
   formatPercent,
   formatVital,
@@ -99,8 +100,6 @@ test('sparkPath: line/area in a viewBox, empty degrades', () => {
   assert.ok(sp.line.includes('L98.00 2.00')); // value 10 (=max) → top (pad)
   // the area closes down to the baseline
   assert.ok(sp.area.endsWith('Z'));
-  // a single point is centred
-  assert.ok(sparkPath([5]).line.startsWith('M50.00'));
 });
 
 test('threatRate: clamping and defensiveness', () => {
@@ -235,4 +234,17 @@ test('agoText: singular, plural and the language word order', () => {
   assert.equal(agoText(now - 3600_000, pt, 'pt-PT', now), 'há 1 hora');
   assert.equal(agoText(now - 7200_000, pt, 'pt-PT', now), 'há 2 horas');
   assert.equal(agoText(now - 7200_000, en, 'en-GB', now), '2 hours ago');
+});
+
+test('formatCompact: only from the threshold up, in the locale\'s notation', () => {
+  assert.equal(formatCompact(999_999, 'en-GB'), '999,999');
+  assert.equal(formatCompact(1_000_000, 'en-GB'), '1m');
+  assert.equal(formatCompact(6_913_578, 'en-GB'), '6.91m');
+  assert.equal(formatCompact(6_913_578, 'pt-PT').replace(/\s/g, ' '), '6,91 M');
+  assert.equal(formatCompact('nope'), '—');
+});
+
+test('sparkPath: a window of zeros has a peak of zero, and one value draws a line', () => {
+  assert.equal(sparkPath([0, 0, 0]).max, 0);
+  assert.equal(sparkPath([5]).line, 'M2.00 2.00 L98.00 2.00');
 });

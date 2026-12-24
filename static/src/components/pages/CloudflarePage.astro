@@ -91,7 +91,7 @@ const jsStrings = {
 
 <script>
   import {
-    formatNumber, formatPercent, threatRate, withBars, sparkPath,
+    formatNumber, formatCompact, formatPercent, threatRate, withBars, sparkPath,
     firewallActionClass, firewallActionTone, classifyDaily, agoText, isStale,
   } from '../../scripts/observability.js';
 
@@ -227,8 +227,8 @@ const jsStrings = {
       const threats = Number(zone.threats ?? 0);
       const errors = (zone.blockedByStatus ?? []).reduce((a: number, r: any) => a + (Number(r.count) || 0), 0);
 
-      setText('cf-threats', formatNumber(threats, locale));
-      setText('cf-errors', formatNumber(errors, locale));
+      setText('cf-threats', formatCompact(threats, locale));
+      setText('cf-errors', formatCompact(errors, locale));
       setText('cf-threatrate', formatPercent(threatRate(threats, requests), locale));
 
       renderBars(
@@ -345,7 +345,7 @@ const jsStrings = {
         val.setAttribute('y', (y - 6).toFixed(1));
         val.setAttribute('text-anchor', 'middle');
         val.setAttribute('class', 'chart-val');
-        val.textContent = formatNumber(r.total, locale);
+        val.textContent = formatCompact(r.total, locale, 10_000);
         g.append(val);
       }
       const dayLbl = document.createElementNS(SVG_NS, 'text');
