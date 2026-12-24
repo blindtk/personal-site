@@ -414,12 +414,11 @@ const REFRESH_WRITE_CAP = { windowMs: DAY_MS, max: 40 };
 
 async function rateLimit(env, request, route, { windowMs, max }) {
   if (!env.RATE_SALT) {
-    // A silent configuration failure: without the secret, dailySalt falls
-    // back to the dev value ('rotate-me') — the rate limit keeps "working",
-    // just with a public, predictable salt. It has to be loud in the Worker's
-    // logs (see [observability] in wrangler.toml), not a silent degradation
-    // (issue #279 makes it fail closed).
+    // Missing or empty secret: fail closed. The alternative, a default salt,
+    // is public (this repository is), so anyone could compute another
+    // client's key and spend that client's limit.
     console.error('rate_salt_missing', route);
+    return { allowed: false, misconfigured: true };
   }
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const salt = dailySalt(env.RATE_SALT);
@@ -596,6 +595,19 @@ function json(data, request, env, { status = 200, maxAge = 0, extra = {} } = {})
   });
 }
 
+/**
+ * The response for a request `rateLimit` did not allow: 429 when the client
+ * (or the day's write budget) is over the limit, 503 when the Worker has no
+ * salt to count with.
+ */
+function refused(limit, request, env) {
+  if (limit.misconfigured) return json({ error: 'misconfigured' }, request, env, { status: 503 });
+  return json({ error: 'rate_limited' }, request, env, {
+    status: 429,
+    extra: { 'retry-after': String(limit.retryAfterSec) },
+  });
+}
+
 // ---------- router ----------
 
 export default {
@@ -631,13 +643,7 @@ export default {
         console.error('vitals_ratelimit_failed', err?.message ?? String(err));
         return new Response(null, { status: 204, headers: RESPONSE_SECURITY_HEADERS });
       }
-      const { allowed, retryAfterSec } = limit;
-      if (!allowed) {
-        return json({ error: 'rate_limited' }, request, env, {
-          status: 429,
-          extra: { 'retry-after': String(retryAfterSec) },
-        });
-      }
+      if (!limit.allowed) return refused(limit, request, env);
       let text;
       try {
         text = await readBodyCapped(request, VITALS_MAX_BODY);
@@ -682,16 +688,11 @@ export default {
         if (!prefix) {
           return json({ error: 'invalid_prefix' }, request, env, { status: 400 });
         }
-        const { allowed, retryAfterSec } = await rateLimit(env, request, 'pwned', {
+        const limit = await rateLimit(env, request, 'pwned', {
           windowMs: 60_000,
           max: 20,
         });
-        if (!allowed) {
-          return json({ error: 'rate_limited' }, request, env, {
-            status: 429,
-            extra: { 'retry-after': String(retryAfterSec) },
-          });
-        }
+        if (!limit.allowed) return refused(limit, request, env);
         // Per-prefix cache in the Cache API, not KV (security audit
         // 2026-09-25): the prefix is chosen by the client, so every new
         // prefix was a KV write outside any ceiling — ~300/day from a single
@@ -756,16 +757,11 @@ export default {
       if (path === '/api/cf-stats') {
         const refresh = url.searchParams.get('refresh') === '1';
         if (refresh) {
-          const { allowed, retryAfterSec } = await rateLimit(env, request, 'cfstats', {
+          const limit = await rateLimit(env, request, 'cfstats', {
             windowMs: 10 * 60_000,
             max: 3,
           });
-          if (!allowed) {
-            return json({ error: 'rate_limited' }, request, env, {
-              status: 429,
-              extra: { 'retry-after': String(retryAfterSec) },
-            });
-          }
+          if (!limit.allowed) return refused(limit, request, env);
           // Global cap on manual refreshes (see REFRESH_WRITE_CAP).
           if (!(await consumeWriteBudget(env, 'refreshcap', REFRESH_WRITE_CAP, 2))) {
             const data = await edgeCached(request, 'cfstats', 1800, () =>
@@ -840,16 +836,11 @@ export default {
       // can't be hammered; the response is per-request, hence no-store (never
       // in a shared cache — otherwise one visitor's IP would reach another).
       if (path === '/api/mirror') {
-        const { allowed, retryAfterSec } = await rateLimit(env, request, 'mirror', {
+        const limit = await rateLimit(env, request, 'mirror', {
           windowMs: 60_000,
           max: 30,
         });
-        if (!allowed) {
-          return json({ error: 'rate_limited' }, request, env, {
-            status: 429,
-            extra: { 'retry-after': String(retryAfterSec) },
-          });
-        }
+        if (!limit.allowed) return refused(limit, request, env);
         const get = (name) => request.headers.get(name);
         return json(serverView(get, request.cf ?? {}), request, env);
       }

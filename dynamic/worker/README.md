@@ -189,7 +189,7 @@ If the rate limiter's Cache API calls fail, it falls back to the KV path. See `d
 cd dynamic/worker
 npm install
 npm test          # pure logic (node --test) — no network, no Cloudflare
-npx wrangler dev  # local Worker with in-memory KV
+npx wrangler dev --var RATE_SALT:dev  # local Worker with in-memory KV; without a salt the rate-limited routes answer 503
 ```
 
 The modules in `src/lib/` are pure and covered by `test/logic.test.mjs`
@@ -247,7 +247,7 @@ enough — nothing to change.
 | --- | --- | --- | --- |
 | `KV` | binding | wrangler.toml | single namespace (firewall snapshots, caches, write budgets) |
 | `VITALS` | Durable Object binding | wrangler.toml (`[[durable_objects.bindings]]` + `[[migrations]]`, `new_sqlite_classes`) | `VitalsCounter`: Web Vitals histograms and the 1000 samples/day cap, updated atomically (`src/lib/vitals-counter.js`). The class migration is applied by the first `wrangler deploy`. |
-| `RATE_SALT` | secret, **mandatory** | `wrangler secret put` | rate-limit hash; the secret itself is rotated manually WEEKLY (invalidates accumulated limits on purpose) — the *effective* rate-limit key derived from it already changes daily (see Privacy section above). **Unresolved risk:** if unset, the Worker logs `rate_salt_missing` but doesn't fail closed — it falls back to the public, hardcoded `'rotate-me'` string (`dailySalt` in `src/lib/ratelimit.js`), so rate-limiting continues to "work" with a predictable salt instead of stopping. Fixing this (reject requests when the secret is absent) is tracked as a separate Worker change, not a docs fix. |
+| `RATE_SALT` | secret, **mandatory** | `wrangler secret put` | rate-limit hash; the secret itself is rotated manually WEEKLY (invalidates accumulated limits on purpose) — the *effective* rate-limit key derived from it already changes daily (see Privacy section above). If it is missing or empty, the rate-limited routes (`/api/mirror`, `/api/pwned-range`, `/api/cf-stats?refresh=1`, `POST /api/vitals`) answer `503` `{"error":"misconfigured"}` and the Worker logs `rate_salt_missing`; there is no default value. |
 | `CF_API_TOKEN` | secret | `wrangler secret put` | Analytics:Read (zone + account) + Firewall/WAF:Read (zone + account) token, for `/api/cf-stats` — see the "Cloudflare Status" section above |
 | `ALLOWED_ORIGINS` | var | wrangler.toml | CORS (mode 2b only) |
 | `SCAN_TARGET` | var | wrangler.toml | own site URL — feeds the CT watch's domain |
