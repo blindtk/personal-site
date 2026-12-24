@@ -25,6 +25,8 @@ const numFmt = new Intl.NumberFormat(lang === 'pt' ? 'pt-PT' : 'en-GB');
 // galaxy, a search, a filter, "see all"). They used to be in the page,
 // hidden, and made it 718 KB of HTML with 6,600 elements.
 const view = viewCatalog(catalog.categories);
+// The largest categories come open.
+const OPEN = 4;
 const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[i], shown: view.sections[i].shown as CatalogRepo[] }));
 ---
 
@@ -83,7 +85,8 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
         <span><i class="gx-sw sec" aria-hidden="true"></i>{dict.links.galaxySec}</span>
         <span><i class="gx-sw ai" aria-hidden="true"></i>{dict.links.galaxyAi}</span>
         <span><i class="gx-sw other" aria-hidden="true"></i>{dict.links.galaxyOther}</span>
-        <span>{dict.links.galaxyHint}</span>
+        <span class="gx-hover">{dict.links.galaxyHint}</span>
+        <span class="gx-touch">{dict.links.galaxyTouch}</span>
       </figcaption>
     </figure>
 
@@ -96,8 +99,8 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       ))}
     </div>
 
-    {sections.map((cat) => (
-      <details class="catalog-section" data-cat={cat.slug}>
+    {sections.map((cat, i) => (
+      <details class="catalog-section" data-cat={cat.slug} open={i < OPEN}>
         <summary>
           <div class="section-title">
             <h2>{cat.name}</h2>
@@ -203,6 +206,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     let activeCat = '*';
     let sortMode: 'stars' | 'alpha' = 'stars';
     const expanded = new Set<string>();
+    const startOpen = sections.map((s) => s.open);
     let narrowed = false;
 
     const el = (tag: string, cls: string, text: string) => {
@@ -246,9 +250,9 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
         section.querySelector('[data-count]')!.textContent = String(v.matched);
         section.querySelector('.grid')!.replaceChildren(...(v.shown as CatalogRepo[]).map(card));
         section.hidden = v.matched === 0;
-        // Categories start collapsed, but one with search results, or picked
-        // in the filter, opens by itself, and closes again with the filter.
-        if (narrowed || wasNarrowed) section.open = narrowed && v.matched > 0;
+        // A category with search results, or picked in the filter, opens by
+        // itself; without a filter they go back to how the page came.
+        if (narrowed || wasNarrowed) section.open = narrowed ? v.matched > 0 : startOpen[i];
         const viewAll = section.querySelector<HTMLButtonElement>('.view-all');
         if (viewAll) {
           viewAll.hidden = v.remaining === 0;
@@ -260,7 +264,12 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     }
 
     search.addEventListener('focus', () => { loadCatalog().catch(() => {}); }, { once: true });
-    search.addEventListener('input', apply);
+    search.addEventListener('input', async () => {
+      const first = !root!.hasAttribute('data-searching');
+      await apply();
+      // On a phone the results start below the fold, under the keyboard.
+      if (first && search.value.trim() !== '' && matchMedia('(max-width: 47.99rem)').matches) search.closest('.field')!.scrollIntoView();
+    });
     for (const chip of catChips) {
       chip.addEventListener('click', () => {
         activeCat = chip.dataset.cat!;
@@ -287,7 +296,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
 </script>
 
 <style>
-  .search-field { margin-bottom: 0; flex: 1; min-width: 14rem; }
+  .search-field { scroll-margin-top: 5rem; margin-bottom: 0; flex: 1; min-width: 14rem; }
   .link-group { margin-bottom: 1.4rem; }
   .jump { display: inline-flex; align-items: center; min-height: 44px; }
   .external { scroll-margin-top: 5rem; }
@@ -308,12 +317,17 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
   }
   .link-group-label { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.6rem; }
 
-  /* Categories as <details>, closed until asked for: open, the first cards
-     alone are ~100. The native <summary> marker is swapped for the same ▸/▾ used in
+  /* Categories as <details>, the largest open and the rest one tap away:
+     all open, the first cards alone are ~100. The native <summary> marker is swapped for the same ▸/▾ used in
      the Path accordion (About), for visual consistency. */
   .gx {
     position: relative;
     margin: 0.4rem 0 1rem;
+  }
+  .gx-touch { display: none; }
+  @media (hover: none) {
+    .gx-touch { display: inline; }
+    .gx-hover { display: none; }
   }
   .gx[hidden], #catalog[data-searching] .gx {
     display: none;

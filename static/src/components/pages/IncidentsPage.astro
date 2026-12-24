@@ -67,7 +67,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     <div class="stat"><div class="n">{incidents.length}</div><div class="l">{s.statTotal}</div></div>
     {summary.map((x) => (
       <button type="button" class:list={['stat', x.tone]} data-key={x.key} data-value={x.value} data-label={x.l} aria-pressed="false" disabled>
-        <span class="n">{x.n}</span><span class="l">{x.l}</span>
+        <span class="n">{x.n}</span><span class="l">{x.l}</span><span class="do mono" aria-hidden="true">{s.filterThis}</span>
       </button>
     ))}
   </div>
@@ -87,7 +87,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
           </button>
         ))}
       </div>
-      <details class="fold">
+      <details class="fold" id="inc-charts">
         <summary><span class="fold-head">{s.chartsTitle}</span></summary>
         <div class="charts">
           {bars.map((b) => (
@@ -112,7 +112,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     </div>
 
     <div class="result">
-      <p class="note" id="inc-count" role="status">{s.countMany.replace('{n}', String(incidents.length))}</p>
+      <p class="note" id="inc-count" role="status" tabindex="-1">{s.countMany.replace('{n}', String(incidents.length))}</p>
       <button type="button" class="btn ghost small" id="inc-clear" hidden>{s.clear}</button>
     </div>
     <p id="inc-none" hidden>{s.noMatch}</p>
@@ -219,7 +219,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
 </BaseLayout>
 
 <script>
-  import { filterQuery, matches, parseFilter } from '../../scripts/incidents.js';
+  import { facet, filterQuery, matches, parseFilter } from '../../scripts/incidents.js';
   import { hashDetails, onHashLink, openForPrint, reveal } from './disclosure';
 
   const list = document.getElementById('inc-list')!;
@@ -255,6 +255,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
       g.querySelector('[data-month-count]')!.textContent = String(n);
     });
     for (const b of buttons) b.setAttribute('aria-pressed', String(filter[b.dataset.key as 'type'] === b.dataset.value));
+    drawBars();
     // The bars may be folded away: the count says which filters are on.
     const names = new Set(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.label));
     const total = cases.length;
@@ -264,6 +265,26 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     $('inc-none').hidden = shown > 0;
     $('inc-clear').hidden = query === '';
     history.replaceState(null, '', `${location.pathname}${query}${location.hash}`);
+  }
+
+  // The bars follow the filters, on the scale they had without any. A figure
+  // at the top can share a key with a chart; it has no bar.
+  const all = cases.map((c) => c.item);
+  const charts = ['month', 'type', 'sector'].map((key) => {
+    const bars = buttons.filter((b) => b.dataset.key === key && b.querySelector('svg')).map((el) => ({ el, n: el.querySelector('.v')!, svg: el.querySelector('svg')! }));
+    return { key, bars, max: Math.max(...bars.map((b) => Number(b.n.textContent))) };
+  });
+  function drawBars() {
+    for (const { key, bars, max } of charts) {
+      facet(all, filter, key, bars.map((b) => b.el.dataset.value!)).forEach((count: number, i: number) => {
+        const { el, n, svg } = bars[i];
+        n.textContent = String(count);
+        if (key === 'month') {
+          svg.setAttribute('height', String(Math.round((count / max) * 72)));
+          el.setAttribute('aria-label', `${el.dataset.label}: ${count}`);
+        } else svg.setAttribute('width', `${Math.round((count / max) * 100)}%`);
+      });
+    }
   }
 
   // A link to a case (#id) opens it, even if the current filter hid it.
@@ -294,8 +315,11 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     filter = parseFilter('');
     q.value = '';
     apply();
-    q.focus({ preventScroll: true });
+    // Not the search box: on a phone it would bring up the keyboard.
+    $('inc-count').focus({ preventScroll: true });
   });
+  // Room to spare on a wide screen: the type and sector bars come open.
+  if (matchMedia('(min-width: 60rem)').matches) $<HTMLDetailsElement>('inc-charts').open = true;
   onHashLink(openTarget);
   openForPrint();
 
@@ -313,6 +337,9 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   button:not(:disabled) { cursor: pointer; }
   button.stat { text-align: left; border-radius: var(--radius); }
   button.stat .n, button.stat .l { display: block; }
+  .do { font-size: 0.75rem; color: var(--accent); }
+  button.stat:disabled .do { display: none; }
+  #inc-count:focus { outline: none; }
   button.stat:not(:disabled):hover { border-color: var(--border-strong); background: var(--bg-raise-2); }
 
   .filters { margin-bottom: 1rem; }
@@ -341,7 +368,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   [aria-pressed='true']:focus-visible { outline-width: 2px; outline-offset: 2px; }
 
   .field { margin: 0.9rem 0 0; }
-  .result { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 44px; }
+  .result { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 44px; margin: 0.4rem 0 0.8rem; }
   .result .note { margin: 0; }
   .result .btn { flex: none; }
 

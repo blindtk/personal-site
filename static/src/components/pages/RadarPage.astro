@@ -61,19 +61,8 @@ const jsStrings = {
     <p class="hp-fallback" id="radar-fallback" hidden></p>
 
     <div id="radar-body" hidden>
-      <Tabs tabs={tabs} label={s.tabsLabel}>
-        {tabs.map((tab) => (
-          <div slot={tab.id}>
-            <ol class="radar-list" data-list={tab.id}></ol>
-            <button type="button" class="btn ghost small radar-more" data-more={tab.id} hidden></button>
-            <p class="note" data-empty={tab.id} hidden>{s.emptyTab}</p>
-          </div>
-        ))}
-      </Tabs>
       {/* Sweeping radar: the same content as the list, positioned by
-         source and age. Drawn only after the data arrives. After the list,
-         so on a phone the headlines come first; the CSS puts it on top on
-         wider screens. */}
+         source and age. Drawn only after the data arrives. */}
       <figure class="rs" id="radar-scope" data-xray="radarScope" data-xray-chunk="radar-scope-canvas" hidden>
         <canvas class="rs-canvas" role="img"></canvas>
         <div class="rs-tip mono" hidden></div>
@@ -86,6 +75,15 @@ const jsStrings = {
           <span data-older></span>
         </figcaption>
       </figure>
+      <Tabs tabs={tabs} label={s.tabsLabel}>
+        {tabs.map((tab) => (
+          <div slot={tab.id}>
+            <ol class="radar-list" data-list={tab.id}></ol>
+            <button type="button" class="btn ghost small radar-more" data-more={tab.id} hidden></button>
+            <p class="note" data-empty={tab.id} hidden>{s.emptyTab}</p>
+          </div>
+        ))}
+      </Tabs>
     </div>
   </div>
 
@@ -99,17 +97,10 @@ const jsStrings = {
     vertical-align: middle;
     margin-left: 0.4rem;
   }
-  #radar-body:not([hidden]) {
-    display: flex;
-    flex-direction: column;
-  }
-  @media (min-width: 40rem) {
-    .rs { order: -1; }
-  }
   .rs[hidden] { display: none; }
   .rs {
     position: relative;
-    margin: 1.4rem 0;
+    margin: 0 0 1.4rem;
     display: grid;
     justify-items: center;
   }

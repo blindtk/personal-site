@@ -914,6 +914,7 @@ export const ui = {
       firstPlace: '1.º lugar',
     },
     tools: {
+      others: 'As ferramentas de outros que uso no dia a dia →',
       title: 'Ferramentas',
       intro: 'As ferramentas de rede e segurança que eu próprio uso, feitas à medida.',
       openTool: 'abrir',
@@ -1350,6 +1351,7 @@ export const ui = {
       // Star galaxy (links-galaxy.ts, scripts/galaxy.js).
       galaxyLabel: 'Galáxia das {n} estrelas do GitHub em {c} categorias, uma cor por família e o tamanho de cada uma pelas estrelas no GitHub. Os filtros e a lista abaixo têm o mesmo conteúdo.',
       galaxyHint: 'passa por cima de uma estrela para a ler · clica num aglomerado para o abrir e filtrar a lista · numa estrela, para ir ao repositório',
+      galaxyTouch: 'toca num aglomerado para o abrir e filtrar a lista · toca numa estrela para a ler e outra vez para ir ao repositório',
       galaxyReset: '← toda a galáxia',
       galaxySize: 'tamanho = estrelas no GitHub (escala log.)',
       galaxySec: 'segurança',
@@ -1444,6 +1446,7 @@ export const ui = {
       reviewed: 'Última revisão',
       statsLabel: 'Resumo do ano',
       statTotal: 'casos confirmados',
+      filterThis: 'filtrar',
       statExposed: 'com dados pessoais expostos',
       statOngoing: 'ainda com serviços em baixo',
       statSupply: 'na cadeia de fornecimento',
@@ -2416,6 +2419,7 @@ export const ui = {
       firstPlace: '1st place',
     },
     tools: {
+      others: 'The tools by others that I use day to day →',
       title: 'Tools',
       intro: 'The network and security tools I use myself, built to fit.',
       openTool: 'open',
@@ -2852,6 +2856,7 @@ export const ui = {
       // Star galaxy (links-galaxy.ts, scripts/galaxy.js).
       galaxyLabel: 'Galaxy of {n} GitHub stars in {c} categories, one colour per family, each sized by its GitHub stars. The filters and the list below have the same content.',
       galaxyHint: 'hover a star to read it · click a cluster to open it and filter the list · a star, to go to the repository',
+      galaxyTouch: 'tap a cluster to open it and filter the list · tap a star to read it, and again to go to the repository',
       galaxyReset: '← the whole galaxy',
       galaxySize: 'size = GitHub stars (log scale)',
       galaxySec: 'security',
@@ -2946,6 +2951,7 @@ export const ui = {
       reviewed: 'Last reviewed',
       statsLabel: 'The year in short',
       statTotal: 'confirmed cases',
+      filterThis: 'filter',
       statExposed: 'with personal data exposed',
       statOngoing: 'with services still down',
       statSupply: 'in the supply chain',

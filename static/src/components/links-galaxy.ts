@@ -110,8 +110,9 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     const boxes: Box[] = [];
     if (!reset.hidden) boxes.push([reset.offsetLeft - 4, reset.offsetTop - 4, reset.offsetLeft + reset.offsetWidth + 4, reset.offsetTop + reset.offsetHeight + 4]);
     const free = (b: Box) => boxes.every(([x0, y0, x1, y1]) => b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1);
-    // Without the family prefix ("Security · …"): the colour already says it.
-    const short = (name: string) => name.replace(/^[^·]+·\s*/, '');
+    // Without the family prefix ("Security · …"), which the colour already
+    // says, and only the first of a list of subjects.
+    const short = (name: string) => name.replace(/^[^·]+·\s*/, '').replace(/,.*$/, '');
     // Up to two lines of `max` px; the rest truncated with an ellipsis.
     const wrap = (text: string, max: number) => {
       const words = text.split(' ');
@@ -128,7 +129,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
         const r = c.r * view.k;
         if (r < 24) continue;
         ctx!.font = '600 11px ui-monospace, monospace';
-        const name = wrap(short(c.name), r * 1.9);
+        const name = wrap(short(c.name), r * 2.1);
         if (name[0].endsWith('…') && name[0].length < 5) continue;
         const top = y + 4 - (name.length * 13) / 2;
         ctx!.fillStyle = color.text;
@@ -239,6 +240,8 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
   const chip = (slug: string) => document.querySelector<HTMLButtonElement>(`.catalog-filters .filter-chip[data-cat="${CSS.escape(slug)}"]`);
   function focusCluster(i: number) {
     focus = i;
+    tapped = null;
+    read(null);
     reset.hidden = i === -1;
     animateTo(i === -1 ? fitAll() : zoomFor(clusters[i]));
     chip(i === -1 ? '*' : clusters[i].slug)?.click();
@@ -250,21 +253,39 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     const r = canvas.getBoundingClientRect();
     return toWorld(e.clientX - r.left, e.clientY - r.top);
   };
-  canvas.addEventListener('pointermove', (e) => {
-    const [x, y] = at(e);
-    const s = nearestStar(stars.filter((st) => focus === -1 || st.cluster === focus), x, y, 7 / view.k) as Star | null;
+  const starAt = (x: number, y: number, px: number) =>
+    nearestStar(stars.filter((st) => focus === -1 || st.cluster === focus), x, y, px / view.k) as Star | null;
+  // Marks a star and shows its name next to it; null clears both.
+  function read(s: Star | null) {
     if (s !== hover) { hover = s; draw(); }
-    canvas.style.cursor = s || clusterAt(clusters, x, y) !== -1 ? 'pointer' : 'default';
     if (!s) { tip.hidden = true; return; }
     tip.textContent = `${s.repo.name} ★ ${opts.fmt(s.repo.stars)}${s.repo.description ? ` — ${s.repo.description.slice(0, 110)}` : ''}`;
     tip.hidden = false;
     const [px, py] = toScreen(s.x, s.y);
     tip.style.left = `${Math.min(Math.max(8, px - 130), W - 268)}px`;
     tip.style.top = `${py + 14}px`;
+  }
+  // A finger has no hover: the first tap reads a star and the second opens it.
+  let touch = false;
+  let tapped: Star | null = null;
+  canvas.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const [x, y] = at(e);
+    const s = starAt(x, y, 7);
+    canvas.style.cursor = s || clusterAt(clusters, x, y) !== -1 ? 'pointer' : 'default';
+    read(s);
   });
-  canvas.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; draw(); });
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') read(null); });
   canvas.addEventListener('click', (e) => {
     const [x, y] = at(e);
+    if (touch && focus !== -1) {
+      const s = starAt(x, y, 22);
+      if (s && s === tapped) window.open(s.repo.url, '_blank', 'noopener,noreferrer');
+      tapped = s;
+      read(s);
+      if (s) return;
+    }
     if (hover && focus !== -1) { window.open(hover.repo.url, '_blank', 'noopener,noreferrer'); return; }
     const i = clusterAt(clusters, x, y);
     if (i !== -1 && i !== focus) focusCluster(i);

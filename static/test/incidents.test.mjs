@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  countBy, filterQuery, foldText, isIsoDay, matches, newestFirst, parseFilter, perMonth, registerIssues,
+  countBy, facet, filterQuery, foldText, isIsoDay, matches, newestFirst, parseFilter, perMonth, registerIssues,
 } from '../src/scripts/incidents.js';
 
 const incident = (over = {}) => ({
@@ -107,4 +107,15 @@ test('matches: filters add up, and the search ignores accents, case and word ord
   for (const miss of [{ q: 'evora porto' }, { month: '2026-12' }, { type: 'ddos' }, { sector: 'health' }, { status: 'ongoing' }, { data: 'exposed' }]) {
     assert.equal(matches(item, { ...none, type: 'defacement', ...miss }), false, JSON.stringify(miss));
   }
+});
+
+test('facet: a chart counts under the other filters, not under its own', () => {
+  const items = [
+    { date: '2026-11-02', type: 'ddos', sector: 'health', status: 'resolved', data: 'exposed', text: 'a' },
+    { date: '2026-12-01', type: 'ddos', sector: 'health', status: 'resolved', data: 'none', text: 'b' },
+    { date: '2026-12-09', type: 'intrusion', sector: 'health', status: 'resolved', data: 'exposed', text: 'c' },
+  ];
+  const f = { ...parseFilter(''), month: '2026-12', data: 'exposed' };
+  assert.deepEqual(facet(items, f, 'month', ['2026-10', '2026-11', '2026-12']), [0, 1, 1]);
+  assert.deepEqual(facet(items, f, 'type', ['ddos', 'intrusion']), [0, 1]);
 });

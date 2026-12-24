@@ -91,3 +91,26 @@ export function progress(measures, done, level) {
     next: LEVELS.map((l) => left.find((m) => m.level === l)).find(Boolean)?.id ?? null,
   };
 }
+
+// An address as the guide writes it (no scheme), or a Portuguese phone number.
+const TARGET = /(?<![\w@./-])(?:[a-z0-9-]+\.)+(?:com|pt|co)(?:\/[a-z0-9/-]*[a-z0-9])?(?![\w@-])|(?<![\d+])(?:\+351 )?[289]\d{2}(?: \d{2,3}){2,3}(?!\d)/g;
+
+/**
+ * Splits a step into plain and linked parts, so whoever has just been robbed
+ * taps the address or the number instead of copying it.
+ */
+export function linkify(text) {
+  const parts = [];
+  let end = 0;
+  for (const m of text.matchAll(TARGET)) {
+    const digits = m[0].replace(/ /g, '');
+    const phone = /^\+?\d+$/.test(digits);
+    // Nine digits, or it is not a phone number.
+    if (phone && digits.replace('+351', '').length !== 9) continue;
+    if (m.index > end) parts.push({ text: text.slice(end, m.index) });
+    parts.push({ text: m[0], href: phone ? `tel:${digits}` : `https://${m[0]}` });
+    end = m.index + m[0].length;
+  }
+  if (end < text.length) parts.push({ text: text.slice(end) });
+  return parts;
+}

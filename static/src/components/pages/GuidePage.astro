@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 // Protection guide. Everything is in the HTML; the script adds the plan
 // (level, progress, next step), kept only in this browser.
+import Linked from '../guide/Linked.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -56,10 +57,9 @@ const jsStrings = {
     <div class="playbooks">
       {guide.playbooks.map((p) => (
         <details class="fold" id={p.id}>
-          <summary><h3 class="fold-head">{p.title}</h3></summary>
+          <summary><div class="fold-head"><h3>{p.title}</h3><p class="when">{p.when}</p></div></summary>
           <div class="fold-body">
-            <p class="when">{p.when}</p>
-            <ol>{p.steps.map((step) => <li>{step}</li>)}</ol>
+            <ol>{p.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
             {p.sources.length > 0 && (
               <p class="foot">{s.sources}: {p.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}</p>
             )}
@@ -107,8 +107,8 @@ const jsStrings = {
                   <div class="fold-body">
                     <p><strong>{s.why}.</strong> {m.why}</p>
                     <p class="how"><strong>{s.steps}.</strong></p>
-                    <ol>{m.steps.map((step) => <li>{step}</li>)}</ol>
-                    <p class="check"><strong>{s.check}.</strong> {m.check}</p>
+                    <ol>{m.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
+                    <p class="check"><strong>{s.check}.</strong> <Linked text={m.check} /></p>
                     {m.tool && <p class="foot">{s.toolLink}: <a href={toolUrl(lang, m.tool)}>{(dict.tools[m.tool] as { name: string }).name}</a></p>}
                     {casesOf(m).map((c) => <p class="foot">{c.name}: <a href={c.href}>{c.text}</a></p>)}
                     {m.sources.length > 0 && (
@@ -250,7 +250,8 @@ const jsStrings = {
   .now h2 { color: var(--accent-2); }
   h3 { margin: 0; font-size: 1rem; }
   .playbooks { border-left: 3px solid var(--accent-2); padding-left: 0.8rem; }
-  .when { color: var(--muted); }
+  .playbooks h3 { margin: 0; font-size: 1rem; }
+  .when { margin: 0.1rem 0 0; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 
   .plan { margin-bottom: 1.4rem; padding: 1rem 1.1rem; background: var(--bg-raise); border: 1px solid var(--border); border-radius: var(--radius); }
   .plan[hidden] { display: none; }

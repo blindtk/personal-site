@@ -152,3 +152,11 @@ export function matches(item, f) {
     && (!f.data || item.data === f.data)
     && foldText(f.q).split(/\s+/).every((word) => item.text.includes(word));
 }
+
+/**
+ * How many cases each value of `key` would show with the other filters on:
+ * what a chart's bars count while a filter is active.
+ */
+export function facet(items, f, key, values) {
+  return values.map((value) => items.filter((it) => matches(it, { ...f, [key]: value })).length);
+}
