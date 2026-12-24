@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "reviewed": "2026-12-24",
   "areas": [
     {
@@ -20,7 +20,7 @@
     {
       "id": "phone",
       "title": "Telemóvel",
-      "lead": "É a chave do banco, do e-mail e do Estado: prepara-o para o dia em que o perderes."
+      "lead": "Banco, e-mail e documentos num só objeto que anda no bolso e se perde num táxi."
     },
     {
       "id": "devices",
@@ -35,15 +35,40 @@
   ],
   "measures": [
     {
+      "id": "scams-type-the-address",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Faz dos favoritos a tua porta de entrada",
+      "why": "SMS em nome dos CTT, da AT ou da EDP levam a páginas copiadas ou a pagamentos falsos. A AT diz que nunca envia links para confirmar dados ou pagar.",
+      "steps": [
+        "Cria uma pasta de favoritos com todos os sítios onde pagas contas ou entras com o NIF.",
+        "Perante uma taxa, dívida ou corte, ignora o link e consulta a tua conta a partir do favorito.",
+        "Treina dez rondas no jogo dos links, para reconheceres o domínio verdadeiro."
+      ],
+      "check": "Abres o Portal das Finanças e o banco pelos favoritos, sem passar por uma mensagem nem pela pesquisa.",
+      "tool": "link-game",
+      "sources": [
+        {
+          "name": "AT: alerta de segurança de 2 de novembro de 2026",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Alerta-seguranca-02-11-2026.aspx"
+        },
+        {
+          "name": "CTT: alertas de phishing",
+          "url": "https://www.ctt.pt/transversais/alertas-de-phishing"
+        }
+      ]
+    },
+    {
       "id": "scams-hang-up-call-back",
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Desliga e liga tu para o número oficial",
-      "why": "Quem liga pode fazer aparecer no ecrã o número do banco. O Banco de Portugal já alertou para chamadas que imitavam o seu próprio número.",
+      "title": "Corta a chamada e retoma-a tu",
+      "why": "O Banco de Portugal já alertou para chamadas que imitavam o seu próprio número. O nome que vês no ecrã não identifica ninguém.",
       "steps": [
-        "Se uma chamada falar de dinheiro, códigos ou contas em risco, desliga. Não tens de explicar porquê.",
-        "Procura o número no verso do cartão ou na app do banco e liga tu.",
+        "Se uma chamada falar de dinheiro, códigos ou contas em risco, desliga, nem que seja a meio de uma frase.",
+        "Vai buscar o número ao cartão ou à app do banco e marca-o tu.",
         "Não uses o número nem o link que te deram na chamada ou na mensagem."
       ],
       "check": "O número do teu banco está guardado nos contactos, copiado do verso do cartão, e não de uma mensagem.",
@@ -60,16 +85,40 @@
       ]
     },
     {
+      "id": "scams-mbway-buyer",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Não sigas instruções de um comprador no MB WAY",
+      "why": "Aderir ao MB WAY num Multibanco liga um número a um cartão. Se o número for o do «comprador», é ele quem passa a pagar com o teu.",
+      "steps": [
+        "Associa ao MB WAY só o teu número, e nunca com um desconhecido a ditar os passos.",
+        "Dá o teu número e mais nada. Se o negócio só avança com um Multibanco ou um código pelo meio, não há negócio.",
+        "Lê o ecrã antes de aceitar: «Pedir dinheiro» tira-te dinheiro, «Enviar dinheiro» é que to dá."
+      ],
+      "check": "O teu banco confirma que só o teu número está associado aos teus cartões no MB WAY.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: compra e venda de usados",
+          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
+        },
+        {
+          "name": "MB WAY: segurança",
+          "url": "https://www.mbway.pt/seguranca-mb-way/"
+        }
+      ]
+    },
+    {
       "id": "scams-keep-codes-private",
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Não dês códigos a ninguém, nem ao «banco»",
-      "why": "O código que recebes por SMS autoriza uma operação ou uma entrada na conta. Quem o ouve fica com essa autorização.",
+      "title": "Nenhum código se lê em voz alta",
+      "why": "Um código recebido por SMS vale como assinatura. Se o disseres em voz alta, quem o ouviu assina por ti.",
       "steps": [
-        "Lê a mensagem inteira antes de usar o código: diz para que serve e, nos pagamentos, o valor.",
+        "Num pagamento, compara o valor e o comerciante que vêm no SMS com o que estás a comprar. Se não baterem certo, para.",
         "Escreve o código só na página ou na app onde tu começaste a operação.",
-        "Se alguém to pedir por chamada ou mensagem, é burla. Se não pediste nenhum código, não o uses."
+        "Quem te pede um código está a burlar-te, seja qual for a história. Se não pediste nenhum, muda a palavra-passe ou avisa o banco."
       ],
       "check": "Consegues dizer, para o último código que recebeste, que operação começaste tu e em que site.",
       "tool": "phishing",
@@ -88,81 +137,12 @@
       ]
     },
     {
-      "id": "scams-type-the-address",
-      "area": "scams",
-      "level": 1,
-      "minutes": 10,
-      "title": "Escreve tu o endereço, não sigas o link",
-      "why": "SMS em nome dos CTT, da AT ou da EDP levam a páginas copiadas ou a pagamentos falsos. A AT diz que nunca envia links para confirmar dados ou pagar.",
-      "steps": [
-        "Guarda nos favoritos o banco, o Portal das Finanças, os CTT e o fornecedor de energia.",
-        "Perante uma taxa, dívida ou corte, ignora o link e consulta a tua conta a partir do favorito.",
-        "Treina dez rondas no jogo dos links, para reconheceres o domínio verdadeiro."
-      ],
-      "check": "Abres o Portal das Finanças e o banco pelos favoritos, sem passar por uma mensagem nem pela pesquisa.",
-      "tool": "link-game",
-      "sources": [
-        {
-          "name": "AT: alerta de segurança de 2 de novembro de 2026",
-          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Alerta-seguranca-02-11-2026.aspx"
-        },
-        {
-          "name": "CTT: alertas de phishing",
-          "url": "https://www.ctt.pt/transversais/alertas-de-phishing"
-        }
-      ]
-    },
-    {
-      "id": "scams-family-word",
-      "area": "scams",
-      "level": 1,
-      "minutes": 10,
-      "title": "Combina uma palavra com a família",
-      "why": "Na burla «olá pai, olá mãe», alguém finge ser teu filho com um número novo e pede uma transferência urgente.",
-      "steps": [
-        "Combina, em pessoa, uma palavra que só vocês conhecem. Não a escrevas em mensagens.",
-        "Regra da casa: pedido de dinheiro de um número novo só se paga depois de uma chamada para o número antigo.",
-        "Explica-a a quem recebe mais chamadas destas, como pais e avós."
-      ],
-      "check": "Pergunta a palavra a um familiar daqui a uma semana. Se a disser sem ajuda, está combinada.",
-      "sources": [
-        {
-          "name": "PJ: burlas «Olá pai, olá mãe»",
-          "url": "https://www.policiajudiciaria.pt/burlas-ola-pai-ola-mae/"
-        }
-      ]
-    },
-    {
-      "id": "scams-mbway-buyer",
-      "area": "scams",
-      "level": 1,
-      "minutes": 0,
-      "title": "Não sigas instruções de um comprador no MB WAY",
-      "why": "O falso comprador leva-te ao Multibanco para aderires ao MB WAY com o número dele. A partir daí, movimenta a tua conta.",
-      "steps": [
-        "Associa ao MB WAY só o teu número, e nunca com um desconhecido a ditar os passos.",
-        "Para receberes, basta dares o teu número. Quem te manda a um Multibanco ou te pede um código está a burlar-te.",
-        "Lê o ecrã antes de aceitar: «Pedir dinheiro» tira-te dinheiro, «Enviar dinheiro» é que to dá."
-      ],
-      "check": "O teu banco confirma que só o teu número está associado aos teus cartões no MB WAY.",
-      "sources": [
-        {
-          "name": "Banco de Portugal: compra e venda de usados",
-          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
-        },
-        {
-          "name": "MB WAY: segurança",
-          "url": "https://www.mbway.pt/seguranca-mb-way/"
-        }
-      ]
-    },
-    {
       "id": "scams-no-remote-access",
       "area": "scams",
       "level": 1,
       "minutes": 0,
       "title": "Recusa instalar apps durante uma chamada",
-      "why": "Falsos técnicos e falsos funcionários do banco pedem para instalar uma app. Com ela, veem o teu ecrã e mexem na conta.",
+      "why": "Uma app de assistência serve o burlão tão bem como serve um técnico: passa-lhe o ecrã e, muitas vezes, os comandos.",
       "steps": [
         "Se te pedirem para instalar uma app ou partilhar o ecrã numa chamada que não pediste, desliga.",
         "Se já instalaste, desliga a internet do aparelho e liga ao banco a partir de outro telefone.",
@@ -177,6 +157,26 @@
         {
           "name": "Banco de Portugal: uso indevido do seu número",
           "url": "https://www.bportugal.pt/comunicado/alerta-sobre-utilizacao-indevida-do-nome-e-do-numero-de-telefone-do-banco-de-portugal"
+        }
+      ]
+    },
+    {
+      "id": "scams-family-word",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Acerta em casa como se confirma um pedido de dinheiro",
+      "why": "A burla «olá pai, olá mãe» é enviada a muita gente, à espera de quem responda. Uma regra já decidida poupa-te a pensar na hora.",
+      "steps": [
+        "Decidam por onde se pede dinheiro na família, por exemplo só em chamada de voz. Por escrito, a resposta é não.",
+        "Quem escreve de um contacto que não está gravado espera. Primeiro falam com a pessoa pelo contacto que já têm.",
+        "Mostra a pais e avós uma mensagem destas que tenhas recebido, tu ou um amigo. Um caso real fica na memória."
+      ],
+      "check": "Perguntas a cada um por onde pediria dinheiro numa aflição, e todos dão a mesma resposta.",
+      "sources": [
+        {
+          "name": "PJ: burlas «Olá pai, olá mãe»",
+          "url": "https://www.policiajudiciaria.pt/burlas-ola-pai-ola-mae/"
         }
       ]
     },
@@ -221,44 +221,18 @@
       "sources": []
     },
     {
-      "id": "accounts-password-manager",
-      "area": "accounts",
-      "level": 1,
-      "minutes": 30,
-      "title": "Usa um gestor de palavras-passe",
-      "why": "Uma palavra-passe repetida abre todas as contas onde a usaste, assim que um só desses sites for atacado.",
-      "steps": [
-        "Escolhe um gestor: o que vem no iPhone ou no Android serve, tal como o Bitwarden ou o 1Password.",
-        "Cria uma palavra-passe mestra longa, com várias palavras, que não uses em mais lado nenhum.",
-        "Escreve-a em papel e guarda-a em casa, à parte da folha de emergência. Se a esqueceres, o serviço pode não ter forma de a recuperar.",
-        "Troca hoje as do e-mail, do banco e da conta Apple ou Google. As outras, à medida que as usares."
-      ],
-      "check": "O gestor preenche a entrada no teu e-mail, e a palavra-passe que lá está é diferente de todas as outras.",
-      "tool": "passwords",
-      "incidents": [
-        "data-breach",
-        "account-compromise"
-      ],
-      "sources": [
-        {
-          "name": "CNCS: palavras-passe",
-          "url": "https://www.cncs.gov.pt/en/good-habits-passwords/"
-        }
-      ]
-    },
-    {
       "id": "accounts-two-step",
       "area": "accounts",
       "level": 1,
       "minutes": 15,
-      "title": "Ativa a verificação em dois passos no e-mail",
+      "title": "Tranca o e-mail com um segundo passo",
       "why": "Quem entra no teu e-mail pede uma palavra-passe nova em todas as outras contas. O segundo passo trava quem só tem a palavra-passe.",
       "steps": [
         "Google: em myaccount.google.com, na secção de segurança, ativa a verificação em dois passos.",
         "Apple: Definições, o teu nome, Início de sessão e segurança. Confirma que está ativada.",
         "Prefere uma app de autenticação ou uma chave de acesso ao SMS, sempre que o serviço deixar."
       ],
-      "check": "Entra no e-mail numa janela privada: depois da palavra-passe, tem de te pedir outra prova.",
+      "check": "Na segurança da conta, o segundo passo aparece ativado, e o número ou aparelho que lá está ainda é teu.",
       "incidents": [
         "account-compromise",
         "data-breach"
@@ -271,33 +245,6 @@
         {
           "name": "Apple: autenticação de dois fatores",
           "url": "https://support.apple.com/pt-pt/102660"
-        }
-      ]
-    },
-    {
-      "id": "accounts-whatsapp-two-step",
-      "area": "accounts",
-      "level": 1,
-      "minutes": 5,
-      "title": "Protege o WhatsApp com um segundo código",
-      "why": "Com o código de seis dígitos do SMS, outra pessoa regista o teu número no telemóvel dela e pede dinheiro aos teus contactos.",
-      "steps": [
-        "Nas definições da conta, ativa a verificação em dois passos e cria o PIN ou a palavra-passe que te pedir.",
-        "Junta um endereço de e-mail, para poderes recuperar esse código.",
-        "Abre os dispositivos associados e termina a sessão dos que não reconheces."
-      ],
-      "check": "Nas definições da conta, a verificação em dois passos aparece ativada e com o teu e-mail.",
-      "incidents": [
-        "account-compromise"
-      ],
-      "sources": [
-        {
-          "name": "WhatsApp: verificação em dois passos",
-          "url": "https://faq.whatsapp.com/1920866721452534/"
-        },
-        {
-          "name": "WhatsApp: dispositivos associados",
-          "url": "https://faq.whatsapp.com/378279804439436/"
         }
       ]
     },
@@ -321,53 +268,78 @@
       "sources": []
     },
     {
-      "id": "accounts-passkeys",
+      "id": "accounts-password-manager",
       "area": "accounts",
-      "level": 2,
-      "minutes": 15,
-      "title": "Cria chaves de acesso nas contas principais",
-      "why": "Uma página falsa consegue copiar uma palavra-passe e um código. Uma chave de acesso só funciona no site verdadeiro.",
+      "level": 1,
+      "minutes": 30,
+      "title": "Usa um gestor de palavras-passe",
+      "why": "Uma palavra-passe repetida abre todas as contas onde a usaste, assim que um só desses sites for atacado.",
       "steps": [
-        "Nas definições de segurança da conta Google, cria uma chave de acesso no teu telemóvel.",
-        "Repete nos outros serviços importantes que a ofereçam.",
-        "Cria uma segunda num outro aparelho teu, para não dependeres de um só."
+        "Escolhe um gestor: o que vem no iPhone ou no Android serve, tal como o Bitwarden ou o 1Password.",
+        "Cria uma palavra-passe mestra longa, com várias palavras, que não uses em mais lado nenhum.",
+        "Escreve-a em papel e guarda-a em casa, à parte da folha dos contactos. Se a esqueceres, o serviço pode não ter forma de a recuperar.",
+        "Troca hoje as do e-mail, do banco e da conta Apple ou Google. As outras, à medida que as usares."
       ],
-      "check": "Entras na conta com a impressão digital, o rosto ou o PIN do aparelho, sem escreveres a palavra-passe.",
+      "check": "O gestor preenche a entrada no teu e-mail, e a palavra-passe que lá está é diferente de todas as outras.",
+      "tool": "passwords",
       "incidents": [
-        "account-compromise",
-        "data-breach"
+        "data-breach",
+        "account-compromise"
       ],
       "sources": [
         {
-          "name": "Google: chaves de acesso",
-          "url": "https://support.google.com/accounts/answer/13548313"
+          "name": "CNCS: palavras-passe",
+          "url": "https://www.cncs.gov.pt/en/good-habits-passwords/"
         }
       ]
     },
     {
-      "id": "accounts-sessions-forwarding",
+      "id": "accounts-whatsapp-two-step",
       "area": "accounts",
-      "level": 2,
-      "minutes": 15,
-      "title": "Revê sessões abertas e reencaminhamentos",
-      "why": "Quem já entrou no teu e-mail pode deixar uma regra que lhe envia cópia de tudo, mesmo depois de mudares a palavra-passe.",
+      "level": 1,
+      "minutes": 5,
+      "title": "Protege o WhatsApp com um segundo código",
+      "why": "A conta está presa ao número, não ao aparelho. Sem segundo código, seis dígitos ditos ao telefone chegam para mudar de mãos.",
       "steps": [
-        "Vê em google.com/devices, ou na lista de dispositivos da tua conta, e termina o que não reconheces.",
-        "No Gmail, abre as definições e lê o separador de reencaminhamento e os filtros.",
-        "Confirma o número e o e-mail de recuperação, e retira as apps ligadas que já não usas."
+        "Nas definições da conta, ativa a verificação em dois passos e cria o PIN ou a palavra-passe que te pedir.",
+        "Junta um endereço de e-mail, para poderes recuperar esse código.",
+        "Abre os dispositivos associados e termina a sessão dos que não reconheces."
       ],
-      "check": "Todos os aparelhos da lista são teus e não há nenhum reencaminhamento que não tenhas criado.",
+      "check": "Sabes o PIN de cor, e o e-mail que deste para o recuperar é um a que ainda tens acesso.",
       "incidents": [
         "account-compromise"
       ],
       "sources": [
         {
-          "name": "Google: dispositivos com acesso à conta",
-          "url": "https://support.google.com/accounts/answer/3067630"
+          "name": "WhatsApp: verificação em dois passos",
+          "url": "https://faq.whatsapp.com/1920866721452534/"
         },
         {
-          "name": "Google: reencaminhamento no Gmail",
-          "url": "https://support.google.com/mail/answer/10957"
+          "name": "WhatsApp: dispositivos associados",
+          "url": "https://faq.whatsapp.com/378279804439436/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-id-copies",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 5,
+      "title": "Pergunta porquê antes de dares cópia do cartão",
+      "why": "O cartão junta nome, fotografia, assinatura e NIF. Depois de entregares a cópia, não controlas quem mais a recebe.",
+      "steps": [
+        "Pergunta em que lei se baseia o pedido. Em regra, a cópia exige lei, ordem judicial ou o teu consentimento.",
+        "Sem lei que a exija, podes recusar. Propõe identificar-te ao balcão ou, onde for aceite, com a Chave Móvel Digital.",
+        "Se decidires dá-la, cobre o que não te pediram e escreve por cima o nome de quem a recebe."
+      ],
+      "check": "Da última vez que te pediram uma cópia, soubeste que lei a justificava, ou não a deste.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "CNPD: reprodução do Cartão de Cidadão",
+          "url": "https://www.cnpd.pt/cidadaos/areas-tematicas/reproducao-cartao-cidadao/"
         }
       ]
     },
@@ -399,53 +371,53 @@
       ]
     },
     {
-      "id": "accounts-id-copies",
+      "id": "accounts-sessions-forwarding",
       "area": "accounts",
       "level": 2,
-      "minutes": 5,
-      "title": "Pergunta porquê antes de dares cópia do cartão",
-      "why": "Uma cópia do Cartão de Cidadão ajuda a abrir contas ou créditos em teu nome, e nunca sabes onde vai parar.",
+      "minutes": 15,
+      "title": "Revê sessões abertas e reencaminhamentos",
+      "why": "Um intruso paciente não muda nada à vista: fica a ler. Uma sessão esquecida ou um reencaminhamento escondido chegam-lhe.",
       "steps": [
-        "Pergunta em que lei se baseia o pedido. Em regra, a cópia exige lei, ordem judicial ou o teu consentimento.",
-        "Se não houver lei, pede outra forma de provar quem és, como mostrar o cartão.",
-        "Se tiveres mesmo de a dar, tapa os dados que não interessam e escreve na cópia o fim e a data."
+        "Vê em google.com/devices, ou na lista de dispositivos da tua conta, e termina o que não reconheces.",
+        "No Gmail, abre as definições e lê o separador de reencaminhamento e os filtros.",
+        "Confirma o número e o e-mail de recuperação, e retira as apps ligadas que já não usas."
       ],
-      "check": "Procura «cartão de cidadão» no teu e-mail: não ficaram lá cópias antigas esquecidas.",
+      "check": "Todos os aparelhos da lista são teus e não há nenhum reencaminhamento que não tenhas criado.",
       "incidents": [
-        "data-breach"
+        "account-compromise"
       ],
       "sources": [
         {
-          "name": "CNPD: reprodução do Cartão de Cidadão",
-          "url": "https://www.cnpd.pt/cidadaos/areas-tematicas/reproducao-cartao-cidadao/"
+          "name": "Google: dispositivos com acesso à conta",
+          "url": "https://support.google.com/accounts/answer/3067630"
+        },
+        {
+          "name": "Google: reencaminhamento no Gmail",
+          "url": "https://support.google.com/mail/answer/10957"
         }
       ]
     },
     {
-      "id": "accounts-security-keys",
+      "id": "accounts-passkeys",
       "area": "accounts",
-      "level": 3,
-      "minutes": 60,
-      "title": "Usa duas chaves de segurança físicas",
-      "why": "Se és um alvo escolhido, vão tentar enganar-te com páginas feitas para ti. A chave física não responde a um site falso.",
+      "level": 2,
+      "minutes": 15,
+      "title": "Cria chaves de acesso nas contas principais",
+      "why": "Uma chave de acesso fica presa ao endereço onde a criaste. Numa página falsa, não há nada que possas entregar por engano.",
       "steps": [
-        "Compra duas chaves compatíveis com FIDO2: uma para andar contigo, outra para guardar em casa.",
-        "Regista as duas no e-mail e no gestor de palavras-passe.",
-        "Depois, retira o SMS como segundo passo nas contas que o permitam."
+        "Nas definições de segurança da conta Google, cria uma chave de acesso no teu telemóvel.",
+        "Repete nos outros serviços importantes que a ofereçam.",
+        "Cria uma segunda num outro aparelho teu, para não dependeres de um só."
       ],
-      "check": "Entras no e-mail com cada uma das chaves, e o SMS já não aparece como alternativa.",
+      "check": "Entras na conta com a impressão digital, o rosto ou o PIN do aparelho, sem escreveres a palavra-passe.",
       "incidents": [
         "account-compromise",
-        "intrusion"
+        "data-breach"
       ],
       "sources": [
         {
           "name": "Google: chaves de acesso",
           "url": "https://support.google.com/accounts/answer/13548313"
-        },
-        {
-          "name": "Google: Programa de Proteção Avançada",
-          "url": "https://landing.google.com/advancedprotection/"
         }
       ]
     },
@@ -478,6 +450,34 @@
       ]
     },
     {
+      "id": "accounts-security-keys",
+      "area": "accounts",
+      "level": 3,
+      "minutes": 60,
+      "title": "Usa duas chaves de segurança físicas",
+      "why": "Um código pode ser ditado, copiado ou reencaminhado. A resposta de uma chave física só serve no endereço onde a registaste.",
+      "steps": [
+        "Compra duas chaves compatíveis com FIDO2. Com uma só, perdê-la pode deixar-te fora da conta.",
+        "Regista as duas no e-mail e no gestor de palavras-passe.",
+        "Depois, retira o SMS como segundo passo nas contas que o permitam."
+      ],
+      "check": "A conta lista duas chaves, com nomes que sabes distinguir, e o SMS desapareceu das opções.",
+      "incidents": [
+        "account-compromise",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Google: chaves de acesso",
+          "url": "https://support.google.com/accounts/answer/13548313"
+        },
+        {
+          "name": "Google: Programa de Proteção Avançada",
+          "url": "https://landing.google.com/advancedprotection/"
+        }
+      ]
+    },
+    {
       "id": "money-alerts",
       "area": "money",
       "level": 1,
@@ -487,7 +487,7 @@
       "steps": [
         "Na app do banco, ativa notificações para compras, transferências e levantamentos, sem valor mínimo.",
         "Repete na app MB WAY e nos outros cartões que tenhas.",
-        "Descobre já onde se bloqueia o cartão na app, para não o procurares à pressa."
+        "Quando um aviso te surpreender, abre a app para o ver. Não sigas links nem números que venham por SMS."
       ],
       "check": "Paga um café: a notificação com o valor chega ao telemóvel em poucos instantes.",
       "incidents": [
@@ -530,13 +530,13 @@
       "area": "money",
       "level": 1,
       "minutes": 5,
-      "title": "Baixa o limite de compras do MB WAY",
+      "title": "Ajusta o MB WAY ao que gastas num dia",
       "why": "O limite diário de compras vem a 1.000 € e pode ir até 10.000 €. As transferências têm limites à parte: até 2.000 € de cada vez.",
       "steps": [
-        "Na app, abre Mais, Definições, Segurança, Limites para compras, e escolhe um valor do teu dia a dia.",
+        "Na app, abre Mais, Definições, Segurança, Limites para compras. Põe lá o valor das compras de um dia normal.",
         "Usa um PIN do MB WAY diferente do código do telemóvel. Não o digas a ninguém.",
         "Em «Os meus dispositivos», nas Definições, remove os aparelhos antigos.",
-        "Pergunta ao banco se pode baixar também o limite das transferências MB WAY: este menu só mexe nas compras."
+        "As transferências ficam de fora deste menu. Pergunta ao banco qual é o teu máximo e se o pode descer."
       ],
       "check": "Uma compra acima do novo limite é recusada, e o ecrã dos limites mostra o valor que escolheste.",
       "sources": [
@@ -583,7 +583,7 @@
       "why": "Uma transferência imediata chega em segundos. Um limite baixo é o que sobra entre um engano e a conta vazia.",
       "steps": [
         "No homebanking ou com o teu banco, vê os limites diários de transferências, levantamentos e compras.",
-        "Baixa cada limite diário para o máximo que costumas gastar ou transferir num dia. Sobe-o só no dia em que precisares.",
+        "Vê a maior transferência dos últimos três meses e arredonda para cima. Para um sinal ou uma obra, sobe o limite só nesse dia.",
         "Nas transferências imediatas, o banco tem de te deixar fixar um máximo, por dia ou por operação. Pergunta também quanto demora a subir os outros limites."
       ],
       "check": "O homebanking mostra o limite novo, e sabes dizer o valor de memória.",
@@ -603,13 +603,13 @@
       "level": 2,
       "minutes": 10,
       "title": "Consulta o teu mapa de créditos",
-      "why": "Um crédito aberto com os teus dados só se descobre quando chega a cobrança, a não ser que vejas o mapa antes.",
+      "why": "O mapa junta o que os bancos e as financeiras comunicaram em teu nome. É lá que se vê um crédito que não pediste.",
       "steps": [
         "No site do Banco de Portugal, abre a Central de Responsabilidades de Crédito e escolhe «obter mapa».",
         "Autentica-te com as credenciais do Portal das Finanças. O mapa é gratuito e vem em PDF.",
         "Se vires um crédito que não é teu, contacta a entidade indicada no mapa e apresenta queixa."
       ],
-      "check": "Tens o PDF deste ano e reconheces cada crédito, cartão e fiança que lá aparece.",
+      "check": "Guardaste o PDF com a data no nome e sabes a que contrato pertence cada linha.",
       "incidents": [
         "data-breach"
       ],
@@ -626,7 +626,7 @@
       "level": 2,
       "minutes": 15,
       "title": "Revê os débitos diretos autorizados",
-      "why": "Uma autorização antiga ou falsa continua a cobrar todos os meses, em valores pequenos que ninguém nota.",
+      "why": "Deixar o ginásio ou mudar de seguro não apaga, por si, a autorização que lhes deste. Fica lá, pronta a ser usada.",
       "steps": [
         "Abre a lista de autorizações no homebanking e cancela as que já não reconheces.",
         "Onde o banco permitir, define um valor máximo e uma data limite para cada autorização.",
@@ -645,14 +645,14 @@
       "area": "money",
       "level": 3,
       "minutes": 60,
-      "title": "Separa as poupanças da conta do dia a dia",
-      "why": "Se o telemóvel dá acesso a tudo o que tens, um só roubo ou uma só chamada bem feita chega a tudo.",
+      "title": "Põe distância entre ti e as poupanças",
+      "why": "O dinheiro que se move em dois toques também se move por engano, por medo ou por pressão de quem está ao telefone.",
       "steps": [
-        "Fica com uma conta de uso diário, com pouco saldo, ligada ao MB WAY e aos cartões.",
-        "Põe as poupanças noutra conta, sem cartão e fora da app do telemóvel que levas para a rua.",
-        "Pergunta ao banco se permite exigir uma segunda pessoa ou uma espera nas transferências grandes."
+        "Decide quanto aceitas ter à mão de semear. Esse valor fica na conta ligada ao MB WAY e aos cartões.",
+        "Passa o resto para uma conta ou um depósito a prazo sem cartão, que não apareça na app que trazes no bolso.",
+        "Pergunta ao banco o que pode atrasar um levantamento grande: um pré-aviso, uma ida ao balcão ou outra assinatura."
       ],
-      "check": "Com o teu telemóvel desbloqueado na mão, alguém só chegaria ao saldo da conta diária.",
+      "check": "Abres a app do banco e o total que lá vês é o que decidiste arriscar.",
       "sources": []
     },
     {
@@ -664,10 +664,10 @@
       "why": "Quem te vê escrever quatro dígitos e leva o telemóvel fica com o e-mail, as fotografias e os códigos do banco.",
       "steps": [
         "Muda o bloqueio de ecrã para seis dígitos ou mais, sem datas nem repetições.",
-        "Ativa o rosto ou a impressão digital, para escreveres menos vezes o código em público.",
+        "Regista o rosto ou o dedo. Na rua, o código fica para quando o sensor falhar.",
         "Nas notificações, esconde o conteúdo enquanto o ecrã estiver bloqueado."
       ],
-      "check": "Bloqueia o telemóvel e pede a alguém que te mande um SMS: o texto não se lê no ecrã.",
+      "check": "Quem te conhece bem tem três palpites para o código e falha. Com o ecrã bloqueado, nenhuma mensagem se lê.",
       "incidents": [
         "account-compromise"
       ],
@@ -743,7 +743,7 @@
         "Android: abre google.com/android/find, confirma que o aparelho aparece e conhece o bloqueio em android.com/lock.",
         "Decora ou guarda em papel os dados de que precisas para entrar sem o telemóvel na mão."
       ],
-      "check": "A partir de outro aparelho, vês o teu telemóvel no mapa e consegues fazê-lo tocar.",
+      "check": "Põe o telemóvel em silêncio noutra divisão, fá-lo tocar a partir do computador e encontra-o pelo som.",
       "sources": [
         {
           "name": "Apple: iPhone ou iPad perdido",
@@ -760,14 +760,14 @@
       "area": "phone",
       "level": 2,
       "minutes": 10,
-      "title": "Protege a conta da operadora",
+      "title": "Não deixes que te levem o número",
       "why": "Quem passar o teu número para outro cartão SIM recebe as chamadas e os SMS com os teus códigos.",
       "steps": [
-        "Põe uma palavra-passe única na área de cliente, com segundo passo se a operadora o oferecer.",
+        "Trata a área de cliente como a do banco: palavra-passe só dela, criada no gestor, e segundo passo se existir.",
         "Não partilhes o código de validação da portabilidade (CVP), usado para mudar o número de operador.",
-        "Se ficares sem rede sem motivo, liga à operadora de outro telefone nesse momento."
+        "Ficaste sem rede e quem está ao lado tem, na mesma operadora? Reinicia. Se continuar, liga-lhe já de outro telefone."
       ],
-      "check": "Entras na área de cliente com a palavra-passe nova, e os contactos que lá estão são os teus.",
+      "check": "Na área de cliente só aparecem os teus números, e o e-mail e a morada de contacto são os atuais.",
       "incidents": [
         "account-compromise"
       ],
@@ -863,7 +863,7 @@
       "level": 2,
       "minutes": 15,
       "title": "Cifra o disco do portátil",
-      "why": "Sem cifra, quem levar o portátil pode ler o disco noutro computador, mesmo sem saber a tua palavra-passe.",
+      "why": "A palavra-passe de entrada tranca a porta, não o que está lá dentro. É a cifra que torna os ficheiros ilegíveis para outros.",
       "steps": [
         "Windows: Definições, Privacidade e segurança, Encriptação de dispositivo. Se não aparecer, esse computador ou essa conta não a permite.",
         "Mac: Definições do Sistema, Privacidade e segurança, FileVault.",
@@ -914,13 +914,13 @@
       "level": 1,
       "minutes": 30,
       "title": "Liga a cópia de segurança automática",
-      "why": "Um telemóvel roubado, um disco avariado e o ransomware têm o mesmo fim: o que não estava copiado perde-se.",
+      "why": "Uma fotografia que só existe no telemóvel dura o que o telemóvel durar. A cópia automática não depende da tua memória.",
       "steps": [
         "iPhone: Definições, o teu nome, iCloud. Liga a Cópia de segurança em iCloud e as Fotografias, e vê se o espaço chega.",
         "Android: Definições, serviços da Google, e ativa a cópia de segurança, incluindo a das fotografias.",
         "No computador, põe os documentos numa pasta sincronizada que guarde versões anteriores."
       ],
-      "check": "A data da última cópia é de hoje ou de ontem, e abres uma fotografia tua a partir de outro aparelho.",
+      "check": "Tira uma fotografia agora. Amanhã, sem fazeres nada, já a vês no computador, em icloud.com ou photos.google.com.",
       "incidents": [
         "ransomware"
       ],
@@ -945,9 +945,9 @@
       "steps": [
         "Google: na verificação em dois passos, cria os códigos alternativos e imprime-os. Cada um serve uma vez.",
         "Apple: em Início de sessão e segurança, junta uma pessoa de confiança como contacto de recuperação.",
-        "Guarda o papel com os documentos importantes, longe do telemóvel e do computador."
+        "Trata a folha como dinheiro vivo: quem a apanhar fica com um dos dois passos. Não a tragas na carteira."
       ],
-      "check": "Gasta um código: entras na conta sem o telemóvel. Risca-o da folha.",
+      "check": "Os códigos da folha são os que a conta mostra hoje. Se geraste outros depois, os do papel deixaram de servir.",
       "incidents": [
         "account-compromise"
       ],
@@ -967,14 +967,14 @@
       "area": "recovery",
       "level": 1,
       "minutes": 15,
-      "title": "Escreve uma folha de emergência",
+      "title": "Passa para o papel os números de que vais precisar",
       "why": "Os números para bloquear tudo costumam estar no telemóvel que acabaste de perder.",
       "steps": [
         "Anota o número do teu banco e o da SIBS para cancelar cartões: 808 201 251 ou +351 217 918 780 do estrangeiro.",
-        "Junta o contacto da operadora e o IMEI do telemóvel, que ela usa para bloquear o aparelho.",
-        "Põe uma cópia em casa e outra com alguém de confiança. Não escrevas PIN nem palavras-passe."
+        "Acrescenta a linha de apoio da operadora e o IMEI do telemóvel. No fim, escreve a data: uma folha antiga engana.",
+        "Deixa uma em casa e outra no trabalho ou com um amigo que atenda de noite. PIN e palavras-passe ficam fora dela."
       ],
-      "check": "Sem tocar no telemóvel, consegues dizer para onde ligas primeiro.",
+      "check": "Marca o número do banco tal como o escreveste: atende mesmo o teu banco.",
       "sources": [
         {
           "name": "gov.pt: cartões perdidos ou roubados",
@@ -996,9 +996,9 @@
       "steps": [
         "Copia para um disco externo as fotografias, os documentos e tudo o que não consegues voltar a obter.",
         "Desliga o disco no fim e guarda-o noutro sítio. Cifra-o, se tiver dados sensíveis.",
-        "Marca no calendário a próxima cópia, de três em três meses."
+        "Repete quando juntares algo que te custaria perder: uma viagem, um trabalho acabado, os papéis de uma casa."
       ],
-      "check": "Com o disco ligado a outro computador, abres três ficheiros à sorte.",
+      "check": "Procura no disco a fotografia mais antiga que te importa e o último documento que assinaste. Estão lá e abrem.",
       "incidents": [
         "ransomware"
       ],
@@ -1019,12 +1019,12 @@
       "level": 2,
       "minutes": 15,
       "title": "Decide quem trata das tuas contas",
-      "why": "Se te acontecer alguma coisa, a família pode ficar sem as fotografias e sem saber que contas existem.",
+      "why": "Uma conta não passa para os herdeiros como as chaves de casa. Cada empresa tem regras próprias, e algumas deixam-te escolher já.",
       "steps": [
         "Google: abre o gestor de contas inativas e escolhe quem é avisado e o que recebe.",
         "Faz uma lista em papel das contas que importam, sem palavras-passe, e diz a alguém onde está."
       ],
-      "check": "A pessoa que escolheste sabe que a escolheste e onde está a lista.",
+      "check": "O gestor de contas inativas mostra um prazo que faz sentido e a pessoa certa, com o contacto atual.",
       "sources": [
         {
           "name": "Google: gestor de contas inativas",
@@ -1042,7 +1042,7 @@
       "steps": [
         "Desliga o telemóvel e, noutro aparelho, tenta entrar no e-mail só com a folha e os códigos.",
         "Confirma que sabes bloquear cartões, cartão SIM e telemóvel sem o teu aparelho.",
-        "Anota o que falhou, corrige e repete daqui a seis meses."
+        "Cada ponto em que ficaste preso é uma linha a acrescentar à folha. Repete quando trocares de telemóvel."
       ],
       "check": "Entraste no e-mail e no gestor de palavras-passe em menos de uma hora, sem o telemóvel.",
       "incidents": [

@@ -16,15 +16,13 @@ each, with the full original entries kept in this file's git history.
 ## Recorded decisions
 
 - **2026-12-24 — Register of cyberattacks in Portugal and a protection
-  guide** (requested by the repo owner, with ataques.pt, PTCyberattack and
-  the Shanti Cyber framework as references). Two static pages, no Worker
-  route and no CSP change:
+  guide** (requested by the repo owner). Two static pages, no Worker route
+  and no CSP change:
     - **`/ciberataques-portugal/`**: the confirmed 2026 cases, from
-      `content/incidents/2026.json`. The two public registers were used to
-      find cases; each one was then checked against its original sources.
-      Unconfirmed claims by attackers are left out, unlike in the
-      references, because this site carries the author's name. Rules and
-      update steps in `docs/incidents.md`.
+      `content/incidents/2026.json`. Each one stands on its original
+      sources: the entity, an authority or the press. Unconfirmed claims by
+      attackers are left out, because this site carries the author's name.
+      Rules and update steps in `docs/incidents.md`.
     - **`/guia/`**: own selection and texts, `content/guide/{pt,en}/`.
       Progress is a list of measure ids in `localStorage`, never sent.
     - Both sit in the "Resources" dropdown and on the home page, following

@@ -67,7 +67,7 @@ That scale is deliberate; see
 | **Certificate Transparency watch** — certificates issued for the domain, checked against the expected CAs | `/este-site/provas/` | `/api/ct` |
 | **Radar** — cybersecurity alerts (CNCS, CERT-EU, NCSC UK, CISA KEV) and news, aggregated from RSS by the Worker every 6 h | `/radar/` | `/api/radar` |
 | **Cyberattacks in Portugal** — the confirmed 2026 cases, each with its status and sources; filters by month, type and sector, and a JSON download ([rules](docs/incidents.md)) | `/ciberataques-portugal/` | No |
-| **Protection guide** — short measures by level for people living in Portugal, a way to check each one, and steps for when it has already happened; progress stays in the browser | `/guia/` | No |
+| **Protection guide** — what to do on the phone, at the bank and at home for people living in Portugal, with a test for each measure, and steps for when it has already happened; progress stays in the browser | `/guia/` | No |
 | **MITRE ATT&CK heatmap** | `/attack/` | No |
 | **Lab** — a terminal and the site's tools in windows | `/lab/` | No |
 
