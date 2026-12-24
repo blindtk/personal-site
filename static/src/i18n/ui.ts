@@ -762,7 +762,7 @@ export const ui = {
         radarSources: [
           { name: 'CNCS', desc: 'alertas em português' },
           { name: 'CERT-EU', desc: 'avisos da União Europeia' },
-          { name: 'CISA KEV', desc: 'falhas que já estão a ser exploradas' },
+          { name: 'CISA KEV', desc: 'falhas já usadas em ataques' },
         ],
         radarMore: 'ver o que há de novo',
       },
@@ -2283,7 +2283,7 @@ export const ui = {
         radarSources: [
           { name: 'CNCS', desc: 'alerts in Portuguese' },
           { name: 'CERT-EU', desc: 'European Union advisories' },
-          { name: 'CISA KEV', desc: 'flaws already being exploited' },
+          { name: 'CISA KEV', desc: 'flaws already used in attacks' },
         ],
         radarMore: 'see what is new',
       },
