@@ -176,7 +176,7 @@ import XRay from '../components/site/XRay.astro';
             </a>
           </li>
           <li>
-            <a class="lang-switch" href={altUrl ?? routes.home[otherLang]} aria-label={dict.a11y.switchLang}>
+            <a class="lang-switch" href={altUrl ?? routes.home[otherLang]} hreflang={otherLang} lang={otherLang} aria-label={dict.a11y.switchLang}>
               {otherLang.toUpperCase()}
             </a>
           </li>

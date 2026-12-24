@@ -442,6 +442,26 @@ img {
     padding: 0.55rem 0.6rem;
     font-size: 0.9rem;
   }
+  /* The bar is sticky, so a menu taller than the screen (a phone on its side)
+     needs its own scroll: the page's scroll never reaches the last entries. */
+  .nav-links.open {
+    max-height: calc(100vh - 5rem);
+    max-height: calc(100dvh - 5rem);
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .brand { min-height: 44px; }
+}
+/* A tablet gets the desktop menu, but is still used with a finger. */
+@media (min-width: 861px) and (pointer: coarse) {
+  .brand, .nav-links a, .nav-group summary { display: flex; align-items: center; min-height: 44px; }
+}
+/* Without JavaScript nothing opens the phone menu: show it, in the page. */
+@media (max-width: 860px) and (scripting: none) {
+  .nav-toggle { display: none; }
+  .nav-links { display: flex; }
+  .site-nav { position: static; }
 }
 
 /* ---------- Sections and headings ---------- */

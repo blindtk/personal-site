@@ -1544,7 +1544,7 @@ export const ui = {
       home: 'voltar ao início',
     },
     a11y: {
-      switchLang: 'Switch to English',
+      switchLang: 'EN: switch to English',
       skipToContent: 'Saltar para o conteúdo',
     },
   },
@@ -3049,7 +3049,7 @@ export const ui = {
       home: 'back to home',
     },
     a11y: {
-      switchLang: 'Mudar para Português',
+      switchLang: 'PT: mudar para português',
       skipToContent: 'Skip to content',
     },
   },
