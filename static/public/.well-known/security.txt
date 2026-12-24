@@ -2,6 +2,7 @@
 # How to report security vulnerabilities on this site.
 # Update the Expires field before it expires (review ~yearly).
 
+Contact: https://github.com/blindtk/personal-site/security/advisories/new
 Contact: https://danielmala.co/contactos/
 Contact: https://danielmala.co/en/contact/
 Expires: 2027-07-17T00:00:00.000Z

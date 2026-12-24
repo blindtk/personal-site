@@ -5,9 +5,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, projectUrl } from '../../i18n/routes';
-import { getCatalog } from '../../lib/catalog';
+import { getCatalog, type CatalogRepo } from '../../lib/catalog';
 import linksData from '../../../../content/links.json';
 import { assertHttpsUrls } from '../../scripts/safe-url.js';
+import { catSlug, viewCatalog } from '../../scripts/catalog-view.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -18,13 +19,13 @@ const catalog = getCatalog();
 // href from data that isn't code: https only (the CSP shouldn't be the only barrier).
 assertHttpsUrls(linksData.flatMap((g) => g.items.map((i) => i.url)), 'content/links.json');
 const dateFmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { dateStyle: 'medium' });
-// 6 and not 10: with ~20 categories, this cap is what dominates the page's
-// initial height — the rest sits behind each section's "see all". It has to
-// match the CAP in the <script> below.
-const CAP = 6;
-
-const slug = (name: string) =>
-  name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-');
+const numFmt = new Intl.NumberFormat(lang === 'pt' ? 'pt-PT' : 'en-GB');
+// The HTML only carries the initial view: the first cards of each category.
+// The other ~700 come from /data/catalog.json when they are needed (the
+// galaxy, a search, a filter, "see all"). They used to be in the page,
+// hidden, and made it 718 KB of HTML with 6,600 elements.
+const view = viewCatalog(catalog.categories);
+const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[i], shown: view.sections[i].shown as CatalogRepo[] }));
 ---
 
 <BaseLayout lang={lang} title={dict.links.title} altUrl={routes.links[other]} active="links">
@@ -46,7 +47,7 @@ const slug = (name: string) =>
   </p>
   <p class="catalog-note">{dict.links.hubNote}</p>
 
-  <div id="catalog" data-empty-msg={dict.links.emptyResults}>
+  <div id="catalog">
     <div class="catalog-toolbar panel">
       <div class="field search-field">
         <label for="catalog-search">{dict.links.searchLabel}</label>
@@ -70,8 +71,8 @@ const slug = (name: string) =>
       </div>
     </div>
 
-    {/* Galaxy: the same repositories, drawn from the cards
-       below (links-galaxy.ts). Clicking a cluster uses these filters. */}
+    {/* Galaxy: the same repositories, from the same JSON as
+       the search (links-galaxy.ts). Clicking a cluster uses these filters. */}
     <figure class="gx" id="galaxy" data-xray="galaxy" data-xray-chunk="links-galaxy" data-legend={dict.links.galaxySize}
       data-label={dict.links.galaxyLabel.replace('{n}', String(catalog.totalRepos)).replace('{c}', String(catalog.categories.length))} hidden>
       <canvas class="gx-canvas" role="img"></canvas>
@@ -88,50 +89,44 @@ const slug = (name: string) =>
     <div class="catalog-filters" role="group" aria-label={dict.links.title}>
       <button class="filter-chip active" data-cat="*">{dict.links.allCategories}</button>
       {catalog.categories.map((cat) => (
-        <button class="filter-chip" data-cat={slug(cat.name)}>
+        <button class="filter-chip" data-cat={catSlug(cat.name)}>
           {cat.name} <span class="count">{cat.count}</span>
         </button>
       ))}
     </div>
 
-    {catalog.categories.map((cat, i) => (
-      <details class="catalog-section" data-cat={slug(cat.name)} open={i < 4}>
+    {sections.map((cat, i) => (
+      <details class="catalog-section" data-cat={cat.slug} open={i < 4}>
         <summary>
           <div class="section-title">
             <h2>{cat.name}</h2>
             <span class="more">{cat.count} {dict.links.reposWord}</span>
           </div>
         </summary>
+        {/* Same markup as card() in the <script> below. */}
         <div class="grid grid-2">
-          {cat.repos.map((repo, i) => (
-            <a
-              class="card repo-card"
-              href={repo.url}
-              rel="noopener"
-              hidden={i >= CAP}
-              data-search={`${repo.name} ${repo.description ?? ''} ${repo.language ?? ''} ${repo.tags.join(' ')}`.toLowerCase()}
-              data-stars={repo.stars}
-              data-name={repo.name.toLowerCase()}
-            >
+          {cat.shown.map((repo) => (
+            <a class="card repo-card" href={repo.url} rel="noopener">
               <h3>{repo.name}</h3>
               <p>{repo.description}</p>
               <div class="meta">
-                <span class="stars">★ {repo.stars.toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-GB')}</span>
+                <span class="stars">★ {numFmt.format(repo.stars)}</span>
                 {repo.language && <span class="badge">{repo.language}</span>}
                 {repo.tags.slice(0, 3).map((tag) => <span class="badge amber">{tag}</span>)}
               </div>
             </a>
           ))}
         </div>
-        {cat.repos.length > CAP && (
+        {cat.remaining > 0 && (
           <button class="view-all mono" data-label={dict.links.viewAll}>
-            {dict.links.viewAll} ({cat.repos.length - CAP}) →
+            {dict.links.viewAll} ({cat.remaining}) →
           </button>
         )}
       </details>
     ))}
 
     <p class="note" id="catalog-empty" hidden>{dict.links.emptyResults}</p>
+    <p class="note" id="catalog-error" role="status" hidden>{dict.links.loadError}</p>
   </div>
 
   <section>
@@ -157,19 +152,32 @@ const slug = (name: string) =>
 </BaseLayout>
 
 <script>
+  import { catSlug, viewCatalog, CAP } from '../../scripts/catalog-view.js';
+  import type { CatalogCategory, CatalogRepo } from '../../lib/catalog';
+
+  const numFmt = new Intl.NumberFormat(document.documentElement.lang === 'pt' ? 'pt-PT' : 'en-GB');
+
+  // The whole catalogue, fetched once, the first time something needs it. A
+  // failure is not remembered: the next click tries again.
+  let pending: Promise<CatalogCategory[]> | null = null;
+  const loadCatalog = () => pending ??= fetch('/data/catalog.json')
+    .then((r) => { if (!r.ok) throw new Error(`catalog: HTTP ${r.status}`); return r.json() as Promise<CatalogCategory[]>; })
+    .catch((e) => { pending = null; throw e; });
+
   // Galaxy: import() when the figure nears the screen.
   {
     const fig = document.getElementById('galaxy');
     if (fig) {
       fig.hidden = false;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const nf = new Intl.NumberFormat(document.documentElement.lang === 'pt' ? 'pt-PT' : 'en-GB');
       const io = new IntersectionObserver(async ([e]) => {
         if (!e.isIntersecting) return;
         io.disconnect();
         try {
-          const { mountGalaxy } = await import('../links-galaxy');
-          const ok = mountGalaxy(fig, { still: () => still.matches, fmt: (n: number) => nf.format(n) });
+          const [{ mountGalaxy }, cats] = await Promise.all([import('../links-galaxy'), loadCatalog()]);
+          const ok = mountGalaxy(fig, cats.map((c) => ({ slug: catSlug(c.name), name: c.name, repos: c.repos })), {
+            still: () => still.matches, fmt: (n: number) => numFmt.format(n),
+          });
           if (!ok) { fig.hidden = true; return; }
           fig.querySelector('canvas')!.setAttribute('aria-label', fig.dataset.label ?? '');
         } catch {
@@ -179,68 +187,73 @@ const slug = (name: string) =>
       io.observe(fig);
     }
   }
-  // Search + filter + sort + cap per category, all client-side over the
-  // already-rendered DOM (search index pre-built at build time via
-  // data-search).
+
+  // Search + filter + sort + cap per category (logic in catalog-view.js).
+  // Nothing runs until the visitor asks: the HTML already is the initial view.
   const root = document.getElementById('catalog');
   if (root) {
-    const CAP = 6; // must match the CAP in the frontmatter
     const search = document.getElementById('catalog-search') as HTMLInputElement;
     const catChips = [...root.querySelectorAll<HTMLButtonElement>('.filter-chip[data-cat]')];
     const sortChips = [...root.querySelectorAll<HTMLButtonElement>('.filter-chip[data-sort]')];
     const sections = [...root.querySelectorAll<HTMLDetailsElement>('.catalog-section')];
     const countEl = document.getElementById('catalog-count')!;
     const emptyEl = document.getElementById('catalog-empty')!;
+    const errorEl = document.getElementById('catalog-error')!;
     let activeCat = '*';
     let sortMode: 'stars' | 'alpha' = 'stars';
     const expanded = new Set<string>();
 
-    function sortSection(section: HTMLElement): HTMLElement[] {
-      const grid = section.querySelector<HTMLElement>('.grid')!;
-      const cards = [...grid.querySelectorAll<HTMLElement>('.repo-card')];
-      cards.sort((a, b) =>
-        sortMode === 'alpha'
-          ? a.dataset.name!.localeCompare(b.dataset.name!)
-          : Number(b.dataset.stars) - Number(a.dataset.stars),
-      );
-      for (const card of cards) grid.appendChild(card);
-      return cards;
+    const el = (tag: string, cls: string, text: string) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      n.textContent = text;
+      return n;
+    };
+    // Same markup as the cards rendered at build time.
+    function card(repo: CatalogRepo): HTMLAnchorElement {
+      const a = document.createElement('a');
+      a.className = 'card repo-card';
+      a.href = repo.url;
+      a.rel = 'noopener';
+      const meta = el('div', 'meta', '');
+      meta.append(el('span', 'stars', `★ ${numFmt.format(repo.stars)}`));
+      if (repo.language) meta.append(el('span', 'badge', repo.language));
+      for (const tag of repo.tags.slice(0, 3)) meta.append(el('span', 'badge amber', tag));
+      a.append(el('h3', '', repo.name), el('p', '', repo.description ?? ''), meta);
+      return a;
     }
 
-    function apply() {
-      const q = search.value.trim().toLowerCase();
-      let totalMatched = 0;
-      for (const section of sections) {
-        const inCat = activeCat === '*' || section.dataset.cat === activeCat;
-        const cards = sortSection(section);
-        const isExpanded = expanded.has(section.dataset.cat!) || !!q;
-        const viewAllBtn = section.querySelector<HTMLButtonElement>('.view-all');
-        let matched = 0;
-        for (const card of cards) {
-          const matches = inCat && (!q || card.dataset.search!.includes(q));
-          if (matches) matched++;
-          card.hidden = !(matches && (isExpanded || matched <= CAP));
-        }
-        section.hidden = matched === 0;
+    async function apply() {
+      let cats: CatalogCategory[];
+      try {
+        cats = await loadCatalog();
+        errorEl.hidden = true;
+      } catch {
+        errorEl.hidden = false;
+        return;
+      }
+      // Read after the wait: typing goes on while the catalogue loads.
+      const query = search.value;
+      const view = viewCatalog(cats, { query, cat: activeCat, sort: sortMode, expanded });
+      view.sections.forEach((v, i) => {
+        const section = sections[i];
+        section.querySelector('.grid')!.replaceChildren(...(v.shown as CatalogRepo[]).map(card));
+        section.hidden = v.matched === 0;
         // Categories start collapsed (only the 4 largest open) so as not to
         // force scrolling through ~100 cards by default — but a category with
         // search results, or picked in the filter, opens by itself.
-        if (matched > 0 && (q || (activeCat !== '*' && inCat))) section.open = true;
-        totalMatched += matched;
-        if (viewAllBtn) {
-          const remaining = matched - CAP;
-          if (!inCat || isExpanded || remaining <= 0) {
-            viewAllBtn.hidden = true;
-          } else {
-            viewAllBtn.hidden = false;
-            viewAllBtn.textContent = `${viewAllBtn.dataset.label} (${remaining}) →`;
-          }
+        if (v.matched > 0 && (query.trim() || activeCat !== '*')) section.open = true;
+        const viewAll = section.querySelector<HTMLButtonElement>('.view-all');
+        if (viewAll) {
+          viewAll.hidden = v.remaining === 0;
+          viewAll.textContent = `${viewAll.dataset.label} (${v.remaining}) →`;
         }
-      }
-      countEl.textContent = String(totalMatched);
-      emptyEl.hidden = totalMatched > 0;
+      });
+      countEl.textContent = String(view.total);
+      emptyEl.hidden = view.total > 0;
     }
 
+    search.addEventListener('focus', () => { loadCatalog().catch(() => {}); }, { once: true });
     search.addEventListener('input', apply);
     for (const chip of catChips) {
       chip.addEventListener('click', () => {
@@ -257,13 +270,13 @@ const slug = (name: string) =>
       });
     }
     for (const section of sections) {
-      section.querySelector<HTMLButtonElement>('.view-all')?.addEventListener('click', () => {
+      section.querySelector<HTMLButtonElement>('.view-all')?.addEventListener('click', async () => {
         expanded.add(section.dataset.cat!);
-        apply();
+        await apply();
+        // The button is gone: go on from the first card it brought.
+        section.querySelectorAll<HTMLAnchorElement>('.repo-card')[CAP]?.focus();
       });
     }
-
-    apply();
   }
 </script>
 

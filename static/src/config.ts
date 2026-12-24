@@ -20,8 +20,8 @@ export const SITE = {
     en: 'Information Security Engineer',
   },
   description: {
-    pt: 'Site pessoal de Daniel Malaco, Information Security Engineer. Blog, projetos e ferramentas de rede e segurança.',
-    en: 'Personal site of Daniel Malaco, Information Security Engineer. Blog, projects, and networking/security tools.',
+    pt: 'Site pessoal de Daniel Malaco, Information Security Engineer. Projetos e ferramentas de rede e segurança.',
+    en: 'Personal site of Daniel Malaco, Information Security Engineer. Projects and networking/security tools.',
   },
   /** Contacts and socials. Leave empty ('') to hide. */
   email: 'me@danielmala.co',
@@ -61,8 +61,8 @@ export const INFRA = {
   hosting: 'Cloudflare Pages',
   edge: 'Cloudflare',
   backend: 'Cloudflare Workers',
-  storage: 'Workers KV',
-  ci: 'GitHub Actions',
+  storage: 'Workers KV · Durable Objects',
+  ci: 'GitHub Actions · Cloudflare',
   source: 'GitHub',
   environment: 'Production',
 } as const;

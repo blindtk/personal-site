@@ -9,13 +9,10 @@ promise of dates: this is a personal project with a single maintainer
 ## Intended
 
 - **Keep everything current and secure.** Weekly dependency updates
-  (Renovate), the held-back major upgrades tracked in
-  [issue #211](https://github.com/blindtk/personal-site/issues/211)
-  (TypeScript 7, Jazzer.js 4), and the security gates in
+  (Renovate) and the security gates in
   [`ci-cd.md`](ci-cd.md) and [`vulnerability-policy.md`](vulnerability-policy.md).
 - **Close known residual risks** recorded in the threat model and the
-  Worker README, such as making the rate limiter fail closed when its
-  salt secret is missing.
+  Worker README.
 - **Server-side tools**, in the priority order of `dynamic/PLAN.md`
   ("Next tools"): DNS lookup, whois, HTTP security header analysis for any
   site, DNSBL check. Each needs an explicit decision before work starts.

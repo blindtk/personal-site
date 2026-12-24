@@ -140,7 +140,7 @@ test('parseRanges: invalid input and respecting the limit', () => {
 });
 
 test('pwned-range: a valid prefix relays the parsed suffixes from HIBP', async () => {
-  const env = { KV: fakeKV() };
+  const env = { RATE_SALT: 'test', KV: fakeKV() };
   const A = 'A'.repeat(35);
   const orig = globalThis.fetch;
   let calledUrl = '';
@@ -174,9 +174,9 @@ test('pwned-range: invalid prefix → 400 without touching upstream', async () =
 });
 
 test('pwned-range: per-client rate limit returns 429', async () => {
-  const env = { KV: fakeKV() };
+  const env = { RATE_SALT: 'test', KV: fakeKV() };
   const ip = '203.0.113.60';
-  const id = await clientHash(ip, dailySalt(undefined));
+  const id = await clientHash(ip, dailySalt('test'));
   env.KV.store.set(`rl:pwned:${id}`, JSON.stringify({ count: 20, windowStart: Date.now() }));
   const res = await runFetch(fakeRequest('/api/pwned-range?prefix=5BAA6', { ip }), env);
   assert.equal(res.status, 429);
@@ -377,7 +377,7 @@ test('an expired cache serves the stale value and refreshes in the background', 
 
 test('rate limit: the global daily cap at its ceiling fails closed (429) without writing anything', async () => {
   const kv = fakeKV();
-  const env = { KV: kv };
+  const env = { RATE_SALT: 'test', KV: kv };
   const now = Date.now();
   // rlcap:d:<day> — the "d:" comes from dayKey() (same pattern as the other counters)
   const capKey = `rlcap:d:${new Date(now).toISOString().slice(0, 10)}`;
@@ -409,7 +409,7 @@ test('rate limit: an exhausted global cap blocks EVERY client of the route, not 
   // exhausted. It proves the fail-closed behaviour doesn't depend on that
   // specific client's (non-existent) state.
   const kv = fakeKV();
-  const env = { KV: kv };
+  const env = { RATE_SALT: 'test', KV: kv };
   const now = Date.now();
   const capKey = `rlcap:d:${new Date(now).toISOString().slice(0, 10)}`;
   kv.store.set(capKey, JSON.stringify({ count: 300, windowStart: now }));
@@ -419,7 +419,7 @@ test('rate limit: an exhausted global cap blocks EVERY client of the route, not 
 });
 
 test('rate limit: below the global ceiling it writes normally and the cap accumulates', async () => {
-  const env = { KV: fakeKV() };
+  const env = { RATE_SALT: 'test', KV: fakeKV() };
   const res = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.98' }), env);
   assert.equal(res.status, 200);
   const capKey = [...env.KV.store.keys()].find((k) => k.startsWith('rlcap:'));
@@ -429,18 +429,34 @@ test('rate limit: below the global ceiling it writes normally and the cap accumu
   assert.ok(rlKey, 'should have persisted the per-client state too');
 });
 
-test('RATE_SALT missing: logs a loud warning but the request is still served', async () => {
-  const env = { KV: fakeKV() }; // no RATE_SALT
-  const logs = [];
-  const origError = console.error;
-  console.error = (...a) => logs.push(a.map(String).join(' '));
-  try {
-    const res = await runFetch(fakeRequest('/api/mirror', { ip: '203.0.113.97' }), env);
-    assert.equal(res.status, 200);
-    assert.ok(logs.some((l) => l.includes('rate_salt_missing')), 'should warn about the missing secret');
-  } finally {
-    console.error = origError;
-  }
+// Without a salt the limiter cannot tell clients apart safely: every
+// rate-limited route must refuse, not count with a value anyone can guess.
+for (const [name, secret] of [['missing', undefined], ['empty', '']]) {
+  test(`RATE_SALT ${name}: every rate-limited route answers 503, logs it and stores nothing`, async (t) => {
+    const logs = [];
+    t.mock.method(console, 'error', (...a) => logs.push(a.map(String).join(' ')));
+    const upstream = t.mock.method(globalThis, 'fetch', async () => { throw new Error('no request may go out'); });
+    const requests = {
+      mirror: fakeRequest('/api/mirror', { ip: '203.0.113.97' }),
+      pwned: fakeRequest('/api/pwned-range?prefix=ABCDE', { ip: '203.0.113.97' }),
+      cfstats: fakeRequest('/api/cf-stats?refresh=1', { ip: '203.0.113.97' }),
+      vitals: vitalsPost(vitalsJson(60)),
+    };
+    for (const [route, request] of Object.entries(requests)) {
+      const env = { KV: fakeKV(), VITALS: fakeVitalsNamespace(), RATE_SALT: secret };
+      const res = await runFetch(request, env);
+      assert.equal(res.status, 503, route);
+      assert.deepEqual(await res.json(), { error: 'misconfigured' }, route);
+      assert.equal(env.KV.store.size, 0, `${route} must not write to KV`);
+      assert.ok(logs.some((l) => l.includes(`rate_salt_missing ${route}`)), `${route} must be loud in the logs`);
+    }
+    assert.equal(upstream.mock.callCount(), 0);
+  });
+}
+
+test('RATE_SALT missing: a route without a rate limit still answers', async () => {
+  const res = await runFetch(fakeRequest('/api/health'), { KV: fakeKV() });
+  assert.equal(res.status, 200);
 });
 
 // ---------- concurrency: shared counters under requests in flight ----------
@@ -1345,6 +1361,7 @@ test('/api/cf-stats: without CF_API_TOKEN/IDs configured → 502 (the panel show
 
 test('/api/cf-stats?refresh=1: ignores the existing cache and writes a new entry', async () => {
   const env = {
+    RATE_SALT: 'test',
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
@@ -1401,11 +1418,12 @@ test('/api/cf-stats?refresh=1: 3/10 min rate limit', async () => {
   const origPut = kv.put.bind(kv);
   kv.put = async (...args) => { puts += 1; return origPut(...args); };
   const env = {
+    RATE_SALT: 'test',
     KV: kv,
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
   const ip = '203.0.113.11';
-  const id = await clientHash(ip, dailySalt(undefined));
+  const id = await clientHash(ip, dailySalt('test'));
   kv.store.set(`rl:cfstats:${id}`, JSON.stringify({ count: 3, windowStart: Date.now() }));
 
   const res = await runFetch(fakeRequest('/api/cf-stats?refresh=1', { ip }), env);
@@ -1424,6 +1442,7 @@ test('/api/cf-stats?refresh=1: 3/10 min rate limit', async () => {
 
 test('/api/cf-stats?refresh=1: the global cap at its ceiling degrades to the existing cache, with no new GraphQL API request', async () => {
   const env = {
+    RATE_SALT: 'test',
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
@@ -1451,6 +1470,7 @@ test('/api/cf-stats?refresh=1: the global cap at its ceiling degrades to the exi
 
 test('global manual-refresh cap: accumulates across requests, it is not per client', async () => {
   const env = {
+    RATE_SALT: 'test',
     KV: fakeKV(),
     CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'zone123', CF_ACCOUNT_ID: 'acc456', CF_WORKER_SCRIPT: 'personal-site-worker',
   };
@@ -2169,10 +2189,10 @@ const vitalsPost = (body) => new Request('https://danielmala.co/api/vitals', {
 });
 
 test('POST /api/vitals: a body of exactly 2048 bytes is accepted and 2049 gives 413', async () => {
-  const ok = { KV: fakeKV(), VITALS: fakeVitalsNamespace() };
+  const ok = { RATE_SALT: 'test', KV: fakeKV(), VITALS: fakeVitalsNamespace() };
   assert.equal((await runFetch(vitalsPost(vitalsJson(2048)), ok)).status, 204);
   assert.ok([...ok.VITALS.storage.map.keys()].some((k) => k.startsWith('vit:')), 'the sample was recorded');
-  const big = { KV: fakeKV(), VITALS: fakeVitalsNamespace() };
+  const big = { RATE_SALT: 'test', KV: fakeKV(), VITALS: fakeVitalsNamespace() };
   assert.equal((await runFetch(vitalsPost(vitalsJson(2049)), big)).status, 413);
   assert.equal(big.VITALS.storage.map.size, 0);
 });
@@ -2183,7 +2203,7 @@ test('POST /api/vitals: a Content-Length above the ceiling is refused without re
     headers: { get: (k) => ({ 'cf-connecting-ip': '203.0.113.72', 'content-length': '2049' })[String(k).toLowerCase()] ?? null },
     text: async () => { throw new Error('the body should not be read'); },
   };
-  assert.equal((await runFetch(req, { KV: fakeKV() })).status, 413);
+  assert.equal((await runFetch(req, { RATE_SALT: 'test', KV: fakeKV() })).status, 413);
 });
 
 test('POST /api/vitals: a streamed body without Content-Length is cut near the ceiling', async () => {
@@ -2201,7 +2221,7 @@ test('POST /api/vitals: a streamed body without Content-Length is cut near the c
     body: stream,
     duplex: 'half',
   });
-  assert.equal((await runFetch(req, { KV: fakeKV() })).status, 413);
+  assert.equal((await runFetch(req, { RATE_SALT: 'test', KV: fakeKV() })).status, 413);
   assert.ok(pulled <= 8 * 1024, `leu ${pulled} bytes de um corpo de 4 MiB`);
 });
 

@@ -7,15 +7,16 @@ order: 1
 
 ### Astro, sem framework no browser
 
-As páginas são geradas no build e chegam ao browser sem JavaScript. As partes
-interativas (as ferramentas e o Lab) usam scripts pequenos, sem React, Vue ou
-outro runtime de hidratação.
+As páginas são geradas no build e leem-se sem JavaScript. Todas carregam dois
+scripts pequenos, o do menu e o das métricas, e as partes interativas (as
+ferramentas e o Lab) têm os seus, sem React, Vue ou outro runtime de
+hidratação.
 
 Não foi só por performance. Sem um framework a injetar estilos ou scripts
 inline, a Content-Security-Policy pode ficar em `script-src 'self'` e
-`style-src 'self'`, sem `'unsafe-inline'` e sem uma única hash. Experimentei
-primeiro o contrário, com uma hash SHA-256 por cada script e estilo inline,
-mas o número de hashes crescia com o número de páginas e ao fim de umas
+`style-src 'self'`, sem `'unsafe-inline'` e com um único hash, o do bloco de
+dados JSON-LD. Experimentei primeiro o contrário, com um hash SHA-256 por cada
+script e estilo inline, mas o número de hashes crescia com o número de páginas e ao fim de umas
 dezenas a CSP já passava dos 2000 caracteres que o Cloudflare Pages aceita por
 linha de cabeçalho. Tirar o código inline resolveu o problema na origem.
 

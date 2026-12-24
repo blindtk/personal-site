@@ -76,10 +76,10 @@ export async function clientHash(ip, dailySalt) {
  * scheme is abused. Recommended cadence: WEEKLY (e.g. a Monday security
  * routine). Manual steps on the day of the real deploy (not here): generate a
  * long random string, `wrangler secret put RATE_SALT`, and schedule the
- * weekly reminder. The 'rotate-me' default is only for dev — in production
- * the secret MUST be set (see issue #279).
+ * weekly reminder. There is no default: the caller must refuse the request
+ * when the secret is missing or empty (see rateLimit in index.js).
  */
 export function dailySalt(secret, now = Date.now()) {
   const day = new Date(now).toISOString().slice(0, 10);
-  return `${secret ?? 'rotate-me'}:${day}`;
+  return `${secret}:${day}`;
 }

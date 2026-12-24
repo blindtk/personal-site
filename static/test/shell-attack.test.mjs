@@ -37,10 +37,11 @@ test('SESSION: each command with techniques has them; the exploration one has no
   for (const c of SESSION) for (const ip of c.match(/\d+\.\d+\.\d+\.\d+/g) ?? []) assert.match(ip, /^203\.0\.113\./);
 });
 
-test('tacticTally: the session lights up 7 tactics, with no repeated techniques', () => {
+test('tacticTally: the session lights up 8 tactics, with no repeated techniques', () => {
   const t = tacticTally(SESSION);
   assert.deepEqual(t.map((x) => x.id), TACTICS.map((x) => x.id));
   assert.ok(t.every((x) => x.techniques.length > 0));
   assert.deepEqual(t.find((x) => x.id === 'TA0007').techniques, ['T1082']);
-  assert.deepEqual(t.find((x) => x.id === 'TA0005').techniques, ['T1222.002', 'T1070.003']);
+  assert.deepEqual(t.find((x) => x.id === 'TA0005').techniques, ['T1070.003']);
+  assert.deepEqual(t.find((x) => x.id === 'TA0112').techniques, ['T1222.002']);
 });

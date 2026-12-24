@@ -65,8 +65,8 @@
       "from": "github",
       "to": "star-organizer",
       "label": {
-        "pt": "estrelas, pela API do GitHub",
-        "en": "stars, via the GitHub API"
+        "pt": "estrelas, pela API",
+        "en": "stars, via the API"
       }
     },
     {

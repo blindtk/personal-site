@@ -19,16 +19,19 @@ interface Props {
   meta?: string;
   id?: string;
   class?: string;
+  /** Heading level: 2 when the widget sits right under the page's h1. */
+  level?: 2 | 3;
 }
-const { title, tone, meta, id, class: klass } = Astro.props;
+const { title, tone, meta, id, class: klass, level = 3 } = Astro.props;
+const Heading = `h${level}` as const;
 ---
 
 <section class:list={['widget', klass]} id={id} aria-label={title}>
   <header class="widget-head">
-    <h3 class="widget-title mono">
+    <Heading class="widget-title mono">
       {tone && <span class:list={['widget-dot', tone]} aria-hidden="true"></span>}
       {title}
-    </h3>
+    </Heading>
     {meta && <span class="widget-meta mono">{meta}</span>}
   </header>
   <div class="widget-body">

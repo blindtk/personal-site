@@ -77,6 +77,14 @@ npm run preview   # serve the build locally
   and file names (route slugs like `/ferramentas/` are site content and
   stay Portuguese).
 
+## Before changing a security boundary
+
+Before changing a header, the CSP, a Worker endpoint, a rate limit, a secret
+or a CI permission, read `docs/threat-model.md`: the assets (the free-plan
+quota and the site's own security claims are two of them), the likely attacks,
+and the residual risks already accepted. If the change makes it wrong, update
+it in the same PR.
+
 ## Writing tests
 
 - A test must fail on a real bug that nothing else catches (the rest of the

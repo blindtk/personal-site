@@ -125,20 +125,13 @@
       matchPackageNames: ['three', '@types/three'],
       groupName: 'three',
     },
-    // TypeScript 7 is the new native (Go) compiler and does not yet expose
-    // the programmatic API that @astrojs/check/@astrojs/language-server
-    // depend on (error "does not expose the programmatic API that `astro
-    // check` relies on"). A premature major bump, blocked upstream — see PR
-    // #159, issue #211 and
-    // https://github.com/withastro/roadmap/discussions/1321. Instead of
-    // disabling it, it waits for approval in the Dependency Dashboard (the
-    // Renovate issue): no PR is opened, but the major stays visible there.
-    // When the migration in #211 is possible, tick the checkbox to create
-    // the PR.
+    // static/'s nested override for @astrojs/astro2tsx must equal the exact
+    // version astro2tsx itself depends on (ADR 0014, update 2026-12-23): any
+    // other one breaks `npm run check`. Move it by hand, with astro2tsx.
     {
-      matchPackageNames: ['typescript'],
-      matchUpdateTypes: ['major'],
-      dependencyDashboardApproval: true,
+      matchPackageNames: ['@emnapi/runtime'],
+      matchDepTypes: ['overrides'],
+      enabled: false,
     },
   ],
   // The pre-commit manager is off by default — turn it on to track the

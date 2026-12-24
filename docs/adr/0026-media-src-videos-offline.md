@@ -43,7 +43,7 @@ Tools considered (the analysis is kept outside this public repository):
    - the `:root` tokens from `static/src/styles/global.css`;
    - GSAP from `node_modules`, never a CDN;
    - for the CI film, the workflow names read from `.github/workflows` (the
-     ones triggered by `pull_request` and the post-deploy `check_run` ones),
+     ones triggered by `pull_request` and the post-deploy `verify-*` ones),
      written into the film's HTML between markers so the diff shows when
      they change.
 3. **Output goes to `static/public/video/`:** one H.264 MP4 per film, no
