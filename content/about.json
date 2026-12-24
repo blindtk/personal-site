@@ -61,8 +61,8 @@
         "en": "Doha Metro"
       },
       "summary": {
-        "pt": "Redes IP e BBRS, o WiFi móvel que acompanha os comboios.",
-        "en": "IP networks and BBRS, the mobile WiFi that travels with the trains."
+        "pt": "Redes IP e BBRS (Broadband Radio System), a ligação WiFi entre o comboio e a via.",
+        "en": "IP networks and BBRS (Broadband Radio System), the WiFi link between train and track."
       },
       "details": [
         {
@@ -82,8 +82,8 @@
             "en": "Role"
           },
           "text": {
-            "pt": "desenho, instalação e comissionamento das redes IP e do sistema BBRS, o WiFi móvel que acompanha os comboios.",
-            "en": "design, installation and commissioning of the IP networks and the BBRS system, the mobile WiFi that travels with the trains."
+            "pt": "desenho, instalação e comissionamento das redes IP e do BBRS (Broadband Radio System), a ligação WiFi entre o comboio e a via.",
+            "en": "design, installation and commissioning of the IP networks and BBRS (Broadband Radio System), the WiFi link between train and track."
           }
         },
         {

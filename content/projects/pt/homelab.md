@@ -52,7 +52,6 @@ formam o bench, de onde administro o resto.
 - **Tailscale.** A VPN em malha para o acesso remoto.
 - **Docker.** Os serviços correm em contentores, geridos com Compose, cada um
   com o seu utilizador.
-- **Gestor de passwords.** Auto-alojado.
 - **Runners do GitHub Actions.** O CI próprio.
 - **k3s.** Um Kubernetes leve, para aprender e testar.
 

@@ -53,7 +53,6 @@ laptops form the bench, from which I administer the rest.
 - **Tailscale.** The mesh VPN for remote access.
 - **Docker.** Services run in containers, managed with Compose, each with its
   own user.
-- **Password manager.** Self-hosted.
 - **GitHub Actions runners.** My own CI.
 - **k3s.** A lightweight Kubernetes, for learning and testing.
 
