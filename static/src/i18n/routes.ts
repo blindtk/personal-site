@@ -29,6 +29,7 @@ export const routes = {
   // /en/attack-map/) redirect in public/_redirects.
   attackMap: { pt: '/este-site/mapa-de-ataques/', en: '/en/this-site/attack-map/' },
   evidence: { pt: '/este-site/provas/', en: '/en/this-site/evidence/' },
+  cv: { pt: '/cv/', en: '/en/cv/' },
   certifications: { pt: '/certificacoes/', en: '/en/certifications/' },
 } as const;
 

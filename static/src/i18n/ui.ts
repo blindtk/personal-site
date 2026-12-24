@@ -61,7 +61,8 @@ export const ui = {
       evidence: 'Provas verificáveis deste site, geradas no build ou lidas ao vivo: último commit, cabeçalhos, Certificate Transparency e workflows de CI.',
       attack: 'Heatmap pessoal do MITRE ATT&CK: as técnicas que cubro defensivamente, tática a tática, e o que as cobre.',
       attackMap: 'Mapa de ataques em globo: os países de onde vêm os ataques a este site e os ataques da última hora no mundo, com dados da Cloudflare Radar.',
-      certifications: 'Certificações de Daniel Malaco (Fortinet, SANS, Microsoft, CyberDefenders e outras), com verificação independente no Credly.',
+      cv: 'CV de Daniel Malaco, Information Security Engineer: experiência, competências, certificações e formação, pronto a imprimir ou a guardar em PDF.',
+      certifications: 'Certificações de Daniel Malaco (CyberDefenders, Fortinet e Microsoft), com o estado de cada uma e verificação no Credly quando existe, e a formação que fez.',
       incidents: 'Ciberataques confirmados em Portugal em 2026: o que aconteceu, quem foi afetado, em que estado está e as fontes de cada caso.',
       guide: 'Guia de proteção digital para quem vive em Portugal: medidas curtas, por níveis, com forma de confirmar cada uma, e o que fazer quando corre mal.',
       radar: 'Radar de cibersegurança: alertas do CNCS, CERT-EU, NCSC UK e CISA KEV e notícias do setor, agregados por RSS a cada 6 horas.',
@@ -320,7 +321,7 @@ export const ui = {
         scorer: 'classificador: pontuações reais do star_organizer.py, HTML gerado no build, animação com CSS e WAAPI',
         shellAttack: 'sessão → ATT&CK: texto gerado no build, regras puras testadas, 0 KB de biblioteca',
         cspBudget: 'orçamento da CSP: a CSP real lida no build, hashes SHA-256 calculados no browser (Web Crypto)',
-        galaxy: 'galáxia: canvas 2D a partir dos cartões já na página, carregado quando se aproxima',
+        galaxy: 'galáxia: canvas 2D a partir de /data/catalog.json, carregado quando se aproxima',
         homelab: 'cena 3D: three.js, só depois do clique',
         globe: 'globo: canvas 2D, carregado quando aparece',
         video: 'vídeo: MP4 sem som, preload="none"',
@@ -337,6 +338,7 @@ export const ui = {
       cloudflare: 'Cloudflare',
       attack: 'ATT&CK',
       certs: 'Certificações',
+      cv: 'CV',
     },
     security: {
       // ----- Threat model -----
@@ -453,12 +455,30 @@ export const ui = {
       verifyDnsviz: 'DNSViz',
       verifyAgentReady: 'Cloudflare Agent Readiness',
     },
+    cv: {
+      metaTitle: 'CV de Daniel Malaco',
+      save: 'Guardar em PDF',
+      saveHint: 'Abre a impressão do browser: escolhe «Guardar como PDF».',
+      switchLang: 'Read it in English →',
+      place: 'Porto, Portugal',
+      client: 'para a {client}',
+      profile: 'Perfil',
+      experience: 'Experiência',
+      skills: 'Competências',
+      frameworks: 'Referenciais',
+      certs: 'Certificações',
+      certsMore: 'Lista completa, com as expiradas:',
+      training: 'Formação em segurança',
+      education: 'Formação académica',
+      awards: 'CTFs, 1.º lugar',
+      projects: 'Projetos próprios',
+    },
     certs: {
       title: 'Certificações',
       metaTitle: 'Certificações verificáveis',
       intro:
-        'As credenciais que detenho, com o estado atual e ligação para verificação independente. Como o resto do site: não acredites, verifica.',
-      verifyLead: 'Todos os badges abaixo (Fortinet e CyberDefenders) são verificáveis no meu perfil público Credly:',
+        'As minhas certificações, com o estado atual e ligação para verificação independente, e a formação que fiz. Como o resto do site: não acredites, verifica.',
+      verifyLead: 'As certificações com ligação (Fortinet e CyberDefenders) são verificáveis uma a uma, ou todas no meu perfil público Credly:',
       verifyCta: 'Ver perfil no Credly →',
       colCert: 'Certificação',
       colIssuer: 'Emissor',
@@ -467,8 +487,12 @@ export const ui = {
       statusExpired: 'expirado',
       statusIssued: 'emitido',
       until: 'até',
-      othersTitle: 'Outras certificações e formação',
+      expiredTitle: 'Expiradas',
+      expiredNote: 'Já passaram a data de validade. O badge continua no Credly, com as datas.',
+      othersTitle: 'Outras certificações',
       othersNote: 'Sem badge no Credly. Ficam aqui para registo, mas não são verificáveis nesta página.',
+      trainingTitle: 'Formação e eventos',
+      trainingNote: 'Cursos e conferências em que participei. Não são certificações.',
       groups: {
         track: 'Fortinet: tracks de certificação',
         nse: 'Fortinet: NSE (formato antigo)',
@@ -480,14 +504,12 @@ export const ui = {
       metaTitle: 'Cobertura MITRE ATT&CK',
       title: 'Heatmap ATT&CK pessoal',
       intro:
-        'As 14 táticas do MITRE ATT&CK Enterprise, com as técnicas que cubro do lado defensivo acesas. É o meu CV na linguagem da indústria. Passa o rato (ou o foco) por uma técnica para ver o que a cobre; no telemóvel, isso aparece por baixo de cada uma.',
+        'As {n} táticas do MITRE ATT&CK Enterprise (versão {v}), com as técnicas que cubro do lado defensivo acesas. É o meu CV na linguagem da indústria. Passa o rato (ou o foco) por uma técnica para ver o que a cobre; no telemóvel, isso aparece por baixo de cada uma.',
       legendProd: 'Controlo em produção',
       legendExp: 'Experiência pontual / lab',
-      legendOff: 'Fora do meu âmbito',
       coveredBy: 'Coberto por',
-      notCovered: 'Sem cobertura direta no meu percurso.',
-      countsLabel: 'técnicas mapeadas',
-      scrollHint: '← scroll para ver as 14 táticas →',
+      counts: '{total} técnicas mapeadas · {prod} em produção · {exp} em lab',
+      scrollHint: '← scroll para ver as {n} táticas →',
       seeMap: 'Do outro lado, ao vivo: o mapa de ataques, a este site e no mundo →',
     },
     attackMap: {
@@ -623,6 +645,7 @@ export const ui = {
       thesis: 'Este site é a minha prova de trabalho: a segurança dele está à vista e podes verificá-la.',
       ctaLive: 'Vê a segurança ao vivo',
       ctaAbout: 'Sobre mim',
+      ctaCv: 'CV',
       // "Live evidence" strip. Each cell is built as an invitation (teaser)
       // and only becomes a number when the Worker answers with valid data
       // (scripts/home-proof.js) — never an invented 0.
@@ -661,9 +684,10 @@ export const ui = {
       },
       // Only current, verifiable credentials (see content/certs.json): the
       // Fortinet NSE 4-7 tracks expired in 09/2026, so the chip names a
-      // Fortinet certification with no expiry. NIS2 and ISO 27001 are
+      // Fortinet certification with no expiry. SEC504 was taken as a course,
+      // not as an exam, and the chip says so. NIS2 and ISO 27001 are
       // working frameworks, not certifications — they go on the line below.
-      chips: ['Certified CyberDefender L2', 'SANS SEC504', 'Fortinet Cloud Security Architect'],
+      chips: ['Certified CyberDefender L2', 'SANS SEC504 (formação)', 'Fortinet Cloud Security Architect'],
       frameworksLabel: 'Referenciais de trabalho:',
       frameworks: 'NIS2 · ISO 27001 · CIS Controls · MITRE ATT&CK',
       // Vendor/platform names — the keyword payload a recruiter searches
@@ -679,7 +703,7 @@ export const ui = {
         items: [
           {
             years: '2017–18',
-            name: 'Thales',
+            name: 'Altran (para a Thales)',
             role: 'Network Engineer',
             note: 'Redes em metro e ferrovia',
             projects: [
@@ -1312,6 +1336,7 @@ export const ui = {
       searchPlaceholder: 'nome, descrição, linguagem…',
       allCategories: 'todas',
       reposWord: 'repos',
+      loadError: 'Não foi possível carregar o resto do catálogo: só estão aqui os primeiros de cada categoria. Tenta outra vez daqui a pouco.',
       emptyResults: 'Nada encontrado. Tenta outra pesquisa ou categoria.',
       updatedWord: 'atualizado',
       // Star galaxy (links-galaxy.ts, scripts/galaxy.js).
@@ -1550,7 +1575,8 @@ export const ui = {
       evidence: 'Verifiable evidence for this site, generated at build or read live: latest commit, headers, Certificate Transparency and CI workflows.',
       attack: 'Personal MITRE ATT&CK heatmap: the techniques I cover defensively, tactic by tactic, and what covers them.',
       attackMap: 'Attack map on a globe: the countries attacks on this site come from, and the last hour of attacks worldwide, with Cloudflare Radar data.',
-      certifications: 'Daniel Malaco’s certifications (Fortinet, SANS, Microsoft, CyberDefenders and others), independently verifiable on Credly.',
+      cv: 'CV of Daniel Malaco, Information Security Engineer: experience, skills, certifications and education, ready to print or save as PDF.',
+      certifications: 'Daniel Malaco’s certifications (CyberDefenders, Fortinet and Microsoft), with the status of each and Credly verification where there is one, plus training taken.',
       incidents: 'Confirmed cyberattacks in Portugal in 2026: what happened, who was affected, where each case stands and the sources behind it.',
       guide: 'Digital protection guide for people living in Portugal: short measures by level, a way to check each one, and what to do when it goes wrong.',
       radar: 'Cybersecurity radar: alerts from CNCS, CERT-EU, NCSC UK and CISA KEV plus industry news, aggregated from RSS every 6 hours.',
@@ -1803,7 +1829,7 @@ export const ui = {
         scorer: 'scorer: real scores from star_organizer.py, HTML built at build time, animated with CSS and WAAPI',
         shellAttack: 'session → ATT&CK: text built at build time, pure tested rules, 0 KB of library',
         cspBudget: 'CSP budget: the real CSP read at build time, SHA-256 hashes computed in the browser (Web Crypto)',
-        galaxy: 'galaxy: 2D canvas built from the cards already on the page, loaded as it approaches',
+        galaxy: 'galaxy: 2D canvas built from /data/catalog.json, loaded as it approaches',
         homelab: '3D scene: three.js, only after the click',
         globe: 'globe: 2D canvas, loaded when it appears',
         video: 'video: silent MP4, preload="none"',
@@ -1820,6 +1846,7 @@ export const ui = {
       cloudflare: 'Cloudflare',
       attack: 'ATT&CK',
       certs: 'Certifications',
+      cv: 'CV',
     },
     security: {
       // ----- Threat model -----
@@ -1936,12 +1963,30 @@ export const ui = {
       verifyDnsviz: 'DNSViz',
       verifyAgentReady: 'Cloudflare Agent Readiness',
     },
+    cv: {
+      metaTitle: 'CV of Daniel Malaco',
+      save: 'Save as PDF',
+      saveHint: 'Opens the browser’s print dialog: choose “Save as PDF”.',
+      switchLang: 'Ler em português →',
+      place: 'Porto, Portugal',
+      client: 'for {client}',
+      profile: 'Profile',
+      experience: 'Experience',
+      skills: 'Skills',
+      frameworks: 'Frameworks',
+      certs: 'Certifications',
+      certsMore: 'Full list, including expired ones:',
+      training: 'Security training',
+      education: 'Education',
+      awards: 'CTFs, 1st place',
+      projects: 'Own projects',
+    },
     certs: {
       title: 'Certifications',
       metaTitle: 'Verifiable certifications',
       intro:
-        "The credentials I hold, with their current status and a link for independent verification. Like the rest of the site: don't trust, verify.",
-      verifyLead: 'Every badge below (Fortinet and CyberDefenders) is verifiable on my public Credly profile:',
+        "My certifications, with their current status and a link for independent verification, and the training I have taken. Like the rest of the site: don't trust, verify.",
+      verifyLead: 'The certifications with a link (Fortinet and CyberDefenders) can be verified one by one, or all together on my public Credly profile:',
       verifyCta: 'See my Credly profile →',
       colCert: 'Certification',
       colIssuer: 'Issuer',
@@ -1950,8 +1995,12 @@ export const ui = {
       statusExpired: 'expired',
       statusIssued: 'issued',
       until: 'until',
-      othersTitle: 'Other certifications & training',
+      expiredTitle: 'Expired',
+      expiredNote: 'Past their validity date. The badge is still on Credly, with its dates.',
+      othersTitle: 'Other certifications',
       othersNote: 'No Credly badge. Listed here for the record, but not verifiable on this page.',
+      trainingTitle: 'Training and events',
+      trainingNote: 'Courses and conferences I attended. They are not certifications.',
       groups: {
         track: 'Fortinet: certification tracks',
         nse: 'Fortinet: NSE (legacy format)',
@@ -1963,14 +2012,12 @@ export const ui = {
       metaTitle: 'MITRE ATT&CK coverage',
       title: 'Personal ATT&CK heatmap',
       intro:
-        "The 14 tactics of MITRE ATT&CK Enterprise, with the techniques I cover on the defensive side lit up. It is my CV in the industry’s own language. Hover over (or focus) a technique to see what covers it; on a phone, that shows under each one.",
+        "The {n} tactics of MITRE ATT&CK Enterprise (version {v}), with the techniques I cover on the defensive side lit up. It is my CV in the industry’s own language. Hover over (or focus) a technique to see what covers it; on a phone, that shows under each one.",
       legendProd: 'Control in production',
       legendExp: 'Occasional experience / lab',
-      legendOff: 'Outside my scope',
       coveredBy: 'Covered by',
-      notCovered: 'No direct coverage in my track record.',
-      countsLabel: 'techniques mapped',
-      scrollHint: '← scroll to see all 14 tactics →',
+      counts: '{total} techniques mapped · {prod} in production · {exp} in the lab',
+      scrollHint: '← scroll to see all {n} tactics →',
       seeMap: 'The other side, live: the attack map, on this site and worldwide →',
     },
     attackMap: {
@@ -2093,6 +2140,7 @@ export const ui = {
       thesis: 'This site is my proof of work: its security is on display, and you can verify it yourself.',
       ctaLive: 'See the security live',
       ctaAbout: 'About me',
+      ctaCv: 'CV',
       // "Live evidence" strip. Each cell is built as an invitation (teaser)
       // and only becomes a number when the Worker answers with valid data
       // (scripts/home-proof.js) — never an invented 0.
@@ -2131,9 +2179,10 @@ export const ui = {
       },
       // Only current, verifiable credentials (see content/certs.json): the
       // Fortinet NSE 4-7 tracks expired in 09/2026, so the chip names a
-      // Fortinet certification with no expiry. NIS2 and ISO 27001 are
+      // Fortinet certification with no expiry. SEC504 was taken as a course,
+      // not as an exam, and the chip says so. NIS2 and ISO 27001 are
       // working frameworks, not certifications — they go on the line below.
-      chips: ['Certified CyberDefender L2', 'SANS SEC504', 'Fortinet Cloud Security Architect'],
+      chips: ['Certified CyberDefender L2', 'SANS SEC504 (course)', 'Fortinet Cloud Security Architect'],
       frameworksLabel: 'Working frameworks:',
       frameworks: 'NIS2 · ISO 27001 · CIS Controls · MITRE ATT&CK',
       // Vendor/platform names — the keyword payload a recruiter searches
@@ -2149,7 +2198,7 @@ export const ui = {
         items: [
           {
             years: '2017–18',
-            name: 'Thales',
+            name: 'Altran (for Thales)',
             role: 'Network Engineer',
             note: 'Networks in metro and rail',
             projects: [
@@ -2782,6 +2831,7 @@ export const ui = {
       searchPlaceholder: 'name, description, language…',
       allCategories: 'all',
       reposWord: 'repos',
+      loadError: 'The rest of the catalogue could not be loaded: only the first of each category are here. Try again in a moment.',
       emptyResults: 'Nothing found. Try another search or category.',
       updatedWord: 'updated',
       // Star galaxy (links-galaxy.ts, scripts/galaxy.js).

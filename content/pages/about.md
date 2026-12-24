@@ -20,7 +20,7 @@ In 2020 I started looking at networks from the attacker's side. At Hardsecure
 I deployed firewalls and ran internal penetration tests, looking for
 vulnerabilities before someone else could exploit them. That way of thinking is
 what I bring to defensive work today. I keep training it outside work too: I
-took SANS SEC504, I follow the SANS DFIR and ransomware summits, and I have won
+took the SANS SEC504 course, I follow the SANS DFIR and ransomware summits, and I have won
 four CTFs, the first in Lisbon in 2022. The photos are at the end of this page.
 
 I like building the tools I use. Almost all the ones on this site run in the browser, and
@@ -31,6 +31,8 @@ in [This site](/en/this-site/).
 
 ## Certifications
 
-I hold certifications from Fortinet, SANS, Microsoft, CyberDefenders and
-others. The full list, with the status of each one and independent
-verification on Credly, is on **[Certifications](/en/certifications/)**.
+I hold certifications from CyberDefenders, Fortinet and Microsoft, and training
+from SANS and others. The full list, with the status of each one and
+independent verification on Credly where there is one, is on **[Certifications](/en/certifications/)**.
+
+To print or save as PDF, there is the **[CV](/en/cv/)**.

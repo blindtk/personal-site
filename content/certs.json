@@ -1,5 +1,6 @@
 {
-  "groups": ["track", "nse", "product", "blueteam"],
+  "groups": ["blueteam", "track", "nse", "product"],
+  "training": ["sans", "training", "national"],
   "items": [
     { "name": "FCSS in Cloud Security", "full": "Fortinet Certified Solution Specialist Cloud Security", "issuer": "Fortinet", "group": "track", "expires": "2026-09-29", "url": "https://www.credly.com/badges/f38c5c9e-fd53-4868-a908-eab10b12c7b4" },
     { "name": "FCP Secure Networking", "full": "Fortinet Certified Professional Secure Networking", "issuer": "Fortinet", "group": "track", "expires": "2026-09-08", "url": "https://www.credly.com/badges/a3b85495-17fa-4238-bfb3-f0d7a6820d12" },
@@ -19,9 +20,9 @@
     { "name": "NSE 5 FortiClient EMS 6.2", "issuer": "Fortinet", "group": "fortinet-sp", "issued": "2021-03-01", "verified": false },
 
     { "name": "Applied Skills: Administer AD DS", "full": "Administer Active Directory Domain Services", "issuer": "Microsoft", "group": "vendor", "issued": "2024-12-01", "verified": false },
-    { "name": "Firewall Essentials (EDU-110)", "full": "Firewall 9.0 Essentials: Configuration and Management", "issuer": "Palo Alto Networks", "group": "vendor", "issued": "2020-06-01", "verified": false },
+    { "name": "Firewall Essentials (EDU-110)", "full": "Firewall 9.0 Essentials: Configuration and Management", "issuer": "Palo Alto Networks", "group": "training", "issued": "2020-06-01", "verified": false, "cv": true },
 
-    { "name": "SEC504 · Incident Handling", "full": "Hacker Tools, Techniques and Incident Handling", "issuer": "SANS Institute", "group": "sans", "issued": "2022-11-01", "verified": false },
+    { "name": "SEC504 · Incident Handling", "full": "Hacker Tools, Techniques and Incident Handling", "issuer": "SANS Institute", "group": "sans", "issued": "2022-11-01", "verified": false, "cv": true },
     { "name": "Ransomware Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-06-01", "verified": false },
     { "name": "CloudSecNext Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-05-01", "verified": false },
     { "name": "Blockchain Security Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-09-01", "verified": false },

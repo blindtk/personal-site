@@ -19,8 +19,8 @@ produção.
 Em 2020 passei a olhar para as redes do lado de quem as ataca. Na Hardsecure
 instalei firewalls e fiz testes de intrusão internos, à procura das
 vulnerabilidades antes de alguém as explorar. É essa forma de pensar que levo
-hoje para o trabalho defensivo. Também a treino fora do trabalho: fiz o SANS
-SEC504, acompanho os summits de DFIR e ransomware da SANS e já ganhei quatro
+hoje para o trabalho defensivo. Também a treino fora do trabalho: fiz o curso
+SEC504 da SANS, acompanho os summits de DFIR e ransomware da SANS e já ganhei quatro
 CTFs, o primeiro em Lisboa, em 2022. As fotos estão no fim desta página.
 
 Gosto de construir as ferramentas que uso. Quase todas as deste site correm no browser, e
@@ -31,6 +31,8 @@ está explicada em [Este site](/este-site/).
 
 ## Certificações
 
-Tenho certificações da Fortinet, da SANS, da Microsoft, da CyberDefenders e
-de outras entidades. A lista completa, com o estado de cada uma e verificação
-independente no Credly, está em **[Certificações](/certificacoes/)**.
+Tenho certificações da CyberDefenders, da Fortinet e da Microsoft, e formação
+da SANS e de outras entidades. A lista completa, com o estado de cada uma e
+verificação independente no Credly quando existe, está em **[Certificações](/certificacoes/)**.
+
+Para imprimir ou guardar em PDF, há o **[CV](/cv/)**.
