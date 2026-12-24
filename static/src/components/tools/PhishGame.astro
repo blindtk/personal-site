@@ -116,6 +116,11 @@ const jsStrings = { ...s, scenarios };
     const head = el('div', 'ph-head');
     head.append(el('span', 'badge', S.channels[sc.channel]), el('span', 'ph-fict mono', S.fictional));
     card.append(head);
+    if (sc.context) {
+      const ctx = el('p', 'ph-context');
+      ctx.append(el('span', 'ph-label mono', S.context), sc.context);
+      card.append(ctx);
+    }
     const row = (label: string, text: string, key: string, cls: string) => {
       const r = el('p', `ph-row ${cls}`);
       r.append(el('span', 'ph-label mono', label));
@@ -168,7 +173,10 @@ const jsStrings = { ...s, scenarios };
     renderStatus();
     renderTimer();
     setAnswers(true);
-    $('ph-card').focus();
+    // The clock is running: the message must be on screen at once. Focus alone
+    // left a phone looking at the footer, as the page had just got shorter.
+    $('ph-card').focus({ preventScroll: true });
+    $('ph-play').scrollIntoView({ block: 'start', behavior: 'instant' });
     window.clearInterval(timer);
     timer = window.setInterval(() => {
       const r = game!.tick();
@@ -209,7 +217,9 @@ const jsStrings = { ...s, scenarios };
     nextRow.append(next);
     box.append(nextRow);
     $('ph-feedback').replaceChildren(box);
-    next.focus();
+    next.focus({ preventScroll: true });
+    // Verdict first; focusing «Next» used to scroll past the explanation.
+    box.scrollIntoView({ block: box.getBoundingClientRect().height > window.innerHeight * 0.6 ? 'start' : 'nearest' });
   }
 
   function answer(verdict: 'phishing' | 'legit') {
@@ -221,6 +231,7 @@ const jsStrings = { ...s, scenarios };
     const st = game!.state;
     show('ph-play', false);
     show('ph-end', true);
+    $('ph-end').scrollIntoView({ block: 'nearest' });
     $('ph-end-title').textContent = st.over === 'deck' ? S.endDeck : S.endLives;
     $('ph-end-score').textContent = `${S.finalScore}: ${st.score}`;
     $('ph-end-hits').textContent = `${S.hits}: ${st.correct}/${st.answered}`;

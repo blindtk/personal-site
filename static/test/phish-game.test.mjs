@@ -200,10 +200,17 @@ test('scenarios: PT and EN have the same ids, verdicts, channels and signals, in
     assert.equal(e.verdict, p.verdict, p.id);
     assert.equal(e.body.length, p.body.length, `${p.id}: number of paragraphs`);
     assert.equal(!!e.attachment, !!p.attachment, p.id);
+    assert.equal(!!e.context, !!p.context, `${p.id}: context`);
     assert.deepEqual(
       e.signals.map((x) => [x.kind, x.tone]),
       p.signals.map((x) => [x.kind, x.tone]),
       p.id,
     );
   });
+});
+
+test('scenarios: having a context does not give the answer away', () => {
+  const withContext = load('pt').filter((s) => s.context);
+  const legit = withContext.filter((s) => s.verdict === 'legit').length;
+  assert.ok(legit >= withContext.length * 0.3 && legit <= withContext.length * 0.7, `${legit}/${withContext.length}`);
 });
