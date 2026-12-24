@@ -73,7 +73,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
 
 <script>
   import { navPhases, checkHeaders, mirrorFacts } from '../../scripts/request-path.js';
-  import { bootLines } from '../../scripts/boot.js';
+  import { bootLines, bootVerdict } from '../../scripts/boot.js';
   import { firewallStopped } from '../../scripts/home-proof.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
   import { plural, relativeTime } from '../../scripts/observability.js';
@@ -151,7 +151,13 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
         const colo = lines.find((l) => l.key === 'tls' && l.status === 'ok')?.value.split(' · ').pop();
         const edge = document.getElementById('net-edge-label');
         if (edge && colo && /^[A-Z]{3}$/.test(colo)) edge.textContent = colo;
-        root.querySelector('[data-done]')?.classList.add('on');
+        const done = root.querySelector<HTMLElement>('[data-done]');
+        if (done) {
+          const verdict = bootVerdict(lines);
+          done.textContent = { ok: S.done, warn: S.doneWarn, partial: S.donePartial }[verdict];
+          done.dataset.status = verdict;
+          done.classList.add('on');
+        }
         setTimeout(() => finish(lines.filter((l) => l.status === 'ok').map((l) => l.key)), 650);
       }, wait);
     });

@@ -509,6 +509,9 @@ main.container {
   font-family: var(--mono);
   font-size: 0.8rem;
   color: var(--muted);
+  /* a 44px target that leaves the title's height as it is */
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
 }
 .section-title .more:hover { color: var(--accent); }
 
@@ -674,7 +677,7 @@ a.card:hover {
 .proj-index .desc { color: var(--muted); font-size: 0.9rem; }
 .proj-index .tags {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -771,7 +774,7 @@ a.card:hover {
   margin-top: 0.6rem;
   padding-top: 0.45rem;
   border-top: 1px dashed var(--border);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -814,7 +817,7 @@ a.card:hover {
 .badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--accent);
   background: var(--accent-dim);
   border: 1px solid rgba(70, 224, 126, 0.25);
@@ -855,7 +858,7 @@ a.card:hover {
   justify-content: space-between;
   gap: 1rem;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   /* --muted, not --faint: these are real section labels (IDENTITY, STATS,
      Mirror panels), not decoration — --faint is below 4.5:1. */
   color: var(--muted);
@@ -1021,7 +1024,7 @@ a.card:hover {
 }
 .chip {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text);
   background: var(--bg-raise-2);
   border: 1px solid var(--border-strong);
@@ -1036,7 +1039,7 @@ a.card:hover {
 .stack-line {
   margin-top: 0.7rem;
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -1071,7 +1074,7 @@ a.card:hover {
   align-items: center;
   gap: 0.5rem;
   margin: 0 0 0.6rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1090,7 +1093,8 @@ a.card:hover {
 }
 /* Link to the live map (This site), on the strip's label line. */
 .proof-map {
-  margin-left: auto;
+  margin: -0.8rem 0 -0.8rem auto;
+  padding-block: 0.8rem;
   color: var(--accent);
   text-decoration: none;
   text-transform: none;
@@ -1190,7 +1194,7 @@ a.card:hover {
 .stat.blue .n { color: var(--accent-3); }
 .stat.red .n { color: var(--danger); }
 .stat .l {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   margin-top: 0.15rem;
 }
@@ -1291,7 +1295,7 @@ a.card:hover {
   display: flex;
   justify-content: space-between;
   gap: 0.6rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
   font-family: var(--mono);
   margin-top: 0.4rem;
@@ -1305,7 +1309,7 @@ a.card:hover {
 .chart-lbl { font-family: var(--mono); font-size: 9px; fill: var(--muted); }
 .chart-lbl.strong { fill: var(--text); }
 .chart-val { font-family: var(--mono); font-size: 9px; fill: var(--text); }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.72rem; color: var(--muted); margin-top: 0.6rem; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.75rem; color: var(--muted); margin-top: 0.6rem; }
 .chart-legend .chart-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 0.35rem; vertical-align: middle; }
 .chart-dot.blocked, .daily-seg.blocked { fill: var(--danger); background: var(--danger); }
 .chart-dot.challenged, .daily-seg.challenged { fill: var(--accent-2); background: var(--accent-2); }
@@ -1533,7 +1537,7 @@ input[type='file']::file-selector-button:hover {
 .contact-list th {
   width: 9rem;
   padding: 1.2rem 0.7rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   vertical-align: baseline;
@@ -1588,7 +1592,8 @@ input[type='file']::file-selector-button:hover {
   .contact-list th { width: 14.05rem; }
 }
 .contact-list tr:hover { background: linear-gradient(90deg, var(--accent-dim), transparent 75%); }
-main .contact-list td a { text-decoration: none; }
+main .contact-list td a { display: inline-block; padding-block: 0.5rem; margin-block: -0.5rem; text-decoration: none; }
+.contact-list .btn { margin-left: 0.6rem; vertical-align: middle; }
 .contact-list td a::after {
   content: '→';
   display: inline-block;
@@ -1882,7 +1887,7 @@ main .contact-list td a { text-decoration: none; }
 }
 .journey .years {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   /* --muted, not --faint: it's each stop's real date, not decoration —
      --faint is below 4.5:1 on the background. */
   color: var(--muted);
@@ -3129,6 +3134,7 @@ main > section > p:not([class]), main > p:not([class]) {
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .boot {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     position: fixed;
     inset: 0;
@@ -3215,6 +3221,8 @@ main > section > p:not([class]), main > p:not([class]) {
 .boot-done.on {
   opacity: 1;
 }
+.boot-done[data-status='warn'] { color: var(--accent-2); }
+.boot-done[data-status='partial'] { color: var(--muted); }
 /* The flying clone is created by script, outside the component's scope. */
 .boot-ghost {
   position: fixed;
@@ -3231,7 +3239,12 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 @media (max-width: 420px) {
   .boot-row {
-    grid-template-columns: 4.5rem 1fr auto;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+  /* On the narrowest phones the longest value takes two lines, inside the panel. */
+  .boot-val {
+    white-space: normal;
+    text-align: right;
   }
   .boot-panel {
     font-size: 0.78rem;

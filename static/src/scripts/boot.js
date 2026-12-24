@@ -55,3 +55,14 @@ export function bootLines(m, S) {
 
   return lines;
 }
+
+/**
+ * The boot's last word, from its lines: 'ok' only when every line was
+ * verified, 'warn' when one was verified and is not as expected, 'partial'
+ * when something could not be checked. "Verified" under a failed or missing
+ * check would be a false security claim.
+ */
+export function bootVerdict(lines) {
+  if (lines.some((l) => l.status === 'warn')) return 'warn';
+  return lines.length > 0 && lines.every((l) => l.status === 'ok') ? 'ok' : 'partial';
+}

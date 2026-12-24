@@ -639,6 +639,7 @@ export const ui = {
     },
     home: {
       metaTitle: 'Daniel Malaco, Information Security Engineer',
+      metaDescription: 'Daniel Malaco, Information Security Engineer no Porto: projetos, ferramentas de segurança, os ciberataques em Portugal e um guia de proteção digital.',
       identity: 'identidade',
       location: 'Porto, Portugal',
       bio: 'Desenho e defendo a segurança de infraestruturas rodoviárias, da rede ao endpoint e da prevenção à resposta a incidentes. Comecei nas redes de metro e ferrovia, onde aprendi que uma falha não é um simples alerta: é um sistema parado e milhares de pessoas à espera.',
@@ -665,8 +666,10 @@ export const ui = {
         cached: 'em cache',
         prerendered: 'pré-carregada',
         firewallValue: '{rate}/h travados · 7 d',
-        skip: 'qualquer tecla para saltar',
+        skip: 'tecla ou toque para saltar',
         done: 'verificado',
+        doneWarn: 'concluído, com avisos',
+        donePartial: 'concluído, em parte',
         mapLink: 'O mapa ao vivo deste site',
       },
       proof: {
@@ -675,6 +678,8 @@ export const ui = {
         firewallLive: 'pedidos travados pela firewall · 7 dias',
         ctTeaser: 'Vigia de Certificate Transparency do domínio',
         ctLive: 'certificados de emissor inesperado · 90 dias',
+        ctLiveOne: 'certificado de emissor inesperado · 90 dias',
+        firewallLiveOne: 'pedido travado pela firewall · 7 dias',
         deployLabel: 'último deploy · commit',
         open: 'abrir',
         // Caption for the hero's amber trace (pulseCadence in home-proof.js):
@@ -754,6 +759,11 @@ export const ui = {
         guideMore: 'abrir o guia',
         radarName: 'Radar de alertas',
         radarDesc: 'Alertas do CNCS, CERT-EU, NCSC UK e CISA KEV e notícias do setor, a cada 6 horas.',
+        radarSources: [
+          { name: 'CNCS', desc: 'alertas em português' },
+          { name: 'CERT-EU', desc: 'avisos da União Europeia' },
+          { name: 'CISA KEV', desc: 'falhas que já estão a ser exploradas' },
+        ],
         radarMore: 'ver o que há de novo',
       },
       explore: {
@@ -1370,7 +1380,12 @@ export const ui = {
     },
     contact: {
       title: 'Contactos',
+      intro: 'Escreve-me por email ou encontra-me nas redes abaixo. Se encontraste uma falha neste site, vai direto ao',
+      introLink: 'contacto de segurança',
       emailLabel: 'Email',
+      copyEmail: 'copiar email',
+      copied: 'copiado ✓',
+      copyFailed: 'não deu para copiar',
       githubLabel: 'GitHub',
       linkedinLabel: 'LinkedIn',
       credlyLabel: 'Credly',
@@ -1541,6 +1556,7 @@ export const ui = {
     notFound: {
       title: 'Página não encontrada',
       body: 'O caminho que procuras não existe (ou ainda não foi construído).',
+      maybe: 'Talvez procures:',
       home: 'voltar ao início',
     },
     a11y: {
@@ -2142,6 +2158,7 @@ export const ui = {
     },
     home: {
       metaTitle: 'Daniel Malaco, Information Security Engineer',
+      metaDescription: 'Daniel Malaco, Information Security Engineer in Porto: projects, security tools, the cyberattacks in Portugal and a digital protection guide.',
       identity: 'identity',
       location: 'Porto, Portugal',
       bio: 'I design and defend the security of road infrastructure, from the network to the endpoint and from prevention to incident response. I started in metro and rail networks, where I learned that a failure isn’t just an alert: it’s a stopped system and thousands of people left waiting.',
@@ -2170,8 +2187,10 @@ export const ui = {
         cached: 'cached',
         prerendered: 'prerendered',
         firewallValue: '{rate}/h stopped · 7 d',
-        skip: 'any key to skip',
+        skip: 'any key or tap to skip',
         done: 'verified',
+        doneWarn: 'finished, with warnings',
+        donePartial: 'finished, in part',
         mapLink: 'The live map of this site',
       },
       proof: {
@@ -2180,6 +2199,8 @@ export const ui = {
         firewallLive: 'requests stopped by the firewall · 7 days',
         ctTeaser: 'Certificate Transparency watch for the domain',
         ctLive: 'certificates from an unexpected issuer · 90 days',
+        ctLiveOne: 'certificate from an unexpected issuer · 90 days',
+        firewallLiveOne: 'request stopped by the firewall · 7 days',
         deployLabel: 'last deploy · commit',
         open: 'open',
         // Caption for the hero's amber trace (pulseCadence in home-proof.js):
@@ -2259,6 +2280,11 @@ export const ui = {
         guideMore: 'open the guide',
         radarName: 'Alert radar',
         radarDesc: 'Alerts from CNCS, CERT-EU, NCSC UK and CISA KEV plus industry news, every 6 hours.',
+        radarSources: [
+          { name: 'CNCS', desc: 'alerts in Portuguese' },
+          { name: 'CERT-EU', desc: 'European Union advisories' },
+          { name: 'CISA KEV', desc: 'flaws already being exploited' },
+        ],
         radarMore: 'see what is new',
       },
       explore: {
@@ -2875,7 +2901,12 @@ export const ui = {
     },
     contact: {
       title: 'Contact',
+      intro: 'Write to me by email or find me on the profiles below. If you found a flaw in this site, go straight to the',
+      introLink: 'security contact',
       emailLabel: 'Email',
+      copyEmail: 'copy email',
+      copied: 'copied ✓',
+      copyFailed: 'could not copy',
       githubLabel: 'GitHub',
       linkedinLabel: 'LinkedIn',
       credlyLabel: 'Credly',
@@ -2888,7 +2919,7 @@ export const ui = {
       securityTxtLabel: 'security.txt (RFC 9116)',
       pgpLabel: 'PGP key',
       note: 'Away from the terminal I run a homelab and do CTFs. More on that on the',
-      noteLink: 'About me',
+      noteLink: 'About me page',
     },
     lab: {
       title: 'Lab',
@@ -3046,6 +3077,7 @@ export const ui = {
     notFound: {
       title: 'Page not found',
       body: 'The path you are looking for does not exist (or has not been built yet).',
+      maybe: 'You may be looking for:',
       home: 'back to home',
     },
     a11y: {
