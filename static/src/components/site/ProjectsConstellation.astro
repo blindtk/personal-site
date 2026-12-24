@@ -169,6 +169,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     text-decoration: underline;
   }
   .cx-node.external circle {
+    stroke: var(--muted);
     stroke-dasharray: 3 3;
   }
   .cx-node.external text {

@@ -138,7 +138,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
     margin-top: 0.8rem;
   }
   @media (min-width: 900px) {
-    .sh-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+    .sh-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
   }
   .sh-term {
     background: var(--bg);
@@ -209,7 +209,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
   /* During the session, the techniques not yet seen are dimmed and light up
      when a command shows them; outside it (and without JS) they're all lit. */
   .sh-playing .sh-cell:not(.sh-lit) {
-    opacity: 0.3;
+    opacity: 0.55;
     color: var(--accent-2);
     background: transparent;
   }

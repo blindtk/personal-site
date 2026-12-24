@@ -74,6 +74,7 @@ const jsStrings = {
         <div>
           <h3 class="intel-sub mono">{s.techniques}</h3>
           <ol class="intel-rows" id="intel-techniques"></ol>
+          <p class="note" id="intel-no-techniques" hidden>{s.noTechniques}</p>
         </div>
         <div id="intel-campaigns-box" hidden>
           <h3 class="intel-sub mono">{s.campaigns}</h3>
@@ -175,6 +176,8 @@ const jsStrings = {
 
     const max = data.techniques[0]?.count ?? 1;
     document.getElementById('intel-techniques')!.replaceChildren(...data.techniques.map((tech: { id: string; count: number }) => techniqueRow(tech, max)));
+
+    document.getElementById('intel-no-techniques')!.hidden = data.techniques.length > 0;
 
     if (data.campaigns.length > 0) {
       document.getElementById('intel-campaigns')!.replaceChildren(
