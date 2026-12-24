@@ -23,7 +23,7 @@ hoje para o trabalho defensivo. Também a treino fora do trabalho: fiz o SANS
 SEC504, acompanho os summits de DFIR e ransomware da SANS e já ganhei quatro
 CTFs, o primeiro em Lisboa, em 2022. As fotos estão no fim desta página.
 
-Gosto de construir as ferramentas que uso. As deste site correm no browser, e
+Gosto de construir as ferramentas que uso. Quase todas as deste site correm no browser, e
 em casa tenho um homelab, segmentado por função, onde experimento
 o que quero testar antes de chegar perto de produção. O próprio site faz parte
 disso: é estático, bilingue, não tem trackers e a forma como está protegido

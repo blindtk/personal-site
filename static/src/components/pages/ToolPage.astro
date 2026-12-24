@@ -65,7 +65,7 @@ const badge = group === 'server' ? dict.tools.serverBadge : group === 'game' ? `
     <p class={`tool-group-badge badge g-${group}`}>{badge}</p>
   </div>
   <ToolComponent lang={lang} />
-  <NetCounter lang={lang} />
+  <NetCounter lang={lang} server={group === 'server'} />
   <p class="note">{group === 'server' ? `🛰️ ${dict.tools.serverNote}` : group === 'game' ? `🎯 ${dict.tools.gameNote}` : `🔒 ${dict.tools.clientSideNote}`}</p>
   <hr class="tool-hr" />
   <a href={routes.tools[lang]} class="mono">{dict.tools.back}</a>

@@ -11,6 +11,7 @@ I do at work: network segmentation, controlled remote access, automation and
 verification. The design and the decisions are documented in a repository of
 their own.
 
+<div class="diagram-scroll" role="region" aria-label="Homelab diagram" tabindex="0">
 <svg class="diagram-homelab" viewBox="0 0 640 214" role="img" aria-label="Simplified homelab diagram: a firewall connecting four segments (vault, archive, workshop and bench) and blocking everything by default">
   <rect class="diagram-node" x="40" y="20" width="560" height="44" rx="6"></rect>
   <text class="diagram-node-title" x="320" y="47" text-anchor="middle">firewall · deny all by default</text>
@@ -31,6 +32,7 @@ their own.
   <text class="diagram-node-title" x="560" y="146" text-anchor="middle">bench</text>
   <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">where I run everything</text>
 </svg>
+</div>
 
 *The segments only talk through the firewall, which blocks anything without an explicit rule.*
 

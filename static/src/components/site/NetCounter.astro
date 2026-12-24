@@ -12,12 +12,16 @@
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props {
+  lang: Lang;
+  /** The tool talks to the Worker: "none" only means "none so far". */
+  server?: boolean;
+}
+const { lang, server = false } = Astro.props;
 const d = t(lang).tools;
 ---
 
-<div class="netc mono" id="net-counter" data-none={d.netNone} data-vitals={d.netVitals} data-xray="netCounter">
+<div class="netc mono" id="net-counter" data-none={server ? d.netNoneServer : d.netNone} data-vitals={d.netVitals} data-xray="netCounter">
   <p class="netc-head"><span class="netc-label">{d.netLabel}:</span> <b data-netc-n aria-live="polite">—</b></p>
   <ul class="netc-list" data-netc-list></ul>
 </div>

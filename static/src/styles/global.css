@@ -2140,6 +2140,13 @@ main > section > p:not([class]), main > p:not([class]) {
 
 /* ---------- Homelab diagram (project /projetos/homelab) ---------- */
 
+.diagram-scroll {
+  overflow-x: auto;
+}
+/* Scaled down to a phone the labels are 6px: keep the size and scroll. */
+@media (max-width: 700px) {
+  .diagram-scroll .diagram-homelab { width: 44rem; }
+}
 .diagram-homelab {
   width: 100%;
   height: auto;

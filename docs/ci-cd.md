@@ -109,5 +109,5 @@ for `danielmala.co`, not a static snapshot:
 | Mozilla HTTP Observatory | Headers, cookies, redirects, cross-origin isolation | [developer.mozilla.org/observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=danielmala.co) |
 | Hardenize | DNS/TLS/email configuration monitoring | [hardenize.com](https://www.hardenize.com/report/danielmala.co/1785606965) |
 | DNSViz | DNSSEC chain validation and visualization | [dnsviz.net](https://dnsviz.net/d/danielmala.co/dnssec/) |
-| Cloudflare Agent Readiness | AI-agent/LLM discoverability — canonical/hreflang signals via HTTP `Link` headers | [isitagentready.com](https://isitagentready.com/danielmala.co) |
+| Cloudflare Agent Readiness | AI-agent/LLM discoverability — canonical/hreflang signals via HTTP `Link` headers | [isitagentready.com](https://isitagentready.com/) |
 | MXToolbox | Ad-hoc DNS/email lookups (blacklists, SPF/DMARC syntax) | [mxtoolbox.com](https://mxtoolbox.com/) |

@@ -16,7 +16,7 @@ const jsStrings = s;
 <section class="mirror" id="mirror" data-api={API_BASE} data-strings={JSON.stringify(jsStrings)}>
   <div class="mirror-log">
     <div><span class="p">$</span> {s.logDirect}</div>
-    <div><span class="ok" id="mirror-log-server">✓</span> {s.logServer}</div>
+    <div id="mirror-log-server" hidden><span class="ok">✓</span> {s.logServer}</div>
     <div><span class="warn">▲</span> {s.logLocal}</div>
   </div>
 
@@ -146,6 +146,7 @@ const jsStrings = s;
     row(serverEl, S.sDnt, dntV, d.dnt === 'unset' ? 'dim' : '');
 
     statusEl.hidden = true;
+    document.getElementById('mirror-log-server')!.hidden = false;
     serverEl.hidden = false;
     serverFoot.hidden = false;
   }
