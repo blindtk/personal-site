@@ -111,6 +111,13 @@ const jsStrings = { many: s.countMany, of: s.countOf };
       </div>
     </div>
 
+    <details class="fold terms" id="inc-terms">
+      <summary><span class="fold-head">{s.termsTitle}</span></summary>
+      <dl class="fold-body">
+        {s.terms.map((x) => <div><dt>{x.term}</dt><dd>{x.text}</dd></div>)}
+      </dl>
+    </details>
+
     <div class="result">
       <p class="note" id="inc-count" role="status" tabindex="-1">{s.countMany.replace('{n}', String(incidents.length))}</p>
       <button type="button" class="btn ghost small" id="inc-clear" hidden>{s.clear}</button>
@@ -141,16 +148,19 @@ const jsStrings = { many: s.countMany, of: s.countOf };
                 <div class="fold-body">
                   <p>{it.summary[lang]}</p>
                   {it.advice && <p class="advice"><strong>{s.advice}:</strong> {it.advice[lang]}</p>}
+                  {!it.advice && <p class="advice"><strong>{s.advice}:</strong> {s.noAdvice} <a href={routes.guide[lang]}>{s.noAdviceLink}</a>.</p>}
                   {it.data === 'exposed' && <p><a href={`${routes.guide[lang]}#data-leaked`}>{s.exposedNext} →</a></p>}
                   <p class="foot">
+                    {s.dataLabel}: {label(s.data, it.data)} · {s.statusLabel}: {label(s.status, it.status)}
+                  </p>
+                  <p class="foot">
                     {label(s.confirmedBy, it.confirmedBy)} · {label(s.sectors, it.sector)}
-                    {it.status === 'unknown' && <> · {s.status.unknown}</>}
                     {it.dateKind === 'disclosed' && <> · {s.dateDisclosed}</>}
                   </p>
                   <p class="foot">
                     {s.sources}:{' '}
                     {it.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}
-                    {' · '}<a href={`#${it.id}`} aria-label={`${s.permalink}: ${it.entity[lang]}`}>#</a>
+                    {' · '}<a href={`#${it.id}`} aria-label={`${s.permalink}: ${it.entity[lang]}`}>{s.permalink}</a>
                   </p>
                 </div>
               </details>
@@ -239,7 +249,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   type Filter = ReturnType<typeof parseFilter>;
   let filter: Filter = parseFilter(location.search);
 
-  function apply() {
+  // `arriving`: the address came with a case, which openTarget() still has to read.
+  function apply(arriving = false) {
     let shown = 0;
     for (const { el, item } of cases) {
       const on = matches(item, filter);
@@ -257,14 +268,18 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     for (const b of buttons) b.setAttribute('aria-pressed', String(filter[b.dataset.key as 'type'] === b.dataset.value));
     drawBars();
     // The bars may be folded away: the count says which filters are on.
-    const names = new Set(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.label));
+    // One name per key: a figure at the top and a chart row can be the same filter.
+    const names = new Map(buttons.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => [b.dataset.key, b.dataset.label])).values();
     const total = cases.length;
     $('inc-count').textContent = query === ''
       ? S.many.replace('{n}', total)
       : [S.of.replace('{n}', shown).replace('{total}', total), ...names].join(' · ');
     $('inc-none').hidden = shown > 0;
     $('inc-clear').hidden = query === '';
-    history.replaceState(null, '', `${location.pathname}${query}${location.hash}`);
+    // A case the filter hides would clear the filter for whoever opens the
+    // link. Browsers cap how often the address may change: the page goes on.
+    const hash = !arriving && hashDetails()?.closest<HTMLElement>('.case')?.hidden ? '' : location.hash;
+    try { history.replaceState(null, '', `${location.pathname}${query}${hash}`); } catch { /* only the address is behind */ }
   }
 
   // The bars follow the filters, on the scale they had without any. A figure
@@ -321,11 +336,20 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   // Room to spare on a wide screen: the type and sector bars come open.
   if (matchMedia('(min-width: 60rem)').matches) $<HTMLDetailsElement>('inc-charts').open = true;
   onHashLink(openTarget);
+  // Back and Forward change the address only: the filter goes with it.
+  window.addEventListener('popstate', () => {
+    const asked = parseFilter(location.search);
+    if (filterQuery(asked) === filterQuery(filter)) return;
+    filter = asked;
+    q.value = filter.q;
+    apply(true);
+    openTarget();
+  });
   openForPrint();
 
   $('inc-search').hidden = false;
   q.value = filter.q;
-  if (filterQuery(filter) !== '') apply();
+  if (filterQuery(filter) !== '') apply(true);
   openTarget();
 </script>
 
@@ -348,7 +372,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   .month:not(:disabled):hover, .row:not(:disabled):hover { background: var(--bg-raise-2); }
   .month { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 0.3rem; min-height: 118px; padding: 0.3rem 0; }
   .month .v, .row .v { font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
-  .month .k { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .month .k { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
   .col { width: min(24px, 70%); background: var(--accent); border-radius: 4px 4px 0 0; }
 
   .charts { display: grid; gap: 1.2rem 2rem; padding: 0.4rem 0.5rem 1rem; }
@@ -368,6 +392,10 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   [aria-pressed='true']:focus-visible { outline-width: 2px; outline-offset: 2px; }
 
   .field { margin: 0.9rem 0 0; }
+  .terms dl { margin: 0; display: grid; gap: 0.7rem; }
+  .terms dt { font-weight: 600; font-size: 0.92rem; }
+  .terms dd { margin: 0; font-size: 0.92rem; color: var(--muted); }
+  @media (min-width: 760px) { .terms dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 2rem; } }
   .result { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; min-height: 44px; margin: 0.4rem 0 0.8rem; }
   .result .note { margin: 0; }
   .result .btn { flex: none; }
@@ -388,6 +416,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   @media (min-width: 640px) { .case .fold-body { padding-left: 3.5rem; } }
   .advice { border-left: 2px solid var(--accent-2); padding-left: 0.8rem; }
   .foot { font-size: 0.8rem; color: var(--muted); }
+  .case .foot { margin: 0.35rem 0; }
+  .metric-grid .l { font-size: 0.78rem; }
 
   .lead { color: var(--muted); margin-top: 0; }
   .folds h3 { margin: 0; font-size: 1rem; }
