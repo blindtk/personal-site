@@ -1,7 +1,7 @@
 ---
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
-import { render, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import IntelSummary from '../IntelSummary.astro';
 import HomelabFlow from '../homelab/HomelabFlow.astro';
@@ -11,7 +11,7 @@ import ShellAttack from '../projects/ShellAttack.astro';
 import SensorCollectors from '../projects/SensorCollectors.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
-import { routes } from '../../i18n/routes';
+import { routes, projectUrl } from '../../i18n/routes';
 
 interface Props {
   lang: Lang;
@@ -29,6 +29,9 @@ const showHomelabFlow = project.id.slice(3) === 'homelab';
 // Each project has its own demo of what the article explains (the This
 // site project is the /este-site/ page, with the CSP one).
 const slug = project.id.slice(3);
+// The one after this in the index's order; the last goes back to the first.
+const all = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+const next = all[(all.findIndex((e) => e.id === project.id) + 1) % all.length];
 ---
 
 <BaseLayout
@@ -68,7 +71,10 @@ const slug = project.id.slice(3);
     </div>
   )}
   <hr class="project-hr" />
-  <a href={routes.projects[lang]} class="back-link">{dict.projects.back}</a>
+  <div class="project-nav">
+    <a href={routes.projects[lang]} class="back-link">{dict.projects.back}</a>
+    <a href={projectUrl(lang, next.id.slice(3))} class="back-link">{dict.projects.next.replace('{title}', next.data.title)} →</a>
+  </div>
 </BaseLayout>
 
 <style>
@@ -79,6 +85,12 @@ const slug = project.id.slice(3);
     /* No top margin: .page-head already gives 2rem of breathing room down to
        the intro, the same rhythm as the other pages (Projects index, ATT&CK). */
     margin: 0 0 1.2rem;
+  }
+  .project-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1.5rem;
   }
   .project-links {
     display: flex;

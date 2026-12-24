@@ -1,5 +1,6 @@
 {
-  "_comment": "Exemplos reais para a animação do classificador (página do projeto star-organizer). Gerado com Category.score() e categorize() do star_organizer.py (blindtk/github-stars @0fa904b, 2026-11-28) sobre data/blindtk.stars.json; o teste static/test/scorer-demo.test.mjs confirma que a pontuação e o veredito recalculados no browser coincidem com \"expected\". Só dados, sem código.",
+  "_comment": "Real examples for the classifier animation (star-organizer project page). Generated with Category.score() and categorize() from star_organizer.py (blindtk/github-stars @0fa904b) over data/blindtk.stars.json, on the date in \"generated\"; static/test/scorer-demo.test.mjs checks that the score and verdict recomputed in the browser match \"expected\". Data only, no code.",
+  "generated": "2026-11-28",
   "weights": {
     "topic": 3,
     "keyword": 2,

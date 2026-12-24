@@ -55,6 +55,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   let azimuth = Math.PI / 4;
+  let facing = azimuth; // where the last rotation ends
   const placeCamera = () => {
     const r = 14;
     camera.position.set(Math.sin(azimuth) * r, r * 0.82, Math.cos(azimuth) * r);
@@ -140,19 +141,21 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
   }
 
   // Short animations through rAF; nothing runs when there's nothing to change.
-  let raf = 0;
-  function animate(duration: number, step: (t: number) => void, done?: () => void) {
-    cancelAnimationFrame(raf);
+  // The packet and the rotation are independent: turning the view in the middle
+  // of a request must not leave the packet halfway.
+  const raf = { packet: 0, view: 0 };
+  function animate(slot: keyof typeof raf, duration: number, step: (t: number) => void, done?: () => void) {
+    cancelAnimationFrame(raf[slot]);
     const start = performance.now();
     const tick = (now: number) => {
       // The rAF timestamp is the start of the frame and can be earlier than `start`.
       const t = Math.max(0, Math.min(1, (now - start) / duration));
       step(t);
       render();
-      if (t < 1) raf = requestAnimationFrame(tick);
+      if (t < 1) raf[slot] = requestAnimationFrame(tick);
       else done?.();
     };
-    raf = requestAnimationFrame(tick);
+    raf[slot] = requestAnimationFrame(tick);
   }
   const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
@@ -163,7 +166,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
 
   return {
     show(from, to, verdict) {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf.packet);
       for (const [id, m] of segEdges) {
         m.color.copy(id === from ? color.allow : id === to ? color.firewallEdge : color.edge);
       }
@@ -196,7 +199,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
       // The packet travels the path; if denied, it stops at the firewall and
       // the firewall lights up red. It's an explanation, so it may exceed 300 ms.
       const legs = points.length - 1;
-      animate(700 * legs, (t) => {
+      animate('packet', 700 * legs, (t) => {
         const e = easeOut(t) * legs;
         const i = Math.min(legs - 1, Math.floor(e));
         packet.position.lerpVectors(points[i], points[i + 1], e - i);
@@ -204,14 +207,16 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     },
     rotate(stepDir) {
       const from = azimuth;
-      const to = azimuth + (stepDir * Math.PI) / 2;
+      // From the last target, so quick clicks still end on a quarter turn.
+      const to = facing + (stepDir * Math.PI) / 2;
+      facing = to;
       if (opts.still()) {
         azimuth = to;
         placeCamera();
         render();
         return;
       }
-      animate(300, (t) => {
+      animate('view', 300, (t) => {
         azimuth = from + (to - from) * easeOut(t);
         placeCamera();
       });

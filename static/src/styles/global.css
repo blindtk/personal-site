@@ -2270,10 +2270,11 @@ main > section > p:not([class]), main > p:not([class]) {
   font-size: 11px;
   font-weight: 600;
 }
+/* The sans face: at 11px it fits the boxes, and reads on a phone. */
 .diagram-homelab .diagram-node-sub {
   fill: var(--muted);
-  font-family: var(--mono);
-  font-size: 9px;
+  font-family: var(--sans);
+  font-size: 11px;
 }
 .diagram-homelab .diagram-edge {
   fill: none;

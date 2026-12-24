@@ -33,6 +33,7 @@ const strings = {
   same: h.same,
   loading3d: h.loading3d,
   no3d: h.no3d,
+  fail3d: h.fail3d,
   firewall: h.firewall,
   view3d: h.view3d,
 };
@@ -121,12 +122,20 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
             firewallLabel: S.firewall,
             still: () => still.matches,
           });
-          if (!scene) throw new Error('webgl');
+          if (!scene) {
+            stage.hidden = true;
+            btn3d.textContent = S.no3d;
+            return;
+          }
           btn3d.hidden = true;
           update();
+          // The button that had the focus is gone.
+          stage.querySelector<HTMLButtonElement>('[data-rot]')?.focus({ preventScroll: true });
         } catch {
+          // The download failed (offline, blocked): it can be tried again.
           stage.hidden = true;
-          btn3d.textContent = S.no3d;
+          btn3d.disabled = false;
+          btn3d.textContent = S.fail3d;
         }
       });
       for (const b of stage.querySelectorAll<HTMLButtonElement>('[data-rot]')) {
@@ -169,6 +178,10 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
   }
   .hf-opt input {
     accent-color: var(--accent);
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    align-self: center;
   }
   .hf-role {
     color: var(--muted);

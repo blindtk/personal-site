@@ -30,7 +30,7 @@ documentados num repositório próprio.
   <path class="diagram-edge" d="M560,64 L560,110"></path>
   <rect class="diagram-node diagram-node--prod" x="492" y="110" width="136" height="84" rx="6"></rect>
   <text class="diagram-node-title" x="560" y="146" text-anchor="middle">bench</text>
-  <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">de onde giro tudo</text>
+  <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">de onde administro tudo</text>
 </svg>
 </div>
 <p class="diagram-hint" aria-hidden="true">desliza para ver os quatro segmentos →</p>
@@ -43,7 +43,7 @@ Nenhuma máquina confia noutra só por estar na mesma rede. A firewall nega
 todo o tráfego entre segmentos por omissão (deny all) e só abre o que cada
 função precisa, com uma regra explícita. Cada Raspberry Pi tem um
 papel (vault, archive ou workshop) e vive no seu segmento, e os portáteis
-formam o bench, de onde administro.
+formam o bench, de onde administro o resto.
 
 ## O que usa
 

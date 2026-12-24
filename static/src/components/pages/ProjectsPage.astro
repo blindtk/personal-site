@@ -110,4 +110,9 @@ const entries = (await getCollection('projects', (e) => e.id.startsWith(`${lang}
     z-index: 1;
     color: var(--accent);
   }
+  /* 44px to touch, without moving the row. */
+  @media (max-width: 47.99rem) {
+    .card-links { row-gap: 0; margin-bottom: -0.7rem; padding-top: 0; }
+    .card-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
 </style>
