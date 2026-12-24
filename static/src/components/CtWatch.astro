@@ -5,8 +5,8 @@
  * CT watch — Security page panel that shows the certificate issuances for
  * the domain itself, from the public Certificate Transparency logs via
  * GET /api/ct (Worker in dynamic/worker/).
- * Same pattern as the other "requires server" panels: fallback visible by
- * default, the panel only shows up when the API answers; rendering always
+ * Same pattern as the other "requires server" panels: "loading" until the
+ * API answers, then the panel or the reason it isn't there; rendering always
  * via textContent.
  */
 import { API_BASE, type Lang } from '../config';
@@ -15,8 +15,11 @@ import { t } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = t(lang).ctwatch;
+const { loading, needsJs, showAll } = t(lang).site;
 
 const jsStrings = {
+  unavailable: c.unavailable,
+  showAll,
   okBanner: c.okBanner,
   alertBanner: c.alertBanner,
   badgeExpected: c.badgeExpected,
@@ -35,7 +38,8 @@ const jsStrings = {
 ---
 
 <div class="ctw" id="ctw" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
-  <p class="hp-fallback" id="ctw-fallback">{c.unavailable}</p>
+  <p class="hp-loading" id="ctw-loading" role="status">{loading}</p>
+  <noscript><p class="hp-fallback">{needsJs}</p></noscript>
 
   <div id="ctw-body" hidden>
     <!-- ---------- Life cycle of the active certificate (D4) ---------- -->
@@ -89,14 +93,16 @@ const jsStrings = {
         <tbody id="ctw-rows"></tbody>
       </table>
     </div>
+    <button type="button" class="btn ghost small ctw-more" id="ctw-more" hidden></button>
 
     <p class="note">🛰️ {c.privacyNote}</p>
-    <p class="scan-ts" id="ctw-ts"></p>
+    <p class="note" id="ctw-ts"></p>
   </div>
 </div>
 
 <script>
   import { currentCertificate, daysUntil, certProgressPct, plural } from '../scripts/observability.js';
+  import { showMore } from './site/show-more';
 
   const root = document.getElementById('ctw')!;
   const base = root.dataset.api ?? '';
@@ -155,7 +161,9 @@ const jsStrings = {
       rowsEl.append(tr);
       return;
     }
-    for (const { loggedAt, issuer, names, expected } of certs) {
+    // Unexpected issuers first: they must never wait behind the button.
+    const sorted = [...certs].sort((a, b) => Number(a.expected) - Number(b.expected));
+    for (const { loggedAt, issuer, names, expected } of sorted) {
       const tr = document.createElement('tr');
       const date = document.createElement('td');
       date.className = 'mono ctw-date';
@@ -167,6 +175,7 @@ const jsStrings = {
       nm.className = 'mono ctw-names';
       nm.textContent = (names ?? []).join(', ');
       const st = document.createElement('td');
+      st.className = 'ctw-status';
       const badge = document.createElement('span');
       badge.className = expected ? 'badge' : 'badge amber';
       badge.textContent = expected ? S.badgeExpected : S.badgeUnexpected;
@@ -174,6 +183,7 @@ const jsStrings = {
       tr.append(date, iss, nm, st);
       rowsEl.append(tr);
     }
+    showMore(rowsEl, document.getElementById('ctw-more') as HTMLButtonElement, 5, S.showAll, true);
   }
 
   async function load() {
@@ -201,11 +211,12 @@ const jsStrings = {
       if (data.fetchedAt) {
         setText('ctw-ts', `${S.lastCheck}: ${new Date(data.fetchedAt).toLocaleString(lang)}`);
       }
-      document.getElementById('ctw-fallback')!.hidden = true;
+      document.getElementById('ctw-loading')!.hidden = true;
       document.getElementById('ctw-body')!.hidden = false;
     } catch {
-      // Without a deployed Worker, the HTML already starts in this state
-      // (fallback visible, panel hidden) — nothing to change, avoids the layout jump.
+      const status = document.getElementById('ctw-loading')!;
+      status.className = 'hp-fallback';
+      status.textContent = S.unavailable;
     }
   }
 

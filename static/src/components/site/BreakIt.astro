@@ -237,6 +237,11 @@ const strings = {
   .bk-table th span {
     margin-left: 0.5rem;
   }
+  /* Words, not hashes: .result-table's break-all cut "bloqueada" in two. */
+  .bk-table td {
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
   .bk-run {
     min-width: 4.5rem;
   }
@@ -249,5 +254,24 @@ const strings = {
   .bk-by {
     color: var(--muted);
     font-size: 0.78rem;
+  }
+  /* Phone: button and attack on one line, verdict and what stopped it below. */
+  @media (max-width: 639px) {
+    .bk-table thead { display: none; }
+    .bk-table tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 0.3rem 0.8rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .bk-table th,
+    .bk-table td { border: 0; padding: 0; }
+    .bk-table th {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+    }
   }
 </style>

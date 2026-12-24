@@ -218,6 +218,11 @@ const scanners = [
     gap: 0.35rem 1.1rem;
     font-size: 0.82rem;
   }
+  /* A finger needs 44px per link; a mouse keeps the compact list. */
+  @media (pointer: coarse) {
+    .ev-links-inline { row-gap: 0; }
+    .ev-links-inline a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
   /* On phones, name on top and value below: two narrow columns made each
      row grow in height. */
   @media (max-width: 639px) {

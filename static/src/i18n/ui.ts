@@ -86,6 +86,7 @@ export const ui = {
       overviewIntro: 'Um site pessoal estático e bilingue, tratado como um sistema em produção.',
       archTitle: 'Como está montado',
       decisionsTitle: 'Porque foi feito assim',
+      decisionsFold: 'Astro sem framework no browser e conteúdo separado do código',
       // "The live map" (SiteMap.astro, scripts/site-map.js): the system's
       // real components, each with its own page.
       map: {
@@ -214,11 +215,9 @@ export const ui = {
       labelDeploy: 'Último deploy',
       labelCommit: 'Commit',
       labelBranch: 'Branch',
-      labelBuild: 'Build',
       labelEnvironment: 'Ambiente',
       labelRegion: 'Região',
       valueProduction: 'Produção',
-      componentsTitle: 'Componentes',
       compWorker: 'Worker / API',
       // relative: "há {n} {unit}" — units in the simple plural
       agoPrefix: 'há',
@@ -228,12 +227,13 @@ export const ui = {
       unitDay: 'dias',
       unitMonth: 'meses',
       unitYear: 'anos',
+      unitsOne: { second: 'segundo', minute: 'minuto', hour: 'hora', day: 'dia', month: 'mês', year: 'ano' },
       lastCheck: 'Última verificação',
       // ----- Shared dashboards (Perimeter/Performance) -----
       windowNote: 'últimos 7 dias',
       cardRequests: 'Pedidos',
       cardThreats: 'Ameaças',
-      cardBlocked: 'Bloqueados (4xx/5xx)',
+      cardErrorResponses: 'Respostas de erro (4xx/5xx)',
       cardBandwidth: 'Largura de banda',
       cardCacheRatio: 'Cache HIT',
       cardThreatRate: 'Taxa de ameaça',
@@ -249,6 +249,10 @@ export const ui = {
       countryUnknown: 'Desconhecido',
       countriesEmpty: 'Sem ameaças registadas por país na janela.',
       firewallEmpty: 'Sem eventos de firewall nesta janela.',
+      loading: 'A carregar…',
+      needsJs: 'Este painel lê dados ao vivo e precisa de JavaScript.',
+      showMore: 'Mostrar mais ({n})',
+      showAll: 'Mostrar os restantes ({n})',
       unavailable: 'Painel ao vivo indisponível: o Worker de telemetria não respondeu. O site é estático e funciona na mesma.',
       // ----- Cloudflare (was the "Cloudflare (24h)" tab — the "24h" label
       // was already wrong for 5 of its 8 widgets, all computed over
@@ -257,6 +261,8 @@ export const ui = {
       cloudflareMetaTitle: 'Cloudflare: o que a zona vê e trava, ao vivo',
       cloudflareTitle: 'Cloudflare',
       cloudflareIntro: 'O que a Cloudflare vê e trava em toda a zona deste site: pedidos, ameaças classificadas e o que a firewall bloqueou ou desafiou. Só metadados agregados, nunca IPs; URLs e user-agents só aparecem quando foram vistos pelo menos 5 vezes, para que nenhuma linha descreva um único visitante.',
+      threatsVsEvents: '«Ameaças» são os pedidos que a Cloudflare classificou como ameaça. O mapa de ataques conta eventos da firewall, desafios incluídos, por isso os números por país são diferentes.',
+      mapLink: 'Ver o mapa de ataques →',
       // ----- Performance -----
       perfMetaTitle: 'Performance: tráfego, cache e Core Web Vitals',
       perfTitle: 'Performance',
@@ -276,7 +282,7 @@ export const ui = {
       tiDailyTitle: 'Mitigação por dia',
       tiDailyBlocked: 'bloqueado',
       tiDailyChallenged: 'desafiado',
-      tiDailyAllowed: 'passado',
+      tiDailyAllowed: 'deixado passar',
       tiFirewallAction: 'Firewall por ação (7d)',
       // ----- Later phases: timelines, visitors, risk, attackers -----
       cardVisitors: 'Visitantes',
@@ -533,8 +539,9 @@ export const ui = {
       selfEmpty: 'Sem eventos de firewall nos últimos 7 dias.',
       selfUnavailable: 'Os dados da firewall deste site não estão disponíveis agora. Volta a tentar mais tarde.',
       // ----- World (Cloudflare Radar, /api/radar-attacks) -----
+      worldScope: 'Dados globais, de toda a rede da Cloudflare: não são ataques a este site.',
       worldNote:
-        'Dados globais da Cloudflare Radar, de toda a rede da Cloudflare: não são ataques a este site. Cada arco liga o país de origem ao país alvo dos ataques de camada 7 (HTTP) mitigados na última hora; quanto mais grosso, maior a fatia do total. Os países são os de faturação das redes envolvidas, não a localização exata de quem ataca. Atualizado a cada 30 minutos.',
+        'Cada arco liga o país de origem ao país alvo dos ataques de camada 7 (HTTP) mitigados na última hora; quanto mais grosso, maior a fatia do total. Os países são os de faturação das redes envolvidas, não a localização exata de quem ataca. Atualizado a cada 30 minutos.',
       windowLabel: 'Janela',
       legendOrigin: 'origem',
       legendTarget: 'alvo',
@@ -556,7 +563,7 @@ export const ui = {
       countryUnknown: 'Desconhecido',
       attributionPrefix: 'Fonte do separador Mundo:',
       attributionLicense: 'licença CC BY-NC 4.0',
-      seeAttack: '← A matriz MITRE ATT&CK: o que cubro do lado defensivo',
+      seeAttack: 'A matriz MITRE ATT&CK: o que cubro do lado defensivo →',
     },
     ctwatch: {
       title: 'Vigia de Certificate Transparency',
@@ -836,7 +843,7 @@ export const ui = {
         play: '▶ retomar',
       },
       csp: {
-        title: 'Porque não há hashes na CSP',
+        title: 'Porque só há um hash na CSP',
         intro: 'Cada script ou estilo inline precisa do seu hash SHA-256 na CSP. Carrega em ▶ e vê a linha do cabeçalho a crescer, bloco a bloco, contra o limite do Cloudflare Pages.',
         play: '▶ acrescentar blocos inline',
         replay: '↻ outra vez',
@@ -1413,13 +1420,15 @@ export const ui = {
       typeAlert: 'alerta',
       typeNews: 'notícia',
       loading: 'A carregar o Radar…',
-      empty: 'Sem itens por agora. A primeira recolha acontece até 30 minutos depois do deploy.',
+      empty: 'Sem itens por agora. A primeira recolha acontece até 6 horas depois do deploy.',
       emptyTab: 'Nada neste separador por agora.',
       unavailable: 'O Radar está indisponível de momento (o servidor do site não respondeu). Tenta mais tarde.',
       newWindow: '(abre noutra janela)',
       // Sweeping radar (radar-scope-canvas.ts, scripts/radar-scope.js).
-      scopeLabel: 'Radar: {alerts} alertas e {news} notícias dos últimos 30 dias, um setor por fonte. A lista abaixo tem os mesmos itens.',
-      scopeLegend: 'centro: agora · borda: há 30 dias · um setor por fonte · passa por cima de um ponto para o ler, clica para o abrir',
+      scopeLabel: 'Radar: {alerts} alertas e {news} notícias dos últimos 30 dias, um setor por fonte. A lista desta página tem os mesmos itens.',
+      scopeLegend: 'centro: agora · borda: há 30 dias · um setor por fonte',
+      scopeHover: 'passa por cima de um ponto para o ler, clica para o abrir',
+      scopeTouch: 'toca num ponto para o abrir',
       scopeAlert: 'alerta',
       scopeNews: 'notícia',
       scopeOlder: '{n} itens mais antigos só na lista',
@@ -1597,6 +1606,7 @@ export const ui = {
       overviewIntro: 'A static, bilingual personal site, run like a production system.',
       archTitle: 'How it is put together',
       decisionsTitle: 'Why it was built this way',
+      decisionsFold: 'Astro with no framework in the browser, and content kept apart from code',
       // "The live map" (SiteMap.astro, scripts/site-map.js): the system's
       // real components, each with its own page.
       map: {
@@ -1725,11 +1735,9 @@ export const ui = {
       labelDeploy: 'Last deploy',
       labelCommit: 'Commit',
       labelBranch: 'Branch',
-      labelBuild: 'Build',
       labelEnvironment: 'Environment',
       labelRegion: 'Region',
       valueProduction: 'Production',
-      componentsTitle: 'Components',
       compWorker: 'Worker / API',
       agoPrefix: '',
       unitSecond: 'seconds ago',
@@ -1738,12 +1746,13 @@ export const ui = {
       unitDay: 'days ago',
       unitMonth: 'months ago',
       unitYear: 'years ago',
+      unitsOne: { second: 'second ago', minute: 'minute ago', hour: 'hour ago', day: 'day ago', month: 'month ago', year: 'year ago' },
       lastCheck: 'Last check',
       // ----- Shared dashboards (Perimeter/Performance) -----
       windowNote: 'last 7 days',
       cardRequests: 'Requests',
       cardThreats: 'Threats',
-      cardBlocked: 'Blocked (4xx/5xx)',
+      cardErrorResponses: 'Error responses (4xx/5xx)',
       cardBandwidth: 'Bandwidth',
       cardCacheRatio: 'Cache HIT',
       cardThreatRate: 'Threat rate',
@@ -1758,6 +1767,10 @@ export const ui = {
       countryUnknown: 'Unknown',
       countriesEmpty: 'No threats recorded by country in the window.',
       firewallEmpty: 'No firewall events in this window.',
+      loading: 'Loading…',
+      needsJs: 'This panel reads live data and needs JavaScript.',
+      showMore: 'Show more ({n})',
+      showAll: 'Show the rest ({n})',
       unavailable: 'Live panel unavailable: the telemetry Worker did not respond. The site is static and works regardless.',
       // ----- Cloudflare (was the "Cloudflare (24h)" tab — the "24h" label
       // was already wrong for 5 of its 8 widgets, all computed over
@@ -1766,6 +1779,8 @@ export const ui = {
       cloudflareMetaTitle: 'Cloudflare: what the zone sees and stops, live',
       cloudflareTitle: 'Cloudflare',
       cloudflareIntro: 'What Cloudflare sees and stops across this site’s whole zone: requests, classified threats and what the firewall blocked or challenged. Aggregated metadata only, never IPs; URLs and user-agents only appear once they have been seen at least 5 times, so no row describes a single visitor.',
+      threatsVsEvents: '“Threats” are the requests Cloudflare classified as a threat. The attack map counts firewall events, challenges included, so the numbers per country differ.',
+      mapLink: 'See the attack map →',
       // ----- Performance -----
       perfMetaTitle: 'Performance: traffic, cache and Core Web Vitals',
       perfTitle: 'Performance',
@@ -1781,7 +1796,7 @@ export const ui = {
       tiDailyTitle: 'Mitigation by day',
       tiDailyBlocked: 'blocked',
       tiDailyChallenged: 'challenged',
-      tiDailyAllowed: 'allowed',
+      tiDailyAllowed: 'let through',
       tiFirewallAction: 'Firewall by action (7d)',
       // ----- Later phases: timelines, visitors, risk, attackers -----
       cardVisitors: 'Visitors',
@@ -2038,8 +2053,9 @@ export const ui = {
       selfEmpty: 'No firewall events in the last 7 days.',
       selfUnavailable: 'This site’s firewall data is not available right now. Try again later.',
       // ----- World (Cloudflare Radar, /api/radar-attacks) -----
+      worldScope: 'Global data, across the whole Cloudflare network: these are not attacks on this site.',
       worldNote:
-        'Global data from Cloudflare Radar, across the whole Cloudflare network: these are not attacks on this site. Each arc joins the origin country to the target country of the layer 7 (HTTP) attacks mitigated in the last hour; the thicker it is, the bigger its share of the total. Countries are the billing countries of the networks involved, not the exact location of the attacker. Updated every 30 minutes.',
+        'Each arc joins the origin country to the target country of the layer 7 (HTTP) attacks mitigated in the last hour; the thicker it is, the bigger its share of the total. Countries are the billing countries of the networks involved, not the exact location of the attacker. Updated every 30 minutes.',
       windowLabel: 'Window',
       legendOrigin: 'origin',
       legendTarget: 'target',
@@ -2060,7 +2076,7 @@ export const ui = {
       countryUnknown: 'Unknown',
       attributionPrefix: 'Source for the World tab:',
       attributionLicense: 'CC BY-NC 4.0 licence',
-      seeAttack: '← The MITRE ATT&CK matrix: what I cover on the defensive side',
+      seeAttack: 'The MITRE ATT&CK matrix: what I cover on the defensive side →',
     },
     ctwatch: {
       title: 'Certificate Transparency watch',
@@ -2328,7 +2344,7 @@ export const ui = {
         play: '▶ resume',
       },
       csp: {
-        title: 'Why there are no hashes in the CSP',
+        title: 'Why the CSP has only one hash',
         intro: 'Every inline script or style needs its own SHA-256 hash in the CSP. Press ▶ and watch the header line grow, block by block, against the Cloudflare Pages limit.',
         play: '▶ add inline blocks',
         replay: '↻ again',
@@ -2905,13 +2921,15 @@ export const ui = {
       typeAlert: 'alert',
       typeNews: 'news',
       loading: 'Loading the Radar…',
-      empty: 'No items yet. The first collection runs within 30 minutes of a deploy.',
+      empty: 'No items yet. The first collection runs within 6 hours of a deploy.',
       emptyTab: 'Nothing in this tab right now.',
       unavailable: 'The Radar is unavailable right now (the site’s server did not respond). Try again later.',
       newWindow: '(opens in a new window)',
       // Sweeping radar (radar-scope-canvas.ts, scripts/radar-scope.js).
-      scopeLabel: 'Radar: {alerts} alerts and {news} news items from the last 30 days, one sector per source. The list below has the same items.',
-      scopeLegend: 'centre: now · edge: 30 days ago · one sector per source · hover a dot to read it, click to open it',
+      scopeLabel: 'Radar: {alerts} alerts and {news} news items from the last 30 days, one sector per source. The list on this page has the same items.',
+      scopeLegend: 'centre: now · edge: 30 days ago · one sector per source',
+      scopeHover: 'hover a dot to read it, click to open it',
+      scopeTouch: 'tap a dot to open it',
       scopeAlert: 'alert',
       scopeNews: 'news',
       scopeOlder: '{n} older items in the list only',

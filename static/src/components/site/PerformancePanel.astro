@@ -4,8 +4,8 @@
 /**
  * The Overview's performance panel (it was the /este-site/performance/ page,
  * merged in 2026-11 — see dynamic/PLAN.md). First-party Core Web Vitals
- * (/api/vitals) and zone traffic (/api/cf-stats). Without the Worker the
- * already-painted fallback stays, with no layout shifts.
+ * (/api/vitals) and zone traffic (/api/cf-stats). "Loading" until each
+ * one answers; if it fails, the text says so.
  */
 import Widget from './Widget.astro';
 import Skeleton from './Skeleton.astro';
@@ -39,7 +39,8 @@ const jsStrings = {
 <div id="perf-root" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
   <h3 class="perf-sub mono">{s.perfTabTraffic}</h3>
       <div>
-        <p class="hp-fallback" id="perf-fallback">{s.unavailable}</p>
+        <p class="hp-loading" id="perf-loading" role="status">{s.loading}</p>
+        <noscript><p class="hp-fallback">{s.needsJs}</p></noscript>
         <div id="perf-body" hidden>
           <div class="metric-grid">
             <div class="stat"><div class="n" id="perf-requests">—</div><div class="l">{s.cardRequests}</div></div>
@@ -65,7 +66,8 @@ const jsStrings = {
 
   <h3 class="perf-sub mono">{s.perfTabCwv}</h3>
       <div>
-        <p class="hp-fallback" id="cwv-fallback">{s.perfNoData}</p>
+        <p class="hp-loading" id="cwv-loading" role="status">{s.loading}</p>
+        <noscript><p class="hp-fallback">{s.needsJs}</p></noscript>
         <div id="cwv-body" hidden>
           <div class="widget-grid">
             {metrics.map((m) => (
@@ -93,6 +95,11 @@ const jsStrings = {
   const setText = (id: string, value: string) => {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
+  };
+
+  const fail = (id: string, value: string) => {
+    document.getElementById(id)!.className = 'hp-fallback';
+    setText(id, value);
   };
 
   const RATING = { good: S.good, 'needs-improvement': S.needs, poor: S.poor } as Record<string, string>;
@@ -126,12 +133,14 @@ const jsStrings = {
       }
       if (any) {
         setText('cwv-samples', `${formatNumber(data.samples ?? 0, locale)} ${S.samples} · p75`);
-        document.getElementById('cwv-fallback')!.hidden = true;
+        document.getElementById('cwv-loading')!.hidden = true;
         document.getElementById('cwv-body')!.hidden = false;
+      } else {
+        fail('cwv-loading', S.noData);
       }
     } catch {
       // A failed request is not "no samples yet": say what happened.
-      setText('cwv-fallback', S.unavailable);
+      fail('cwv-loading', S.unavailable);
     }
   }
 
@@ -191,10 +200,10 @@ const jsStrings = {
 
       renderSpark('perf-tl-requests', Array.isArray(zone.series) ? zone.series : [], 'requests');
 
-      document.getElementById('perf-fallback')!.hidden = true;
+      document.getElementById('perf-loading')!.hidden = true;
       document.getElementById('perf-body')!.hidden = false;
     } catch {
-      // No Worker: the already-painted fallback stays (avoids CLS).
+      fail('perf-loading', S.unavailable);
     }
   }
 

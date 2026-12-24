@@ -36,6 +36,7 @@ const jsStrings = {
   scopeLabel: s.scopeLabel,
   scopeOlder: s.scopeOlder,
   scopeRings: s.scopeRings,
+  showMore: dict.site.showMore,
 };
 ---
 
@@ -56,11 +57,23 @@ const jsStrings = {
     </details>
 
     <p class="hp-loading" id="radar-status" role="status">{s.loading}</p>
+    <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
     <p class="hp-fallback" id="radar-fallback" hidden></p>
 
     <div id="radar-body" hidden>
+      <Tabs tabs={tabs} label={s.tabsLabel}>
+        {tabs.map((tab) => (
+          <div slot={tab.id}>
+            <ol class="radar-list" data-list={tab.id}></ol>
+            <button type="button" class="btn ghost small radar-more" data-more={tab.id} hidden></button>
+            <p class="note" data-empty={tab.id} hidden>{s.emptyTab}</p>
+          </div>
+        ))}
+      </Tabs>
       {/* Sweeping radar: the same content as the list, positioned by
-         source and age. Drawn only after the data arrives. */}
+         source and age. Drawn only after the data arrives. After the list,
+         so on a phone the headlines come first; the CSS puts it on top on
+         wider screens. */}
       <figure class="rs" id="radar-scope" data-xray="radarScope" data-xray-chunk="radar-scope-canvas" hidden>
         <canvas class="rs-canvas" role="img"></canvas>
         <div class="rs-tip mono" hidden></div>
@@ -68,17 +81,11 @@ const jsStrings = {
           <span><i class="rs-sw alert" aria-hidden="true"></i>{s.scopeAlert}</span>
           <span><i class="rs-sw news" aria-hidden="true"></i>{s.scopeNews}</span>
           <span>{s.scopeLegend}</span>
+          <span class="rs-hover">{s.scopeHover}</span>
+          <span class="rs-touch">{s.scopeTouch}</span>
           <span data-older></span>
         </figcaption>
       </figure>
-      <Tabs tabs={tabs} label={s.tabsLabel}>
-        {tabs.map((tab) => (
-          <div slot={tab.id}>
-            <ol class="radar-list" data-list={tab.id}></ol>
-            <p class="note" data-empty={tab.id} hidden>{s.emptyTab}</p>
-          </div>
-        ))}
-      </Tabs>
     </div>
   </div>
 
@@ -92,9 +99,17 @@ const jsStrings = {
     vertical-align: middle;
     margin-left: 0.4rem;
   }
+  #radar-body:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+  @media (min-width: 40rem) {
+    .rs { order: -1; }
+  }
+  .rs[hidden] { display: none; }
   .rs {
     position: relative;
-    margin: 0 0 1.4rem;
+    margin: 1.4rem 0;
     display: grid;
     justify-items: center;
   }
@@ -128,6 +143,11 @@ const jsStrings = {
     font-size: 0.72rem;
     color: var(--muted);
   }
+  .rs-touch { display: none; }
+  @media (hover: none) {
+    .rs-touch { display: inline; }
+    .rs-hover { display: none; }
+  }
   .rs-sw {
     display: inline-block;
     width: 0.55rem;
@@ -152,10 +172,11 @@ const jsStrings = {
   }
   .radar-sources[hidden] { display: none; }
   .radar-sources {
-    padding: 0.7rem 1rem;
+    padding: 0 1rem;
     margin-bottom: 1.2rem;
   }
   .radar-sources summary {
+    padding: 0.75rem 0;
     cursor: pointer;
     font-size: 0.78rem;
     color: var(--muted);
@@ -164,7 +185,7 @@ const jsStrings = {
   }
   #radar-sources {
     list-style: none;
-    margin: 0.7rem 0 0;
+    margin: 0 0 0.8rem;
     padding: 0;
     display: grid;
     gap: 0.35rem;
@@ -177,7 +198,8 @@ const jsStrings = {
      hence :global, always anchored to .radar so it doesn't leak. */
   .radar :global(.src-ok) { color: var(--accent); }
   .radar :global(.src-down) { color: var(--accent-2); }
-  .radar :global(.src-meta) { color: var(--faint); }
+  .radar :global(.src-meta) { color: var(--muted); }
+  .radar-more { margin-top: 1rem; }
   .radar-list {
     list-style: none;
     margin: 0;
@@ -220,6 +242,7 @@ const jsStrings = {
 
 <script>
   import { normalizeRadar, itemsFor } from '../../scripts/radar.js';
+  import { showMore } from '../site/show-more';
 
   const root = document.getElementById('radar-root')!;
   const base = root.dataset.api ?? '';
@@ -304,6 +327,7 @@ const jsStrings = {
           return li;
         }),
       );
+      showMore(list, root.querySelector<HTMLButtonElement>(`[data-more="${tab}"]`)!, 15, S.showMore);
       const empty = root.querySelector<HTMLElement>(`[data-empty="${tab}"]`);
       if (empty) empty.hidden = subset.length > 0;
     }

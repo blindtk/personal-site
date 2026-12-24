@@ -29,6 +29,7 @@ const jsStrings = {
   selfEmpty: m.selfEmpty,
   selfUnavailable: m.selfUnavailable,
   countryUnknown: m.countryUnknown,
+  showAll: dict.site.showAll,
   blocked: m.legendBlocked,
   challenged: m.legendChallenged,
   allowed: m.legendAllowed,
@@ -46,6 +47,7 @@ const jsStrings = {
       <div slot="self">
         <p class="note am-scope">{m.selfNote} <a href={routes.cloudflare[lang]}>{m.selfLink}</a>.</p>
         <p class="hp-loading" id="am-self-status" role="status">{m.loading}</p>
+        <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
         <div id="am-self-body" hidden>
           <figure class="am-figure" data-xray="globe" data-xray-chunk="globe-canvas" data-globe="self">
             <canvas class="am-globe" role="img" aria-label={m.selfGlobeLabel}></canvas>
@@ -80,7 +82,8 @@ const jsStrings = {
       </div>
 
       <div slot="world">
-        <p class="note warn am-scope">{m.worldNote}</p>
+        <p class="note warn am-scope">{m.worldScope}</p>
+        <p class="note am-scope">{m.worldNote}</p>
         <p class="hp-loading" id="am-world-status" role="status">{m.loading}</p>
         <div id="am-world-body" hidden>
           <figure class="am-figure" data-xray="globe" data-xray-chunk="globe-canvas" data-globe="world">
@@ -114,6 +117,7 @@ const jsStrings = {
               <tbody id="am-pairs"></tbody>
             </table>
           </div>
+          <button type="button" class="btn ghost small am-more" id="am-more" hidden></button>
         </div>
 
         {/* Attribution required by the Radar data licence (CC BY-NC 4.0). */}
@@ -133,6 +137,7 @@ const jsStrings = {
 
 <script>
   import { formatNumber, firewallActionClass } from '../../scripts/observability.js';
+  import { showMore } from '../site/show-more';
   import type { GlobeData } from '../attack-map/globe-canvas';
 
   type Pair = [string, string, number];
@@ -287,6 +292,7 @@ const jsStrings = {
         return tr;
       }),
     );
+    showMore(document.getElementById('am-pairs')!, document.getElementById('am-more') as HTMLButtonElement, 10, S.showAll, true);
     const s = new Date(data.start);
     const e = new Date(data.end);
     if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
@@ -305,6 +311,7 @@ const jsStrings = {
   .am-badge {
     vertical-align: middle;
     font-size: 0.7rem;
+    letter-spacing: normal;
     margin-left: 0.4rem;
   }
   .am-scope { margin-top: 0; }
@@ -318,7 +325,8 @@ const jsStrings = {
     width: 100%;
     max-width: 34rem;
     aspect-ratio: 1;
-    touch-action: none;
+    /* Sideways drags turn the globe; vertical ones still scroll the page. */
+    touch-action: pan-y;
     cursor: grab;
   }
   .am-globe:active { cursor: grabbing; }
@@ -346,6 +354,7 @@ const jsStrings = {
   .am-controls { display: inline-flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
   .am-hint { margin: 0; }
   .am-h2 { margin-top: 2rem; }
+  .am-more { margin-top: 1rem; }
   .am-table th { width: auto; }
   /* :global — the rows are created by the script, without the scope attribute. */
   .am-table :global(td) { word-break: normal; }

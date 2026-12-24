@@ -46,7 +46,9 @@ const builtAbs = new Date(BUILD_INFO.builtAt).toISOString().slice(0, 16).replace
 // Strings the status island needs (relative time and the Worker's live
 // check).
 const jsStrings = {
+  locale: lang === 'pt' ? 'pt-PT' : 'en-GB',
   ago: s.agoPrefix,
+  unitsOne: s.unitsOne,
   units: {
     second: s.unitSecond, minute: s.unitMinute, hour: s.unitHour,
     day: s.unitDay, month: s.unitMonth, year: s.unitYear,
@@ -67,30 +69,24 @@ const jsStrings = {
     <p class="intro">{s.overviewIntro}</p>
   </div>
 
-  <section aria-labelledby="h-status" class="overview-grid">
+  <div class="overview-status">
     <div id="ss-data" data-api={API_BASE} data-strings={JSON.stringify(jsStrings)} hidden></div>
-    <Widget title={s.statusTitle} level={2} tone="ok" class="status-widget" id="site-status">
+    <Widget title={s.statusTitle} level={2} tone="ok" id="site-status">
       <div class="status-overall">
         <StatusBadge state="pending" label={s.stateChecking} id="ss-overall" />
       </div>
-      <dl class="kv-list">
+      <dl class="kv-list status-list">
+        <dt>{s.compWorker}</dt><dd><StatusBadge state="pending" label={s.stateChecking} id="ss-worker" /></dd>
         <dt>{s.labelVersion}</dt><dd>v{BUILD_INFO.version}</dd>
         <dt>{s.labelCommit}</dt><dd>{BUILD_INFO.commit}</dd>
         <dt>{s.labelBranch}</dt><dd>{BUILD_INFO.branch}</dd>
-        <dt>{s.labelBuild}</dt><dd>{s.valueProduction}</dd>
         <dt>{s.labelEnvironment}</dt><dd>{s.valueProduction}</dd>
         <dt>{s.labelRegion}</dt><dd>{INFRA.region}</dd>
         <dt>{s.labelDeploy}</dt>
         <dd><time datetime={BUILD_INFO.builtAt} data-relative>{builtAbs}</time></dd>
       </dl>
     </Widget>
-
-    <Widget title={s.componentsTitle} level={2} class="components-widget">
-      <ul class="components-list">
-        <li><StatusBadge state="pending" label={s.stateChecking} id="ss-worker" /></li>
-      </ul>
-    </Widget>
-  </section>
+  </div>
 
   <SiteMap lang={lang} />
 
@@ -141,12 +137,15 @@ const jsStrings = {
 
   <section aria-labelledby="h-why">
     <div class="section-title"><h2 id="h-why">{s.decisionsTitle}</h2></div>
-    <div class="prose decisions">
-      <Decisions />
-    </div>
+    <details class="fold">
+      <summary><span class="fold-head">{s.decisionsFold}</span></summary>
+      <div class="fold-body prose decisions">
+        <Decisions />
+      </div>
+    </details>
   </section>
 
-  {/* The first decision above (no hashes), shown growing. */}
+  {/* The first decision above (one hash, not one per block), shown growing. */}
   <CspBudget lang={lang} />
 
   <section aria-labelledby="h-report">
@@ -161,7 +160,7 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
-  import { relativeTime } from '../../scripts/observability.js';
+  import { plural, relativeTime } from '../../scripts/observability.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
 
   const data = document.getElementById('ss-data');
@@ -181,7 +180,7 @@ const jsStrings = {
   const rel = document.querySelector<HTMLTimeElement>('time[data-relative]');
   if (rel?.dateTime) {
     const { value, unit } = relativeTime(new Date(rel.dateTime).getTime());
-    const unitLabel = (S.units ?? {})[unit] ?? unit;
+    const unitLabel = plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, S.locale) || unit;
     rel.textContent = S.ago ? `${S.ago} ${value} ${unitLabel}` : `${value} ${unitLabel}`;
   }
 
@@ -204,22 +203,17 @@ const jsStrings = {
 </script>
 
 <style>
-  .overview-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 0.8rem;
+  .overview-status {
     margin-top: 1.4rem;
-    align-items: start;
+  }
+  /* Two pairs per row on desktop: one per row left label and value a whole
+     page width apart. */
+  @media (min-width: 760px) {
+    .status-list { grid-template-columns: auto 1fr auto 1fr; }
+    .status-list dt:nth-of-type(even) { padding-left: 2rem; }
   }
   .status-overall {
     margin-bottom: 0.2rem;
-  }
-  .components-list {
-    list-style: none;
-    margin: 0 0 0.6rem;
-    padding: 0;
-    display: grid;
-    gap: 0.55rem;
   }
   /* Label and value side by side, in rows separated by a rule: with the
      value pushed to the right they were 30rem apart and the reading got lost. */
@@ -246,6 +240,9 @@ const jsStrings = {
   .sec-links a {
     color: var(--accent);
     text-decoration: none;
+  }
+  @media (pointer: coarse) {
+    .sec-links a { display: inline-flex; align-items: center; min-height: 44px; }
   }
   .sec-links a:hover {
     text-decoration: underline;

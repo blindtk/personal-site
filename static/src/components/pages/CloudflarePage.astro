@@ -15,6 +15,7 @@ const s = dict.site;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
 const jsStrings = {
+  unavailable: s.unavailable,
   countriesEmpty: s.countriesEmpty,
   firewallEmpty: s.firewallEmpty,
   tiNoneYet: s.tiNoneYet,
@@ -35,14 +36,24 @@ const jsStrings = {
   </div>
 
   <div id="cf-root" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
-    <p class="hp-fallback" id="cf-fallback">{s.unavailable}</p>
+    <p class="hp-loading" id="cf-loading" role="status">{s.loading}</p>
+    <noscript><p class="hp-fallback">{s.needsJs}</p></noscript>
     <div id="cf-body" hidden>
       <div class="metric-grid">
         <div class="stat amber"><div class="n" id="cf-threats">—</div><div class="l">{s.cardThreats}</div></div>
-        <div class="stat amber"><div class="n" id="cf-blocked">—</div><div class="l">{s.cardBlocked}</div></div>
+        <div class="stat amber"><div class="n" id="cf-errors">—</div><div class="l">{s.cardErrorResponses}</div></div>
         <div class="stat amber"><div class="n" id="cf-threatrate">—</div><div class="l">{s.cardThreatRate}</div></div>
       </div>
 
+      {/* Mitigation per day and firewall per action side by side: the same
+         7-day window seen from two angles. Alone at full width, the chart
+         was capped at 44rem and left half the widget empty. */}
+      <div class="split-grid an-mt">
+        <Widget title={s.tiDailyTitle} level={2} tone="warn" meta={s.windowNote}>
+          <div id="cf-daily"><Skeleton block /></div>
+        </Widget>
+        <Widget title={s.tiFirewallAction} level={2} tone="warn" meta={s.windowNote}><div id="cf-fwaction"><Skeleton rows={4} /></div></Widget>
+      </div>
       <div class="widget-grid an-mt">
         <Widget title={s.tlThreats} level={2} tone="warn" meta={s.windowNote} class="wide-widget">
           <div class="spark warn" id="cf-tl-threats"><Skeleton block /></div>
@@ -59,16 +70,7 @@ const jsStrings = {
         <Widget title={s.wFirewallAsns} level={2} tone="warn"><div id="cf-fw-asns"><Skeleton rows={4} /></div></Widget>
       </div>
 
-      {/* Mitigation per day and firewall per action side by side: the same
-         7-day window seen from two angles. Alone at full width, the chart
-         was capped at 44rem and left half the widget empty. */}
-      <div class="split-grid an-mt">
-        <Widget title={s.tiDailyTitle} level={2} tone="warn" meta={s.windowNote}>
-          <div id="cf-daily"><Skeleton block /></div>
-        </Widget>
-        <Widget title={s.tiFirewallAction} level={2} tone="warn" meta={s.windowNote}><div id="cf-fwaction"></div></Widget>
-      </div>
-
+      <p class="note">{s.threatsVsEvents} <a href={routes.attackMap[lang]}>{s.mapLink}</a></p>
     </div>
   </div>
 
@@ -195,10 +197,10 @@ const jsStrings = {
 
       const requests = Number(zone.requests ?? 0);
       const threats = Number(zone.threats ?? 0);
-      const blocked = (zone.blockedByStatus ?? []).reduce((a: number, r: any) => a + (Number(r.count) || 0), 0);
+      const errors = (zone.blockedByStatus ?? []).reduce((a: number, r: any) => a + (Number(r.count) || 0), 0);
 
       setText('cf-threats', formatNumber(threats, locale));
-      setText('cf-blocked', formatNumber(blocked, locale));
+      setText('cf-errors', formatNumber(errors, locale));
       setText('cf-threatrate', formatPercent(threatRate(threats, requests)));
 
       renderBars(
@@ -225,10 +227,12 @@ const jsStrings = {
       const series = Array.isArray(zone.series) ? zone.series : [];
       renderSpark('cf-tl-threats', series, 'threats');
 
-      document.getElementById('cf-fallback')!.hidden = true;
+      document.getElementById('cf-loading')!.hidden = true;
       document.getElementById('cf-body')!.hidden = false;
     } catch {
-      // No Worker: the already-painted fallback stays.
+      const status = document.getElementById('cf-loading')!;
+      status.className = 'hp-fallback';
+      status.textContent = S.unavailable;
     }
   }
 
@@ -315,7 +319,7 @@ const jsStrings = {
       }
       const dayLbl = document.createElementNS(SVG_NS, 'text');
       dayLbl.setAttribute('x', cx.toFixed(1));
-      dayLbl.setAttribute('y', String(AXIS_Y + 16));
+      dayLbl.setAttribute('y', String(AXIS_Y + 22));
       dayLbl.setAttribute('text-anchor', 'middle');
       dayLbl.setAttribute('class', r.date === todayIso ? 'chart-lbl strong' : 'chart-lbl');
       dayLbl.textContent = dayFmt.format(new Date(`${r.date}T00:00:00Z`));
@@ -365,7 +369,13 @@ const jsStrings = {
         S.firewallEmpty,
       );
     } catch {
-      // No Worker/data: the fallback already painted in the widget-container stays.
+      // Only this request failed: the two panels say so, the rest stays.
+      for (const id of ['cf-daily', 'cf-fwaction']) {
+        const note = document.createElement('p');
+        note.className = 'note';
+        note.textContent = S.unavailable;
+        document.getElementById(id)?.replaceChildren(note);
+      }
     }
   }
 
@@ -376,6 +386,15 @@ const jsStrings = {
 <style>
   .an-mt { margin-top: 0.9rem; }
   .wide-widget { grid-column: 1 / -1; }
+  /* Alone in its row: two columns, or each bar is 1200px long.
+     :global because the script creates the list. */
+  @media (min-width: 760px) {
+    #cf-countries :global(.bar-list) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1.6rem;
+    }
+  }
 
   .split-grid {
     display: grid;
@@ -387,11 +406,11 @@ const jsStrings = {
     .split-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
   }
   /* The daily SVG (viewBox 620) shrinks to ~0.4× on a phone and the
-     9-unit labels ended up ~3.6px. The text is in viewBox units: doubling it
-     here offsets the scale (7 columns of ~80 units fit "28/09" at 18).
+     9-unit labels ended up ~3.6px. The text is in viewBox units: 22 here
+     offsets the scale (7 columns of ~80 units still fit "28/09").
      :global because the SVG is created by the script. */
   @media (max-width: 40rem) {
     #cf-daily :global(.chart-lbl),
-    #cf-daily :global(.chart-val) { font-size: 18px; }
+    #cf-daily :global(.chart-val) { font-size: 22px; }
   }
 </style>
