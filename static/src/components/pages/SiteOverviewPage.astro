@@ -4,7 +4,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Widget from '../site/Widget.astro';
 import StatusBadge from '../site/StatusBadge.astro';
-import SiteLayers from '../SiteLayers.astro';
 import PerformancePanel from '../site/PerformancePanel.astro';
 import RequestPath from '../site/RequestPath.astro';
 import SiteMap from '../site/SiteMap.astro';
@@ -60,7 +59,6 @@ const jsStrings = {
 ---
 
 <BaseLayout lang={lang} title={s.overviewMetaTitle} altUrl={routes.siteOverview[other]} active="siteOverview">
-  <SiteLayers lang={lang} current="overview" />
   <div class="page-head">
     {/* No data-vt="proj-este-site": arriving at this page already turns the
        hero map into the live map (data-vt="site-map"), and Chromium aborts

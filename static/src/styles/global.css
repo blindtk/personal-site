@@ -51,6 +51,8 @@
 }
 
 html {
+  /* Native controls (checkboxes, date pickers, scrollbars) in their dark version. */
+  color-scheme: dark;
   scroll-behavior: smooth;
 }
 
@@ -296,7 +298,7 @@ img {
   background: var(--bg-raise-2);
   text-decoration: none;
 }
-.nav-links a[aria-current='page'] {
+.nav-links a[aria-current] {
   color: var(--accent);
   background: var(--accent-dim);
 }
@@ -309,14 +311,12 @@ img {
   background: rgba(240, 180, 92, 0.08);
 }
 
-/* "Security" dropdown: groups the Security/Evidence/Detections/ATT&CK/
-   Certifications cluster — previously only discoverable from the footer.
-   Native <details>, no JS needed to open/close (the script only closes it on
+/* A section's menu (lib/sections.ts). Native <details>, no JS needed to open/close (the script only closes it on
    an outside click). */
-.nav-security {
+.nav-group {
   position: relative;
 }
-.nav-security summary {
+.nav-group summary {
   display: block;
   list-style: none;
   cursor: pointer;
@@ -326,25 +326,26 @@ img {
   padding: 0.35rem 0.6rem;
   border-radius: 6px;
 }
-.nav-security summary::-webkit-details-marker {
+.nav-group summary::-webkit-details-marker {
   display: none;
 }
-.nav-security summary::after {
-  content: ' ▾';
+.nav-group summary::after {
+  content: '▾';
+  margin-left: 0.45em;
   font-size: 0.7em;
 }
-.nav-security summary:hover {
+.nav-group summary:hover {
   color: var(--text);
   background: var(--bg-raise-2);
 }
-.nav-security summary[aria-current='page'] {
+.nav-group summary[aria-current] {
   color: var(--accent);
 }
-.nav-security[open] summary {
+.nav-group details[open] summary {
   color: var(--text);
   background: var(--bg-raise-2);
 }
-.nav-security .sub-links {
+.nav-group .sub-links {
   list-style: none;
   margin: 0.3rem 0 0;
   padding: 0.3rem;
@@ -358,7 +359,7 @@ img {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   z-index: 60;
 }
-.nav-security .sub-links a {
+.nav-group .sub-links a {
   display: block;
   font-family: var(--mono);
   font-size: 0.85rem;
@@ -366,12 +367,12 @@ img {
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
 }
-.nav-security .sub-links a:hover {
+.nav-group .sub-links a:hover {
   color: var(--text);
   background: var(--bg-raise-2);
   text-decoration: none;
 }
-.nav-security .sub-links a[aria-current='page'] {
+.nav-group .sub-links a[aria-current='page'] {
   color: var(--accent);
   background: var(--accent-dim);
 }
@@ -414,14 +415,14 @@ img {
     padding: 0.6rem 0.6rem;
     font-size: 0.95rem;
   }
-  .nav-security summary {
+  .nav-group summary {
     display: flex;
     align-items: center;
     min-height: 44px;
     padding: 0.6rem 0.6rem;
     font-size: 0.95rem;
   }
-  .nav-security .sub-links {
+  .nav-group .sub-links {
     position: static;
     margin: 0.2rem 0 0;
     padding: 0 0 0 0.8rem;
@@ -430,7 +431,7 @@ img {
     box-shadow: none;
     min-width: 0;
   }
-  .nav-security .sub-links a {
+  .nav-group .sub-links a {
     display: flex;
     align-items: center;
     min-height: 44px;
@@ -2726,6 +2727,35 @@ main > section > p:not([class]), main > p:not([class]) {
   line-height: 1.5;
 }
 .mirror-note b { font-weight: 600; }
+
+/* ---------- Fold: a row that opens (register, guide) ----------
+   A <details> whose <summary> holds one .fold-head. The +/− has a column of
+   its own, so it never wraps alone onto a new line. */
+.fold { border-top: 1px solid var(--border); scroll-margin-top: calc(var(--nav-h) + 1rem); }
+.fold:last-child { border-bottom: 1px solid var(--border); }
+.fold > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.8rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6rem 0.3rem;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: '+'; font-family: var(--mono); color: var(--muted); }
+.fold[open] > summary::after { content: '−'; }
+.fold > summary:hover { background: var(--bg-raise); }
+.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fold-head { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.fold-meta { display: block; font-family: var(--mono); font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.fold-body { padding: 0.2rem 0.3rem 1rem; }
+.fold-body p { margin: 0 0 0.6rem; }
+@media print {
+  .fold { break-inside: avoid; }
+  .fold > summary::after { content: none; }
+}
 
 /* ---------- Two columns on desktop (reading pages) ----------
    The section heading in a column on the left, content on the right: the

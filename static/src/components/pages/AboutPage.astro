@@ -33,7 +33,7 @@ type Award = { event: string; org: string; year: number; image: string; width: n
 const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
 ---
 
-<BaseLayout lang={lang} title={dict.nav.about} altUrl={routes.about[other]} active="about">
+<BaseLayout lang={lang} title={dict.sections.pages.about} altUrl={routes.about[other]} active="about">
   <div class="page-head">
     <h1 class="glitch" data-text={entry.data.title}>{entry.data.title}</h1>
   </div>

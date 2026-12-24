@@ -4,7 +4,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Widget from '../site/Widget.astro';
 import Skeleton from '../site/Skeleton.astro';
-import SiteLayers from '../SiteLayers.astro';
 import { API_BASE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
@@ -30,7 +29,6 @@ const jsStrings = {
 ---
 
 <BaseLayout lang={lang} title={s.cloudflareMetaTitle} altUrl={routes.cloudflare[other]} active="cloudflare" wide>
-  <SiteLayers lang={lang} current="cloudflare" />
   <div class="page-head">
     <h1>{s.cloudflareTitle}</h1>
     <p class="intro">{s.cloudflareIntro}</p>

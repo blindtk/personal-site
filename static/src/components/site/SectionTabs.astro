@@ -1,0 +1,90 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// Tabs of a section (lib/sections.ts) at the top of each of its pages, with
+// the current one marked. BaseLayout adds them, so no page has to.
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import { routes } from '../../i18n/routes';
+import { SECTIONS, type SectionKey } from '../../lib/sections';
+
+interface Props { lang: Lang; section: SectionKey }
+const { lang, section } = Astro.props;
+const dict = t(lang).sections;
+const pages = SECTIONS[section];
+---
+
+<nav class="section-tabs" aria-label={dict.tabsLabel.replace('{s}', dict[section])}>
+  <ul class:list={['mono', `n${pages.length}`]}>
+    {pages.map((key) => (
+      <li>
+        <a href={routes[key][lang]} aria-current={routes[key][lang] === Astro.url.pathname ? 'page' : undefined}>{dict.pages[key]}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .section-tabs {
+    margin: 1.3rem 0 1.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-tabs ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.2rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .section-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  .section-tabs a:hover,
+  .section-tabs a:focus-visible {
+    color: var(--text);
+  }
+  .section-tabs a[aria-current='page'] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  /* Phone: a segmented selector, with every page in view (no hidden
+     horizontal scroll). Two or three pages share one row; four make 2 + 2. */
+  @media (max-width: 40rem) {
+    .section-tabs { border-bottom: 0; }
+    .section-tabs ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      white-space: normal;
+    }
+    .section-tabs ul.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .section-tabs a {
+      justify-content: center;
+      text-align: center;
+      line-height: 1.25;
+      width: 100%;
+      height: 100%;
+      padding: 0.3rem;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-raise);
+    }
+    .section-tabs a[aria-current='page'] {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+  }
+  @media print { .section-tabs { display: none; } }
+</style>

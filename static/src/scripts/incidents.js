@@ -129,25 +129,26 @@ export function parseFilter(search) {
     q: (p.get('q') ?? '').slice(0, 80),
     type: known('type', TYPES),
     sector: known('sector', SECTORS),
+    status: known('status', STATUSES),
+    data: known('data', DATA),
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : '',
-    exposed: p.get('data') === 'exposed',
   };
 }
 
 /** The inverse of parseFilter: '' when nothing is filtered. */
 export function filterQuery(f) {
   const p = new URLSearchParams();
-  for (const key of ['q', 'type', 'sector', 'month']) if (f[key]) p.set(key, f[key]);
-  if (f.exposed) p.set('data', 'exposed');
+  for (const key of ['q', 'type', 'sector', 'status', 'data', 'month']) if (f[key]) p.set(key, f[key]);
   const s = p.toString();
   return s ? `?${s}` : '';
 }
 
-/** `item`: { date, type, sector, data, text } with `text` already through foldText. */
+/** `item`: { date, type, sector, status, data, text } with `text` already through foldText. */
 export function matches(item, f) {
   return (!f.type || item.type === f.type)
     && (!f.sector || item.sector === f.sector)
     && (!f.month || item.date.startsWith(f.month))
-    && (!f.exposed || item.data === 'exposed')
+    && (!f.status || item.status === f.status)
+    && (!f.data || item.data === f.data)
     && foldText(f.q).split(/\s+/).every((word) => item.text.includes(word));
 }

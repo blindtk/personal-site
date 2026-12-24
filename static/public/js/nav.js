@@ -14,16 +14,19 @@ toggle?.addEventListener('click', () => {
   toggle.setAttribute('aria-expanded', String(Boolean(open)));
   if (label) label.textContent = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
   if (icon) icon.textContent = open ? '×' : '≡';
+  // On a phone the menu opens showing the pages of the current section.
+  const here = links?.querySelector('.nav-group summary[aria-current]')?.parentElement;
+  if (open && here) here.open = true;
 });
 
-// Closes the "Security" dropdown on an outside click (the native <details>
+// Closes a section's menu on an outside click (the native <details>
 // only closes on another click on the <summary>) or with Escape from inside
 // it — the native <details> doesn't handle Escape on its own either, and
 // without this a keyboard user can only close it by tabbing back to the
 // summary.
-document.querySelectorAll('.nav-security details').forEach((d) => {
+document.querySelectorAll('.nav-group details').forEach((d) => {
   document.addEventListener('click', (e) => {
-    if (d.open && !d.contains(e.target)) d.open = false;
+    if (d.open && !d.contains(e.target) && !toggle?.contains(e.target)) d.open = false;
   });
   d.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && d.open) {

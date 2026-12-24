@@ -5,6 +5,8 @@ import { getCollection } from 'astro:content';
 import { SITE, SITE_URL, type Lang } from '../config';
 import { t } from '../i18n/ui';
 import { routes, type RouteKey } from '../i18n/routes';
+import { SECTIONS, sectionOf, type SectionKey } from '../lib/sections';
+import SectionTabs from '../components/site/SectionTabs.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -36,50 +38,33 @@ const pageTitle = `${title} · ${SITE.handle}`;
 const publishedPosts = await getCollection('blog', (e) => !e.data.draft);
 const hasBlog = publishedPosts.length > 0;
 
-const navItems: { key: RouteKey; label: string }[] = [
-  { key: 'about', label: dict.nav.about },
-  ...(hasBlog ? [{ key: 'blog' as const, label: dict.nav.blog }] : []),
-  { key: 'projects', label: dict.nav.projects },
-  { key: 'tools', label: dict.nav.tools },
-];
-
-const navItemsAfterSecurity: { key: RouteKey; label: string }[] = [
-  { key: 'contact', label: dict.nav.contact },
-];
-
-// "Resources" groups the Portuguese register, the protection guide, the
-// Radar and the Links: material for the visitor. They're one click away (a
-// dropdown like "This site"'s), on the home page and in the footer, and the
-// main nav keeps what presents the author.
-const resourcesGroup: { href: string; label: string }[] = [
-  { href: routes.incidents[lang], label: dict.nav.incidents },
-  { href: routes.guide[lang], label: dict.nav.guide },
-  { href: routes.radar[lang], label: dict.nav.radar },
-  { href: routes.links[lang], label: dict.nav.links },
-];
-
 const currentPath = Astro.url.pathname;
 // Terminal prompt above the internal pages' title: the page's real path.
 // An element and not a style attribute — the CSP (style-src 'self') blocks
 // inline styles. Only shows where there's a .page-head (global.css).
 const promptPath = currentPath.replace(/\/$/, '');
 
-// "This site" groups the section's four pages in the nav, in the same order
-// as the tabs at the top of each one (SiteLayers.astro). Cloudflare and the
-// Attack map (what's happening live) come before Proofs (commit, headers,
-// CI): first what's happening, then the "don't believe it, verify it".
-// ATT&CK and Certifications are left out on purpose: they're not about the
-// site, they're about personal credentials and path. The natural place for
-// both is About, which already links them in prose; they're also still
-// reachable from the footer.
-const siteGroup: { href: string; label: string }[] = [
-  { href: routes.siteOverview[lang], label: dict.nav.overview },
-  { href: routes.cloudflare[lang], label: dict.nav.cloudflare },
-  { href: routes.attackMap[lang], label: dict.layers.attackMap },
-  { href: routes.evidence[lang], label: dict.footer.evidence },
+// The section this page belongs to: its tabs go at the top of the page and
+// its menu is the one marked in the nav.
+const section = sectionOf(currentPath, lang);
+
+// Three sections open a menu. Tools is a plain link: its two pages are one
+// tab apart, and a menu would only add a click to the most used one.
+type NavEntry = { page: RouteKey; label: string } | { menu: SectionKey };
+const navEntries: NavEntry[] = [
+  { menu: 'about' },
+  ...(hasBlog ? [{ page: 'blog' as const, label: dict.nav.blog }] : []),
+  { page: 'projects', label: dict.nav.projects },
+  { menu: 'security' },
+  { page: 'tools', label: dict.sections.tools },
+  { menu: 'site' },
+  { page: 'contact', label: dict.nav.contact },
 ];
-const siteActive = siteGroup.some((item) => item.href === currentPath);
-const resourcesActive = resourcesGroup.some((item) => item.href === currentPath);
+const isHere = (key: RouteKey) => (routes[key][lang] === currentPath ? 'page' : undefined);
+// 'page' on the page itself; 'true' on the entry it hangs from (a project, a
+// tool, the Links next to the tools).
+const currentEntry = (key: RouteKey) =>
+  isHere(key) ?? (active === key || (key === 'tools' && section === 'tools') ? 'true' : undefined);
 
 // Share image (LinkedIn, Twitter/X, etc.) — one per language, generated from
 // the site's own design system.
@@ -162,64 +147,22 @@ import XRay from '../components/site/XRay.astro';
           <span class="nav-toggle-label">{dict.nav.menu}</span> <span class="nav-toggle-icon">≡</span>
         </button>
         <ul class="nav-links" id="nav-links">
-          {navItems.map((item) => (
-            <li>
-              <a
-                href={routes[item.key][lang]}
-                aria-current={active === item.key ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
+          {navEntries.map((entry) => ('menu' in entry ? (
+            <li class="nav-group">
+              {/* Never open on load: the floating panel would cover the
+                 page's own intro. The active section is marked on the summary. */}
+              <details name="nav-group">
+                <summary aria-current={section === entry.menu ? 'true' : undefined}>{dict.sections[entry.menu]}</summary>
+                <ul class="sub-links">
+                  {SECTIONS[entry.menu].map((key) => (
+                    <li><a href={routes[key][lang]} aria-current={isHere(key)}>{dict.sections.pages[key]}</a></li>
+                  ))}
+                </ul>
+              </details>
             </li>
-          ))}
-          <li class="nav-security">
-            {/* No open={siteActive}: opening by default put the floating
-               panel (position: absolute) over the page's own intro on the
-               first paint, without any interaction needed. The active
-               section is still marked — only in the summary's aria-current. */}
-            <details name="nav-group">
-              <summary aria-current={siteActive ? 'page' : undefined}>{dict.nav.thisSite}</summary>
-              <ul class="sub-links">
-                {siteGroup.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={currentPath === item.href ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-          <li class="nav-security">
-            <details name="nav-group">
-              <summary aria-current={resourcesActive ? 'page' : undefined}>{dict.nav.resources}</summary>
-              <ul class="sub-links">
-                {resourcesGroup.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={currentPath === item.href ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-          {navItemsAfterSecurity.map((item) => (
-            <li>
-              <a
-                href={routes[item.key][lang]}
-                aria-current={active === item.key ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+          ) : (
+            <li><a href={routes[entry.page][lang]} aria-current={currentEntry(entry.page)}>{entry.label}</a></li>
+          )))}
           <li>
             <a
               class="lab-link"
@@ -240,6 +183,7 @@ import XRay from '../components/site/XRay.astro';
 
     <main id="main" class:list={['container', { wide }]}>
       <p class="page-prompt" aria-hidden="true">{SITE.handle}:~{promptPath}$</p>
+      {section && <SectionTabs lang={lang} section={section} />}
       <slot />
     </main>
 
@@ -248,31 +192,12 @@ import XRay from '../components/site/XRay.astro';
         <span>
           © {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}
         </span>
-        {/* Two groups, not a single list: "This site" (the security/telemetry
-           pages) and "Path" (personal credentials — ATT&CK,
-           Certifications). Mixed in a single list, they looked like the same
-           family; see the note in SiteLayers.astro on why
-           ATT&CK/Certifications aren't "layers" of the site. */}
-        <span class="footer-group">
-          {dict.footer.thisSiteLabel}{' '}
-          <a href={routes.siteOverview[lang]}>{dict.footer.overview}</a> ·{' '}
-          <a href={routes.cloudflare[lang]}>{dict.footer.cloudflare}</a> ·{' '}
-          <a href={routes.attackMap[lang]}>{dict.layers.attackMap}</a> ·{' '}
-          <a href={routes.evidence[lang]}>{dict.footer.evidence}</a>
-        </span>
-        <span class="footer-group">
-          {dict.footer.resourcesLabel}{' '}
-          <a href={routes.incidents[lang]}>{dict.nav.incidents}</a> ·{' '}
-          <a href={routes.guide[lang]}>{dict.nav.guide}</a> ·{' '}
-          <a href={routes.radar[lang]}>{dict.nav.radar}</a> ·{' '}
-          <a href={routes.links[lang]}>{dict.nav.links}</a>
-        </span>
-        <span class="footer-group">
-          {dict.footer.pathLabel}{' '}
-          <a href={routes.attack[lang]}>{dict.footer.attack}</a> ·{' '}
-          <a href={routes.certifications[lang]}>{dict.footer.certs}</a> ·{' '}
-          <a href={routes.cv[lang]}>{dict.footer.cv}</a>
-        </span>
+        {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
+          <span class="footer-group">
+            {dict.sections[key]}:{' '}
+            {SECTIONS[key].map((page, i) => <>{i > 0 && ' · '}<a href={routes[page][lang]}>{dict.sections.pages[page]}</a></>)}
+          </span>
+        ))}
         <span>
           {dict.footer.built}
           {' '}
