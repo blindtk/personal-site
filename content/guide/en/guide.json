@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "reviewed": "2026-12-24",
   "areas": [
     {
@@ -20,7 +20,7 @@
     {
       "id": "phone",
       "title": "Phone",
-      "lead": "It is the key to your bank, your email and the State: prepare it for the day you lose it."
+      "lead": "Your bank, your email and your documents in one object that lives in a pocket and gets left in taxis."
     },
     {
       "id": "devices",
@@ -35,15 +35,40 @@
   ],
   "measures": [
     {
+      "id": "scams-type-the-address",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Make bookmarks your front door",
+      "why": "Texts in the name of CTT, the tax authority (AT) or EDP lead to copied pages or fake payments. AT says it never sends links to confirm data or to pay.",
+      "steps": [
+        "Create a bookmarks folder with every site where you pay bills or sign in with your tax number.",
+        "Faced with a fee, a debt or a cut-off notice, ignore the link and check your account from the bookmark.",
+        "Play ten rounds of the link game, to learn to recognise the real domain."
+      ],
+      "check": "You open the Portal das Finanças and your bank from bookmarks, without a message or a search.",
+      "tool": "link-game",
+      "sources": [
+        {
+          "name": "AT: security alert of 2 November 2026 (PT)",
+          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Alerta-seguranca-02-11-2026.aspx"
+        },
+        {
+          "name": "CTT: phishing alerts (PT)",
+          "url": "https://www.ctt.pt/transversais/alertas-de-phishing"
+        }
+      ]
+    },
+    {
       "id": "scams-hang-up-call-back",
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Hang up and call the official number yourself",
-      "why": "A caller can make your bank’s number show on your screen. Banco de Portugal has warned about calls that imitated its own number.",
+      "title": "End the call and restart it yourself",
+      "why": "Banco de Portugal has warned about calls that imitated its own number. The name on your screen identifies no one.",
       "steps": [
-        "If a call is about money, codes or an account at risk, hang up. You do not owe an explanation.",
-        "Find the number on the back of your card or in the bank’s app, and place the call yourself.",
+        "If a call is about money, codes or an account at risk, hang up, even halfway through a sentence.",
+        "Get the number from your card or your bank’s app, and dial it yourself.",
         "Do not use the number or link you were given in the call or message."
       ],
       "check": "Your bank’s number is saved in your contacts, copied from the back of the card and not from a message.",
@@ -60,16 +85,40 @@
       ]
     },
     {
+      "id": "scams-mbway-buyer",
+      "area": "scams",
+      "level": 1,
+      "minutes": 0,
+      "title": "Do not follow a buyer’s MB WAY instructions",
+      "why": "Joining MB WAY at a Multibanco machine ties a number to a card. If the number is the “buyer’s”, they are the one paying with yours.",
+      "steps": [
+        "Link only your own number to MB WAY, and never with a stranger dictating the steps.",
+        "Give your number and nothing else. If the deal only moves forward with a Multibanco machine or a code, there is no deal.",
+        "Read the screen before accepting: “Pedir dinheiro” takes money from you, “Enviar dinheiro” is what pays you."
+      ],
+      "check": "Your bank confirms that only your own number is linked to your cards in MB WAY.",
+      "sources": [
+        {
+          "name": "Banco de Portugal: buying and selling second-hand (PT)",
+          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
+        },
+        {
+          "name": "MB WAY: security (PT)",
+          "url": "https://www.mbway.pt/seguranca-mb-way/"
+        }
+      ]
+    },
+    {
       "id": "scams-keep-codes-private",
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Give codes to no one, not even “the bank”",
-      "why": "The code you get by SMS authorises a payment or a sign-in. Whoever hears it holds that authorisation.",
+      "title": "Never read a code out loud",
+      "why": "A code sent by SMS works as a signature. Say it out loud and whoever heard it signs for you.",
       "steps": [
-        "Read the whole message before using the code: it says what it is for and, for payments, the amount.",
+        "For a payment, compare the amount and the merchant in the SMS with what you are buying. If they do not match, stop.",
         "Type the code only into the page or app where you started the operation yourself.",
-        "If someone asks for it by call or message, it is a scam. If you did not request a code, do not use it."
+        "Anyone asking you for a code is scamming you, whatever the story. If you did not request one, change your password or tell your bank."
       ],
       "check": "For the last code you received, you can say which operation you started, and on which site.",
       "tool": "phishing",
@@ -88,81 +137,12 @@
       ]
     },
     {
-      "id": "scams-type-the-address",
-      "area": "scams",
-      "level": 1,
-      "minutes": 10,
-      "title": "Type the address yourself, skip the link",
-      "why": "Texts in the name of CTT, the tax authority (AT) or EDP lead to copied pages or fake payments. AT says it never sends links to confirm data or to pay.",
-      "steps": [
-        "Bookmark your bank, the Portal das Finanças, CTT and your energy supplier.",
-        "Faced with a fee, a debt or a cut-off notice, ignore the link and check your account from the bookmark.",
-        "Play ten rounds of the link game, to learn to recognise the real domain."
-      ],
-      "check": "You open the Portal das Finanças and your bank from bookmarks, without a message or a search.",
-      "tool": "link-game",
-      "sources": [
-        {
-          "name": "AT: security alert of 2 November 2026 (PT)",
-          "url": "https://info.portaldasfinancas.gov.pt/pt/destaques/Paginas/Alerta-seguranca-02-11-2026.aspx"
-        },
-        {
-          "name": "CTT: phishing alerts (PT)",
-          "url": "https://www.ctt.pt/transversais/alertas-de-phishing"
-        }
-      ]
-    },
-    {
-      "id": "scams-family-word",
-      "area": "scams",
-      "level": 1,
-      "minutes": 10,
-      "title": "Agree on a word with your family",
-      "why": "In the “olá pai, olá mãe” scam, someone poses as your child on a new number and asks for an urgent transfer.",
-      "steps": [
-        "Agree, in person, on a word only you know. Do not write it in messages.",
-        "House rule: a request for money from a new number is only paid after a call to the old number.",
-        "Explain it to those who get most of these calls, such as parents and grandparents."
-      ],
-      "check": "Ask a relative for the word a week from now. If they say it unprompted, it has stuck.",
-      "sources": [
-        {
-          "name": "PJ: \"Olá pai, olá mãe\" scams (PT)",
-          "url": "https://www.policiajudiciaria.pt/burlas-ola-pai-ola-mae/"
-        }
-      ]
-    },
-    {
-      "id": "scams-mbway-buyer",
-      "area": "scams",
-      "level": 1,
-      "minutes": 0,
-      "title": "Do not follow a buyer’s MB WAY instructions",
-      "why": "The fake buyer walks you to a Multibanco machine to join MB WAY with their number. From then on, they move your money.",
-      "steps": [
-        "Link only your own number to MB WAY, and never with a stranger dictating the steps.",
-        "To get paid, giving your number is enough. Anyone who sends you to a Multibanco machine or asks for a code is scamming you.",
-        "Read the screen before accepting: “Pedir dinheiro” takes money from you, “Enviar dinheiro” is what pays you."
-      ],
-      "check": "Your bank confirms that only your own number is linked to your cards in MB WAY.",
-      "sources": [
-        {
-          "name": "Banco de Portugal: buying and selling second-hand (PT)",
-          "url": "https://www.bportugal.pt/page/utiliza-sites-de-compra-e-venda-de-artigos-usados-saiba-como-evitar-burlas"
-        },
-        {
-          "name": "MB WAY: security (PT)",
-          "url": "https://www.mbway.pt/seguranca-mb-way/"
-        }
-      ]
-    },
-    {
       "id": "scams-no-remote-access",
       "area": "scams",
       "level": 1,
       "minutes": 0,
       "title": "Refuse to install apps during a call",
-      "why": "Fake technicians and fake bank staff ask you to install an app. It lets them see your screen and act on your account.",
+      "why": "A support app serves a scammer as well as it serves a technician: it hands over your screen and, often, the controls.",
       "steps": [
         "If you are asked to install an app or share your screen on a call you did not request, hang up.",
         "If you already installed it, take the device offline and call your bank from another phone.",
@@ -177,6 +157,26 @@
         {
           "name": "Banco de Portugal: misuse of its phone number (PT)",
           "url": "https://www.bportugal.pt/comunicado/alerta-sobre-utilizacao-indevida-do-nome-e-do-numero-de-telefone-do-banco-de-portugal"
+        }
+      ]
+    },
+    {
+      "id": "scams-family-word",
+      "area": "scams",
+      "level": 1,
+      "minutes": 10,
+      "title": "Settle at home how a request for money gets confirmed",
+      "why": "The “olá pai, olá mãe” scam goes out to many people, waiting for one to reply. A rule already settled saves you thinking on the spot.",
+      "steps": [
+        "Decide how money is asked for in the family, for example only on a voice call. In writing, the answer is no.",
+        "Anyone writing from a contact you have not saved waits. First, speak to the person on the contact you already have.",
+        "Show parents and grandparents one of these messages that you or a friend received. A real case sticks."
+      ],
+      "check": "You ask each of them how they would ask for money in a crisis, and they all give the same answer.",
+      "sources": [
+        {
+          "name": "PJ: \"Olá pai, olá mãe\" scams (PT)",
+          "url": "https://www.policiajudiciaria.pt/burlas-ola-pai-ola-mae/"
         }
       ]
     },
@@ -221,44 +221,18 @@
       "sources": []
     },
     {
-      "id": "accounts-password-manager",
-      "area": "accounts",
-      "level": 1,
-      "minutes": 30,
-      "title": "Use a password manager",
-      "why": "A reused password opens every account you used it on, as soon as just one of those sites is breached.",
-      "steps": [
-        "Pick a manager: the one built into iPhone or Android will do, as will Bitwarden or 1Password.",
-        "Create a long master password, made of several words, that you use nowhere else.",
-        "Write it on paper and keep it at home, apart from your emergency sheet. If you forget it, the service may have no way to recover it.",
-        "Today, change the ones for email, bank and your Apple or Google account. The rest, as you use them."
-      ],
-      "check": "The manager fills in your email sign-in, and the password it holds is different from all the others.",
-      "tool": "passwords",
-      "incidents": [
-        "data-breach",
-        "account-compromise"
-      ],
-      "sources": [
-        {
-          "name": "CNCS: using passwords",
-          "url": "https://www.cncs.gov.pt/en/good-habits-passwords/"
-        }
-      ]
-    },
-    {
       "id": "accounts-two-step",
       "area": "accounts",
       "level": 1,
       "minutes": 15,
-      "title": "Turn on two-step verification for your email",
+      "title": "Lock your email with a second step",
       "why": "Whoever gets into your email can reset every other account. The second step stops someone who only has the password.",
       "steps": [
         "Google: at myaccount.google.com, in the security section, turn on 2-Step Verification.",
         "Apple: Settings, your name, Sign-In & Security. Confirm it is on.",
         "Prefer an authenticator app or a passkey over SMS whenever the service allows it."
       ],
-      "check": "Sign in to your email in a private window: after the password, it must ask for another proof.",
+      "check": "In the account’s security settings the second step is on, and the number or device listed there is still yours.",
       "incidents": [
         "account-compromise",
         "data-breach"
@@ -271,33 +245,6 @@
         {
           "name": "Apple: two-factor authentication",
           "url": "https://support.apple.com/en-gb/102660"
-        }
-      ]
-    },
-    {
-      "id": "accounts-whatsapp-two-step",
-      "area": "accounts",
-      "level": 1,
-      "minutes": 5,
-      "title": "Protect WhatsApp with a second code",
-      "why": "With the six-digit SMS code, someone else registers your number on their phone and asks your contacts for money.",
-      "steps": [
-        "In the account settings, turn on two-step verification and create the PIN or password it asks for.",
-        "Add an email address, so you can recover that code.",
-        "Open linked devices and log out any you do not recognise."
-      ],
-      "check": "In the account settings, two-step verification shows as on, with your email address.",
-      "incidents": [
-        "account-compromise"
-      ],
-      "sources": [
-        {
-          "name": "WhatsApp: two-step verification",
-          "url": "https://faq.whatsapp.com/1920866721452534/"
-        },
-        {
-          "name": "WhatsApp: linked devices",
-          "url": "https://faq.whatsapp.com/378279804439436/"
         }
       ]
     },
@@ -321,53 +268,78 @@
       "sources": []
     },
     {
-      "id": "accounts-passkeys",
+      "id": "accounts-password-manager",
       "area": "accounts",
-      "level": 2,
-      "minutes": 15,
-      "title": "Create passkeys on your main accounts",
-      "why": "A fake page can copy a password and a code. A passkey only works on the real site.",
+      "level": 1,
+      "minutes": 30,
+      "title": "Use a password manager",
+      "why": "A reused password opens every account you used it on, as soon as just one of those sites is breached.",
       "steps": [
-        "In your Google Account security settings, create a passkey on your phone.",
-        "Do the same on other important services that offer it.",
-        "Create a second one on another device of yours, so you do not depend on just one."
+        "Pick a manager: the one built into iPhone or Android will do, as will Bitwarden or 1Password.",
+        "Create a long master password, made of several words, that you use nowhere else.",
+        "Write it on paper and keep it at home, apart from your contacts sheet. If you forget it, the service may have no way to recover it.",
+        "Today, change the ones for email, bank and your Apple or Google account. The rest, as you use them."
       ],
-      "check": "You sign in with your fingerprint, face or device PIN, without typing the password.",
+      "check": "The manager fills in your email sign-in, and the password it holds is different from all the others.",
+      "tool": "passwords",
       "incidents": [
-        "account-compromise",
-        "data-breach"
+        "data-breach",
+        "account-compromise"
       ],
       "sources": [
         {
-          "name": "Google: passkeys",
-          "url": "https://support.google.com/accounts/answer/13548313"
+          "name": "CNCS: using passwords",
+          "url": "https://www.cncs.gov.pt/en/good-habits-passwords/"
         }
       ]
     },
     {
-      "id": "accounts-sessions-forwarding",
+      "id": "accounts-whatsapp-two-step",
       "area": "accounts",
-      "level": 2,
-      "minutes": 15,
-      "title": "Review open sessions and forwarding rules",
-      "why": "Someone who already got into your email can leave a rule that sends them a copy of everything, even after you change the password.",
+      "level": 1,
+      "minutes": 5,
+      "title": "Protect WhatsApp with a second code",
+      "why": "The account is tied to the number, not the device. Without a second code, six digits read out on a call are enough for it to change hands.",
       "steps": [
-        "Go to google.com/devices, or your account’s device list, and sign out what you do not recognise.",
-        "In Gmail, open the settings and read the forwarding tab and the filters.",
-        "Check the recovery phone and email, and remove connected apps you no longer use."
+        "In the account settings, turn on two-step verification and create the PIN or password it asks for.",
+        "Add an email address, so you can recover that code.",
+        "Open linked devices and log out any you do not recognise."
       ],
-      "check": "Every device on the list is yours, and there is no forwarding you did not create.",
+      "check": "You know the PIN by heart, and the email you gave to recover it is one you can still open.",
       "incidents": [
         "account-compromise"
       ],
       "sources": [
         {
-          "name": "Google: devices with account access",
-          "url": "https://support.google.com/accounts/answer/3067630"
+          "name": "WhatsApp: two-step verification",
+          "url": "https://faq.whatsapp.com/1920866721452534/"
         },
         {
-          "name": "Google: Gmail forwarding",
-          "url": "https://support.google.com/mail/answer/10957"
+          "name": "WhatsApp: linked devices",
+          "url": "https://faq.whatsapp.com/378279804439436/"
+        }
+      ]
+    },
+    {
+      "id": "accounts-id-copies",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 5,
+      "title": "Ask why before handing over an ID copy",
+      "why": "The card brings together your name, photo, signature and tax number. Once you hand over a copy, you do not control who else gets it.",
+      "steps": [
+        "Ask which law the request rests on. As a rule, a copy needs a law, a court order or your consent.",
+        "If no law requires it, you can refuse. Offer to identify yourself at the counter or, where accepted, with the Chave Móvel Digital.",
+        "If you decide to give one, cover what they did not ask for and write across it the name of whoever receives it."
+      ],
+      "check": "The last time someone asked you for a copy, you knew which law justified it, or you did not give it.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "CNPD: copies of the Cartão de Cidadão (PT)",
+          "url": "https://www.cnpd.pt/cidadaos/areas-tematicas/reproducao-cartao-cidadao/"
         }
       ]
     },
@@ -399,53 +371,53 @@
       ]
     },
     {
-      "id": "accounts-id-copies",
+      "id": "accounts-sessions-forwarding",
       "area": "accounts",
       "level": 2,
-      "minutes": 5,
-      "title": "Ask why before handing over an ID copy",
-      "why": "A copy of your Cartão de Cidadão helps someone open accounts or credit in your name, and you never know where it ends up.",
+      "minutes": 15,
+      "title": "Review open sessions and forwarding rules",
+      "why": "A patient intruder changes nothing you would notice: they stay and read. A forgotten session or a hidden forwarding rule is all they need.",
       "steps": [
-        "Ask which law the request rests on. As a rule, a copy needs a law, a court order or your consent.",
-        "If there is no such law, ask for another way to prove who you are, such as showing the card.",
-        "If you do have to give one, cover the data they do not need and write the purpose and date on the copy."
+        "Go to google.com/devices, or your account’s device list, and sign out what you do not recognise.",
+        "In Gmail, open the settings and read the forwarding tab and the filters.",
+        "Check the recovery phone and email, and remove connected apps you no longer use."
       ],
-      "check": "Search your email for “cartão de cidadão”: no old, forgotten copies are left there.",
+      "check": "Every device on the list is yours, and there is no forwarding you did not create.",
       "incidents": [
-        "data-breach"
+        "account-compromise"
       ],
       "sources": [
         {
-          "name": "CNPD: copies of the Cartão de Cidadão (PT)",
-          "url": "https://www.cnpd.pt/cidadaos/areas-tematicas/reproducao-cartao-cidadao/"
+          "name": "Google: devices with account access",
+          "url": "https://support.google.com/accounts/answer/3067630"
+        },
+        {
+          "name": "Google: Gmail forwarding",
+          "url": "https://support.google.com/mail/answer/10957"
         }
       ]
     },
     {
-      "id": "accounts-security-keys",
+      "id": "accounts-passkeys",
       "area": "accounts",
-      "level": 3,
-      "minutes": 60,
-      "title": "Use two physical security keys",
-      "why": "If you are a chosen target, people will try pages made just for you. A physical key does not answer to a fake site.",
+      "level": 2,
+      "minutes": 15,
+      "title": "Create passkeys on your main accounts",
+      "why": "A passkey is tied to the address where you created it. On a fake page, there is nothing you could hand over by mistake.",
       "steps": [
-        "Buy two FIDO2-compatible keys: one to carry, one to keep at home.",
-        "Register both with your email and your password manager.",
-        "Then remove SMS as a second step on the accounts that allow it."
+        "In your Google Account security settings, create a passkey on your phone.",
+        "Do the same on other important services that offer it.",
+        "Create a second one on another device of yours, so you do not depend on just one."
       ],
-      "check": "You can sign in to your email with either key, and SMS is no longer offered as an alternative.",
+      "check": "You sign in with your fingerprint, face or device PIN, without typing the password.",
       "incidents": [
         "account-compromise",
-        "intrusion"
+        "data-breach"
       ],
       "sources": [
         {
           "name": "Google: passkeys",
           "url": "https://support.google.com/accounts/answer/13548313"
-        },
-        {
-          "name": "Google: Advanced Protection Program",
-          "url": "https://landing.google.com/advancedprotection/"
         }
       ]
     },
@@ -478,6 +450,34 @@
       ]
     },
     {
+      "id": "accounts-security-keys",
+      "area": "accounts",
+      "level": 3,
+      "minutes": 60,
+      "title": "Use two physical security keys",
+      "why": "A code can be read out, copied or forwarded. A physical key’s answer is only good at the address where you registered it.",
+      "steps": [
+        "Buy two FIDO2-compatible keys. With only one, losing it could lock you out of the account.",
+        "Register both with your email and your password manager.",
+        "Then remove SMS as a second step on the accounts that allow it."
+      ],
+      "check": "The account lists two keys, with names you can tell apart, and SMS is gone from the options.",
+      "incidents": [
+        "account-compromise",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Google: passkeys",
+          "url": "https://support.google.com/accounts/answer/13548313"
+        },
+        {
+          "name": "Google: Advanced Protection Program",
+          "url": "https://landing.google.com/advancedprotection/"
+        }
+      ]
+    },
+    {
       "id": "money-alerts",
       "area": "money",
       "level": 1,
@@ -487,7 +487,7 @@
       "steps": [
         "In your bank’s app, turn on notifications for purchases, transfers and withdrawals, with no minimum.",
         "Do the same in the MB WAY app and for any other cards you have.",
-        "Find out now where the app lets you block the card, so you are not searching in a hurry."
+        "When an alert surprises you, open the app to look at it. Do not follow links or numbers that arrive by SMS."
       ],
       "check": "Pay for a coffee: the notification with the amount reaches your phone within moments.",
       "incidents": [
@@ -530,13 +530,13 @@
       "area": "money",
       "level": 1,
       "minutes": 5,
-      "title": "Lower your MB WAY purchase limit",
+      "title": "Set MB WAY to what you spend in a day",
       "why": "The daily purchase limit starts at €1,000 and can go up to €10,000. Transfers have separate limits: up to €2,000 each time.",
       "steps": [
-        "In the app, open Mais, Definições, Segurança, Limites para compras, and pick an everyday amount.",
+        "In the app, open Mais, Definições, Segurança, Limites para compras. Enter what you spend on an ordinary day.",
         "Use an MB WAY PIN that differs from your phone’s passcode. Tell it to no one.",
         "Under “Os meus dispositivos”, in Definições, remove old devices.",
-        "Ask your bank whether it can also lower the limit for MB WAY transfers: this menu only covers purchases."
+        "Transfers are not covered by this menu. Ask your bank what your maximum is and whether it can bring it down."
       ],
       "check": "A purchase above the new limit is refused, and the limits screen shows the amount you chose.",
       "sources": [
@@ -583,7 +583,7 @@
       "why": "An instant transfer lands in seconds. A low limit is what stands between a mistake and an empty account.",
       "steps": [
         "In home banking or with your bank, look up the daily limits for transfers, withdrawals and purchases.",
-        "Lower each daily limit to the most you usually spend or transfer in one day. Raise it only on the day you need to.",
+        "Look up your largest transfer of the last three months and round it up. For a deposit or building work, raise the limit for that day only.",
         "For instant transfers, the bank must let you set a maximum, per day or per transfer. Ask too how long it takes to raise the other limits."
       ],
       "check": "Home banking shows the new limit, and you can recall the amount from memory.",
@@ -603,13 +603,13 @@
       "level": 2,
       "minutes": 10,
       "title": "Check your credit map",
-      "why": "Credit opened with your data only surfaces when the bill arrives, unless you look at the map first.",
+      "why": "The map gathers what banks and lenders have reported in your name. That is where a loan you never asked for shows up.",
       "steps": [
         "On the Banco de Portugal site, open Central de Responsabilidades de Crédito and choose “obter mapa”.",
         "Sign in with your Portal das Finanças credentials. The map is free and comes as a PDF.",
         "If you see credit that is not yours, contact the institution named on the map and file a complaint."
       ],
-      "check": "You have this year’s PDF and recognise every loan, card and guarantee on it.",
+      "check": "You saved the PDF with the date in its name, and you know which contract each line belongs to.",
       "incidents": [
         "data-breach"
       ],
@@ -626,7 +626,7 @@
       "level": 2,
       "minutes": 15,
       "title": "Review your authorised direct debits",
-      "why": "An old or fake mandate keeps charging every month, in small amounts no one notices.",
+      "why": "Leaving the gym or switching insurer does not, in itself, delete the mandate you gave them. It stays there, ready to be used.",
       "steps": [
         "Open the list of mandates in home banking and cancel those you no longer recognise.",
         "Where the bank allows it, set a maximum amount and an end date for each mandate.",
@@ -645,14 +645,14 @@
       "area": "money",
       "level": 3,
       "minutes": 60,
-      "title": "Keep savings away from your everyday account",
-      "why": "If your phone reaches everything you have, one theft or one well-made call reaches everything too.",
+      "title": "Put some distance between you and your savings",
+      "why": "Money that moves in two taps also moves by mistake, out of fear, or under pressure from someone on the phone.",
       "steps": [
-        "Keep an everyday account, with a small balance, linked to MB WAY and your cards.",
-        "Put savings in another account, with no card and not in the app on the phone you carry outside.",
-        "Ask the bank whether it can require a second person or a delay for large transfers."
+        "Decide how much you accept having within easy reach. That amount stays in the account linked to MB WAY and your cards.",
+        "Move the rest to an account or term deposit with no card, one that does not show in the app you carry in your pocket.",
+        "Ask the bank what can slow down a large withdrawal: a notice period, a visit to the branch or another signature."
       ],
-      "check": "With your unlocked phone in hand, someone could only reach the everyday balance.",
+      "check": "You open your bank’s app and the total you see is what you decided to risk.",
       "sources": []
     },
     {
@@ -664,10 +664,10 @@
       "why": "Someone who watches you type four digits and takes the phone gets your email, your photos and your bank codes.",
       "steps": [
         "Change the screen lock to six digits or more, with no dates or repeats.",
-        "Turn on face or fingerprint unlock, so you type the code in public less often.",
+        "Register your face or a finger. Out on the street, the code is for when the sensor fails.",
         "In notifications, hide the content while the screen is locked."
       ],
-      "check": "Lock your phone and ask someone to text you: the message cannot be read on the screen.",
+      "check": "Someone who knows you well gets three guesses at the code and fails. With the screen locked, no message can be read.",
       "incidents": [
         "account-compromise"
       ],
@@ -743,7 +743,7 @@
         "Android: open google.com/android/find, check the device is listed, and get to know android.com/lock.",
         "Memorise, or keep on paper, what you need to sign in without your phone in hand."
       ],
-      "check": "From another device, you can see your phone on the map and make it ring.",
+      "check": "Leave the phone on silent in another room, make it ring from the computer and find it by the sound.",
       "sources": [
         {
           "name": "Apple: lost iPhone or iPad",
@@ -760,14 +760,14 @@
       "area": "phone",
       "level": 2,
       "minutes": 10,
-      "title": "Protect your mobile operator account",
+      "title": "Do not let anyone take your number",
       "why": "Whoever moves your number to another SIM card gets your calls and the SMS with your codes.",
       "steps": [
-        "Set a unique password on the customer area, with a second step if the operator offers one.",
+        "Treat the customer area like your bank’s: a password of its own, made in your manager, and a second step if there is one.",
         "Do not share the portability validation code (CVP), used to move your number between operators.",
-        "If you lose signal for no reason, call the operator from another phone right then."
+        "No signal, while the person next to you has it on the same operator? Restart. If it persists, call the operator at once from another phone."
       ],
-      "check": "You can sign in to the customer area with the new password, and the contacts listed are yours.",
+      "check": "The customer area lists only your own numbers, and the contact email and address are current.",
       "incidents": [
         "account-compromise"
       ],
@@ -863,7 +863,7 @@
       "level": 2,
       "minutes": 15,
       "title": "Encrypt your laptop’s disk",
-      "why": "Without encryption, whoever takes the laptop can read the disk on another computer, even without your password.",
+      "why": "The sign-in password locks the door, not what is inside. Encryption is what makes the files unreadable to others.",
       "steps": [
         "Windows: Settings, Privacy & security, Device encryption. If it is not there, that computer or that account does not support it.",
         "Mac: System Settings, Privacy & Security, FileVault.",
@@ -914,13 +914,13 @@
       "level": 1,
       "minutes": 30,
       "title": "Turn on automatic backup",
-      "why": "A stolen phone, a failed disk and ransomware end the same way: what was not copied is lost.",
+      "why": "A photo that exists only on your phone lasts as long as the phone does. An automatic backup does not depend on your memory.",
       "steps": [
         "iPhone: Settings, your name, iCloud. Turn on iCloud Backup and Photos, and check there is enough space.",
         "Android: Settings, Google services, and turn on backup, including the one for photos.",
         "On the computer, keep documents in a synced folder that stores earlier versions."
       ],
-      "check": "The last backup is from today or yesterday, and you can open one of your photos from another device.",
+      "check": "Take a photo now. Tomorrow, without doing anything, you can see it on a computer, at icloud.com or photos.google.com.",
       "incidents": [
         "ransomware"
       ],
@@ -945,9 +945,9 @@
       "steps": [
         "Google: under 2-Step Verification, create backup codes and print them. Each one works once.",
         "Apple: under Sign-In & Security, add someone you trust as a recovery contact.",
-        "Keep the paper with your important documents, away from the phone and computer."
+        "Treat the sheet like cash: whoever finds it holds one of the two steps. Do not carry it in your wallet."
       ],
-      "check": "Spend one code: you can sign in without your phone. Cross it off the sheet.",
+      "check": "The codes on the sheet are the ones the account shows today. If you generated others since, the paper ones no longer work.",
       "incidents": [
         "account-compromise"
       ],
@@ -967,14 +967,14 @@
       "area": "recovery",
       "level": 1,
       "minutes": 15,
-      "title": "Write an emergency sheet",
+      "title": "Put the numbers you will need on paper",
       "why": "The numbers you need to block everything are usually on the phone you have just lost.",
       "steps": [
         "Note your bank’s number and SIBS’s card-cancelling line: 808 201 251, or +351 217 918 780 from abroad.",
-        "Add your operator’s contact and the phone’s IMEI, which it uses to block the device.",
-        "Keep one copy at home and another with someone you trust. Write no PINs or passwords on it."
+        "Add your operator’s support line and your phone’s IMEI. Finish with the date: an old sheet misleads.",
+        "Leave one at home and another at work or with a friend who picks up at night. PINs and passwords stay off it."
       ],
-      "check": "Without touching your phone, you can say whom you would call first.",
+      "check": "Dial your bank’s number exactly as you wrote it: your bank really does answer.",
       "sources": [
         {
           "name": "gov.pt: lost or stolen cards (PT)",
@@ -996,9 +996,9 @@
       "steps": [
         "Copy your photos, documents and anything you could not get again to an external disk.",
         "Unplug the disk when done and store it elsewhere. Encrypt it if it holds sensitive data.",
-        "Put the next copy in your calendar, every three months."
+        "Repeat it when you add something you would hate to lose: a trip, a finished piece of work, the papers for a house."
       ],
-      "check": "With the disk plugged into another computer, you can open three files picked at random.",
+      "check": "Look on the disk for the oldest photo you care about and the last document you signed. Both are there, and they open.",
       "incidents": [
         "ransomware"
       ],
@@ -1019,12 +1019,12 @@
       "level": 2,
       "minutes": 15,
       "title": "Decide who looks after your accounts",
-      "why": "If something happens to you, your family may lose the photos and not know which accounts exist.",
+      "why": "An account does not pass to your heirs the way house keys do. Each company has its own rules, and some let you choose now.",
       "steps": [
         "Google: open the Inactive Account Manager and choose who is told and what they receive.",
         "Make a paper list of the accounts that matter, without passwords, and tell someone where it is."
       ],
-      "check": "The person you chose knows you chose them, and where the list is.",
+      "check": "The Inactive Account Manager shows a waiting period that makes sense and the right person, with their current contact.",
       "sources": [
         {
           "name": "Google: Inactive Account Manager",
@@ -1042,7 +1042,7 @@
       "steps": [
         "Switch your phone off and, on another device, try to get into your email with just the sheet and codes.",
         "Check that you know how to block your cards, SIM and phone without your own device.",
-        "Note what failed, fix it, and repeat in six months."
+        "Every point where you got stuck is a line to add to the sheet. Repeat it when you change phones."
       ],
       "check": "You got into your email and password manager in under an hour, without your phone.",
       "incidents": [

@@ -54,10 +54,6 @@ const searchText = (it: (typeof incidents)[number]) => foldText([
   ...it.sources.map((x) => x.name),
 ].join(' '));
 const jsStrings = { hint: s.chartsHint, many: s.countMany, of: s.countOf };
-const references = [
-  { name: 'ataques.pt', url: 'https://ataques.pt/' },
-  { name: 'PTCyberattack', url: 'https://secbit-a-dpereira.github.io/PTCyberattack/' },
-];
 ---
 
 <BaseLayout lang={lang} title={s.metaTitle} altUrl={routes.incidents[other]} active="incidents">
@@ -211,7 +207,7 @@ const references = [
     <ul class="method">{s.method.map((line) => <li>{line}</li>)}</ul>
     <p>{s.corrections} <a href={`mailto:${SITE.email}`}>{s.correctionsLink}</a> {s.correctionsAfter}</p>
     <p><a href={REGISTER_FILE} download>{s.download}</a></p>
-    <p class="note">{s.credits} {references.map((r, i) => <>{i > 0 && ' · '}<a href={r.url} rel="noopener">{r.name}</a></>)}. {s.disclaimer}</p>
+    <p class="note">{s.disclaimer}</p>
   </section>
 </BaseLayout>
 

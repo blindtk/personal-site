@@ -70,8 +70,8 @@
         "en": "Crisis cabinet activated in alert mode"
       },
       "text": {
-        "pt": "O Conselho Superior de Segurança do Ciberespaço ativou o gabinete de crise para coordenar as entidades nacionais e falou num agravamento significativo nas últimas semanas. O modo de alerta responde a um risco identificado; não significa que exista uma crise em grande escala.",
-        "en": "The national cyberspace security council activated the crisis cabinet to coordinate national bodies and spoke of a significant worsening in recent weeks. Alert mode responds to an identified risk; it does not mean a large-scale crisis is under way."
+        "pt": "Por proposta da secretária-geral do Sistema de Segurança Interna, o gabinete começou a trabalhar em modo de alerta. O plano nacional reserva este modo para riscos com indícios credíveis que ainda não deram origem a um incidente em grande escala.",
+        "en": "On a proposal from the secretary-general of the Internal Security System, the cabinet began working in alert mode. The national plan reserves this mode for risks backed by credible evidence that have not yet led to a large-scale incident."
       },
       "sources": [
         {
@@ -254,12 +254,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O banco comunicou um acesso não autorizado numa plataforma externa que utiliza e diz ter resolvido o incidente. Segundo o Pplware, estão em causa dados de quem usou o simulador de crédito: nome, contactos, NIF e rendimento mensal.",
-        "en": "The bank reported unauthorised access to an external platform it uses and says the incident has been resolved. According to Pplware, it involves people who used the credit simulator: name, contact details, tax number and monthly income."
+        "pt": "Em nota no site, o banco diz que alguém acedeu sem autorização a informação numa plataforma externa e que o caso está resolvido. O Pplware, citando a mensagem enviada aos clientes, precisa que se trata de quem fez simulações de crédito e que podem ter saído nomes, contactos, NIF e rendimento.",
+        "en": "In a notice on its website, the bank says someone gained unauthorised access to information on an external platform and that the matter is resolved. Pplware, citing the message sent to customers, says it concerns people who ran credit simulations, and that names, contacts, tax numbers and income may be out."
       },
       "advice": {
-        "pt": "Se fizeste uma simulação, desconfia de contactos em nome do banco que peçam pagamentos, códigos ou dados bancários, mesmo que saibam o teu NIF.",
-        "en": "If you ran a simulation, be wary of anyone contacting you as the bank to ask for payments, codes or bank details, even if they know your tax number."
+        "pt": "O banco recomenda que não faças transferências sem confirmar quem as pede e que não respondas com palavras-passe ou códigos a contactos inesperados.",
+        "en": "The bank advises making no transfer until you have confirmed who is asking, and never answering unexpected contacts with passwords or codes."
       },
       "sources": [
         {
@@ -286,12 +286,12 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A Endesa desligou o portal My Endesa como medida preventiva, depois de um incidente num fornecedor de tecnologia cujo nome não revelou. Afirma que nada aponta para consultas ilegítimas de dados. A 24 de dezembro, o site ainda indicava a área de cliente e a contratação online como indisponíveis.",
-        "en": "The My Endesa customer area was suspended as a precaution after an incident at a technology supplier the company has not named. Endesa says it has no sign of improper access to data. On 24 December its website still listed the customer area and online sign-up as unavailable."
+        "pt": "Um incidente de cibersegurança num fornecedor levou a Endesa a suspender a plataforma My Endesa, por «precaução e segurança». A análise feita até 23 de dezembro não detetou acessos a dados de clientes, segundo a empresa. No dia 24, o site mantinha o aviso, que abrange também o formulário de contratação.",
+        "en": "A cybersecurity incident at a supplier led Endesa to suspend its My Endesa platform, citing “precaution and security”. Checks up to 23 December had found no access to customer data, the company says. On the 24th the notice was still on its website and also covered the sign-up form."
       },
       "advice": {
-        "pt": "Para assuntos urgentes, usa a linha de apoio telefónico. Confirma sempre pelo teu contrato qualquer aviso de dívida ou de novo IBAN.",
-        "en": "For urgent matters, use the telephone support line. Check any notice about a debt or a new IBAN against your contract."
+        "pt": "Acompanha a reposição em endesa.pt e não entres na tua conta por ligações recebidas em SMS ou email.",
+        "en": "Follow the recovery at endesa.pt, and do not sign in to your account through links received by text or email."
       },
       "sources": [
         {
@@ -330,17 +330,13 @@
         "en": "Both banks detected attacks aimed at their infrastructure and suspended online banking as a precaution; they do not say whether anyone got in. By 24 December, Mafra had restored it for individuals but not for businesses. In Bombarral it was still suspended."
       },
       "advice": {
-        "pt": "Para operações urgentes, vai ao balcão. Nenhum contacto legítimo te pede códigos para reativar o acesso.",
-        "en": "For urgent transactions, go to a branch. No legitimate contact will ask you for codes to reactivate your access."
+        "pt": "A caixa de Mafra lembra que nunca pede palavras-passe, códigos de acesso ou dados de cartões por SMS, email ou telefone.",
+        "en": "The Mafra bank reminds customers that it never asks for passwords, access codes or card details by text, email or phone."
       },
       "sources": [
         {
           "name": "Caixa Agrícola de Mafra",
           "url": "https://net.ccammafra.pt/"
-        },
-        {
-          "name": "Caixa Agrícola do Bombarral, comunicado",
-          "url": "https://ccambombarral.pt/comunicados/indisponibilidade-temporaria-do-servico-de-homebanking/"
         },
         {
           "name": "Caixa Agrícola do Bombarral, homebanking",
@@ -366,8 +362,8 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A falha deu-se no prestador que trata das opiniões de clientes. Ficaram expostos emails e detalhes de encomendas, como referência, data e artigos. A Brico Depôt admite que a morada de entrega e o número do Cartão de Cidadão também possam ter sido vistos. O site e as apps da loja ficaram de fora, segundo a marca.",
-        "en": "An incident at the outside company that handles reviews exposed customers' emails, order references and dates, and products bought. Brico Depôt says delivery addresses and citizen card numbers may also have been accessed. It says its own website and apps were not affected."
+        "pt": "A marca avisou clientes em Portugal de um acesso indevido na empresa que lhe gere as avaliações de produtos. Estão em causa o email e os dados da compra e, possivelmente, a morada de entrega e o número do Cartão de Cidadão. Diz já ter tomado medidas para que estes dois últimos dados não voltem a ficar acessíveis.",
+        "en": "The retailer told customers in Portugal about improper access at the firm that runs its product reviews. Email addresses and purchase details are involved and, possibly, delivery addresses and citizen card numbers. It says it has taken steps to stop those last two from being reachable again."
       },
       "advice": {
         "pt": "Desconfia de mensagens que citem uma compra tua para pedir pagamentos ou dados. Contacta a loja pelo formulário oficial.",
@@ -426,32 +422,32 @@
       },
       "sector": "finance",
       "type": "unspecified",
-      "status": "ongoing",
+      "status": "investigating",
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O banco detetou um ciberataque e suspendeu o site, a app e o homebanking. O site voltou a 21; a 24, a app e o homebanking continuavam em baixo, com regresso prometido para breve. A CGD diz não ter evidências de dados comprometidos; o Observador noticiou que alguns podem ter sido vistos.",
-        "en": "The bank detected a cyberattack and suspended its website, app and online banking. The website returned on the 21st; on the 24th the app and online banking were still down, promised back soon. CGD says it has no evidence of compromised data; Observador reported some may have been viewed."
+        "pt": "O banco detetou um ciberataque e suspendeu o site, a app e o homebanking. O site foi o primeiro a voltar; os outros dois regressaram a 24, sendo preciso atualizar a app. A CGD diz não ter evidências de dados comprometidos; o Observador noticiou que alguns podem ter sido vistos.",
+        "en": "The bank detected a cyberattack and suspended its website, app and online banking. The website came back first; the other two returned on the 24th, with an app update required. CGD says it has no evidence of compromised data; Observador reported some may have been viewed."
       },
       "advice": {
-        "pt": "Os cartões e o Multibanco funcionam. A Caixa nunca pede códigos, palavras-passe ou dados de cartões por SMS, email ou telefone.",
-        "en": "Cards and Multibanco machines work. The bank never asks for codes, passwords or card details by text message, email or phone."
+        "pt": "Atualiza a app só pela loja oficial. A Caixa nunca pede códigos, palavras-passe ou dados de cartões por SMS, email ou telefone.",
+        "en": "Update the app only from the official store. The bank never asks for codes, passwords or card details by text message, email or phone."
       },
       "sources": [
         {
           "name": "ECO",
-          "url": "https://eco.sapo.pt/2026/12/24/cgd-diz-que-app-e-homebanking-vao-estar-brevemente-disponiveis/"
-        },
-        {
-          "name": "DN",
-          "url": "https://www.dn.pt/empresas/caixa-geral-de-depsitos-promete-app-e-homebanking-brevemente-disponveis"
-        },
-        {
-          "name": "Tek Notícias",
-          "url": "https://tek.sapo.pt/noticias/internet/artigos/acesso-a-homebanking-e-app-da-cgd-continuam-em-baixo-o-que-devem-saber-os-clientes-depois-do-ciberataque-que-atingiu-o-banco/"
+          "url": "https://eco.sapo.pt/2026/12/24/app-e-homebanking-da-caixa-ja-estao-disponiveis-apos-ciberataque/"
         },
         {
           "name": "Observador",
+          "url": "https://observador.pt/2026/12/24/servicos-digitais-da-caixa-geral-de-depositos-ja-estao-novamente-disponiveis-depois-do-ciberataque/"
+        },
+        {
+          "name": "24 Notícias",
+          "url": "https://24noticias.sapo.pt/economia/artigos/cgd-restabelece-caixa-direta-online-e-app-apos-ciberataque-clientes-devem-atualizar-aplicacao"
+        },
+        {
+          "name": "Observador, especial",
           "url": "https://observador.pt/especiais/dados-podem-ter-sido-expostos-mas-nucleo-informatico-do-banco-nao-foi-afetado-o-que-se-sabe-sobre-o-ciberataque-a-caixa/"
         }
       ]
@@ -470,12 +466,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O grupo de ginásios, espanhol e com espaço em Lisboa, escreveu aos clientes a comunicar que alguém consultou contactos, moradas e datas de nascimento. Segundo a Lusa, há também cartões de cidadão. A GoFit afirma que travou o acesso e informou a CNPD, a autoridade de proteção de dados.",
-        "en": "The chain, based in Madrid and present in Lisbon, warned customers of access to addresses, mobile numbers, emails and dates of birth. The Lusa news agency also mentions citizen cards. The company says it blocked the access and notified the Portuguese data protection authority."
+        "pt": "Num email a clientes, a cadeia do grupo Ingesport contou que sofreu um ciberataque a 19 de dezembro, com acesso a dados como a morada, o telemóvel, o email e a data de nascimento. A Lusa acrescenta os cartões de cidadão. A empresa diz ter reforçado a monitorização e notificado a CNPD.",
+        "en": "In an email to customers, the Ingesport-owned chain said it suffered a cyberattack on 19 December that gave access to data such as home address, mobile number, email and date of birth. The Lusa news agency adds citizen cards. The company says it stepped up monitoring and notified the CNPD."
       },
       "advice": {
-        "pt": "Se és ou foste cliente, pergunta ao ginásio que dados teus foram expostos e desconfia de contactos que os usem.",
-        "en": "If you are or were a customer, ask the gym which of your data was exposed and be wary of contacts that use it."
+        "pt": "Pede à GoFit, por escrito, que te diga que dados teus foram acedidos: o RGPD dá-te esse direito.",
+        "en": "Ask GoFit in writing which of your data was accessed: the GDPR gives you that right."
       },
       "sources": [
         {
@@ -506,8 +502,8 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A empresa confirmou a cópia e a publicação de dados de clientes e agentes, retirados de uma aplicação local em Portugal. Podem constar nomes, contactos e moradas. Segundo a Vorwerk, nada indica que os aparelhos Bimby ou a Cookidoo tenham sido atingidos. A análise continua.",
-        "en": "The company confirmed that third parties accessed a local application in Portugal, copied customer and agent data and published it. It may include names, addresses, emails and phone numbers. It says there is no sign of impact on Bimby devices or Cookidoo and is still investigating."
+        "pt": "Terceiros entraram numa aplicação da Vorwerk Portugal e publicaram dados que lá estavam, como nomes, moradas, emails e telefones. A empresa tirou a aplicação da rede e está a apurar quem foi afetado. Pelo que sabe até agora, o incidente não saiu desse sistema.",
+        "en": "Outsiders got into a Vorwerk Portugal application and published data held there, such as names, addresses, emails and phone numbers. The company took the application offline and is working out who was affected. As far as it knows, the incident did not go beyond that system."
       },
       "advice": {
         "pt": "Desconfia de chamadas, SMS e emails inesperados em nome da Vorwerk, da Bimby ou da Kobold e não partilhes códigos.",
@@ -546,8 +542,8 @@
         "en": "A user reported an unauthorised login on the service. The agency that runs it fixed the vulnerability in the early hours of 19 December and ended all active sessions. It says it found no evidence of improper access to citizens' personal data."
       },
       "advice": {
-        "pt": "É normal teres de iniciar sessão outra vez. Um código da Chave Móvel Digital que chegue sem o teres pedido é sinal de alerta: não o dês a ninguém.",
-        "en": "Having to sign in again is expected. If you receive a Chave Móvel Digital code you did not request, do not share it."
+        "pt": "A ARTE encerrou as sessões ativas, por isso podes ter de voltar a autenticar-te. Não aproves na Chave Móvel Digital nenhum pedido que não tenhas iniciado.",
+        "en": "ARTE ended all active sessions, so you may need to sign in again. Do not approve any Chave Móvel Digital request you did not start."
       },
       "sources": [
         {
@@ -602,12 +598,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A universidade confirmou que foram retirados e tornados públicos dados pessoais de quem lá estuda e trabalha. Ativou o plano de resposta e avisou as autoridades. Nas notícias de 15 e 16 de dezembro, o acesso às plataformas académicas e administrativas estava limitado.",
-        "en": "The university confirmed that personal data from its academic community was extracted and released. It activated its response plan and informed the authorities. In reports from 15 and 16 December, access to academic and administrative platforms was restricted."
+        "pt": "A universidade detetou um ataque que acabou com dados pessoais da comunidade académica divulgados fora da instituição. Limitou o acesso às plataformas e anunciou que desligaria os subsites com software por atualizar até resolver a situação. As autoridades foram informadas.",
+        "en": "The university detected an attack that ended with personal data from its academic community released outside the institution. It limited access to its platforms and said it would switch off subsites running outdated software until the situation was resolved. The authorities were informed."
       },
       "advice": {
-        "pt": "Se tens conta na universidade, troca já a palavra-passe e não a repitas noutros sítios. Conta com tentativas de burla que usem os teus dados.",
-        "en": "If you have a university account, change its password now and do not reuse it elsewhere. Expect scam attempts that use your data."
+        "pt": "A universidade pede que mudes a palavra-passe institucional e que estejas atento a tentativas de fraude por email, SMS ou telefone.",
+        "en": "The university asks you to change your institutional password and to look out for fraud attempts by email, text or phone."
       },
       "sources": [
         {
@@ -638,8 +634,8 @@
       "data": "exposed",
       "confirmedBy": "authority",
       "summary": {
-        "pt": "O Conselho de Investigação da Noruega, ex-cliente, revelou o roubo de backups seus que a OutSystems ainda guardava, com informação sobre perto de 28 mil pessoas. Diz que a eliminação estava prevista para setembro. O caso está na polícia norueguesa. As fontes não referem dados de pessoas em Portugal.",
-        "en": "The Research Council of Norway, a former customer, disclosed the theft of its backup files, which OutSystems still held, with data on around 28,000 people. It says they should have been deleted in September. Norwegian police are investigating. The sources mention no data on people in Portugal."
+        "pt": "O Conselho de Investigação da Noruega tirou o seu sistema da nuvem da OutSystems em setembro. Em dezembro revelou que foram roubados backups que a fornecedora já devia ter apagado, com dados de cerca de 28 mil pessoas. Participou o caso à polícia. As fontes não falam de pessoas em Portugal.",
+        "en": "The Research Council of Norway moved its system off OutSystems’ cloud in September. In December it disclosed the theft of backups the supplier should already have deleted, with data on around 28,000 people. It reported the case to the police. The sources do not mention people in Portugal."
       },
       "sources": [
         {
@@ -670,8 +666,8 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Mais de 20 mil euros saíram da conta da junta para uma conta desconhecida, situação detetada a 13 de novembro. O Correio da Manhã noticiou que a junta confirmou um ataque informático; outros jornais falavam ainda em suspeita. A Polícia Judiciária está a investigar.",
-        "en": "More than 20,000 euros left the parish council's bank account for an unknown one, which was noticed on 13 November. Correio da Manhã reported that the council confirmed a cyberattack; other papers still described it as a suspicion. The criminal police (PJ) are investigating."
+        "pt": "O presidente da junta confirmou à Rádio Pax a transferência de mais de 20 mil euros para uma conta desconhecida, detetada a 13 de novembro. Segundo o Correio da Manhã, a junta confirmou que se tratou de um ataque informático. A Polícia Judiciária está a investigar.",
+        "en": "The parish council’s president confirmed to Rádio Pax that more than 20,000 euros had been transferred to an unknown account, noticed on 13 November. According to Correio da Manhã, the council confirmed that it was a cyberattack. The criminal police (PJ) are investigating."
       },
       "sources": [
         {
@@ -702,12 +698,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A empresa confirmou a extração de contactos e moradas de clientes e do que escreveram ou anexaram em tickets de suporte desde 21 de outubro. Houve ainda acesso a nomes de utilizador e a palavras-passe guardadas de forma protegida. Diz ter contido o incidente, repôs todas as palavras-passe e avisou a CNPD.",
-        "en": "The company confirmed that third parties extracted customers' contact details, addresses and what they wrote or attached in support tickets since 21 October. They also accessed usernames and protected passwords. It says it contained the incident, reset all passwords and notified the data protection authority."
+        "pt": "A empresa começou por comunicar o acesso a credenciais das áreas de cliente, detetado a 14 de dezembro. A investigação mostrou depois que o ataque foi mais longe: levou também dados pessoais e o conteúdo de tickets de suporte enviados a partir de 21 de outubro. A CNPD foi notificada.",
+        "en": "The company first reported access to customer-area credentials, detected on 14 December. Its investigation then showed the attack had gone further: it also took personal data and the content of support tickets sent from 21 October onwards. The data protection authority (CNPD) was notified."
       },
       "advice": {
-        "pt": "Entra pelo endereço oficial, escolhe outra palavra-passe e reativa o segundo fator. Se a usavas noutros sites, troca-a também aí.",
-        "en": "Type the website address yourself, set a new password and set up two-step login again. Change it anywhere you reused it."
+        "pt": "Escolhe outra palavra-passe no site oficial. A Dominios.pt diz que nunca pede palavras-chave nem códigos por email, telefone ou SMS.",
+        "en": "Choose another password on the official website. Dominios.pt says it never asks for passwords or codes by email, phone or text."
       },
       "sources": [
         {
@@ -742,8 +738,8 @@
         "en": "The bank confirmed an incident between 11 and 12 December that affected its digital channels, which were suspended for security. It says customers suffered no loss. On 24 December its website still listed them as under maintenance."
       },
       "advice": {
-        "pt": "Fala com o banco pelos contactos que já tinhas. Segundo o banco, os cartões e o MB WAY continuam a permitir operações.",
-        "en": "Contact the bank through the details you already had. The bank says cards and MB WAY can still be used for transactions."
+        "pt": "O banco recomenda que mudes a palavra-passe dos canais digitais logo que voltem a funcionar.",
+        "en": "The bank recommends changing your digital banking password as soon as the service is back."
       },
       "sources": [
         {
@@ -774,8 +770,8 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Os atacantes entraram num servidor Windows desatualizado e usaram-no para minerar criptomoedas. Cerca de 600 mediadores de seguros usam a plataforma. A Libax não encontrou sinais de acesso à base de dados, mas admite que algumas credenciais possam ter ficado expostas. A sua seguradora vai analisar o caso.",
-        "en": "Attackers got into an outdated Windows server and used it to mine cryptocurrency. About 600 insurance brokers use the platform. Libax found no sign of access to its database but admits some credentials may have been exposed. Its insurer will analyse the case."
+        "pt": "A 10 e 11 de dezembro, um servidor Windows por atualizar foi invadido e posto a minerar criptomoedas; foi o excesso de processamento que deu o alarme. A empresa, que tem cerca de 600 mediadores como utilizadores, trocou o servidor e as credenciais e diz-se «99% certa» de que a base de dados não foi acedida.",
+        "en": "On 10 and 11 December, an unpatched Windows server was broken into and set to mine cryptocurrency; the unusual processing load gave it away. The company, whose users include about 600 insurance brokers, replaced the server and credentials and says it is “99% certain” the database was not accessed."
       },
       "sources": [
         {
@@ -798,12 +794,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O portal e a app foram atacados e já voltaram a funcionar. A Santa Casa admite a exposição de dados pessoais de uma pequena parte dos jogadores, mas garante que apostas, saldos e prémios ficaram intactos. Avisou por email todos os registados e iniciou uma perícia forense.",
-        "en": "The attack hit the website and app, since restored, and exposed the personal data of a \"small fraction\" of players. Santa Casa says bets, balances and prizes were not affected. It emailed all registered players and opened a forensic investigation."
+        "pt": "Em comunicado, os Jogos Santa Casa reconhecem que o ataque detetado a 10 de dezembro expôs dados pessoais de «uma pequena fração» de quem joga. Excluem as apostas, os saldos e os prémios e não viram sinais de uso indevido. O site e a aplicação já funcionam; a dimensão exata está a ser apurada.",
+        "en": "In a statement, Jogos Santa Casa acknowledges that the attack detected on 10 December exposed personal data of “a small fraction” of its players. It rules out bets, balances and prizes and has seen no sign of misuse. The website and app are working again; the exact extent is being established."
       },
       "advice": {
-        "pt": "Troca a palavra-passe da conta e verifica se ninguém alterou os teus contactos ou dados de pagamento.",
-        "en": "Change your account password and check that nobody has altered your contact or payment details."
+        "pt": "A linha 808 203 377 dos Jogos Santa Casa esclarece dúvidas sobre o ataque e sobre os passos pedidos no email enviado aos registados.",
+        "en": "The Jogos Santa Casa line, 808 203 377, answers questions about the attack and the steps requested in the email sent to registered players."
       },
       "sources": [
         {
@@ -813,6 +809,30 @@
         {
           "name": "JN",
           "url": "https://www.jn.pt/nacional/artigo/santa-casa-faz-recomendacoes-de-seguranca-aos-apostadores-apos-ciberataque/18158086"
+        }
+      ]
+    },
+    {
+      "id": "vitoria-fc-setubal",
+      "date": "2026-12-10",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Vitória Futebol Clube (Setúbal)",
+        "en": "Vitória Futebol Clube (Setúbal football club)"
+      },
+      "sector": "other",
+      "type": "unspecified",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O clube isolou o servidor onde geria os sócios depois de um ataque informático e antecipou a sua substituição. A 23 de dezembro, as quotas já podiam ser pagas online, mas o atendimento presencial continuava condicionado. O clube não esclareceu se houve acesso a dados pessoais.",
+        "en": "The club isolated its membership server after a cyberattack and brought forward its replacement. By 23 December members could pay their fees online again, but in-person service was still limited. The club has not said whether personal data was accessed."
+      },
+      "sources": [
+        {
+          "name": "Diário do Distrito",
+          "url": "https://diariodistrito.sapo.pt/vitoria-fc-repoe-sistema-de-gestao-de-socios-apos-ataque-informatico/"
         }
       ]
     },
@@ -858,8 +878,8 @@
         "en": "The attack hit part of the company's systems and its website was taken offline. On 10 December it confirmed access to personal data of staff and customers, extent still unknown. It says water supply and quality were not affected."
       },
       "advice": {
-        "pt": "Se és cliente, desconfia de faturas, reembolsos ou mudanças de IBAN pedidos por mensagem. Confirma na app MyAqua ou pelo telefone oficial.",
-        "en": "If you are a customer, distrust bills, refunds or IBAN changes sent by message. Check in the MyAqua app or on the official phone line."
+        "pt": "Com o site desativado, trata dos teus assuntos na app MyAqua, no balcão digital ou pelo centro de contacto, e não por ligações que te enviem.",
+        "en": "With the website offline, use the MyAqua app, the digital counter or the contact centre, not links that someone sends you."
       },
       "sources": [
         {
@@ -962,12 +982,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O município confirmou um acesso não autorizado à plataforma de ocorrências na via pública, com obtenção indevida de dados dos utilizadores. Bloqueou o acesso, anulou todas as palavras-passe e alertou para SMS falsos em nome da plataforma.",
-        "en": "The council confirmed unauthorised access to its street issue reporting platform, in which user data was taken. It blocked the access, voided all passwords and warned of fake text messages sent in the platform's name."
+        "pt": "Segundo a câmara, a plataforma onde se comunicam ocorrências na via pública foi atacada a 26 de novembro e saíram dados de quem a usava. Para voltar a entrar é preciso criar outra palavra-passe. O município avisa que circulam SMS fraudulentos, que podem usar esses dados para parecerem credíveis.",
+        "en": "According to the council, the platform for reporting problems in public spaces was attacked on 26 November and its users’ data was taken. Signing in again requires creating another password. The council warns that fraudulent texts are circulating and may use that data to look credible."
       },
       "advice": {
-        "pt": "Não abras ligações de SMS em nome da plataforma. Se usavas a mesma palavra-passe noutros sites, muda-a também aí.",
-        "en": "Do not open links in texts sent in the platform's name. If you used the same password on other sites, change it there too."
+        "pt": "A câmara pede que apagues esses SMS sem responder nem abrir ligações. Se repetias a palavra-passe noutro serviço, troca-a lá também.",
+        "en": "The council asks you to delete those texts without replying or opening links. If you reused the password on another service, change it there as well."
       },
       "sources": [
         {
@@ -998,8 +1018,8 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Uma intrusão levou a agência a suspender o portal de certificação energética dos edifícios. O portal voltou dias depois num servidor novo, com algumas funções ainda limitadas. A ADENE estava a avaliar se houve acesso a dados pessoais.",
-        "en": "An intrusion led the agency to suspend the building energy certification portal. It returned days later on a new server, with some functions still limited. ADENE was assessing whether personal data had been accessed."
+        "pt": "A ADENE detetou uma intrusão e deixou o sistema de certificação energética indisponível por precaução. A 25 de novembro anunciou o regresso do portal, já fora dos servidores afetados, e os peritos puderam voltar a emitir certificados. Não se sabia ainda se alguém tinha chegado a dados pessoais.",
+        "en": "ADENE detected an intrusion and took the energy certification system offline as a precaution. On 25 November it announced that the portal was back, now away from the affected servers, and assessors could issue certificates again. It was not yet known whether anyone had reached personal data."
       },
       "advice": {
         "pt": "A ADENE diz que nunca pede palavras-passe por email, mensagem ou telefone. Ignora contactos que o façam em seu nome.",
@@ -1081,10 +1101,6 @@
         {
           "name": "Notícias ao Minuto",
           "url": "https://www.noticiasaominuto.com/tech/3087137/imt-alvo-de-varios-ciberataques-obrigam-a-suspensao-de-servicos-por-precaucao"
-        },
-        {
-          "name": "ONDEBUS",
-          "url": "https://ondebus.pt/imt-online-constrangimentos-cam-cqm-2026/"
         }
       ]
     },
@@ -1134,12 +1150,12 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Foram copiados dados enviados através dos formulários do site. Segundo os SMAS, podem incluir contactos, morada, NIF, número de documento de identificação e IBAN, e a maioria dos clientes não foi afetada. CNPD e CNCS foram informados.",
-        "en": "Data submitted through the website's forms was copied. The utility says it may include contacts, address, tax number, ID document number and IBAN, and that most customers were not affected. The CNPD and CNCS were informed."
+        "pt": "Os SMAS confirmaram, a 12 de novembro, a cópia de dados recebidos pelos formulários online: contactos, morada, NIF, documento de identificação ou IBAN, consoante o caso. Dizem ter eliminado a via de acesso usada, estar a falar com os afetados e desconhecer qualquer uso indevido.",
+        "en": "On 12 November the utility confirmed that data received through its online forms had been copied: contacts, address, tax number, ID document or IBAN, depending on the case. It says it removed the means of access used, is getting in touch with those affected and knows of no misuse."
       },
       "advice": {
-        "pt": "Se usaste estes formulários, vigia os débitos na tua conta e confirma nos canais oficiais dos SMAS qualquer pedido de dados ou de pagamento.",
-        "en": "If you used these forms, watch the debits on your bank account and check any request for data or payment through the utility's official channels."
+        "pt": "Os SMAS recomendam atenção a chamadas e mensagens inesperadas que peçam dados ou pagamentos. Confirma-as pelos canais oficiais.",
+        "en": "The utility recommends caution with unexpected calls and messages asking for data or payments. Check them through its official channels."
       },
       "sources": [
         {
@@ -1266,8 +1282,8 @@
       "data": "unknown",
       "confirmedBy": "press",
       "summary": {
-        "pt": "As imagens das páginas sobre áreas de reabilitação urbana foram trocadas por um panda numa tenda, alusão aos protestos pela habitação. A imprensa verificou a alteração no próprio site. O instituto não tinha comentado à data das notícias.",
-        "en": "Images on the urban rehabilitation pages were replaced with a panda in a tent, a reference to the housing protests. Reporters saw the change on the site itself. The institute had not commented when the stories were published."
+        "pt": "Quem escolhia um município na área de reabilitação urbana do site via, em vez da fotografia, um panda acampado entre manifestantes. A 5 de novembro, vários jornais confirmaram-no no próprio site, em pleno período de acampadas pelo direito à habitação. O instituto ainda não tinha respondido aos jornalistas.",
+        "en": "Anyone choosing a municipality in the site’s urban rehabilitation area saw, instead of the photo, a panda camping among demonstrators. On 5 November several outlets confirmed it on the site itself, at a time of protest camps over housing. The institute had not yet replied to reporters."
       },
       "sources": [
         {
