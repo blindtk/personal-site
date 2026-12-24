@@ -1513,6 +1513,8 @@ input[type='file']::file-selector-button:hover {
 /* The subnet calculator's binary only breaks at the <wbr> between octets;
    break-all split it mid-octet ("1010100 / 0.00000001"). */
 .result-table td#r-binary { word-break: normal; }
+/* Broadcast and type can be a sentence (/31, reserved ranges). */
+.result-table td:is(#r-broadcast, #r-type) { word-break: normal; overflow-wrap: anywhere; }
 
 /* On narrow screens the th's fixed 11rem left no room for the value column
    — a 13-character IP broke in the middle even with plenty of real screen
@@ -1678,7 +1680,8 @@ main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-
 .tool-panel h3 {
   margin: 1.8rem 0 0.6rem;
 }
-.emailh-howto {
+.emailh-howto,
+.subnet-howto {
   margin-top: -0.4rem;
   margin-bottom: 1rem;
 }
