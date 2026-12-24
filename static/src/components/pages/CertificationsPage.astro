@@ -68,18 +68,24 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
       {g.note && <p class="note">{g.note}</p>}
       <div class="table-scroll">
         <table class="result-table certs-table">
+          <colgroup><col /><col class="col-issuer" /><col class="col-status" /></colgroup>
+          <thead class="visually-hidden">
+            <tr><th scope="col">{c.colCert}</th><th scope="col">{c.colIssuer}</th><th scope="col">{c.colStatus}</th></tr>
+          </thead>
           <tbody>
             {g.items.map((item) => {
               const st = g.status(item);
+              // The long name, unless it only repeats what the row already says.
+              const full = item.full && item.full !== item.name && item.full !== `${item.issuer} ${item.name}` ? item.full : null;
               return (
                 <tr>
                   <td>
                     {item.url ? (
-                      <a class="cert-name" href={item.url} rel="noopener">{item.name}</a>
+                      <a class="cert-name" href={item.url} rel="noopener">{item.name}{full && <span class="cert-full">{full}</span>}</a>
                     ) : (
-                      <span class="cert-name">{item.name}</span>
+                      <span class="cert-name">{item.name}{full && <span class="cert-full">{full}</span>}</span>
                     )}
-                    {item.full && item.full !== item.name && item.full !== `${item.issuer} ${item.name}` && <span class="cert-full">{item.full}</span>}
+                    <span class="cert-issuer-small">{item.issuer}</span>
                   </td>
                   <td class="mono cert-issuer">{item.issuer}</td>
                   <td class="cert-status">{st && <span class={`badge cert-${st.kind}`}>{st.label}</span>}</td>
@@ -97,9 +103,9 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
   .cert-links {
     list-style: none;
     padding: 0;
-    margin: 0.6rem 0 1.6rem;
+    margin: 0 0 1rem;
   }
-  .cert-links a { color: var(--accent); text-decoration: none; }
+  .cert-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
   .cert-links a:hover { text-decoration: underline; }
 
   /* Prose (cert names), not short values: breaks by word.
@@ -116,14 +122,20 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
   .cert-full {
     display: block;
     font-size: 0.8rem;
+    font-weight: 400;
     color: var(--muted);
     margin-top: 0.15rem;
   }
+  /* Under the name on a phone, where the issuer column does not fit. */
+  .cert-issuer-small { display: none; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+  .cert-status .badge { font-size: 0.75rem; }
   /* Fixed widths: each group is a separate table, and with automatic layout
      the issuer column jumped position from table to table. */
   .certs-table { table-layout: fixed; }
-  .cert-issuer { white-space: nowrap; color: var(--muted); width: 12rem; }
-  .cert-status { white-space: nowrap; text-align: right; width: 11rem; }
+  .cert-issuer { white-space: nowrap; color: var(--muted); }
+  .col-issuer { width: 12rem; }
+  .col-status { width: 11rem; }
+  .cert-status { white-space: nowrap; text-align: right; }
 
   .badge.cert-valid { /* terminal green by default (.badge) — active credential */ }
   .badge.cert-expired {
@@ -138,9 +150,12 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
   }
 
   @media (max-width: 560px) {
-    .cert-full { font-size: 0.72rem; }
-    .cert-issuer { display: none; }
-    .cert-status { width: 1%; }
+    .certs-table { margin-top: 0; }
+    .cert-full { font-size: 0.75rem; }
+    .cert-issuer, .col-issuer { display: none; }
+    .cert-issuer-small { display: block; }
+    a.cert-name { min-height: 44px; }
+    .col-status { width: 1%; }
     /* without the issuer column there's nothing to align between tables */
     .certs-table { table-layout: auto; }
   }
