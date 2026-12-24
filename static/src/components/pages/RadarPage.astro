@@ -25,6 +25,8 @@ const jsStrings = {
   never: s.never,
   sourceOk: s.sourceOk,
   sourceDown: s.sourceDown,
+  sourceDownSince: s.sourceDownSince,
+  sourceErr: s.sourceErr,
   typeAlert: s.typeAlert,
   typeNews: s.typeNews,
   empty: s.empty,
@@ -231,7 +233,7 @@ const jsStrings = {
   const sourcesCount = document.getElementById('radar-sources-count')!;
 
   // Shapes returned by normalizeRadar (scripts/radar.js, untyped JS).
-  type RadarSource = { id: string; name: string; type: 'alert' | 'news'; lang: string; ok: boolean };
+  type RadarSource = { id: string; name: string; type: 'alert' | 'news'; lang: string; ok: boolean; err?: string | null; since?: Date | null };
   type RadarItem = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news'; lang: string };
 
   const fmtDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
@@ -250,6 +252,14 @@ const jsStrings = {
     fallbackEl.hidden = false;
   }
 
+  /** "down since 3 Dec 2026 · HTTP 403", with only the parts that are known. */
+  function downText(src: RadarSource) {
+    const when = src.since ? S.sourceDownSince.replace('{date}', fmtDate.format(src.since)) : S.sourceDown;
+    if (!src.err) return when;
+    const why = src.err.startsWith('http_') ? `HTTP ${src.err.slice(5)}` : S.sourceErr[src.err];
+    return `${when} · ${why}`;
+  }
+
   function renderSources(sources: RadarSource[]) {
     sourcesEl.replaceChildren();
     for (const src of sources) {
@@ -258,7 +268,7 @@ const jsStrings = {
         el('span', src.ok ? 'src-ok' : 'src-down', src.ok ? '● ' : '▲ '),
         el('span', '', src.name),
         el('span', 'src-meta', ` · ${src.type === 'alert' ? S.typeAlert : S.typeNews} · ${src.lang.toUpperCase()} · `),
-        el('span', src.ok ? '' : 'src-down', src.ok ? S.sourceOk : S.sourceDown),
+        el('span', src.ok ? '' : 'src-down', src.ok ? S.sourceOk : downText(src)),
       );
       sourcesEl.append(li);
     }

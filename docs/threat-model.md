@@ -79,13 +79,14 @@ risk: a compromised package with only scripts *required* to function (no
 known case in this repo today).
 
 ### A5 — Predictable rate-limit salt if `RATE_SALT` is missing
-**Status: open, tracked in [issue #279](https://github.com/blindtk/personal-site/issues/279).**
-If the `RATE_SALT` secret were ever unset (a misconfigured redeploy), the
-Worker logs `rate_salt_missing` and falls back to the public string
-`'rotate-me'`: rate limiting keeps working, but anyone can compute the
-per-client keys and target someone else's bucket. Low likelihood (the
-secret is set and checked in the deploy runbook); the fix is to fail
-closed on the rate-limited routes.
+**Status: closed 2026-12-24 ([issue #279](https://github.com/blindtk/personal-site/issues/279)).**
+If the `RATE_SALT` secret is missing or empty (a misconfigured redeploy), the
+rate-limited routes answer 503 and the Worker logs `rate_salt_missing`. Until
+then it fell back to a public string, so anyone could compute the per-client
+keys and target someone else's bucket. Residual risk: availability. A deploy
+without the secret takes the Mirror, the password check, the manual refresh
+and the Web Vitals beacon down until it is set; the rest of the API and the
+site keep working.
 
 ## Highest-impact attacks
 
@@ -185,3 +186,4 @@ Next scheduled review: **2027-03-02** (quarterly).
 | 2026-10-02 | Internal honeypot retired ([ADR 0022](adr/0022-retire-internal-honeypot.md)): no decoy routes, IP list, `/api/honeypot`/`/api/map`/`/api/ticker`; 7 GET endpoints; NVD/CISA KEV no longer upstream; A2 retired. |
 | 2026-10-06 | GitHub risks: branch protection recorded (ruleset on `main`); remaining settings checks tracked in `docs/cloudflare-deploy.md` §7. |
 | 2026-12-02 | Quarterly review (late; due 2026-10-29). Endpoint count corrected (10 GET + 1 POST). Secret scanning and push protection confirmed on. New A5 (`RATE_SALT` fallback, issue #279). B1: the continuity escrow vault added to the attack surface. B2/trust boundaries: single human reviewer recorded, ruleset bypass limited to pull requests, Codecov job isolation, Actions allowlist. Supply chain: license allowlist, signed and reproducible releases (which do not close H3: releases are not what is deployed). |
+| 2026-12-24 | A5 closed: the rate-limited routes fail closed (503) without `RATE_SALT` (issue #279). |

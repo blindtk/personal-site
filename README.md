@@ -66,6 +66,8 @@ That scale is deliberate; see
 | **Honeypot summary** — aggregates from the external sensor's daily archive (published addresses, sessions, ATT&CK techniques, recognised tooling), collected by the Worker every 6 h; no IP address passes through this site | `/projetos/threat-intel/` | `/api/intel` |
 | **Certificate Transparency watch** — certificates issued for the domain, checked against the expected CAs | `/este-site/provas/` | `/api/ct` |
 | **Radar** — cybersecurity alerts (CNCS, CERT-EU, NCSC UK, CISA KEV) and news, aggregated from RSS by the Worker every 6 h | `/radar/` | `/api/radar` |
+| **Cyberattacks in Portugal** — the confirmed 2026 cases, each with its status and sources; filters by month, type and sector, and a JSON download ([rules](docs/incidents.md)) | `/ciberataques-portugal/` | No |
+| **Protection guide** — what to do on the phone, at the bank and at home for people living in Portugal, with a test for each measure, and steps for when it has already happened; progress stays in the browser | `/guia/` | No |
 | **MITRE ATT&CK heatmap** | `/attack/` | No |
 | **Lab** — a terminal and the site's tools in windows | `/lab/` | No |
 
@@ -106,6 +108,7 @@ and the repository's conventions live in [`CLAUDE.md`](CLAUDE.md).
 ## Documentation
 
 - [`docs/architecture.md`](docs/architecture.md) — how the site, the Worker, KV and the external APIs connect, and where the trust boundaries sit
+- [`docs/incidents.md`](docs/incidents.md) — what gets into the register of cyberattacks in Portugal, and how to update it
 - [`docs/threat-model.md`](docs/threat-model.md) — the living threat model, including "the site's own security claims" as a breakable asset (why every claim here is checked against the code)
 - [`docs/adr/`](docs/adr/) — every architecture decision, with what was rejected and why
 - [`docs/ci-cd.md`](docs/ci-cd.md) — CI/CD pipeline, stage by stage

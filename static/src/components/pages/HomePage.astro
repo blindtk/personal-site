@@ -12,6 +12,8 @@ import ToolTile from '../tools/ToolTile.astro';
 import ProjectMark from '../ProjectMark.astro';
 import { siteCsp } from '../../lib/tool-csp';
 import { BUILD_INFO } from '../../lib/build-info';
+import { REGISTER } from '../../lib/incidents';
+import { GUIDES } from '../../lib/guide';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -56,6 +58,11 @@ const proofStrings = {
   },
 };
 
+const portugal = [
+  { href: routes.incidents[lang], n: REGISTER.incidents.length, ...dict.home.portugal.incidents },
+  { href: routes.guide[lang], n: GUIDES[lang].measures.length, ...dict.home.portugal.guide },
+];
+
 const explore = [
   { href: routes.radar[lang], glyph: '◉', ...dict.home.explore.radar },
   { href: routes.links[lang], glyph: '★', ...dict.home.explore.links },
@@ -93,6 +100,7 @@ import BootSequence from '../site/BootSequence.astro';
     <div class="hero-cta">
       <a class="btn" href={routes.cloudflare[lang]}>{dict.home.ctaLive} →</a>
       <a class="btn ghost" href={routes.about[lang]}>{dict.home.ctaAbout}</a>
+      <a class="btn ghost" href={routes.cv[lang]}>{dict.home.ctaCv}</a>
     </div>
   </section>
 
@@ -197,6 +205,21 @@ import BootSequence from '../site/BootSequence.astro';
       </ol>
     </section>
   )}
+
+  <section aria-labelledby="h-portugal">
+    <div class="section-title">
+      <h2 id="h-portugal">{dict.home.portugal.title}</h2>
+    </div>
+    <div class="grid grid-2">
+      {portugal.map((item) => (
+        <a class="card" href={item.href}>
+          <h3>{item.name}</h3>
+          <p>{item.desc}</p>
+          <div class="meta"><span>{item.n} {item.count}</span></div>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <section aria-labelledby="h-tools">
     <div class="section-title">

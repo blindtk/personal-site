@@ -47,10 +47,13 @@ const navItemsAfterSecurity: { key: RouteKey; label: string }[] = [
   { key: 'contact', label: dict.nav.contact },
 ];
 
-// "Resources" groups the Radar and the Links: reference material, not my
-// work. They're one click away (a dropdown like "This site"'s), on the home
-// page and in the footer, and the main nav keeps what presents the author.
+// "Resources" groups the Portuguese register, the protection guide, the
+// Radar and the Links: material for the visitor. They're one click away (a
+// dropdown like "This site"'s), on the home page and in the footer, and the
+// main nav keeps what presents the author.
 const resourcesGroup: { href: string; label: string }[] = [
+  { href: routes.incidents[lang], label: dict.nav.incidents },
+  { href: routes.guide[lang], label: dict.nav.guide },
   { href: routes.radar[lang], label: dict.nav.radar },
   { href: routes.links[lang], label: dict.nav.links },
 ];
@@ -107,7 +110,14 @@ import XRay from '../components/site/XRay.astro';
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={new URL(currentPath, SITE_URL)} />
-    {altUrl && <link rel="alternate" hreflang={otherLang} href={new URL(altUrl, SITE_URL)} />}
+    {/* Each version lists itself too, or search engines ignore the pair; PT, at the root, is the default. */}
+    {altUrl && (
+      <>
+        <link rel="alternate" hreflang={lang} href={new URL(currentPath, SITE_URL)} />
+        <link rel="alternate" hreflang={otherLang} href={new URL(altUrl, SITE_URL)} />
+        <link rel="alternate" hreflang="x-default" href={new URL(lang === 'pt' ? currentPath : altUrl, SITE_URL)} />
+      </>
+    )}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
@@ -252,13 +262,16 @@ import XRay from '../components/site/XRay.astro';
         </span>
         <span class="footer-group">
           {dict.footer.resourcesLabel}{' '}
+          <a href={routes.incidents[lang]}>{dict.nav.incidents}</a> ·{' '}
+          <a href={routes.guide[lang]}>{dict.nav.guide}</a> ·{' '}
           <a href={routes.radar[lang]}>{dict.nav.radar}</a> ·{' '}
           <a href={routes.links[lang]}>{dict.nav.links}</a>
         </span>
         <span class="footer-group">
           {dict.footer.pathLabel}{' '}
           <a href={routes.attack[lang]}>{dict.footer.attack}</a> ·{' '}
-          <a href={routes.certifications[lang]}>{dict.footer.certs}</a>
+          <a href={routes.certifications[lang]}>{dict.footer.certs}</a> ·{' '}
+          <a href={routes.cv[lang]}>{dict.footer.cv}</a>
         </span>
         <span>
           {dict.footer.built}

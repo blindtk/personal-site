@@ -1,0 +1,410 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// Register of cyberattacks in Portugal. Every case is in the HTML; the script
+// only filters, so without JS the page is the full list.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, type Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import { routes } from '../../i18n/routes';
+import { GUIDES } from '../../lib/guide';
+import { REGISTER, REGISTER_FILE } from '../../lib/incidents';
+import { countBy, foldText, perMonth } from '../../scripts/incidents.js';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).incidents;
+const other: Lang = lang === 'pt' ? 'en' : 'pt';
+const { incidents, reviewed, year, stats, events, lessons } = REGISTER;
+
+const locale = lang === 'pt' ? 'pt-PT' : 'en-GB';
+const fmt = (opts: Intl.DateTimeFormatOptions) => {
+  const f = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opts });
+  return (iso: string) => f.format(new Date(`${iso}T00:00:00Z`));
+};
+const longDate = fmt({ day: 'numeric', month: 'long', year: 'numeric' });
+const dayMonth = fmt({ day: '2-digit', month: 'short' });
+const monthName = fmt({ month: 'long' });
+const monthShort = fmt({ month: 'short' });
+const num = new Intl.NumberFormat(locale);
+
+const label = (dict: Record<string, string>, id: string) => dict[id] ?? id;
+const months = perMonth(incidents, year, reviewed);
+const monthMax = Math.max(...months.map((m) => m.count));
+const bars = [
+  { key: 'type', title: s.byType, dict: s.types as Record<string, string>, rows: countBy(incidents, 'type') },
+  { key: 'sector', title: s.bySector, dict: s.sectors as Record<string, string>, rows: countBy(incidents, 'sector') },
+];
+const groups = months.toReversed()
+  .map((m) => ({ ...m, items: incidents.filter((it) => it.date.startsWith(m.month)) }))
+  .filter((g) => g.items.length > 0);
+
+const count = (test: (it: (typeof incidents)[number]) => boolean) => incidents.filter(test).length;
+const summary = [
+  { n: incidents.length, l: s.statTotal, tone: '' },
+  { n: count((it) => it.data === 'exposed'), l: s.statExposed, tone: 'red' },
+  { n: count((it) => it.status === 'ongoing'), l: s.statOngoing, tone: 'amber' },
+  { n: count((it) => it.type === 'supply-chain'), l: s.statSupply, tone: 'blue' },
+];
+
+const measureTitle = new Map(GUIDES[lang].measures.map((m) => [m.id, m.title]));
+const entityName = new Map(incidents.map((it) => [it.id, it.entity[lang]]));
+const searchText = (it: (typeof incidents)[number]) => foldText([
+  it.entity.pt, it.entity.en, it.summary[lang], label(s.types, it.type), label(s.sectors, it.sector),
+  ...it.sources.map((x) => x.name),
+].join(' '));
+const jsStrings = { hint: s.chartsHint, many: s.countMany, of: s.countOf };
+---
+
+<BaseLayout lang={lang} title={s.metaTitle} altUrl={routes.incidents[other]} active="incidents">
+  <div class="page-head">
+    <h1>{s.title}</h1>
+    <p class="intro">{s.intro}</p>
+    <p class="reviewed mono">{s.reviewed}: <time datetime={reviewed}>{longDate(reviewed)}</time></p>
+  </div>
+
+  <div class="metric-grid" role="group" aria-label={`${s.statsLabel}: ${year}`}>
+    {summary.map((x) => (
+      <div class:list={['stat', x.tone]}><div class="n">{x.n}</div><div class="l">{x.l}</div></div>
+    ))}
+  </div>
+
+  <section aria-labelledby="h-charts" id="inc-charts">
+    <div class="section-title"><h2 id="h-charts">{s.chartsTitle}</h2></div>
+    <p class="note hint"><span id="inc-hint" hidden>{s.chartsHint}</span> <a href="#inc-list">{s.toList} ↓</a></p>
+    <div class="panel months-panel">
+      <h3>{s.byMonth}</h3>
+      <div class="months">
+        {months.map((m) => (
+          <button type="button" class="month" data-key="month" data-value={m.month} aria-pressed="false" aria-label={`${monthName(`${m.month}-01`)}: ${m.count}`} disabled>
+            <span class="v">{m.count}</span>
+            {/* Size through SVG attributes: the CSP blocks style="". */}
+            <svg class="col" height={Math.round((m.count / monthMax) * 96)} aria-hidden="true"></svg>
+            <span class="k">{monthShort(`${m.month}-01`).replace('.', '')}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="charts">
+      {bars.map((b) => (
+        <div class="panel">
+          <h3>{b.title}</h3>
+          <div class="rows">
+            {b.rows.map((r) => (
+              <button type="button" class="row" data-key={b.key} data-value={r.id} aria-pressed="false" disabled>
+                <span class="k">{label(b.dict, r.id)}</span><span class="v">{r.count}</span>
+                <span class="track" aria-hidden="true"><svg width={`${Math.round((r.count / b.rows[0].count) * 100)}%`} height="8"></svg></span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="h-list" id="inc-list" data-strings={JSON.stringify(jsStrings)}>
+    <div class="section-title"><h2 id="h-list">{s.listTitle}</h2></div>
+    <div class="toolbar" id="inc-toolbar" hidden>
+      <div class="field">
+        <label for="inc-q">{s.search}</label>
+        <input type="search" id="inc-q" placeholder={s.searchPlaceholder} maxlength="80" autocomplete="off" />
+      </div>
+      <label class="check-row"><input type="checkbox" id="inc-exposed" /> {s.onlyExposed}</label>
+      <button type="button" class="btn ghost small" id="inc-clear" hidden>{s.clear}</button>
+    </div>
+    <p class="note" id="inc-count" role="status">{s.countMany.replace('{n}', String(incidents.length))}</p>
+    <p id="inc-none" hidden>{s.noMatch}</p>
+
+    {groups.map((g) => (
+      <div class="month-group">
+        <h3 class="month-title">{monthName(`${g.month}-01`)} <span class="mono" data-month-count>{g.items.length}</span></h3>
+        <ul class="cases">
+          {g.items.map((it) => (
+            <li class="case" data-date={it.date} data-type={it.type} data-sector={it.sector} data-data={it.data} data-text={searchText(it)}>
+              <details id={it.id}>
+                <summary>
+                  <time class="mono" datetime={it.date}>{dayMonth(it.date).replace('.', '')}</time>
+                  <span class="name">{it.entity[lang]}</span>
+                  <span class="tags">
+                    <span class="tag">{label(s.types, it.type)}</span>
+                    <span class={`tag st-${it.status}`}>{label(s.status, it.status)}</span>
+                    {it.data === 'exposed' && <span class="tag exposed">{s.exposed}</span>}
+                  </span>
+                </summary>
+                <div class="body">
+                  <p>{it.summary[lang]}</p>
+                  {it.advice && <p class="advice"><strong>{s.advice}:</strong> {it.advice[lang]}</p>}
+                  {it.data === 'exposed' && <p><a href={`${routes.guide[lang]}#data-leaked`}>{s.exposedNext} →</a></p>}
+                  <p class="foot">
+                    {label(s.confirmedBy, it.confirmedBy)} · {label(s.sectors, it.sector)}
+                    {it.dateKind === 'disclosed' && <> · {s.dateDisclosed}</>}
+                  </p>
+                  <p class="foot">
+                    {s.sources}:{' '}
+                    {it.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}
+                    {' · '}<a href={`#${it.id}`} aria-label={`${s.permalink}: ${it.entity[lang]}`}>#</a>
+                  </p>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="h-lessons">
+    <div class="section-title"><h2 id="h-lessons">{s.lessonsTitle}</h2></div>
+    <p class="lead">{s.lessonsIntro}</p>
+    <div class="grid grid-2">
+      {lessons.map((l) => (
+        <article class="card">
+          <h3>{l.title[lang]}</h3>
+          <p>{l.text[lang]}</p>
+          <p class="refs">{l.cases.map((id, i) => <>{i > 0 && ' · '}<a href={`#${id}`}>{entityName.get(id)}</a></>)}</p>
+          <ul class="answers">
+            {l.measures.map((id) => <li><a href={`${routes.guide[lang]}#${id}`}>{measureTitle.get(id)}</a></li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="h-context">
+    <div class="section-title"><h2 id="h-context">{s.contextTitle}</h2></div>
+    <p class="lead">{s.contextIntro}</p>
+    <div class="context">
+      {stats.map((x) => (
+        <div class="stat blue">
+          <div class="n">{num.format(x.value)}{x.unit}</div>
+          <p class="ctx-label">{x.label[lang]}</p>
+          <p class="ctx-note">{x.note[lang]}</p>
+          <p class="foot">{x.sources.map((src, i) => <>{i > 0 && ' · '}<a href={src.url} rel="noopener">{src.name}</a></>)}</p>
+        </div>
+      ))}
+    </div>
+    {events.length > 0 && (
+      <>
+        <h3>{s.eventsTitle}</h3>
+        <ul class="events">
+          {events.map((e) => (
+            <li>
+              <time class="mono" datetime={e.date}>{dayMonth(e.date).replace('.', '')}</time>
+              <div>
+                <strong>{e.title[lang]}</strong>
+                <p>{e.text[lang]}</p>
+                <p class="foot">{e.sources.map((src, i) => <>{i > 0 && ' · '}<a href={src.url} rel="noopener">{src.name}</a></>)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+
+  <section aria-labelledby="h-method">
+    <div class="section-title"><h2 id="h-method">{s.methodTitle}</h2></div>
+    <ul class="method">{s.method.map((line) => <li>{line}</li>)}</ul>
+    <p>{s.corrections} <a href={`mailto:${SITE.email}`}>{s.correctionsLink}</a> {s.correctionsAfter}</p>
+    <p><a href={REGISTER_FILE} download>{s.download}</a></p>
+    <p class="note">{s.disclaimer}</p>
+  </section>
+</BaseLayout>
+
+<script>
+  import { filterQuery, matches, parseFilter } from '../../scripts/incidents.js';
+  import { hashDetails, onHashLink, openForPrint } from './disclosure';
+
+  const list = document.getElementById('inc-list')!;
+  const S = JSON.parse(list.dataset.strings!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const q = $<HTMLInputElement>('inc-q');
+  const exposed = $<HTMLInputElement>('inc-exposed');
+  const bars = [...document.querySelectorAll<HTMLButtonElement>('#inc-charts button[data-key]')];
+  const cases = [...list.querySelectorAll<HTMLElement>('.case')].map((el) => ({
+    el,
+    item: {
+      date: el.dataset.date!, type: el.dataset.type!, sector: el.dataset.sector!,
+      data: el.dataset.data!, text: el.dataset.text!,
+    },
+  }));
+
+  type Filter = ReturnType<typeof parseFilter>;
+  let filter: Filter = parseFilter(location.search);
+
+  function apply(writeUrl = true) {
+    let shown = 0;
+    for (const { el, item } of cases) {
+      const on = matches(item, filter);
+      el.hidden = !on;
+      if (on) shown++;
+    }
+    list.querySelectorAll<HTMLElement>('.month-group').forEach((g) => {
+      const n = g.querySelectorAll('.case:not([hidden])').length;
+      g.hidden = n === 0;
+      g.querySelector('[data-month-count]')!.textContent = String(n);
+    });
+    for (const b of bars) b.setAttribute('aria-pressed', String(filter[b.dataset.key as 'type'] === b.dataset.value));
+    const query = filterQuery(filter);
+    const total = cases.length;
+    const count = shown < total
+      ? S.of.replace('{n}', shown).replace('{total}', total)
+      : S.many.replace('{n}', total);
+    $('inc-count').textContent = count;
+    // On a phone the list is below the bars: the effect of pressing one has
+    // to show next to it.
+    $('inc-hint').textContent = shown < total ? count : S.hint;
+    $('inc-none').hidden = shown > 0;
+    $('inc-clear').hidden = query === '';
+    if (writeUrl) history.replaceState(null, '', `${location.pathname}${query}`);
+  }
+
+  function syncInputs() {
+    q.value = filter.q;
+    exposed.checked = filter.exposed;
+  }
+
+  // A link to a case (#id) opens it, even if the current filter hid it.
+  function openTarget() {
+    const target = hashDetails();
+    if (!target) return;
+    if (target.closest<HTMLElement>('.case')?.hidden) {
+      filter = parseFilter('');
+      syncInputs();
+      apply(false);
+    }
+    target.open = true;
+    target.scrollIntoView();
+  }
+
+  for (const b of bars) {
+    b.disabled = false;
+    b.addEventListener('click', () => {
+      const key = b.dataset.key as 'type' | 'sector' | 'month';
+      filter = { ...filter, [key]: filter[key] === b.dataset.value ? '' : b.dataset.value! };
+      apply();
+    });
+  }
+  q.addEventListener('input', () => { filter = { ...filter, q: q.value }; apply(); });
+  exposed.addEventListener('change', () => { filter = { ...filter, exposed: exposed.checked }; apply(); });
+  $('inc-clear').addEventListener('click', () => {
+    filter = parseFilter('');
+    syncInputs();
+    apply();
+    q.focus();
+  });
+  onHashLink(openTarget);
+  openForPrint();
+
+  $('inc-toolbar').hidden = false;
+  $('inc-hint').hidden = false;
+  syncInputs();
+  apply(false);
+  openTarget();
+</script>
+
+<style>
+  .reviewed { margin: 0.8rem 0 0; font-size: 0.8rem; color: var(--muted); }
+  .hint { margin: 0 0 0.8rem; }
+  .panel h3 { margin: 0 0 0.9rem; font-size: 0.9rem; }
+  .charts { display: grid; gap: 0.8rem; margin-top: 0.8rem; }
+  @media (min-width: 760px) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
+  .months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: end; }
+  .month, .row {
+    font: inherit;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .month:disabled, .row:disabled { cursor: default; }
+  .month:not(:disabled):hover, .row:not(:disabled):hover { background: var(--bg-raise-2); }
+  .month { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 0.3rem; min-height: 150px; padding: 0.3rem 0; }
+  .month .v, .row .v { font-family: var(--mono); font-size: 0.78rem; color: var(--text); font-variant-numeric: tabular-nums; }
+  .month .k { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+  .col { width: min(24px, 70%); background: var(--accent); border-radius: 4px 4px 0 0; }
+
+  .rows { display: grid; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.6rem; min-height: 44px; align-content: center; padding: 0.3rem 0.5rem; margin: 0 -0.5rem; text-align: left; }
+  .row .k { font-size: 0.85rem; }
+  .row .track { grid-column: 1 / -1; display: block; line-height: 0; }
+  .row svg { background: var(--accent); border-radius: 0 4px 4px 0; }
+
+  /* One selected bar keeps the colour and the others step back; the pressed
+     one is also outlined, so the state isn't carried by colour alone. */
+  .months:has([aria-pressed='true']) [aria-pressed='false'] svg,
+  .rows:has([aria-pressed='true']) [aria-pressed='false'] svg { background: var(--faint); }
+  [aria-pressed='true'] { background: var(--accent-dim); outline: 1px solid var(--accent); outline-offset: -1px; }
+  [aria-pressed='true']:focus-visible { outline-width: 2px; outline-offset: 2px; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: end; }
+  .toolbar[hidden] { display: none; }
+  .toolbar .field { flex: 1 1 18rem; margin: 0; }
+
+  .month-title { margin: 2rem 0 0.4rem; text-transform: capitalize; }
+  .month-title span { color: var(--muted); font-size: 0.8rem; font-weight: 400; margin-left: 0.3rem; }
+  .cases, .events, .method, .answers { padding: 0; margin: 0; list-style: none; }
+  .case { border-top: 1px solid var(--border); }
+  .case:last-child { border-bottom: 1px solid var(--border); }
+  /* The fixed nav would cover the top of a case opened from a link. */
+  details { scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  summary {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.2rem 0.8rem;
+    align-items: baseline;
+    min-height: 44px;
+    padding: 0.7rem 0.3rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: var(--bg-raise); }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  summary time { font-size: 0.78rem; color: var(--muted); }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .name::after { content: ' +'; font-family: var(--mono); color: var(--muted); font-weight: 400; }
+  details[open] .name::after { content: ' −'; }
+  .tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  @media (min-width: 860px) {
+    summary { grid-template-columns: 4rem minmax(0, 1fr) auto; }
+    .tags { grid-column: auto; justify-content: end; }
+  }
+  .tag { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; }
+  .st-ongoing { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+  .st-investigating { color: var(--accent-3); border-color: color-mix(in srgb, var(--accent-3) 40%, transparent); }
+  .st-resolved { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .exposed { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+  .body { padding: 0 0.3rem 1rem; }
+  @media (min-width: 640px) { .body { padding-left: 5.1rem; } }
+  .body p { margin: 0 0 0.6rem; }
+  .advice { border-left: 2px solid var(--accent-2); padding-left: 0.8rem; }
+  .foot { font-size: 0.8rem; color: var(--muted); }
+
+  .lead { color: var(--muted); margin-top: 0; }
+  .card .refs { font-size: 0.8rem; margin-top: 0.6rem; }
+  .answers { margin-top: 0.7rem; }
+  .answers li { padding: 0.15rem 0 0.15rem 1.2rem; text-indent: -1.2rem; font-size: 0.9rem; }
+  .answers li::before { content: '→'; font-family: var(--mono); color: var(--accent); display: inline-block; width: 1.2rem; text-indent: 0; }
+
+  .context { display: grid; gap: 0.8rem; }
+  @media (min-width: 760px) { .context { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }
+  .context p { margin: 0.4rem 0 0; }
+  .ctx-label { font-weight: 600; font-size: 0.92rem; }
+  .ctx-note { font-size: 0.85rem; color: var(--muted); }
+  .events li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 0.8rem; padding: 0.8rem 0; border-top: 1px solid var(--border); }
+  .events time { font-size: 0.78rem; color: var(--muted); padding-top: 0.25rem; }
+  .events p { margin: 0.3rem 0 0; }
+  .method li { padding: 0.35rem 0 0.35rem 1.2rem; position: relative; }
+  .method li::before { content: '·'; position: absolute; left: 0.3rem; color: var(--accent); }
+
+  @media print {
+    .hint, .toolbar, #inc-clear { display: none; }
+    details { break-inside: avoid; }
+    .name::after { content: none !important; }
+    /* The bars are backgrounds, which browsers leave out by default. */
+    .col, .row svg { print-color-adjust: exact; }
+  }
+</style>

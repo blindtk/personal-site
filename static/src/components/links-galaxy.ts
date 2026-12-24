@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Star galaxy (/links/): the catalogue on a 2D canvas, from the cards the
-// page already has (nothing is duplicated). Imported with import() when the
+// Star galaxy (/links/): the catalogue on a 2D canvas, from the same
+// data/catalog.json the page's search uses. Imported with import() when the
 // section nears. Hovering reads a repository; clicking a star opens it;
 // clicking a cluster zooms into it and filters the list by that category
 // (the page's same filter buttons). No animation loop: it draws on each
@@ -10,27 +10,18 @@
 // prefers-reduced-motion).
 import { layoutGalaxy, nearestStar, clusterAt, starSize } from '../scripts/galaxy.js';
 
-type Repo = { name: string; url: string; stars: number; desc: string };
+type Repo = { name: string; url: string; stars: number; description: string | null };
+type Category = { slug: string; name: string; repos: Repo[] };
 type Star = { x: number; y: number; s: number; cluster: number; repo: Repo };
 type Cluster = { slug: string; name: string; count: number; x: number; y: number; r: number };
 
-export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; fmt: (n: number) => string }) {
+export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still: () => boolean; fmt: (n: number) => string }) {
   const canvas = figure.querySelector('canvas')!;
   const tip = figure.querySelector<HTMLElement>('.gx-tip')!;
   const reset = figure.querySelector<HTMLButtonElement>('.gx-reset')!;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  const cats = [...document.querySelectorAll<HTMLElement>('details.catalog-section')].map((sec) => ({
-    slug: sec.dataset.cat ?? '',
-    name: sec.querySelector('h2')?.textContent?.trim() ?? '',
-    repos: [...sec.querySelectorAll<HTMLAnchorElement>('a.repo-card')].map((a) => ({
-      name: a.querySelector('h3')?.textContent?.trim() ?? '',
-      url: a.href,
-      stars: Number(a.dataset.stars) || 0,
-      desc: a.querySelector('p')?.textContent?.trim() ?? '',
-    })),
-  }));
   const { clusters, stars, bounds } = layoutGalaxy(cats) as { clusters: Cluster[]; stars: Star[]; bounds: { minX: number; minY: number; maxX: number; maxY: number } };
   if (!stars.length) return null;
 
@@ -263,7 +254,7 @@ export function mountGalaxy(figure: HTMLElement, opts: { still: () => boolean; f
     if (s !== hover) { hover = s; draw(); }
     canvas.style.cursor = s || clusterAt(clusters, x, y) !== -1 ? 'pointer' : 'default';
     if (!s) { tip.hidden = true; return; }
-    tip.textContent = `${s.repo.name} ★ ${opts.fmt(s.repo.stars)}${s.repo.desc ? ` — ${s.repo.desc.slice(0, 110)}` : ''}`;
+    tip.textContent = `${s.repo.name} ★ ${opts.fmt(s.repo.stars)}${s.repo.description ? ` — ${s.repo.description.slice(0, 110)}` : ''}`;
     tip.hidden = false;
     const [px, py] = toScreen(s.x, s.y);
     tip.style.left = `${Math.min(Math.max(8, px - 130), W - 268)}px`;

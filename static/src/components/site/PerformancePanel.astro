@@ -29,6 +29,7 @@ const jsStrings = {
   poor: s.ratingPoor,
   samples: s.perfSamples,
   noData: s.perfNoData,
+  unavailable: s.unavailable,
   tlPeak: s.tlPeak,
   tlLast: s.tlLast,
   tiNoneYet: s.tiNoneYet,
@@ -129,7 +130,8 @@ const jsStrings = {
         document.getElementById('cwv-body')!.hidden = false;
       }
     } catch {
-      // No data/Worker: the already-painted fallback (perfNoData) stays.
+      // A failed request is not "no samples yet": say what happened.
+      setText('cwv-fallback', S.unavailable);
     }
   }
 
