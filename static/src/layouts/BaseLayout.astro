@@ -49,21 +49,25 @@ const promptPath = currentPath.replace(/\/$/, '');
 const section = sectionOf(currentPath, lang);
 
 // Every section opens a menu, so no page is only reachable through a tab.
+// Tools is one page: a plain link.
 type NavEntry = { page: RouteKey; label: string } | { menu: SectionKey };
 const navEntries: NavEntry[] = [
   { menu: 'about' },
   ...(hasBlog ? [{ page: 'blog' as const, label: dict.nav.blog }] : []),
   { page: 'projects', label: dict.nav.projects },
-  { menu: 'security' },
-  { menu: 'tools' },
+  { page: 'tools', label: dict.nav.tools },
   { menu: 'site' },
+  { menu: 'resources' },
   { page: 'contact', label: dict.nav.contact },
 ];
 const isHere = (key: RouteKey) => (routes[key][lang] === currentPath ? 'page' : undefined);
 // 'page' on the page itself; 'true' on the entry it hangs from (a project).
 const currentEntry = (key: RouteKey) => isHere(key) ?? (active === key ? 'true' : undefined);
-// A tool's own page is in no list, but it passes active="tools".
-const inMenu = (key: SectionKey) => section === key || active === key;
+// The footer's last column: the nav entries that have no menu.
+const single: { page: RouteKey; label: string }[] = [
+  ...navEntries.filter((e) => 'page' in e),
+  { page: 'lab', label: dict.nav.lab },
+];
 
 // Share image (LinkedIn, Twitter/X, etc.) — one per language, generated from
 // the site's own design system.
@@ -151,7 +155,7 @@ import XRay from '../components/site/XRay.astro';
               {/* Never open on load: the floating panel would cover the
                  page's own intro. The active section is marked on the summary. */}
               <details name="nav-group">
-                <summary aria-current={inMenu(entry.menu) ? 'true' : undefined}>{dict.sections[entry.menu]}</summary>
+                <summary aria-current={section === entry.menu ? 'true' : undefined}>{dict.sections[entry.menu]}</summary>
                 <ul class="sub-links">
                   {SECTIONS[entry.menu].map((key) => (
                     <li><a href={routes[key][lang]} aria-current={isHere(key)}>{dict.sections.pages[key]}</a></li>
@@ -197,6 +201,12 @@ import XRay from '../components/site/XRay.astro';
               </ul>
             </div>
           ))}
+          <div>
+            <p class="footer-title" id="footer-more">{dict.sections.more}</p>
+            <ul aria-labelledby="footer-more">
+              {single.map(({ page, label }) => <li><a href={routes[page][lang]}>{label}</a></li>)}
+            </ul>
+          </div>
         </div>
         <div class="footer-end">
           <span class="footer-name">© {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}</span>

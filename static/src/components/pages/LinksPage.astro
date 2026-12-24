@@ -32,28 +32,8 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
   <div class="page-head">
     <h1>{dict.links.title}</h1>
     <p class="intro">{dict.links.intro}</p>
+    <a class="jump" href="#external">{dict.links.jump}</a>
   </div>
-
-  <section class="external">
-    <div class="section-title">
-      <h2>{dict.links.otherTitle}</h2>
-    </div>
-    <p class="catalog-note">{dict.links.otherNote}</p>
-    {linksData.map((group) => (
-      <div class="link-group">
-        <p class="mono link-group-label">{group.category[lang]}</p>
-        <div class="grid grid-3">
-          {group.items.map((item) => (
-            <a class="card" href={item.url} rel="noopener">
-              <h3>{item.name}</h3>
-              <p>{item.desc[lang]}</p>
-              <div class="meta"><span>{new URL(item.url).hostname}</span></div>
-            </a>
-          ))}
-        </div>
-      </div>
-    ))}
-  </section>
 
   <div class="section-title">
     <h2>{dict.links.catalogTitle}</h2>
@@ -149,6 +129,27 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     <p class="note" id="catalog-empty" hidden>{dict.links.emptyResults}</p>
     <p class="note" id="catalog-error" role="status" hidden>{dict.links.loadError}</p>
   </div>
+
+  <section class="external" id="external">
+    <div class="section-title">
+      <h2>{dict.links.otherTitle}</h2>
+    </div>
+    <p class="catalog-note">{dict.links.otherNote}</p>
+    {linksData.map((group) => (
+      <div class="link-group">
+        <p class="mono link-group-label">{group.category[lang]}</p>
+        <div class="grid grid-3">
+          {group.items.map((item) => (
+            <a class="card" href={item.url} rel="noopener">
+              <h3>{item.name}</h3>
+              <p>{item.desc[lang]}</p>
+              <div class="meta"><span>{new URL(item.url).hostname}</span></div>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
 </BaseLayout>
 
 <script>
@@ -288,8 +289,10 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
 <style>
   .search-field { margin-bottom: 0; flex: 1; min-width: 14rem; }
   .link-group { margin-bottom: 1.4rem; }
-  /* Above the catalogue, so on a phone each card is short: the host goes
-     beside the name instead of on its own line. */
+  .jump { display: inline-flex; align-items: center; min-height: 44px; }
+  .external { scroll-margin-top: 5rem; }
+  /* On a phone each card is short: the host goes beside the name instead of
+     on its own line. */
   @media (max-width: 47.99rem) {
     .external .grid { gap: 0.5rem; }
     .external .card {
