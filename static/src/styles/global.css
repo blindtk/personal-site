@@ -2819,12 +2819,12 @@ main > section > p:not([class]), main > p:not([class]) {
    decoration — de-emphasis is a design choice, it mustn't become
    illegibility. */
 .mirror-kv .v.dim { color: var(--muted); }
-.mirror-kv .mirror-ip-toggle { margin-left: 0.6rem; vertical-align: middle; }
+.mirror-kv .v:has(.mirror-ip-toggle) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; min-width: 0; }
 
 .mirror-foot {
   margin-top: 0.9rem;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .mirror-foot[hidden] { display: none; }

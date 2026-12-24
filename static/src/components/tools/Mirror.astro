@@ -26,7 +26,8 @@ const jsStrings = s;
         <span>// {s.serverTitle}</span>
         <span class="live">● {s.serverBadge}</span>
       </div>
-      <p class="scan-status mono" id="mirror-status">{s.loading}</p>
+      <p class="scan-status mono" id="mirror-status" role="status">{s.loading}</p>
+      <button type="button" class="btn ghost small" id="mirror-retry" hidden>{s.retry}</button>
       <div class="mirror-kv" id="mirror-server" hidden></div>
       <div class="mirror-foot" id="mirror-server-foot" hidden>{s.serverFoot}</div>
     </div>
@@ -49,6 +50,7 @@ const jsStrings = s;
   const base = root.dataset.api ?? '';
   const S = JSON.parse(root.dataset.strings!);
   const statusEl = document.getElementById('mirror-status')!;
+  const retryBtn = document.getElementById('mirror-retry') as HTMLButtonElement;
   const serverEl = document.getElementById('mirror-server')!;
   const serverFoot = document.getElementById('mirror-server-foot')!;
   const localEl = document.getElementById('mirror-local')!;
@@ -111,7 +113,7 @@ const jsStrings = s;
 
     const cores = (navigator as any).hardwareConcurrency;
     const mem = (navigator as any).deviceMemory;
-    const coreStr = `${cores ? `${cores} cores` : S.none}${mem ? ` · ≥ ${mem} GB` : ''}`;
+    const coreStr = `${cores ? `${cores} ${S.cores}` : S.none}${mem ? ` · ≥ ${mem} GB` : ''}`;
     row(localEl, S.lCores, coreStr);
 
     const dark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -133,7 +135,7 @@ const jsStrings = s;
     row(serverEl, S.sTls, tls, 'hl');
     row(serverEl, S.sProtocol, d.httpProtocol || S.none);
     const org = d.asOrganization ? ` (${d.asOrganization})` : '';
-    const geo = `${d.country}${d.asn ? ` · AS${d.asn}${org}` : ''}`;
+    const geo = `${d.country === 'XX' ? S.unknown : d.country}${d.asn ? ` · AS${d.asn}${org}` : ''}`;
     row(serverEl, S.sGeo, geo);
     if (d.colo) row(serverEl, S.sColo, d.colo);
     ipRow(d.ip, d.ipVersion);
@@ -153,8 +155,10 @@ const jsStrings = s;
 
   async function loadServer() {
     let why: string = S.diagNetwork;
+    statusEl.textContent = S.loading;
+    retryBtn.hidden = true;
     try {
-      const res = await fetch(`${base}/api/mirror`, { headers: { accept: 'application/json' } });
+      const res = await fetch(`${base}/api/mirror`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12_000) });
       const ctype = res.headers.get('content-type') ?? '';
       if (!res.ok) {
         why = S.diagHttp.replace('{status}', String(res.status));
@@ -169,8 +173,10 @@ const jsStrings = s;
     }
     // No Worker deployed: the local panel keeps working.
     statusEl.textContent = `${S.unavailable} (${why})`;
+    retryBtn.hidden = false;
   }
 
+  retryBtn.addEventListener('click', loadServer);
   renderLocal();
   loadServer();
 </script>

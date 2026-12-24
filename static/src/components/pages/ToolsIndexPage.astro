@@ -129,6 +129,9 @@ const csp = siteCsp();
     to { transform: translateX(5px); }
   }
   @media (max-width: 639px) {
-    .tg-flow { width: 5.2rem; }
+    /* Beside the title the labels shrank to 6px: on its own line they read. */
+    .tg-head { grid-template-columns: minmax(0, 1fr); row-gap: 0.35rem; }
+    .tg-head p { grid-column: 1; }
+    .tg-flow { grid-row: auto; width: 11.5rem; }
   }
 </style>
