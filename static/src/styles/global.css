@@ -1595,7 +1595,7 @@ input[type='file']::file-selector-button:hover {
 }
 .contact-list tr:hover { background: linear-gradient(90deg, var(--accent-dim), transparent 75%); }
 main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-block: -0.65rem; text-decoration: none; }
-.contact-list .btn { margin-left: 0.6rem; vertical-align: middle; }
+.contact-list .btn { vertical-align: middle; }
 .contact-list td a::after {
   content: '→';
   display: inline-block;
@@ -1677,8 +1677,9 @@ main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-
 }
 
 /* Email header analyser */
-.tool-panel h3 {
+.tool-panel h2 {
   margin: 1.8rem 0 0.6rem;
+  font-size: 1.05rem;
 }
 .emailh-howto,
 .subnet-howto {

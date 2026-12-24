@@ -56,7 +56,6 @@ export const SITE = {
 // the project rule (see CLAUDE.md, rule 5). Translatable labels stay in i18n;
 // these are only the values/proper nouns.
 export const INFRA = {
-  region: 'Portugal',
   framework: 'Astro',
   hosting: 'Cloudflare Pages',
   edge: 'Cloudflare',

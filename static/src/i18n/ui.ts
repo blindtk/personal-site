@@ -41,7 +41,7 @@ export const ui = {
     metaDesc: {
       about: 'Percurso de Daniel Malaco: de projetos de redes de metro e ferrovia à arquitetura de segurança de infraestrutura rodoviária.',
       projects: 'Projetos de Daniel Malaco: este site como sistema de produção, um honeypot com feed de threat intel, um homelab segmentado e mais.',
-      tools: 'Ferramentas de rede e segurança: subnets, hashes, gerador de passwords, análise de CSP, cabeçalhos de email, EXIF, passwords comprometidas e dois jogos de phishing. A maioria corre só no browser.',
+      tools: 'Dez ferramentas de rede e segurança: subnets, hashes, passwords, CSP, cabeçalhos de email, EXIF e jogos de phishing. A maioria corre só no browser.',
       links: 'Repositórios do GitHub organizados por categoria e as ferramentas externas de rede e segurança que uso no dia a dia.',
       contact: 'Como contactar Daniel Malaco (email, GitHub, LinkedIn e Credly) e a política de divulgação responsável (security.txt).',
       lab: 'Um ambiente de trabalho no browser: terminal e as ferramentas do site em janelas, para explorar sem sair da página.',
@@ -997,7 +997,7 @@ export const ui = {
       },
       phishing: {
         name: 'Phishing ou legítimo?',
-        desc: 'Mensagens fictícias de e-mail, SMS e WhatsApp: decide em segundos se é burla ou legítima, e vê que sinais a denunciavam.',
+        desc: 'Mensagens fictícias de email, SMS e WhatsApp: decide em segundos se é burla ou legítima, e vê que sinais a denunciavam.',
         intro: 'Vais ver uma mensagem de cada vez. Decide se é phishing ou legítima antes de o tempo acabar. Tens 3 vidas; a cada 5 mensagens o nível sobe e o tempo por resposta encurta. Quando há contexto (o teu banco, uma compra que fizeste), ele aparece no topo: compara-o com o remetente e o link. Todas as mensagens são fictícias e nada sai do teu browser.',
         keysHint: 'Toca numa resposta. No teclado: 1 = phishing, 2 = legítimo',
         untimed: 'Sem limite de tempo (não conta para o recorde)',
@@ -1710,7 +1710,7 @@ export const ui = {
     metaDesc: {
       about: 'Daniel Malaco’s path: from metro and rail network projects to security architecture for road infrastructure.',
       projects: 'Daniel Malaco’s projects: this site run as a production system, a honeypot with a threat-intel feed, a segmented homelab and more.',
-      tools: 'Networking and security tools: subnets, hashes, password generator, CSP analysis, email headers, EXIF, breached-password checks and two phishing games. Most run entirely in your browser.',
+      tools: 'Ten networking and security tools: subnets, hashes, passwords, CSP, email headers, EXIF and phishing games. Most run entirely in your browser.',
       links: 'GitHub repositories organised by category, and the external networking and security tools I use day to day.',
       contact: 'How to reach Daniel Malaco (email, GitHub, LinkedIn and Credly) and the responsible disclosure policy (security.txt).',
       lab: 'A desktop in the browser: a terminal and the site’s tools in windows, to explore without leaving the page.',

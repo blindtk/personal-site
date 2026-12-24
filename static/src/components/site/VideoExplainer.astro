@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { parseVtt, clock } from '../../scripts/vtt.js';
+import { mp4Seconds } from '../../scripts/mp4.js';
 
 interface Props { lang: Lang; name: string; label: string; caption: string; loop?: boolean }
 const { lang, name, label, caption, loop = false } = Astro.props;
@@ -27,7 +28,7 @@ const file = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.u
 const cues = parseVtt(readFileSync(file(`../content/video/${lang}/${name}.vtt`), 'utf8'));
 const kb = Math.round(statSync(file(`public/video/${name}.mp4`)).size / 1024);
 statSync(file(`public/video/${name}.webp`));
-const seconds = Math.round(Math.max(...cues.map((c) => c.end)));
+const seconds = mp4Seconds(readFileSync(file(`public/video/${name}.mp4`)));
 const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(seconds));
 ---
 

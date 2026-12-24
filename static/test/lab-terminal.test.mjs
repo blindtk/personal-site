@@ -105,7 +105,7 @@ test('createTerminal (pt): commands mirroring the site (attack/projetos/intel/pr
   const { exec } = createTerminal(ctxPt);
   assert.deepEqual(await exec('attack'), {
     lines: [
-      'cobertura MITRE ATT&CK: 3 em produção, 2 em lab (5 técnicas):',
+      'cobertura MITRE ATT&CK: 3 em produção, 2 de experiência pontual ou lab (5 técnicas):',
       '  ● T1110   Brute Force  [Credential Access]',
       '● produção · ○ lab · heatmap completo em /attack/',
     ],

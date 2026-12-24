@@ -233,8 +233,8 @@ export function createTerminal(ctx) {
         const a = ctx.attack;
         if (!a || !a.techniques?.length) return { lines: [pt ? 'sem dados ATT&CK.' : 'no ATT&CK data.'] };
         const head = pt
-          ? `cobertura MITRE ATT&CK: ${a.prod} em produção, ${a.exp} em lab (${a.total} técnicas):`
-          : `MITRE ATT&CK coverage: ${a.prod} in production, ${a.exp} in lab (${a.total} techniques):`;
+          ? `cobertura MITRE ATT&CK: ${a.prod} em produção, ${a.exp} de experiência pontual ou lab (${a.total} técnicas):`
+          : `MITRE ATT&CK coverage: ${a.prod} in production, ${a.exp} from occasional experience or a lab (${a.total} techniques):`;
         const rows = a.techniques.map(
           (te) => `  ${te.level === 'prod' ? '●' : '○'} ${te.id.padEnd(7)} ${te.name}  [${te.tactic}]`,
         );

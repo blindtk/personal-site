@@ -46,7 +46,7 @@
     "verdict": "phishing",
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "servico@seg-social-acesso.net", "why": "O endereço oficial é «seg-social.pt». «seg-social-acesso.net» é outro domínio, registado por qualquer pessoa." },
-      { "kind": "data", "tone": "bad", "quote": "introduza o NISS e a palavra-passe", "why": "Ninguém legítimo te pede a palavra-passe por e-mail. Quem a recebe fica com a tua conta." },
+      { "kind": "data", "tone": "bad", "quote": "introduza o NISS e a palavra-passe", "why": "Ninguém legítimo te pede a palavra-passe por email. Quem a recebe fica com a tua conta." },
       { "kind": "link", "tone": "bad", "quote": "seg-social-acesso.net/validar", "why": "Página de login falsa. Para entrar, escreve tu o endereço oficial no browser em vez de clicares." },
       { "kind": "urgency", "tone": "bad", "quote": "Se não o fizer em 24 horas", "why": "A ameaça do balcão e as 24 horas empurram-te a clicar antes de verificares." }
     ]
@@ -132,7 +132,7 @@
   },
   {
     "id": "webmail-caixa-cheia",
-    "context": "O teu e-mail é do CorreioLuso (correioluso.pt).",
+    "context": "O teu email é do CorreioLuso (correioluso.pt).",
     "channel": "email",
     "from": { "name": "Administrador de Sistema", "address": "admin@suporte-correio.help" },
     "subject": "Caixa de correio cheia – ação necessária",
@@ -145,8 +145,8 @@
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "admin@suporte-correio.help", "why": "Um «administrador» que não é do teu domínio nem do da tua empresa." },
       { "kind": "urgency", "tone": "bad", "quote": "dentro de 12 horas", "why": "Falsos prazos técnicos. Quando uma caixa enche, ficas a saber ao tentar enviar ou ao receber um aviso do próprio serviço." },
-      { "kind": "link", "tone": "bad", "quote": "suporte-correio.help/quota", "why": "Página de login falsa para roubar a palavra-passe do e-mail, que dá acesso a todas as outras contas." },
-      { "kind": "data", "tone": "bad", "quote": "iniciando sessão aqui", "why": "Iniciar sessão a partir de um link num e-mail é o gesto que as burlas procuram." }
+      { "kind": "link", "tone": "bad", "quote": "suporte-correio.help/quota", "why": "Página de login falsa para roubar a palavra-passe do email, que dá acesso a todas as outras contas." },
+      { "kind": "data", "tone": "bad", "quote": "iniciando sessão aqui", "why": "Iniciar sessão a partir de um link num email é o gesto que as burlas procuram." }
     ]
   },
   {
@@ -164,7 +164,7 @@
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "conta@streampt-faturacao.com", "why": "Domínio acrescentado com «faturacao»: parece oficial, mas o serviço verdadeiro usa o domínio principal da marca." },
       { "kind": "link", "tone": "bad", "quote": "https://streampt-faturacao.com/cartao", "why": "Um formulário de cartão num domínio alternativo. Se tens dúvidas, abre a app do serviço diretamente." },
-      { "kind": "data", "tone": "bad", "quote": "Atualize os dados de pagamento", "why": "O pedido de dados do cartão por e-mail é o objetivo da mensagem." },
+      { "kind": "data", "tone": "bad", "quote": "Atualize os dados de pagamento", "why": "O pedido de dados do cartão por email é o objetivo da mensagem." },
       { "kind": "urgency", "tone": "bad", "quote": "ficará suspensa a 31 de outubro", "why": "Uma data com ameaça. Aqui o serviço real costuma tentar de novo e avisar na própria app." }
     ]
   },
@@ -246,7 +246,7 @@
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "renovacao@imt-cartas-online.org", "why": "O site do IMT é «imt-ip.pt». «imt-cartas-online.org» é outro domínio, que qualquer pessoa pode registar." },
       { "kind": "urgency", "tone": "bad", "quote": "Para evitar coima", "why": "A coima é só ameaça para acelerar a decisão." },
-      { "kind": "data", "tone": "bad", "quote": "uma fotografia do documento de identificação e dos dados do cartão", "why": "Cópia do documento mais cartão dá para fraude de identidade e de pagamentos. Um serviço verdadeiro não pede ambos por e-mail." }
+      { "kind": "data", "tone": "bad", "quote": "uma fotografia do documento de identificação e dos dados do cartão", "why": "Cópia do documento mais cartão dá para fraude de identidade e de pagamentos. Um serviço verdadeiro não pede ambos por email." }
     ]
   },
   {
@@ -293,7 +293,7 @@
     "signals": [
       { "kind": "sender", "tone": "ok", "quote": "no-reply@portaldasfinancas.gov.pt", "why": "Domínio do Estado, «.gov.pt», e o nome do portal que de facto existe." },
       { "kind": "link", "tone": "ok", "quote": "escrevendo o endereço no browser", "why": "Não há link para clicar: manda-te ir tu ao site, que é exatamente o hábito seguro." },
-      { "kind": "data", "tone": "ok", "quote": "com as suas credenciais habituais", "why": "Não pede dados no e-mail. A palavra-passe só é usada na página oficial." }
+      { "kind": "data", "tone": "ok", "quote": "com as suas credenciais habituais", "why": "Não pede dados no email. A palavra-passe só é usada na página oficial." }
     ]
   },
   {
@@ -368,7 +368,7 @@
     "subject": "Documento pedido: declaração de situação contributiva",
     "body": [
       "Em resposta ao pedido que efetuou hoje na Segurança Social Direta, segue em anexo a sua declaração de situação contributiva.",
-      "Não responda a este e-mail."
+      "Não responda a este email."
     ],
     "attachment": "declaracao-situacao-contributiva.pdf",
     "verdict": "legit",
@@ -386,7 +386,7 @@
     "subject": "Atenção a falsos SMS em nome do banco",
     "body": [
       "Estão a circular mensagens fraudulentas em nome do Banco Meridional a pedir dados de cartão ou códigos.",
-      "O banco nunca lhe pede o PIN, a palavra-passe ou códigos de confirmação por SMS, e-mail ou telefone.",
+      "O banco nunca lhe pede o PIN, a palavra-passe ou códigos de confirmação por SMS, email ou telefone.",
       "Mais dicas de segurança em meridional.pt/seguranca. Em caso de dúvida, ligue para o número do verso do seu cartão."
     ],
     "verdict": "legit",
@@ -452,7 +452,7 @@
     "subject": "Últimos bilhetes early bird – só até sexta",
     "body": [
       "Olá! Subscreveste a newsletter da CiberLisboa 2026 e queremos avisar-te: os bilhetes early bird (89 €) acabam sexta às 23h59.",
-      "Programa e compra em ciberlisboa.pt/bilhetes. Se não quiseres receber mais mensagens, usa a ligação de cancelamento no fim do e-mail."
+      "Programa e compra em ciberlisboa.pt/bilhetes. Se não quiseres receber mais mensagens, usa a ligação de cancelamento no fim do email."
     ],
     "verdict": "legit",
     "signals": [
@@ -513,7 +513,7 @@
   },
   {
     "id": "conta-novo-acesso",
-    "context": "O teu e-mail é do CorreioLuso (correioluso.pt). Acabaste de iniciar sessão num computador novo.",
+    "context": "O teu email é do CorreioLuso (correioluso.pt). Acabaste de iniciar sessão num computador novo.",
     "channel": "email",
     "from": { "name": "Contas CorreioLuso", "address": "seguranca@contas.correioluso.pt" },
     "subject": "Novo início de sessão na sua conta",
@@ -523,7 +523,7 @@
     ],
     "verdict": "legit",
     "signals": [
-      { "kind": "sender", "tone": "ok", "quote": "seguranca@contas.correioluso.pt", "why": "Subdomínio de «correioluso.pt», o domínio do serviço de e-mail que usas." },
+      { "kind": "sender", "tone": "ok", "quote": "seguranca@contas.correioluso.pt", "why": "Subdomínio de «correioluso.pt», o domínio do serviço de email que usas." },
       { "kind": "data", "tone": "ok", "quote": "Lisboa, Chrome no Windows, hoje às 08:41", "why": "Cidade, browser e hora que podes comparar com o que fizeste. Não pede a palavra-passe." },
       { "kind": "urgency", "tone": "ok", "quote": "Se foi você, não precisa de fazer nada.", "why": "O aviso só pede ação se não fores tu. Quem te quer enganar começa pela pressa." }
     ]

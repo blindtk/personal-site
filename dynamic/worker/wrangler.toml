@@ -163,3 +163,11 @@ crons = ["*/30 * * * *", "13 */6 * * *"]
 [observability]
 enabled = true
 head_sampling_rate = 1
+
+# No invocation logs (on by default): one entry per request with its URL and
+# headers, `cf-connecting-ip` included, kept for days. The site says the Worker
+# does not store the visitor's IP, and this is what makes that true. The
+# console.error lines above and uncaught exceptions are still kept.
+[observability.logs]
+enabled = true
+invocation_logs = false
