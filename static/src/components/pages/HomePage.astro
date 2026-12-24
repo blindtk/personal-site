@@ -49,6 +49,7 @@ const proofStrings = {
   pulseStill: dict.home.proof.pulseStill,
   pulseNone: dict.home.proof.pulseNone,
   ago: dict.site.agoPrefix,
+  unitsOne: dict.site.unitsOne,
   units: {
     second: dict.site.unitSecond, minute: dict.site.unitMinute, hour: dict.site.unitHour,
     day: dict.site.unitDay, month: dict.site.unitMonth, year: dict.site.unitYear,
@@ -266,7 +267,7 @@ import BootSequence from '../site/BootSequence.astro';
 <script>
   import { wireToolDemos } from '../tools/tool-demo-wiring';
   wireToolDemos(document.getElementById('home-tool-demos'));
-  import { relativeTime } from '../../scripts/observability.js';
+  import { plural, relativeTime } from '../../scripts/observability.js';
   import { firewallStopped, unexpectedCerts, pulseCadence } from '../../scripts/home-proof.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
 
@@ -281,7 +282,7 @@ import BootSequence from '../site/BootSequence.astro';
   const deploy = document.getElementById('proof-deploy') as HTMLTimeElement | null;
   if (deploy?.dateTime) {
     const { value, unit } = relativeTime(new Date(deploy.dateTime).getTime());
-    deploy.textContent = `${S.ago} ${value} ${S.units?.[unit] ?? unit}`;
+    deploy.textContent = `${S.ago} ${value} ${plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, locale) || unit}`;
   }
 
   // Counts from 0 to the value in ~0.7 s (still under reduced-motion). The

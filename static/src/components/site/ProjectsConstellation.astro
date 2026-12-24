@@ -202,7 +202,10 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     @supports (animation-timeline: view()) {
       .cx-edge {
         stroke-dasharray: 1;
-        animation: cx-draw linear both;
+        /* Longhands: see .diagram-scroll in global.css. */
+        animation-name: cx-draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 20% cover 45%;
       }

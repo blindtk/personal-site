@@ -29,10 +29,5 @@ out before they get anywhere near production. The site itself is part of that:
 it is static, bilingual, has no trackers, and how it is protected is explained
 in [This site](/en/this-site/).
 
-## Certifications
-
-I hold certifications from CyberDefenders, Fortinet and Microsoft, and training
-from SANS and others. The full list, with the status of each one and
-independent verification on Credly where there is one, is on **[Certifications](/en/certifications/)**.
-
-To print or save as PDF, there is the **[CV](/en/cv/)**.
+My certifications, with the status of each one, are on [Certifications](/en/certifications/).
+To save as PDF, there is the [CV](/en/cv/).

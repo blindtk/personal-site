@@ -189,21 +189,21 @@ import XRay from '../components/site/XRay.astro';
 
     <footer class="site-footer">
       <div class:list={['container', 'inner', { wide }]}>
-        <span>
-          © {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}
-        </span>
-        {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
-          <span class="footer-group">
-            {dict.sections[key]}:{' '}
-            {SECTIONS[key].map((page, i) => <>{i > 0 && <span class="footer-sep"> · </span>}<a href={routes[page][lang]}>{dict.sections.pages[page]}</a></>)}
-          </span>
-        ))}
-        <span>
-          {dict.footer.built}
-          {' '}
-          <a href={SITE.repo} rel="noopener">GitHub</a>.
-        </span>
-        <XRay lang={lang} />
+        <div class="footer-groups">
+          {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
+            <div>
+              <p class="footer-title" id={`footer-${key}`}>{dict.sections[key]}</p>
+              <ul aria-labelledby={`footer-${key}`}>
+                {SECTIONS[key].map((page) => <li><a href={routes[page][lang]}>{dict.sections.pages[page]}</a></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div class="footer-end">
+          <span class="footer-name">© {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}</span>
+          <span>{dict.footer.built} <a href={SITE.repo} rel="noopener">GitHub</a>.</span>
+          <XRay lang={lang} />
+        </div>
       </div>
     </footer>
 
