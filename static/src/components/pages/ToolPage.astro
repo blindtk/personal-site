@@ -16,7 +16,8 @@ import NetCounter from '../site/NetCounter.astro';
 import { type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, toolUrl } from '../../i18n/routes';
-import { TOOLS, toolGroup, type ToolGroup } from '../../lib/tools';
+import { TOOLS, TOOL_NEXT, toolGroup, type ToolGroup } from '../../lib/tools';
+import { GUIDES } from '../../lib/guide';
 
 type ToolSlug =
   | 'subnets' | 'hashes' | 'passwords' | 'email-headers' | 'exif' | 'pwned' | 'csp' | 'mirror'
@@ -49,6 +50,9 @@ const components = {
 } as const;
 const ToolComponent = components[tool];
 const group = GROUP[tool];
+const next = TOOL_NEXT[tool];
+const area = next.guideArea && GUIDES[lang].areas.find((a) => a.id === next.guideArea);
+if (next.guideArea && !area) throw new Error(`lib/tools.ts: ${tool} points to an unknown guide area "${next.guideArea}"`);
 const badge = group === 'server' ? dict.tools.serverBadge : group === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
 ---
 
@@ -66,14 +70,38 @@ const badge = group === 'server' ? dict.tools.serverBadge : group === 'game' ? `
   </div>
   <ToolComponent lang={lang} />
   <NetCounter lang={lang} server={group === 'server'} />
-  <p class="note">{group === 'server' ? `🛰️ ${dict.tools.serverNote}` : group === 'game' ? `🎯 ${dict.tools.gameNote}` : `🔒 ${dict.tools.clientSideNote}`}</p>
+  {group === 'server' && <p class="note">🛰️ {dict.tools.serverNote}</p>}
   <hr class="tool-hr" />
-  <a href={routes.tools[lang]} class="mono">{dict.tools.back}</a>
+  <nav aria-labelledby="tool-next">
+    <h2 class="tool-next" id="tool-next">{dict.tools.next}</h2>
+    <ul class="tool-next-list">
+      {next.tools.map((slug) => <li><a href={toolUrl(lang, slug)}>{dict.tools[slug].name}</a></li>)}
+      {area && <li><a href={`${routes.guide[lang]}#area-${area.id}`}>{dict.tools.guideLink.replace('{area}', area.title)}</a></li>}
+    </ul>
+  </nav>
+  <a href={routes.tools[lang]} class="back-link">{dict.tools.back}</a>
 </BaseLayout>
 
 <style>
   /* Same rhythm as the <hr> + back link of the project pages. */
   .tool-hr {
     margin: 1.6rem 0 1.3rem;
+  }
+  .tool-next {
+    margin: 0 0 0.3rem;
+    font-size: 1rem;
+  }
+  .tool-next-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+    margin: 0 0 0.6rem;
+    padding: 0;
+    list-style: none;
+  }
+  .tool-next-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 </style>

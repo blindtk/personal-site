@@ -457,7 +457,6 @@ main.container {
 .section-title {
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
   gap: 0.3rem 0.6rem;
   margin: 2.8rem 0 1rem;
   padding-bottom: 0.55rem;
@@ -465,6 +464,7 @@ main.container {
 }
 .section-title::before {
   content: '//';
+  flex: none;
   color: var(--faint);
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -480,6 +480,7 @@ main.container {
   font-weight: 600;
 }
 .section-title .more {
+  flex: none;
   margin-left: auto;
   font-family: var(--mono);
   font-size: 0.8rem;
@@ -1710,6 +1711,27 @@ main .contact-list td a { text-decoration: none; }
 .emailh-hops td:nth-child(3) {
   white-space: normal;
 }
+@media (max-width: 559px) {
+  .emailh-hops thead { display: none; }
+  .emailh-hops tr, .emailh-hops td { display: block; }
+  .emailh-hops tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .emailh-hops td {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+    border: 0;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .emailh-hops td::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
+}
 .emailh-hops .emailh-odd-delay {
   color: var(--accent-2);
 }
@@ -2002,6 +2024,7 @@ main .contact-list td a { text-decoration: none; }
   color: var(--muted);
   cursor: pointer;
 }
+.view-all[hidden] { display: none; }
 .view-all:hover { color: var(--accent); }
 
 /* ---------- Prosa (markdown) ---------- */
@@ -2150,6 +2173,33 @@ main > section > p:not([class]), main > p:not([class]) {
 /* Scaled down to a phone the labels are 6px: keep the size and scroll. */
 @media (max-width: 700px) {
   .diagram-scroll .diagram-homelab { width: 44rem; }
+  /* Fades where there is more to see, until the end is reached. Only with
+     scroll-driven animations: without them the last box would stay faded. */
+  @supports (animation-timeline: scroll(self inline)) {
+    .diagram-scroll {
+      /* Longhands: with the shorthand, the CSS minifier folds the timeline
+         into `animation`, which browsers then reject whole. */
+      animation-name: diagram-fade;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@keyframes diagram-fade {
+  0%, 90% { mask-image: linear-gradient(to right, black calc(100% - 4rem), transparent); }
+  100% { mask-image: none; }
+}
+.diagram-hint { display: none; }
+@media (max-width: 700px) {
+  .prose .diagram-hint {
+    display: block;
+    margin: -0.9rem 0 1.2rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: right;
+  }
 }
 .diagram-homelab {
   width: 100%;
@@ -2237,6 +2287,14 @@ main > section > p:not([class]), main > p:not([class]) {
   text-align: center;
   padding: 1rem 0.6rem;
   align-self: start;
+}
+.scan-grade:has([data-grade='mid']) {
+  border-color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+}
+.scan-grade:has([data-grade='bad']) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 .grade-badge {
   font-family: var(--mono);
@@ -2365,55 +2423,14 @@ main > section > p:not([class]), main > p:not([class]) {
 /* --muted, not --faint: it's the real count of covered techniques. */
 .atk-legend .atk-count { margin-left: auto; color: var(--muted); }
 
-.atk-hint {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-  margin: 0 0 0.6rem;
-  text-align: right;
-  opacity: 1;
-  transition: opacity 0.2s ease;
-}
-.atk-hint.hidden {
-  opacity: 0;
-}
-/* No display:none through a media query: the heatmap has ~2100px of
-   content inside a 68rem container, so there is always horizontal scrolling
-   — the JS hides the hint once the user reaches the end of the scroll. */
-
-/* .atk-wrap (doesn't scroll) is the gradient's containing block — if the
-   fade were a child of .atk-scroll (the element with overflow-x),
-   position:absolute would slide with the scrolled content instead of staying
-   fixed at the edge. */
-.atk-wrap {
-  position: relative;
-}
-.atk-scroll {
-  overflow-x: auto;
-  padding-bottom: 0.6rem;
+.atk {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.1rem 6px;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-raise);
-}
-.atk-fade {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 2.5rem;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: linear-gradient(to right, transparent, var(--bg-raise));
-  pointer-events: none;
-}
-.atk {
-  display: grid;
-  /* One column per tactic, however many ATT&CK has (it went from 14 to 15 in
-     2026): the count lives only in content/attack.json. */
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(9.5rem, 1fr);
-  gap: 6px;
-  padding: 12px;
-  min-width: max-content;
 }
 .atk-col {
   display: flex;
@@ -2490,6 +2507,11 @@ main > section > p:not([class]), main > p:not([class]) {
   transition: opacity 0.12s ease;
   pointer-events: none;
 }
+/* Last column: opens to the left, so it doesn't widen the page. */
+.atk-col:nth-child(5n) .atk-tip {
+  left: auto;
+  right: 0;
+}
 .atk-cell:hover .atk-tip,
 .atk-cell:focus .atk-tip,
 .atk-cell:focus-within .atk-tip {
@@ -2497,21 +2519,10 @@ main > section > p:not([class]), main > p:not([class]) {
   visibility: visible;
 }
 
-/* Phone: the 15 columns in a horizontal scroll showed 1.5 tactics at a time
-   and the tooltip depended on hover. Below 48rem the tactics stack, with no
-   scrolling, and each technique's "covered by" shows below it, always
-   visible. */
+/* Phone: the tooltip depended on hover. Below 48rem the tactics stack and
+   each technique's "covered by" shows below it, always visible. */
 @media (max-width: 47.99rem) {
-  .atk-hint,
-  .atk-fade { display: none; }
-  .atk-scroll { overflow-x: visible; }
-  .atk {
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
-    grid-template-columns: 1fr;
-    min-width: 0;
-    gap: 1.1rem;
-  }
+  .atk { grid-template-columns: 1fr; }
   .atk-tactic {
     min-height: 0;
     font-size: 0.72rem;
@@ -2582,6 +2593,28 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--accent); }
+@media (max-width: 47.99rem) {
+  .site-footer .inner { gap: 0; }
+  .footer-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+  }
+  .footer-sep { display: none; }
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--mono);
+}
 
 /* ---------- Under-construction page (Lab) ---------- */
 
@@ -3035,7 +3068,9 @@ main > section > p:not([class]), main > p:not([class]) {
   }
 
   .atk-cell {
-    animation: cell-on 0.45s ease-out both;
+    /* backwards, not both: a filled animation would leave every cell with its
+       own stacking context, painting the next cells over the tooltip. */
+    animation: cell-on 0.45s ease-out backwards;
   }
   .atk-col:nth-child(2) .atk-cell { animation-delay: 70ms; }
   .atk-col:nth-child(3) .atk-cell { animation-delay: 140ms; }

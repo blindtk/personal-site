@@ -79,7 +79,7 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
                     ) : (
                       <span class="cert-name">{item.name}</span>
                     )}
-                    {item.full && item.full !== item.name && <span class="cert-full">{item.full}</span>}
+                    {item.full && item.full !== item.name && item.full !== `${item.issuer} ${item.name}` && <span class="cert-full">{item.full}</span>}
                   </td>
                   <td class="mono cert-issuer">{item.issuer}</td>
                   <td class="cert-status">{st && <span class={`badge cert-${st.kind}`}>{st.label}</span>}</td>
@@ -140,6 +140,7 @@ const sections: { title: string; note?: string; items: Cert[]; status: typeof ba
   @media (max-width: 560px) {
     .cert-full { font-size: 0.72rem; }
     .cert-issuer { display: none; }
+    .cert-status { width: 1%; }
     /* without the issuer column there's nothing to align between tables */
     .certs-table { table-layout: auto; }
   }

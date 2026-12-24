@@ -195,7 +195,7 @@ import XRay from '../components/site/XRay.astro';
         {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
           <span class="footer-group">
             {dict.sections[key]}:{' '}
-            {SECTIONS[key].map((page, i) => <>{i > 0 && ' · '}<a href={routes[page][lang]}>{dict.sections.pages[page]}</a></>)}
+            {SECTIONS[key].map((page, i) => <>{i > 0 && <span class="footer-sep"> · </span>}<a href={routes[page][lang]}>{dict.sections.pages[page]}</a></>)}
           </span>
         ))}
         <span>

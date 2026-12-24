@@ -33,6 +33,7 @@ documentados num repositório próprio.
   <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">de onde giro tudo</text>
 </svg>
 </div>
+<p class="diagram-hint" aria-hidden="true">desliza para ver os quatro segmentos →</p>
 
 *Os segmentos só comunicam através da firewall, que bloqueia tudo o que não tenha uma regra explícita.*
 

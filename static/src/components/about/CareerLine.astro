@@ -319,6 +319,14 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     color: var(--muted);
     width: fit-content;
   }
+  @media (max-width: 47.99rem) {
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+    }
+  }
   summary::-webkit-details-marker { display: none; }
   summary::before { content: '▸ '; color: var(--c); }
   details[open] > summary::before { content: '▾ '; }
@@ -365,12 +373,6 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     transition: border-color 0.35s, box-shadow 0.35s, background 0.35s;
   }
   .anim .st:last-child .dot { background: var(--bg); animation: none; }
-  .anim .st .card {
-    opacity: 0.45;
-    transform: translateX(8px);
-    transition: opacity 0.45s, transform 0.45s;
-  }
-  .anim .st.on .card { opacity: 1; transform: none; }
   .anim .st.on .dot {
     border-color: var(--c);
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent);

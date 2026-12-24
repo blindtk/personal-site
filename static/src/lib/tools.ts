@@ -32,3 +32,21 @@ export type ToolGroup = 'client' | 'server' | 'game';
 export function toolGroup(tool: (typeof TOOLS)[number]): ToolGroup {
   return 'game' in tool && tool.game ? 'game' : tool.kind;
 }
+
+/**
+ * Where each tool page leads: other tools, and the guide area on the same
+ * subject when there is one.
+ */
+type Slug = (typeof TOOLS)[number]['slug'];
+export const TOOL_NEXT: Record<Slug, { tools: Slug[]; guideArea?: string }> = {
+  mirror: { tools: ['exif', 'csp'] },
+  csp: { tools: ['mirror', 'email-headers'] },
+  'email-headers': { tools: ['phishing', 'link-game'], guideArea: 'scams' },
+  phishing: { tools: ['link-game', 'email-headers'], guideArea: 'scams' },
+  'link-game': { tools: ['phishing', 'email-headers'], guideArea: 'scams' },
+  exif: { tools: ['mirror', 'hashes'], guideArea: 'scams' },
+  pwned: { tools: ['passwords'], guideArea: 'accounts' },
+  subnets: { tools: ['mirror', 'csp'] },
+  hashes: { tools: ['pwned', 'passwords'] },
+  passwords: { tools: ['pwned'], guideArea: 'accounts' },
+};

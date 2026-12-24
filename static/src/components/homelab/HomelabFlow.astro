@@ -161,6 +161,12 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
     padding: 0.2rem 0;
     cursor: pointer;
   }
+  @media (max-width: 47.99rem) {
+    .hf-opt {
+      align-items: center;
+      min-height: 44px;
+    }
+  }
   .hf-opt input {
     accent-color: var(--accent);
   }

@@ -41,7 +41,9 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
       <path id={`cx-e${e.i}`} class={`cx-edge e${e.i}`} d={e.d} pathLength="1" />
     ))}
     {edges.map((e) => (
-      <circle class="cx-packet" r="3.5">
+      <circle class="cx-packet" r="3.5" visibility="hidden">
+        {/* Until its motion begins it would sit at the SVG's origin. */}
+        <set attributeName="visibility" to="visible" begin={`${e.i * 0.7}s`} />
         <animateMotion dur={`${3 + e.i * 0.4}s`} repeatCount="indefinite" begin={`${e.i * 0.7}s`}>
           <mpath href={`#cx-e${e.i}`} />
         </animateMotion>
@@ -88,7 +90,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
 
 <style>
   .cx {
-    margin: 0 0 1.6rem;
+    margin: 1.6rem 0 0;
     padding: 0.6rem 0.4rem 0.8rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);

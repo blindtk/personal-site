@@ -188,6 +188,8 @@ const jsStrings = {
 
     const tbody = el('emailh-hops');
     tbody.replaceChildren();
+    // On a phone each hop is a block and every value carries its column's name.
+    const heads = [...tbody.closest('table')!.querySelectorAll('thead th')].map((th) => th.textContent ?? '');
     for (let i = 0; i < report.hops.length; i++) {
       const hop = report.hops[i];
       const tr = document.createElement('tr');
@@ -202,6 +204,7 @@ const jsStrings = {
       for (const [j, text] of cells.entries()) {
         const td = document.createElement('td');
         td.textContent = text;
+        td.dataset.label = heads[j];
         if (j === 5 && hop.delaySeconds !== null && (hop.delaySeconds < -60 || hop.delaySeconds > 3600)) {
           td.classList.add('emailh-odd-delay');
         }

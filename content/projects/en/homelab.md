@@ -33,6 +33,7 @@ their own.
   <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">where I run everything</text>
 </svg>
 </div>
+<p class="diagram-hint" aria-hidden="true">swipe to see all four segments →</p>
 
 *The segments only talk through the firewall, which blocks anything without an explicit rule.*
 

@@ -43,49 +43,25 @@ const anchorFor = (id: string): string | undefined => {
     <span role="listitem" class="atk-count">{counts}</span>
   </div>
 
-  <p class="atk-hint" aria-hidden="true">{a.scrollHint.replace('{n}', nTactics)}</p>
-
-  <div class="atk-wrap">
-    <div class="atk-scroll" id="atk-scroll">
-      <div class="atk">
-        {attack.tactics.map((tactic) => (
-        <div class="atk-col">
-          <h2 class="atk-tactic">{tactic.name}</h2>
-          {tactic.techniques.map((tech) => (
-            <div
-              id={anchorFor(tech.id)}
-              class={`atk-cell ${tech.level}`}
-              tabindex="0"
-              aria-label={`${tech.id} ${tech.name}. ${a.coveredBy}: ${tech.by[lang]}`}
-            >
-              <span class="atk-tid mono">{tech.id}</span>
-              <span class="atk-tname">{tech.name}</span>
-              <span class="atk-tip" role="tooltip">{a.coveredBy}: {tech.by[lang]}</span>
-            </div>
-          ))}
+  <div class="atk">
+    {attack.tactics.map((tactic) => (
+    <div class="atk-col">
+      <h2 class="atk-tactic">{tactic.name}</h2>
+      {tactic.techniques.map((tech) => (
+        <div
+          id={anchorFor(tech.id)}
+          class={`atk-cell ${tech.level}`}
+          tabindex="0"
+          aria-label={`${tech.id} ${tech.name}. ${a.coveredBy}: ${tech.by[lang]}`}
+        >
+          <span class="atk-tid mono">{tech.id}</span>
+          <span class="atk-tname">{tech.name}</span>
+          <span class="atk-tip" role="tooltip">{a.coveredBy}: {tech.by[lang]}</span>
         </div>
-        ))}
-      </div>
+      ))}
     </div>
-    <div class="atk-fade" aria-hidden="true"></div>
+    ))}
   </div>
 
   <p class="note"><a href={routes.attackMap[lang]}>{a.seeMap}</a></p>
 </BaseLayout>
-
-<script>
-  // Hides the text hint when the user reaches the end of the horizontal
-  // scroll — from there on there's nothing more to "discover" to the right.
-  const scrollEl = document.getElementById('atk-scroll');
-  const hint = document.querySelector('.atk-hint');
-
-  if (scrollEl && hint) {
-    const checkEnd = () => {
-      const atEnd = scrollEl.scrollLeft + scrollEl.clientWidth >= scrollEl.scrollWidth - 4;
-      hint.classList.toggle('hidden', atEnd);
-    };
-    scrollEl.addEventListener('scroll', checkEnd, { passive: true });
-    window.addEventListener('resize', checkEnd);
-    checkEnd();
-  }
-</script>

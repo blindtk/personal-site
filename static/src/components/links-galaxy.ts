@@ -202,6 +202,8 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
   }
 
   function resize() {
+    // Hidden during a search: no size to draw at. Showing it again resizes.
+    if (figure.clientWidth === 0) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = figure.clientWidth;
     // On narrow screens, taller than wide: the clusters get bigger and the
