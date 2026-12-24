@@ -5,8 +5,8 @@
 // scripts/radar-scope.js positions. Imported with import() after the data
 // arrives. Colours from the CSS variables. The sweep (one turn in 6 s) only
 // runs on screen, with the tab visible and without prefers-reduced-motion;
-// when stopped, all the dots stay lit. Hovering shows the item; clicking
-// opens it.
+// when stopped, all the dots stay lit. Hovering shows the item and a click
+// opens it; a finger reads with the first tap and opens with the second.
 import { scopeBlips, nearestBlip } from '../scripts/radar-scope.js';
 
 type Item = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news' };
@@ -54,7 +54,7 @@ export function mountScope(
       bctx.strokeStyle = k === 4 ? color.ringStrong : color.ring;
       bctx.stroke();
       bctx.fillStyle = color.label;
-      bctx.font = '10px ui-monospace, monospace';
+      bctx.font = '11px ui-monospace, monospace';
       bctx.fillText(opts.ringLabels[k - 1] ?? '', c + 4, c - r + 12);
     }
     // Sectors (one line per boundary) and each source's name on the edge.
@@ -68,12 +68,19 @@ export function mountScope(
       // and always inside the canvas (long names on the sides got cut off).
       const mid = (s.start + s.end) / 2;
       bctx.fillStyle = s.type === 'alert' ? color.alert : color.news;
-      bctx.font = '11px ui-monospace, monospace';
+      bctx.font = '12px ui-monospace, monospace';
       bctx.textBaseline = 'middle';
       const w = bctx.measureText(s.name).width;
       const lx = c + (R + 16) * Math.sin(mid) - w / 2;
       const ly = c - (R + 16) * Math.cos(mid);
-      bctx.fillText(s.name, Math.min(Math.max(2, lx), size - w - 2), Math.min(Math.max(8, ly), size - 8));
+      const tx = Math.min(Math.max(2, lx), size - w - 2);
+      const ty = Math.min(Math.max(8, ly), size - 8);
+      // Outlined in the background: on a phone the side names cross the rim.
+      bctx.lineWidth = 4;
+      bctx.strokeStyle = color.bg;
+      bctx.strokeText(s.name, tx, ty);
+      bctx.fillText(s.name, tx, ty);
+      bctx.lineWidth = 1;
       bctx.textBaseline = 'alphabetic';
     }
   }
@@ -152,27 +159,40 @@ export function mountScope(
   document.addEventListener('visibilitychange', schedule);
   new ResizeObserver(resize).observe(figure);
 
-  // Hover: the nearest item (within 12 px) in a tooltip; click opens it.
-  function pick(e: PointerEvent) {
+  // The nearest item in a tooltip: within 12 px of a mouse, 22 of a finger.
+  function pick(e: MouseEvent, max = 12) {
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left - size / 2) / R;
     const y = (e.clientY - rect.top - size / 2) / R;
-    return nearestBlip(blips, x, y, 12 / R) as Blip | null;
+    return nearestBlip(blips, x, y, max / R) as Blip | null;
   }
-  canvas.addEventListener('pointermove', (e) => {
-    const b = pick(e);
+  function read(b: Blip | null) {
     if (b !== hover) { hover = b; if (!running()) draw(); }
-    canvas.style.cursor = b ? 'pointer' : 'default';
     if (!b) { tip.hidden = true; return; }
     tip.textContent = `${b.item.title} — ${b.item.source} · ${opts.fmtDate(b.item.date)}`;
     tip.hidden = false;
     const [x, y] = px(b);
     tip.style.left = `${Math.min(Math.max(8, x - 120), size - 248)}px`;
     tip.style.top = `${y + 12}px`;
+  }
+  let touch = false;
+  let tapped: Blip | null = null;
+  canvas.addEventListener('pointerdown', (e) => { touch = e.pointerType === 'touch'; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const b = pick(e);
+    canvas.style.cursor = b ? 'pointer' : 'default';
+    read(b);
   });
-  canvas.addEventListener('pointerleave', () => { hover = null; tip.hidden = true; if (!running()) draw(); });
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') read(null); });
   canvas.addEventListener('click', (e) => {
-    const b = pick(e as PointerEvent);
+    const b = pick(e, touch ? 22 : 12);
+    if (touch) {
+      const again = b !== null && b === tapped;
+      tapped = b;
+      read(b);
+      if (!again) return;
+    }
     if (b) window.open(b.item.url, '_blank', 'noopener,noreferrer');
   });
 

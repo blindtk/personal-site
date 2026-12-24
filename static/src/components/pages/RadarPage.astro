@@ -24,6 +24,7 @@ const tabs = [
 const jsStrings = {
   never: s.never,
   sourceOk: s.sourceOk,
+  sourceAbout: s.sourceAbout,
   sourceDown: s.sourceDown,
   sourceDownSince: s.sourceDownSince,
   sourceErr: s.sourceErr,
@@ -58,7 +59,8 @@ const jsStrings = {
 
     <p class="hp-loading" id="radar-status" role="status">{s.loading}</p>
     <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
-    <p class="hp-fallback" id="radar-fallback" hidden></p>
+    <p class="hp-fallback" id="radar-fallback" role="status" hidden></p>
+    <button type="button" class="btn ghost small" id="radar-retry" hidden>{s.retry}</button>
 
     <div id="radar-body" hidden>
       {/* Sweeping radar: the same content as the list, positioned by
@@ -92,7 +94,7 @@ const jsStrings = {
 
 <style>
   .radar-kind {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: normal;
     vertical-align: middle;
     margin-left: 0.4rem;
@@ -121,7 +123,7 @@ const jsStrings = {
     background: var(--bg-raise);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--text);
     pointer-events: none;
   }
@@ -131,7 +133,7 @@ const jsStrings = {
     justify-content: center;
     gap: 0.3rem 1rem;
     margin-top: 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
   }
   .rs-touch { display: none; }
@@ -190,6 +192,9 @@ const jsStrings = {
   .radar :global(.src-ok) { color: var(--accent); }
   .radar :global(.src-down) { color: var(--accent-2); }
   .radar :global(.src-meta) { color: var(--muted); }
+  .radar :global(.badge) { font-size: 0.75rem; }
+  .radar :global(.src-about) { display: block; padding-left: 1.2em; font-family: var(--sans); color: var(--muted); }
+  .radar :global(.radar-item a) { display: inline-block; }
   .radar-more { margin-top: 1rem; }
   .radar-list {
     list-style: none;
@@ -218,7 +223,7 @@ const jsStrings = {
     align-items: center;
     margin-top: 0.3rem;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
   }
   .radar :global(.sr-only) {
@@ -260,6 +265,14 @@ const jsStrings = {
     return node;
   }
 
+  const retryEl = document.getElementById('radar-retry') as HTMLButtonElement;
+  retryEl.addEventListener('click', () => {
+    retryEl.hidden = true;
+    fallbackEl.hidden = true;
+    statusEl.hidden = false;
+    load();
+  });
+
   function showFallback(text: string) {
     statusEl.hidden = true;
     fallbackEl.textContent = text;
@@ -284,6 +297,8 @@ const jsStrings = {
         el('span', 'src-meta', ` · ${src.type === 'alert' ? S.typeAlert : S.typeNews} · ${src.lang.toUpperCase()} · `),
         el('span', src.ok ? '' : 'src-down', src.ok ? S.sourceOk : downText(src)),
       );
+      const about = S.sourceAbout[src.id];
+      if (about) li.append(el('span', 'src-about', about));
       sourcesEl.append(li);
     }
     const up = sources.filter((src) => src.ok).length;
@@ -313,6 +328,7 @@ const jsStrings = {
             el('span', `badge${it.type === 'alert' ? ' amber' : ''}`, it.type === 'alert' ? S.typeAlert : S.typeNews),
             el('span', '', it.source),
             time,
+            el('span', '', it.lang.toUpperCase()),
           );
           li.append(a, meta);
           return li;
@@ -354,6 +370,7 @@ const jsStrings = {
       doc = normalizeRadar(await res.json());
     } catch {
       showFallback(S.unavailable);
+      retryEl.hidden = false;
       return;
     }
     if (doc.generated) {
