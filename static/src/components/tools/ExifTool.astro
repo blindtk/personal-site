@@ -12,10 +12,19 @@ const jsStrings = {
   noExif: s.noExif,
   gpsPresent: s.gpsPresent,
   noGps: s.noGps,
+  gpsUnreadable: s.gpsUnreadable,
   openMapBase: 'https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=16/{lat}/{lon}',
   filenameDemo: s.filenameDemo,
   downloadFilename: s.downloadFilename,
   invalidFile: s.invalidFile,
+  notJpeg: s.notJpeg,
+  demoFailed: s.demoFailed,
+  cleanDone: s.cleanDone,
+  cleanFailed: s.cleanFailed,
+  rowArtist: s.rowArtist,
+  rowCopyright: s.rowCopyright,
+  rowOwner: s.rowOwner,
+  rowSerial: s.rowSerial,
   rowMake: s.rowMake,
   rowModel: s.rowModel,
   rowLens: s.rowLens,
@@ -44,7 +53,7 @@ const jsStrings = {
     <p class="dz-sub">{s.acceptNote}</p>
   </div>
 
-  <p class="error-msg" id="exif-error" hidden></p>
+  <p class="error-msg" id="exif-error" role="alert" hidden></p>
 
   <div id="exif-result" hidden>
     <div class="exif-summary">
@@ -61,16 +70,21 @@ const jsStrings = {
       <a id="exif-map-link" href="#" target="_blank" rel="noopener noreferrer">{s.openMap}</a>
     </div>
 
+    <p class="note" id="exif-none" hidden>{s.noExifExplain}</p>
+    <div id="exif-table">
     <h3>{s.metadataTitle}</h3>
     <div class="table-scroll">
       <table class="result-table wrap-normal">
         <tbody id="exif-tags-body"></tbody>
       </table>
     </div>
+    </div>
 
     <div class="btn-row">
       <button type="button" class="btn small exif-clean-btn" id="exif-clean">{s.cleanBtn}</button>
     </div>
+    <p class="note" id="exif-clean-status" role="status" hidden></p>
+    <p class="note">{s.cleanNote}</p>
   </div>
 
   <p class="note">🔒 {s.privacyNote}</p>
@@ -78,7 +92,7 @@ const jsStrings = {
 </div>
 
 <script>
-  import { parseExif, gpsToDecimal, formatExposure, ORIENTATION_LABELS } from '../../scripts/exif.js';
+  import { parseExif, isJpeg, gpsToDecimal, formatDecimal, formatExposure, ORIENTATION_LABELS } from '../../scripts/exif.js';
 
   const DEMO_URL = '/ferramentas/exif-demo.jpg';
 
@@ -98,7 +112,18 @@ const jsStrings = {
   const mapLink = document.getElementById('exif-map-link') as HTMLAnchorElement;
   const cleanBtn = document.getElementById('exif-clean') as HTMLButtonElement;
 
+  const noneEl = document.getElementById('exif-none')!;
+  const tableEl = document.getElementById('exif-table')!;
+  const cleanStatus = document.getElementById('exif-clean-status')!;
+
   let currentObjectUrl: string | null = null;
+
+  function fail(message: string) {
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+    // The previous photo's data must not stay under the new one's error.
+    resultEl.hidden = true;
+  }
 
   function badge(text: string, cls?: string) {
     const span = document.createElement('span');
@@ -128,8 +153,11 @@ const jsStrings = {
     badgesEl.replaceChildren();
     tagsBody.replaceChildren();
     gpsAlert.hidden = true;
+    cleanStatus.hidden = true;
 
     const tags = parseExif(bytes);
+    noneEl.hidden = !!tags;
+    tableEl.hidden = !tags;
     if (!tags) {
       badgesEl.append(badge(S.noExif, 'amber'));
       resultEl.hidden = false;
@@ -143,20 +171,25 @@ const jsStrings = {
       badgesEl.append(badge(day));
     }
     const dec = gpsToDecimal(tags.gps);
-    badgesEl.append(dec ? badge(S.gpsPresent, 'amber') : badge(S.noGps));
+    // A GPS block whose coordinates can't be read (cut file) isn't «no GPS».
+    badgesEl.append(dec ? badge(S.gpsPresent, 'amber') : tags.gps ? badge(S.gpsUnreadable, 'amber') : badge(S.noGps));
 
     row(S.rowMake, tags.make);
     row(S.rowModel, tags.model);
     row(S.rowLens, tags.lensModel);
     row(S.rowSoftware, tags.software);
-    row(S.rowCapturedAt, tags.dateTimeOriginal);
+    row(S.rowOwner, tags.ownerName);
+    row(S.rowArtist, tags.artist);
+    row(S.rowCopyright, tags.copyright);
+    row(S.rowSerial, tags.serialNumber);
+    row(S.rowCapturedAt, (tags.dateTimeOriginal ?? tags.dateTime)?.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3'));
     row(S.rowExposure, formatExposure(tags.exposureTime));
-    row(S.rowAperture, tags.fNumber ? `f/${tags.fNumber}` : null);
+    row(S.rowAperture, formatDecimal(tags.fNumber) ? `f/${formatDecimal(tags.fNumber)}` : null);
     row(S.rowIso, tags.iso ? `ISO ${tags.iso}` : null);
     row(
       S.rowFocalLength,
-      tags.focalLength
-        ? `${tags.focalLength}mm${tags.focalLengthIn35mm ? ` (${S.rowFocalLengthEquiv} ${tags.focalLengthIn35mm}mm)` : ''}`
+      formatDecimal(tags.focalLength)
+        ? `${formatDecimal(tags.focalLength)}mm${tags.focalLengthIn35mm ? ` (${S.rowFocalLengthEquiv} ${tags.focalLengthIn35mm}mm)` : ''}`
         : null,
     );
     row(
@@ -181,23 +214,29 @@ const jsStrings = {
   async function loadBlob(blob: Blob, name: string) {
     try {
       const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (!isJpeg(bytes)) { fail(S.notJpeg); return; }
       const url = URL.createObjectURL(blob);
       render(name, bytes, url);
     } catch {
-      errorEl.textContent = S.invalidFile;
-      errorEl.hidden = false;
+      fail(S.invalidFile);
     }
   }
 
   fileInput.addEventListener('change', () => {
     const file = fileInput.files?.[0];
     if (file) loadBlob(file, file.name);
+    // So choosing the same file again fires «change» again.
+    fileInput.value = '';
   });
 
   demoBtn.addEventListener('click', async () => {
-    const res = await fetch(DEMO_URL);
-    const blob = await res.blob();
-    await loadBlob(blob, S.filenameDemo);
+    try {
+      const res = await fetch(DEMO_URL);
+      if (!res.ok) throw new Error(String(res.status));
+      await loadBlob(await res.blob(), S.filenameDemo);
+    } catch {
+      fail(S.demoFailed);
+    }
   });
 
   ['dragenter', 'dragover'].forEach((ev) =>
@@ -219,18 +258,26 @@ const jsStrings = {
 
   cleanBtn.addEventListener('click', () => {
     if (!currentObjectUrl) return;
+    const say = (text: string, ok: boolean) => {
+      cleanStatus.textContent = text;
+      cleanStatus.classList.toggle('exif-clean-bad', !ok);
+      cleanStatus.hidden = false;
+    };
     const img = new Image();
+    img.onerror = () => say(S.cleanFailed, false);
     img.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = img.naturalWidth;
       canvas.height = img.naturalHeight;
       canvas.getContext('2d')!.drawImage(img, 0, 0);
       canvas.toBlob((blob) => {
-        if (!blob) return;
+        // Phones cap the canvas size: a very large photo gives no blob.
+        if (!blob) { say(S.cleanFailed, false); return; }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = S.downloadFilename;
         a.click();
+        say(S.cleanDone, true);
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }, 'image/jpeg', 0.92);
     };
@@ -283,10 +330,16 @@ const jsStrings = {
   }
   .exif-dropzone .dz-sub {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--muted);
     margin: 0;
   }
+  .sr-only:focus-visible + .btn {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  #exif-clean-status { color: var(--accent); }
+  #exif-clean-status.exif-clean-bad { color: var(--danger); }
 
   .exif-summary {
     display: flex;

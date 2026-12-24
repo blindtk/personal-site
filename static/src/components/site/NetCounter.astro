@@ -21,7 +21,7 @@ const { lang, server = false } = Astro.props;
 const d = t(lang).tools;
 ---
 
-<div class="netc mono" id="net-counter" data-none={server ? d.netNoneServer : d.netNone} data-vitals={d.netVitals} data-xray="netCounter">
+<div class="netc mono" id="net-counter" data-none={server ? d.netNoneServer : d.netNone} data-vitals={d.netVitals} data-static={d.netStatic} data-xray="netCounter">
   <p class="netc-head"><span class="netc-label">{d.netLabel}:</span> <b data-netc-n aria-live="polite">—</b></p>
   <ul class="netc-list" data-netc-list></ul>
 </div>
@@ -40,6 +40,7 @@ const d = t(lang).tools;
       list.replaceChildren(...(reqs.length ? reqs : [null]).map((r) => {
         const li = document.createElement('li');
         if (!r) li.textContent = root.dataset.none ?? '';
+        else if (r.sameOrigin && !r.path.startsWith('/api/') && !r.path.includes('?')) li.textContent = `${r.initiator} ${r.path} · ${root.dataset.static}`;
         else li.textContent = r.path === '/api/vitals' ? `${r.initiator} ${r.path} · ${root.dataset.vitals}` : `${r.initiator} ${r.sameOrigin ? '' : '⚠ '}${r.path}`;
         return li;
       }));
