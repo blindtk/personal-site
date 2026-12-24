@@ -40,7 +40,7 @@ const areas = guide.areas.map((a) => ({
 const plan = areas.flatMap((a) => a.measures.map(({ id, level, minutes, title }) => ({ id, level, minutes, title })));
 const jsStrings = {
   progress: s.progressText, timeLeft: s.timeLeft, allDone: s.allDone, levelDesc: s.levelDesc,
-  ofMany: s.ofMany, minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed,
+  ofMany: s.ofMany, minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed, resetConfirm: s.resetConfirm,
 };
 ---
 
@@ -225,6 +225,8 @@ const jsStrings = {
   }
   for (const l of levels) l.addEventListener('change', () => { level = Number(l.value); render(); });
   $('plan-reset').addEventListener('click', () => {
+    // One tap would otherwise throw away weeks of ticks, with no way back.
+    if (!window.confirm(S.resetConfirm)) return;
     done = [];
     store();
     levels.find((l) => l.checked)?.focus(); // the button hides itself
@@ -276,7 +278,7 @@ const jsStrings = {
   .measure { display: flex; align-items: flex-start; }
   .measure[hidden], .tick[hidden] { display: none; }
   .measure > .fold { flex: 1; min-width: 0; border-bottom: 0; }
-  .tick { display: grid; place-items: center; width: 40px; height: 56px; flex: none; cursor: pointer; }
+  .tick { display: grid; place-items: center; width: 44px; height: 56px; flex: none; cursor: pointer; }
   .tick input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
   .tick input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .measure.done .fold-head { color: var(--muted); }

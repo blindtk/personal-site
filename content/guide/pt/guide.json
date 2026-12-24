@@ -214,7 +214,7 @@
       "steps": [
         "Pesquisa o teu nome, o telemóvel e o e-mail, e anota o que aparece.",
         "Fecha a lista de amigos e as publicações antigas nas redes sociais, e retira o telemóvel do perfil.",
-        "Vê se as fotografias que publicas em sites próprios levam a localização nos metadados."
+        "Vê se as fotografias que publicas em sites próprios levam a localização nos metadados, os dados escondidos dentro do ficheiro."
       ],
       "check": "Numa janela privada, sem sessão iniciada, a pesquisa do teu nome já não mostra a morada nem o telemóvel.",
       "tool": "exif",
@@ -808,7 +808,7 @@
       "level": 3,
       "minutes": 15,
       "title": "Conhece o modo de bloqueio e liga-o se és alvo",
-      "why": "Existe spyware caro, usado contra poucas pessoas. Se o teu trabalho te põe nesse grupo, há um modo feito para isso.",
+      "why": "Existem programas espiões (spyware) caros, usados contra poucas pessoas. Se o teu trabalho te põe nesse grupo, há um modo feito para isso.",
       "steps": [
         "iPhone: em Definições, Privacidade e segurança, ativa o Modo de bloqueio. Algumas funções deixam de estar disponíveis.",
         "Android: em Definições, Segurança e privacidade, ativa a Proteção Avançada, se o teu aparelho a tiver.",
@@ -838,7 +838,7 @@
       "why": "O Windows 10 perdeu o suporte a 14 de outubro de 2025. Sem o programa de extensão, deixou de receber correções.",
       "steps": [
         "Windows 11: Definições, Windows Update. Windows 10: Definições, Atualização e Segurança, Windows Update. Mac: Definições do Sistema, Geral, Atualização de Software.",
-        "Com Windows 10, passa para o 11 ou inscreve-te no programa ESU, que vai até 12 de outubro de 2027.",
+        "Com Windows 10, passa para o 11 ou inscreve-te no programa ESU, que prolonga as correções de segurança até 12 de outubro de 2027.",
         "Deixa o browser atualizar-se e reinicia-o quando ele pedir."
       ],
       "check": "O computador diz que está atualizado e sabes até quando a tua versão recebe correções.",
@@ -971,7 +971,7 @@
       "why": "Os números para bloquear tudo costumam estar no telemóvel que acabaste de perder.",
       "steps": [
         "Anota o número do teu banco e o da SIBS para cancelar cartões: 808 201 251 ou +351 217 918 780 do estrangeiro.",
-        "Acrescenta a linha de apoio da operadora e o IMEI do telemóvel. No fim, escreve a data: uma folha antiga engana.",
+        "Acrescenta a linha de apoio da operadora e o IMEI do telemóvel, que aparece se marcares *#06#. No fim, escreve a data: uma folha antiga engana.",
         "Deixa uma em casa e outra no trabalho ou com um amigo que atenda de noite. PIN e palavras-passe ficam fora dela."
       ],
       "check": "Marca o número do banco tal como o escreveste: atende mesmo o teu banco.",
@@ -1057,13 +1057,13 @@
       "title": "Os teus dados saíram numa fuga",
       "when": "Recebeste um aviso, ou leste a notícia, de que uma empresa onde tens conta foi atacada.",
       "steps": [
-        "Confirma a fuga no site oficial da empresa, escrito por ti. O próprio aviso pode ser phishing.",
+        "Confirma a fuga no site oficial da empresa, escrito por ti. O próprio aviso pode ser falso, feito para te enganar (phishing).",
         "Muda a palavra-passe desse serviço e de todos os outros onde a repetiste, a começar pelo e-mail.",
         "Ativa a verificação em dois passos nessas contas e termina as sessões abertas.",
-        "Se saíram dados do cartão ou do banco, liga ao banco pelo número do cartão e pede para o substituir.",
+        "Se saíram dados do cartão ou do banco, liga ao banco, para o número que vem no cartão, e pede para o substituir.",
         "Se saiu o documento de identificação, consulta o mapa de responsabilidades de crédito agora e de novo daqui a uns meses.",
         "Pergunta por escrito à empresa que dados teus saíram. Em regra, tem um mês para responder.",
-        "Se não responder, participa à CNPD. Nas semanas seguintes, desconfia de quem usa esses dados para te convencer."
+        "Se não responder, queixa-te à CNPD, a autoridade de proteção de dados. Nas semanas seguintes, desconfia de quem usa esses dados para te convencer."
       ],
       "sources": [
         {
@@ -1082,7 +1082,7 @@
       "when": "Pagaste, deste um código ou os dados do cartão, e percebeste que era mentira.",
       "steps": [
         "Liga já ao banco. Se instalaste uma app a pedido deles, desliga antes a internet desse aparelho e usa outro telefone. Pede para bloquear cartões e acessos e para tentar travar a transferência.",
-        "Se não consegues falar com o banco, cancela os cartões na SIBS: 808 201 251, ou +351 217 918 780 do estrangeiro.",
+        "Se não consegues falar com o banco, cancela os cartões na SIBS, que gere a rede Multibanco: 808 201 251, ou +351 217 918 780 do estrangeiro.",
         "Se instalaste alguma app, muda as palavras-passe a partir de outro aparelho e não voltes a usar esse sem o limpares.",
         "Guarda tudo: mensagens, números, IBAN, comprovativos e capturas de ecrã. Não apagues a conversa.",
         "Apresenta queixa na PSP, GNR, PJ ou Ministério Público, ou online. É gratuito e, em regra, tens 6 meses.",
@@ -1122,7 +1122,7 @@
         "Bloqueia-o a partir de outro aparelho: icloud.com/find (Modo perdido) no iPhone. No Android, android.com/lock ou, se não der, google.com/android/find.",
         "Liga ao banco e pede para bloquear a app, o MB WAY e os cartões que estavam no telemóvel. Cartões também na SIBS: 808 201 251, ou +351 217 918 780 do estrangeiro.",
         "Se o banco não cancelar o MB WAY, cancela-o tu num Multibanco, com um cartão ainda ativo que lhe esteja associado. Faz isso antes de cancelares esse cartão.",
-        "Pede à operadora para bloquear o cartão SIM e o próprio telemóvel, pelo IMEI.",
+        "Pede à operadora para bloquear o cartão SIM e o próprio telemóvel, pelo IMEI: o número que identifica o aparelho e que vem na caixa.",
         "Num aparelho de confiança, muda a palavra-passe do e-mail e termina a sessão do telemóvel perdido. Não retires um iPhone da app Encontrar: perdes o Bloqueio de ativação.",
         "Cancela a Chave Móvel Digital em autenticacao.gov.pt, com o Cartão de Cidadão e um leitor, ou num Espaço Cidadão.",
         "Apresenta queixa na polícia. Se o Cartão de Cidadão também foi, cancela-o já: 210 990 111, a qualquer hora. O prazo legal é de 10 dias.",
