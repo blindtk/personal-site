@@ -3,7 +3,7 @@
 
 // Drawing of the attack globe on a 2D canvas — only the DOM wiring; the
 // maths (projection, arcs, thickness) is in scripts/attack-globe.js.
-// Lazily imported by AttackMapPage (import() when the canvas nears the
+// Turns by dragging and with the arrow keys. Lazily imported by AttackMapPage (import() when the canvas nears the
 // screen), so this module and the geographic JSON sit in a chunk only this
 // page downloads.
 import geo from '../../data/attack-map-geo.json';
@@ -83,6 +83,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   let clock = 0;
   let raf = 0;
   let onScreen = true;
+  let drag: { x: number; y: number } | null = null;
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -189,7 +190,8 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     const dt = last ? Math.min(t - last, 100) : 0;
     last = t;
     if (playing) {
-      phi += dt * SPIN;
+      // Held by a finger or the mouse, the globe doesn't also spin on its own.
+      if (!drag) phi += dt * SPIN;
       clock += dt;
     }
     draw();
@@ -202,7 +204,21 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
 
   // Drag to rotate (mouse, touch, pen). theta is limited so the globe is
   // never upside down.
-  let drag: { x: number; y: number } | null = null;
+  function turn(dPhi: number, dTheta: number) {
+    phi += dPhi;
+    theta = Math.max(-60 * DEG, Math.min(60 * DEG, theta + dTheta));
+    if (!playing) draw();
+  }
+  // The keyboard's equivalent of dragging: the arrow says where the globe turns.
+  const KEYS: Record<string, [number, number]> = {
+    ArrowLeft: [-12 * DEG, 0], ArrowRight: [12 * DEG, 0], ArrowUp: [0, -12 * DEG], ArrowDown: [0, 12 * DEG],
+  };
+  const onKey = (e: KeyboardEvent) => {
+    const step = KEYS[e.key];
+    if (!step || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    turn(...step);
+  };
   const onDown = (e: PointerEvent) => {
     drag = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
@@ -210,16 +226,15 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   const onMove = (e: PointerEvent) => {
     if (!drag) return;
     const R = size / 2.7 || 1;
-    phi += (e.clientX - drag.x) / R;
-    theta = Math.max(-60 * DEG, Math.min(60 * DEG, theta + (e.clientY - drag.y) / R));
+    turn((e.clientX - drag.x) / R, (e.clientY - drag.y) / R);
     drag = { x: e.clientX, y: e.clientY };
-    if (!playing) draw();
   };
   const onUp = () => { drag = null; };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('keydown', onKey);
 
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -253,6 +268,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);
       canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('keydown', onKey);
     },
   };
 }

@@ -25,6 +25,7 @@ const tabs = [
 const jsStrings = {
   pause: m.pause,
   play: m.play,
+  windowLate: m.windowLate,
   unavailable: m.unavailable,
   selfEmpty: m.selfEmpty,
   selfUnavailable: m.selfUnavailable,
@@ -50,7 +51,7 @@ const jsStrings = {
         <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
         <div id="am-self-body" hidden>
           <figure class="am-figure" data-xray="globe" data-xray-chunk="globe-canvas" data-globe="self">
-            <canvas class="am-globe" role="img" aria-label={m.selfGlobeLabel}></canvas>
+            <canvas class="am-globe" role="img" tabindex="0" aria-label={m.selfGlobeLabel}></canvas>
             <figcaption class="am-caption">
               <span class="am-legend">
                 <span><i class="am-sw blocked" aria-hidden="true"></i>{m.legendBlocked}</span>
@@ -66,7 +67,7 @@ const jsStrings = {
 
           <h2 class="am-h2">{m.selfTableTitle}</h2>
           <div class="table-scroll">
-            <table class="result-table am-table">
+            <table class="result-table am-table am-self">
               <caption class="visually-hidden">{m.selfTableCaption}</caption>
               <thead>
                 <tr>
@@ -87,7 +88,7 @@ const jsStrings = {
         <p class="hp-loading" id="am-world-status" role="status">{m.loading}</p>
         <div id="am-world-body" hidden>
           <figure class="am-figure" data-xray="globe" data-xray-chunk="globe-canvas" data-globe="world">
-            <canvas class="am-globe" role="img" aria-label={m.globeLabel}></canvas>
+            <canvas class="am-globe" role="img" tabindex="0" aria-label={m.globeLabel}></canvas>
             <figcaption class="am-caption">
               <span class="am-legend">
                 <span><i class="am-sw origin" aria-hidden="true"></i>{m.legendOrigin}</span>
@@ -136,7 +137,7 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
-  import { formatNumber, firewallActionClass } from '../../scripts/observability.js';
+  import { formatNumber, formatPercent, firewallActionClass, isStale } from '../../scripts/observability.js';
   import { showMore } from '../site/show-more';
   import type { GlobeData } from '../attack-map/globe-canvas';
 
@@ -155,7 +156,6 @@ const jsStrings = {
     if (code === 'XX' || !code) return S.countryUnknown;
     try { return regionNames?.of(code) ?? code; } catch { return code; }
   };
-  const pctFmt = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const hourFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
   const hourZoneFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
 
@@ -288,7 +288,7 @@ const jsStrings = {
     document.getElementById('am-pairs')!.replaceChildren(
       ...pairs.map(([origin, target, pct], i) => {
         const tr = document.createElement('tr');
-        tr.append(cell(String(i + 1)), countryCell(origin), countryCell(target), cell(`${pctFmt.format(pct)} %`, 'num'));
+        tr.append(cell(String(i + 1)), countryCell(origin), countryCell(target), cell(formatPercent(pct / 100, locale, 2), 'num'));
         return tr;
       }),
     );
@@ -297,7 +297,10 @@ const jsStrings = {
     const e = new Date(data.end);
     if (!Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
       // The viewer's local time, with the time zone at the end (e.g. "20:00–21:00 WET").
-      document.getElementById('am-window')!.textContent = `${hourFmt.format(s)}–${hourZoneFmt.format(e)}`;
+      // The Worker keeps the last good answer for up to 3 h: past 90 min it is
+      // no longer "the last hour", and the caption says so.
+      const late = isStale(e.getTime(), Date.now(), 90 * 60_000) ? ` (${S.windowLate})` : '';
+      document.getElementById('am-window')!.textContent = `${hourFmt.format(s)}–${hourZoneFmt.format(e)}${late}`;
     }
     show('am-world');
     lazyGlobe('world', { pairs });
@@ -310,7 +313,7 @@ const jsStrings = {
 <style>
   .am-badge {
     vertical-align: middle;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: normal;
     margin-left: 0.4rem;
   }
@@ -330,6 +333,7 @@ const jsStrings = {
     cursor: grab;
   }
   .am-globe:active { cursor: grabbing; }
+  .am-globe:focus-visible { outline: 2px solid var(--accent-3); outline-offset: 2px; border-radius: var(--radius); }
   .am-caption {
     display: flex;
     flex-wrap: wrap;
@@ -360,6 +364,15 @@ const jsStrings = {
   .am-table :global(td) { word-break: normal; }
   .am-table :global(.num) { text-align: right; white-space: nowrap; }
   .am-table :global(.am-cc) { color: var(--muted); font-size: 0.78rem; }
+  /* Phone: Cloudflare's long action names (managed_challenge_bypassed) widened
+     the table and pushed the event count, its main number, off the screen. */
+  @media (max-width: 40rem) {
+    .am-table :global(td), .am-table th { padding-left: 0.35rem; padding-right: 0.35rem; }
+    .am-table :global(.am-cc) { overflow-wrap: anywhere; }
+    .am-table.am-self { table-layout: fixed; }
+    .am-table.am-self th:nth-child(1) { width: 34%; }
+    .am-table.am-self th:nth-child(3) { width: 24%; }
+  }
   .am-hr { margin: 1.6rem 0 1.3rem; }
   #am-self-body[hidden], #am-world-body[hidden] { display: none; }
 </style>

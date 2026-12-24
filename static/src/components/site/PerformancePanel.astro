@@ -21,15 +21,26 @@ const metrics = [
   { key: 'inp', label: 'INP' },
   { key: 'cls', label: 'CLS' },
   { key: 'ttfb', label: 'TTFB' },
-];
+] as const;
 
 const jsStrings = {
+  ago: s.agoPrefix,
+  unitsOne: s.unitsOne,
+  units: {
+    second: s.unitSecond, minute: s.unitMinute, hour: s.unitHour,
+    day: s.unitDay, month: s.unitMonth, year: s.unitYear,
+  },
+  dataAge: s.dataAge,
+  dataStale: s.dataStale,
+  tlPartial: s.tlPartial,
+  noMetric: s.perfNoMetric,
   good: s.ratingGood,
   needs: s.ratingNeeds,
   poor: s.ratingPoor,
   samples: s.perfSamples,
   noData: s.perfNoData,
   unavailable: s.unavailable,
+  tlRequests: s.tlRequests,
   tlPeak: s.tlPeak,
   tlLast: s.tlLast,
   tiNoneYet: s.tiNoneYet,
@@ -61,6 +72,7 @@ const jsStrings = {
               </dl>
             </Widget>
           </div>
+          <p class="note">{s.perfVisitorsNote} <span id="perf-age"></span></p>
         </div>
       </div>
 
@@ -69,24 +81,25 @@ const jsStrings = {
         <p class="hp-loading" id="cwv-loading" role="status">{s.loading}</p>
         <noscript><p class="hp-fallback">{s.needsJs}</p></noscript>
         <div id="cwv-body" hidden>
-          <div class="widget-grid">
+          <div class="cwv-grid">
             {metrics.map((m) => (
               <Widget title={m.label} id={`cwv-w-${m.key}`}>
                 <div class="cwv">
                   <span class="cwv-val" id={`cwv-${m.key}`}>—</span>
                   <span class="cwv-rating" id={`cwv-${m.key}-r`}></span>
                 </div>
+                <p class="cwv-desc">{s.perfMetricDesc[m.key]}</p>
               </Widget>
             ))}
           </div>
-          <p class="note" id="cwv-samples"></p>
+          <p class="note"><span id="cwv-samples"></span> {s.perfSamplesNote}</p>
         </div>
       </div>
   </div>
 
 
 <script>
-  import { formatBytes, formatPercent, formatNumber, sparkPath } from '../../scripts/observability.js';
+  import { formatBytes, formatPercent, formatNumber, formatVital, sparkPath, plural, agoText, isStale } from '../../scripts/observability.js';
 
   const root = document.getElementById('perf-root')!;
   const base = root.dataset.api ?? '';
@@ -105,13 +118,6 @@ const jsStrings = {
   const RATING = { good: S.good, 'needs-improvement': S.needs, poor: S.poor } as Record<string, string>;
   const TONE = { good: 'ok', 'needs-improvement': 'warn', poor: 'down' } as Record<string, string>;
 
-  // ms → "1.8 s" above 1 s, otherwise "820 ms"; CLS is dimensionless.
-  function fmtMetric(key: string, value: number): string {
-    if (key === 'cls') return value.toFixed(3);
-    if (value >= 1000) return `${(value / 1000).toFixed(2)} s`;
-    return `${Math.round(value)} ms`;
-  }
-
   async function loadVitals() {
     try {
       const res = await fetch(`${base}/api/vitals`, { headers: { accept: 'application/json' } });
@@ -122,9 +128,12 @@ const jsStrings = {
       let any = false;
       for (const key of ['lcp', 'inp', 'cls', 'ttfb']) {
         const metric = m[key];
-        if (!metric) continue;
+        if (!metric) {
+          setText(`cwv-${key}-r`, S.noMetric);
+          continue;
+        }
         any = true;
-        setText(`cwv-${key}`, fmtMetric(key, Number(metric.p75)) + (metric.overflow ? '+' : ''));
+        setText(`cwv-${key}`, formatVital(key, metric, locale));
         const r = document.getElementById(`cwv-${key}-r`);
         if (r) {
           r.textContent = RATING[metric.rating] ?? metric.rating;
@@ -132,7 +141,8 @@ const jsStrings = {
         }
       }
       if (any) {
-        setText('cwv-samples', `${formatNumber(data.samples ?? 0, locale)} ${S.samples} · p75`);
+        const n = Number(data.samples) || 0;
+        setText('cwv-samples', plural(n, S.samples, locale).replace('{n}', formatNumber(n, locale)));
         document.getElementById('cwv-loading')!.hidden = true;
         document.getElementById('cwv-body')!.hidden = false;
       } else {
@@ -145,7 +155,7 @@ const jsStrings = {
   }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  function renderSpark(id: string, series: any[], valueKey: string) {
+  function renderSpark(id: string, series: any[], valueKey: string, readAt: number, title: string) {
     const host = document.getElementById(id);
     if (!host) return;
     host.replaceChildren();
@@ -175,10 +185,13 @@ const jsStrings = {
     const cap = document.createElement('div');
     cap.className = 'spark-cap';
     const last = document.createElement('span');
-    last.textContent = `${S.tlLast}: ${formatNumber(values[values.length - 1], locale)}`;
+    // The last point is the day of the reading, which was not over yet.
+    const partial = Number.isFinite(readAt) && series[series.length - 1]?.date === new Date(readAt).toISOString().slice(0, 10);
+    last.textContent = `${partial ? S.tlPartial : S.tlLast}: ${formatNumber(values[values.length - 1], locale)}`;
     const peak = document.createElement('span');
     peak.textContent = `${S.tlPeak}: ${formatNumber(max, locale)}`;
     cap.append(last, peak);
+    svg.setAttribute('aria-label', `${title}. ${last.textContent}; ${peak.textContent}`);
     host.append(cap);
   }
 
@@ -194,11 +207,14 @@ const jsStrings = {
       setText('perf-requests', formatNumber(zone.requests ?? 0, locale));
       setText('perf-visitors', formatNumber(zone.visitors ?? 0, locale));
       setText('perf-bandwidth', formatBytes(zone.bytes ?? 0, locale));
-      setText('perf-cache', formatPercent(zone.cacheRatio ?? 0));
+      setText('perf-cache', formatPercent(zone.cacheRatio ?? 0, locale));
       setText('perf-w-req', formatNumber(worker.requests ?? 0, locale));
-      setText('perf-w-err', formatPercent(worker.errorRatio ?? 0));
+      setText('perf-w-err', formatPercent(worker.errorRatio ?? 0, locale));
 
-      renderSpark('perf-tl-requests', Array.isArray(zone.series) ? zone.series : [], 'requests');
+      renderSpark('perf-tl-requests', Array.isArray(zone.series) ? zone.series : [], 'requests', Number(data.fetchedAt), S.tlRequests);
+      if (Number(data.fetchedAt) > 0) {
+        setText('perf-age', `${S.dataAge.replace('{ago}', agoText(data.fetchedAt, S, locale))}${isStale(data.fetchedAt) ? ` ${S.dataStale}` : ''}`);
+      }
 
       document.getElementById('perf-loading')!.hidden = true;
       document.getElementById('perf-body')!.hidden = false;
@@ -214,13 +230,18 @@ const jsStrings = {
 <style>
   .perf-sub {
     margin: 1.2rem 0 0.6rem;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
   }
   .an-mt { margin-top: 0.9rem; }
   .wide-widget { grid-column: 1 / -1; }
+  .cwv-grid { display: grid; gap: 0.8rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) {
+    .cwv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .cwv-desc { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
   .cwv { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
   .cwv-val {
     font-family: var(--mono);
@@ -230,7 +251,7 @@ const jsStrings = {
     line-height: 1.1;
   }
   .cwv-rating {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     padding: 0.12rem 0.4rem;

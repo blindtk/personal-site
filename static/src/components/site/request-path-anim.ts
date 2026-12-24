@@ -28,13 +28,17 @@ export function mountPathAnimation(svg: SVGSVGElement): PathAnimation {
   const nodes = [...svg.querySelectorAll<SVGElement>('[data-lit-at]')];
   const packet = svg.querySelector<SVGCircleElement>('[data-packet]');
   const lengths = beams.map((b) => b.getTotalLength());
+  // An undrawn trace is pushed past its start by more than its round cap: at
+  // exactly its length, the cap still painted a dot at the end of the path.
+  const CAP = 6;
+  const hidden = lengths.map((l) => l + CAP);
   const tweens = createTweens();
 
   // Initial state: no step travelled. Without this step (module that didn't
   // load, reduced-motion), the CSS shows the full diagram.
   beams.forEach((b, i) => {
-    b.setAttribute('stroke-dasharray', `${lengths[i]} ${lengths[i]}`);
-    b.setAttribute('stroke-dashoffset', String(lengths[i]));
+    b.setAttribute('stroke-dasharray', `${lengths[i]} ${lengths[i] + 2 * CAP}`);
+    b.setAttribute('stroke-dashoffset', String(hidden[i]));
   });
   svg.classList.add('is-animated');
 
@@ -71,11 +75,11 @@ export function mountPathAnimation(svg: SVGSVGElement): PathAnimation {
         tweens.kill(b);
         const drawn = i <= k;
         if (i === k && k > current) {
-          tweens.start(b, { from: lengths[i], to: 0, ...DRAW, onUpdate: (v: number) => setOffset(b, v) });
+          tweens.start(b, { from: hidden[i], to: 0, ...DRAW, onUpdate: (v: number) => setOffset(b, v) });
         } else if (!drawn && i <= current) {
-          tweens.start(b, { from: offsetOf(b), to: lengths[i], ...UNDRAW, onUpdate: (v: number) => setOffset(b, v) });
+          tweens.start(b, { from: offsetOf(b), to: hidden[i], ...UNDRAW, onUpdate: (v: number) => setOffset(b, v) });
         } else {
-          setOffset(b, drawn ? 0 : lengths[i]);
+          setOffset(b, drawn ? 0 : hidden[i]);
         }
       });
       light(k);

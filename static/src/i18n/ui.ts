@@ -92,15 +92,17 @@ export const ui = {
       map: {
         title: 'O mapa ao vivo',
         intro:
-          'Os componentes reais deste site e de onde vêm os dados, como em docs/architecture.md. Cada objeto leva à página que o mostra por dentro. O estado do Worker e o ritmo dos pedidos travados pela firewall são medidos agora.',
+          'Os componentes reais deste site e de onde vêm os dados (o diagrama técnico está em docs/architecture.md). Cada objeto leva à página que o mostra por dentro. O estado do Worker é medido agora; o ritmo dos pedidos travados pela firewall é a média dos últimos 7 dias.',
         legendRequest: 'verde: o caminho de um pedido até aqui',
         legendStopped: 'vermelho: pedidos travados pela firewall, ao ritmo real dos últimos 7 dias',
         legendStoppedLapse: 'vermelho: pedidos travados pela firewall, em câmara rápida (×{f}) do ritmo real dos últimos 7 dias',
+        legendStoppedBatch: 'vermelho: pedidos travados pela firewall, ao ritmo real dos últimos 7 dias; cada ponto vale {n} pedidos',
         legendRead: 'tracejado: o Worker só lê (APIs externas, o sensor do honeypot a cada 6 h)',
         workerOk: 'Worker a responder',
         workerDown: 'Worker sem resposta',
         workerPending: 'a verificar o Worker…',
         view3d: 'Ver em 3D',
+        viewList: 'Voltar à lista',
         loading3d: 'A carregar o mapa 3D…',
         no3d: 'Este browser não tem WebGL disponível. A lista acima é o mesmo mapa.',
         sceneLabel: 'Mapa 3D da infraestrutura do site, com os pedidos a chegar e os travados pela firewall',
@@ -147,9 +149,9 @@ export const ui = {
             title: 'Resolver o nome',
             body: 'O browser pergunta ao DNS o endereço de danielmala.co. A zona está assinada com DNSSEC, por isso um resolvedor que valide rejeita uma resposta forjada pelo caminho.',
             dnssecLabel: 'DNSSEC',
-            dnssecValue: 'assinado; a cadeia é validada todos os dias em {n} resolvedores',
+            dnssecValue: 'assinado; um workflow valida a cadeia todas as semanas em {n} resolvedores',
             caaLabel: 'Quem emite certificados',
-            caaValue: 'só {list} (registo CAA)',
+            caaValue: 'só as autoridades do registo CAA: {list}. A Cloudflare acrescenta por sua conta {extra}.',
             liveLabel: 'Consulta DNS',
           },
           edge: {
@@ -180,7 +182,7 @@ export const ui = {
           },
           worker: {
             title: 'Pedir dados ao Worker',
-            body: 'Esta secção fez um pedido à API (/api/mirror). Esse vai para o Cloudflare Worker, que responde no mesmo data center. O Worker não guarda o teu IP: para o limite de pedidos fica só um hash salteado, que expira com a janela de um minuto.',
+            body: 'Esta secção fez um pedido à API (/api/mirror). Esse vai para o Cloudflare Worker, que responde no mesmo data center. O Worker não guarda o teu IP: para o limite de pedidos fica só um hash com salt, que expira com a janela de um minuto.',
             rttLabel: 'Ida e volta',
             tlsLabel: 'TLS visto pelo Worker',
             coloLabel: 'Data center do Worker',
@@ -196,7 +198,7 @@ export const ui = {
         },
       },
       archBody:
-        'O que chega ao teu browser é HTML e CSS gerados no build. Não há base de dados, contas nem sessões. As poucas funções que precisam de servidor (o verificador de passwords comprometidas, o espelho, a vigia de certificados e os painéis ao vivo) correm num Cloudflare Worker à parte, que não guarda dados pessoais. Se o Worker falhar, o resto do site continua a funcionar. Cada push para o GitHub faz deploy automático.',
+        'O que chega ao teu browser é HTML e CSS gerados no build. Não há contas, sessões nem base de dados de utilizadores. As poucas funções que precisam de servidor (o verificador de passwords comprometidas, o espelho, a vigia de certificados e os painéis ao vivo) correm num Cloudflare Worker à parte, que só guarda contadores agregados e cache, sem dados pessoais. Se o Worker falhar, o resto do site continua a funcionar. Cada push para main faz deploy automático.',
       stackTitle: 'Stack',
       stackFrontend: 'Frontend',
       stackBackend: 'Backend',
@@ -218,6 +220,7 @@ export const ui = {
       labelEnvironment: 'Ambiente',
       labelRegion: 'Região',
       valueProduction: 'Produção',
+      valueRegion: 'Global (anycast)',
       compWorker: 'Worker / API',
       // relative: "há {n} {unit}" — units in the simple plural
       agoPrefix: 'há',
@@ -260,7 +263,13 @@ export const ui = {
       // boundary removes the wrong label instead of keeping it) -----
       cloudflareMetaTitle: 'Cloudflare: o que a zona vê e trava, ao vivo',
       cloudflareTitle: 'Cloudflare',
-      cloudflareIntro: 'O que a Cloudflare vê e trava em toda a zona deste site: pedidos, ameaças classificadas e o que a firewall bloqueou ou desafiou. Só metadados agregados, nunca IPs; URLs e user-agents só aparecem quando foram vistos pelo menos 5 vezes, para que nenhuma linha descreva um único visitante.',
+      cloudflareIntro: 'O que a Cloudflare vê e trava em toda a zona deste site: pedidos, ameaças classificadas e o que a firewall bloqueou ou desafiou. Só metadados agregados, nunca IPs; URLs e user-agents só aparecem a partir de 5 eventos, para que um pedido isolado nunca fique à vista.',
+      cfWindowNote: 'Ameaças e respostas de erro contam os sete dias anteriores e o dia da leitura, ainda incompleto (dias UTC).',
+      dataAge: 'Dados lidos da Cloudflare {ago}; o Worker volta a lê-los a cada 6 horas.',
+      dataStale: 'Estes números estão atrasados: a leitura seguinte já devia ter chegado.',
+      dailyNote: 'Cada barra é a última leitura desse dia (UTC) e cobre as 24 horas anteriores, por isso dois dias seguidos podem sobrepor-se em parte.',
+      firewallMinEmpty: 'Nenhum chegou aos 5 eventos nas últimas 24 horas.',
+      tlPartial: 'último dia (incompleto)',
       threatsVsEvents: '«Ameaças» são os pedidos que a Cloudflare classificou como ameaça. O mapa de ataques conta eventos da firewall, desafios incluídos, por isso os números por país são diferentes.',
       mapLink: 'Ver o mapa de ataques →',
       // ----- Performance -----
@@ -271,7 +280,16 @@ export const ui = {
       perfTabTraffic: 'Tráfego',
       perfTabCwv: 'Core Web Vitals',
       perfNoData: 'Ainda não há amostras suficientes. Os Web Vitals aparecem à medida que há visitas.',
-      perfSamples: 'amostras',
+      perfSamples: { one: '{n} página medida nos últimos 7 dias.', other: '{n} páginas medidas nos últimos 7 dias.' },
+      perfSamplesNote: 'O valor é o p75: três em cada quatro páginas ficaram neste valor ou abaixo. Vem de um histograma por escalões, daí o «≤». São medições que o browser de quem visita envia sem autenticação, por isso podem ser falsificadas: servem de indicação, não de prova.',
+      perfNoMetric: 'sem amostras',
+      perfVisitorsNote: 'Pedidos, visitantes e largura de banda contam os sete dias anteriores e o dia da leitura, ainda incompleto (dias UTC). Os visitantes são a soma dos únicos de cada dia: quem vem em dois dias conta duas vezes.',
+      perfMetricDesc: {
+        lcp: 'até aparecer o maior elemento da página',
+        inp: 'da interação à resposta visível',
+        cls: 'quanto o conteúdo salta enquanto carrega (sem unidade)',
+        ttfb: 'até chegar o primeiro byte',
+      },
       ratingGood: 'Bom',
       ratingNeeds: 'A melhorar',
       ratingPoor: 'Mau',
@@ -345,10 +363,11 @@ export const ui = {
       // ----- Threat model -----
       threatTitle: 'Modelo de ameaça',
       threatBody:
-        'Não há contas, sessões, base de dados nem formulários que guardem o que escreves, por isso há pouco para atacar. Sobram duas coisas que vale a pena proteger: a integridade do que é servido (ninguém deve conseguir injetar ou alterar código no site) e a privacidade de quem o visita. Os cabeçalhos tratam da primeira; a secção de privacidade explica a segunda.',
+        'Não há contas, sessões, base de dados de utilizadores nem formulários que guardem o que escreves, por isso há pouco para atacar. Para quem visita, há duas coisas a proteger: a integridade do que é servido (ninguém deve conseguir injetar ou alterar código no site) e a privacidade. Os cabeçalhos tratam da primeira; a secção de privacidade explica a segunda. Do lado de quem o mantém, o risco maior é o controlo das contas da Cloudflare e do GitHub, porque é por elas que o site chega a ti. O documento completo inclui também os riscos aceites.',
       // ----- Headers and why -----
       // The table lives on Evidence (the "why" column), next to what each
       // header requires; rows match on the name before the colon.
+      threatDocCta: 'Ler o modelo de ameaça completo no GitHub (em inglês) →',
       headersCta: 'Ver os cabeçalhos e o porquê de cada um nas Provas →',
       headers: [
         { name: 'Content-Security-Policy', why: "script-src 'self' e style-src 'self', sem 'unsafe-inline'. Não há JavaScript nem CSS inline no site, por isso só corre código servido por este domínio e um script injetado não executa. É a principal defesa contra XSS." },
@@ -364,11 +383,11 @@ export const ui = {
       // ----- Privacy and data -----
       privacyTitle: 'Privacidade e dados',
       privacyBody:
-        'Não há cookies, analytics nem scripts de terceiros. As ferramentas que correm no browser (subnets, hashes, gerador de passwords, cabeçalhos de email, EXIF, análise de CSP e os dois jogos de phishing) não enviam nada para lado nenhum. As duas que falam com o Worker (verificador de passwords comprometidas e espelho) dizem-no na própria página e têm um badge no índice de ferramentas. A Cloudflare, que serve o site, regista por omissão os dados de ligação de cada pedido (IP, User-Agent). Não é algo que este site acrescente, mas também não o escondo: acontece com qualquer site atrás de uma CDN.',
+        'O site não usa cookies, serviços de analytics nem scripts de terceiros. Mede uma coisa, com código próprio: quando sais de uma página, o browser envia ao Worker até quatro tempos de carregamento (LCP, INP, CLS e TTFB), sem identificador nem endereço da página. O Worker soma-os a um histograma diário, que apaga ao fim de 9 dias, e não guarda a amostra. O melhor resultado dos jogos e o que marcas no guia ficam só no teu browser. As ferramentas que correm no browser (subnets, hashes, gerador de passwords, cabeçalhos de email, EXIF, análise de CSP e os dois jogos de phishing) não enviam para lado nenhum o que lá pões. As duas que falam com o Worker (verificador de passwords comprometidas e espelho) dizem-no na própria página e têm um badge no índice de ferramentas. A Cloudflare, que serve o site, regista por omissão os dados de ligação de cada pedido (IP, User-Agent). Não é algo que este site acrescente, mas também não o escondo: acontece com qualquer site atrás de uma CDN. Se a firewall te apresentar um desafio, é a Cloudflare que o faz, e o cookie que prova que o passaste (cf_clearance) é dela.',
       // ----- Delivery chain (CI) -----
       ciTitle: 'Cadeia de entrega',
       ciBody:
-        'Cada push passa por verificações automáticas: dependências com vulnerabilidades conhecidas ou maliciosas, segredos no código, análise estática dos scripts e auditoria dos próprios workflows. As GitHub Actions estão fixadas por SHA e o Renovate mantém as dependências em dia. A lista completa, ferramenta a ferramenta, está nas Provas.',
+        'Cada pull request e cada push para main passam por verificações automáticas: dependências com vulnerabilidades conhecidas ou maliciosas, segredos no código, análise estática dos scripts e auditoria dos próprios workflows. As GitHub Actions estão fixadas por SHA e o Renovate mantém as dependências em dia. A lista, ferramenta a ferramenta, está nas Provas.',
       ciCta: 'Ver os workflows nas Provas →',
       // ----- How to report -----
       reportTitle: 'Como reportar',
@@ -382,7 +401,7 @@ export const ui = {
       metaTitle: 'Provas: transparência verificável',
       title: 'Provas',
       intro:
-        'Não acredites, verifica. Tudo nesta página é gerado no build ou lido ao vivo.',
+        'Não acredites, verifica. Os dados desta página são gerados no build ou lidos ao vivo.',
       commitTitle: 'Último commit',
       commitHashLabel: 'commit',
       commitSubjectLabel: 'mensagem',
@@ -397,7 +416,7 @@ export const ui = {
       // Live curl -sI (HeaderProof.astro): the HEAD the browser makes now.
       proofLabel: 'Os cabeçalhos desta página, pedidos agora pelo teu browser',
       proofCaption:
-        'O mesmo pedido que o workflow verify-headers faz depois de cada deploy, feito agora do teu browser (um HEAD à própria página) e marcado contra o contrato da tabela abaixo.',
+        'A mesma verificação que o workflow verify-headers faz depois de cada deploy, feita agora do teu browser (um HEAD à própria página) e marcada contra o contrato da tabela abaixo.',
       proofExpected: 'esperado',
       proofExpectedNote: 'Sem JavaScript: os valores que o contrato exige. Com JavaScript, aparecem os que o servidor devolveu.',
       proofAbsent: '(ausente)',
@@ -436,14 +455,21 @@ export const ui = {
       pipelineCatchesCol: 'o que apanha',
       pipeline: [
         { tool: 'Renovate', catches: 'Dependências atualizadas e Actions fixadas por SHA. Semanal.' },
-        { tool: 'Dependency Review', catches: 'Bloqueia PRs com dependências novas vulneráveis.' },
+        { tool: 'Dependency Review', catches: 'Bloqueia PRs com dependências novas vulneráveis ou com uma licença fora da lista.' },
+        { tool: 'Build e testes', catches: 'ESLint, verificação de tipos, build e testes unitários do site e do Worker. Em cada PR.' },
         { tool: 'OSV-Scanner', catches: 'Dependências vulneráveis ou maliciosas, lidas do lockfile.' },
         { tool: 'Gitleaks', catches: 'Segredos committados (tokens, chaves privadas).' },
         { tool: 'CodeQL', catches: 'SAST semântico de JavaScript e TypeScript.' },
         { tool: 'Semgrep', catches: 'SAST: sinks de DOM XSS nos scripts do cliente.' },
-        { tool: 'zizmor', catches: 'Auditoria dos próprios workflows.' },
-        { tool: 'Cadeia de fornecimento', catches: 'Assinaturas do npm e SBOM dos lockfiles. Semanal.' },
-        { tool: 'Invariantes', catches: 'Verifica o Worker em produção e abre uma Issue se algo partir. Diário.' },
+        { tool: 'zizmor', catches: 'Auditoria dos próprios workflows: permissões, pins e injeção.' },
+        { tool: 'actionlint', catches: 'Erros de sintaxe e de shell nos workflows.' },
+        { tool: 'Cadeia de fornecimento', catches: 'Assinaturas do npm, nos PRs que mudam um lockfile e todas as semanas, com SBOM.' },
+        { tool: 'Invariantes', catches: 'Verifica o Worker em produção e abre uma Issue se algo partir. Depois de cada deploy e todos os dias.' },
+        { tool: 'Cabeçalhos', catches: 'Compara os cabeçalhos em produção com o contrato acima. Depois de cada deploy e todos os dias.' },
+        { tool: 'DNS', catches: 'SPF, DMARC, CAA e a cadeia DNSSEC em produção. Semanal.' },
+        { tool: 'TLS (testssl.sh)', catches: 'Protocolos fracos, vulnerabilidades conhecidas e certificado inválido. Mensal.' },
+        { tool: 'Mozilla Observatory', catches: 'Falha se a nota do site descer a D ou F; avisa em B e C. Semanal.' },
+        { tool: 'OpenSSF Scorecard', catches: 'Práticas do repositório: pins, permissões e proteção de branches. Semanal.' },
         { tool: 'Fuzzing (ClusterFuzzLite)', catches: 'Fuzzing dos sanitizadores do Worker. Semanal.' },
         { tool: 'Releases assinadas', catches: 'Proveniência (Sigstore) e SBOM em cada release.' },
       ],
@@ -526,7 +552,7 @@ export const ui = {
       tabWorld: 'Mundo · última hora',
       // ----- This site (zone firewall, /api/threat-intel) -----
       selfNote:
-        'Eventos de firewall na zona deste site nos últimos 7 dias. Cada bolha é um país de origem: o tamanho é o número de eventos e a cor é a ação mais comum. Não há arcos porque o site não tem um lugar no mapa: é servido pela rede anycast da Cloudflare, a partir do data center mais perto de quem pede. Detalhe na página',
+        'Eventos de firewall na zona deste site nos últimos 7 dias. Cada bolha é um país de origem: o tamanho é o número de eventos e a cor é a ação mais comum. Não há arcos porque o site não tem um lugar no mapa: é servido pela rede anycast da Cloudflare, a partir do data center mais perto de quem pede. A contagem é por defeito: de cada dia só entram os dez países com mais eventos e a ação mais comum de cada um. O Tor não é um país, por isso só aparece na tabela. Detalhe na página',
       selfLink: 'Cloudflare',
       legendBlocked: 'bloqueado',
       legendChallenged: 'desafiado',
@@ -544,6 +570,7 @@ export const ui = {
       worldNote:
         'Cada arco liga o país de origem ao país alvo dos ataques de camada 7 (HTTP) mitigados na última hora; quanto mais grosso, maior a fatia do total. Os países são os de faturação das redes envolvidas, não a localização exata de quem ataca. Atualizado a cada 30 minutos.',
       windowLabel: 'Janela',
+      windowLate: 'com atraso: a leitura seguinte ainda não chegou',
       legendOrigin: 'origem',
       legendTarget: 'alvo',
       legendDomestic: 'origem e alvo no mesmo país',
@@ -557,7 +584,7 @@ export const ui = {
       unavailable:
         'Os dados da Cloudflare Radar não estão disponíveis agora. Volta a tentar mais tarde.',
       // ----- Shared -----
-      dragHint: 'Arrasta para rodar o globo.',
+      dragHint: 'Arrasta o globo, ou usa as setas do teclado, para o rodar.',
       pause: 'Pausar rotação',
       play: 'Rodar globo',
       loading: 'A carregar…',
@@ -569,7 +596,7 @@ export const ui = {
     ctwatch: {
       title: 'Vigia de Certificate Transparency',
       intro:
-        'Todo o certificado TLS emitido para este domínio fica nos logs públicos de Certificate Transparency. O Worker compara cada emissão dos últimos 90 dias com os emissores esperados: um certificado que eu não pedi aparece aqui.',
+        'Para os browsers aceitarem um certificado TLS, ele tem de constar dos logs públicos de Certificate Transparency. O Worker compara com os emissores esperados cada certificado deste domínio registado nos últimos 90 dias ou ainda válido: um que eu não tenha pedido aparece aqui.',
       // ----- Life cycle of the active certificate -----
       // The only panel on the site that warns of something BEFORE it
       // happens — everything else is retrospective. "Active" is a pick among
@@ -579,6 +606,7 @@ export const ui = {
       lifecycleTitle: 'Validade do certificado em uso',
       lifecycleDaysLeft: 'dias até expirar',
       lifecycleDaysLeftOne: 'dia até expirar',
+      lifecycleNote: 'Escolhido nos logs: o mais recente dos certificados válidos do domínio, de um emissor esperado. Os logs não dizem qual deles a Cloudflare está a servir.',
       lifecycleIssued: 'emitido',
       lifecycleExpires: 'expira',
       lifecycleToday: 'hoje',
@@ -1677,15 +1705,17 @@ export const ui = {
       map: {
         title: 'The live map',
         intro:
-          'The real components of this site and where its data comes from, as in docs/architecture.md. Each object leads to the page that shows it from the inside. The Worker\'s state and the rate of requests stopped by the firewall are measured now.',
+          'The real components of this site and where its data comes from (the technical diagram is in docs/architecture.md). Each object leads to the page that shows it from the inside. The Worker\'s state is measured now; the rate of requests stopped by the firewall is the average of the last 7 days.',
         legendRequest: 'green: the path of a request to this page',
         legendStopped: 'red: requests stopped by the firewall, at the real rate of the last 7 days',
         legendStoppedLapse: 'red: requests stopped by the firewall, in time-lapse (×{f}) of the real rate of the last 7 days',
+        legendStoppedBatch: 'red: requests stopped by the firewall, at the real rate of the last 7 days; each dot stands for {n} requests',
         legendRead: 'dashed: the Worker only reads (external APIs, the honeypot sensor every 6 h)',
         workerOk: 'Worker answering',
         workerDown: 'Worker not answering',
         workerPending: 'checking the Worker…',
         view3d: 'View in 3D',
+        viewList: 'Back to the list',
         loading3d: 'Loading the 3D map…',
         no3d: 'This browser has no WebGL available. The list above is the same map.',
         sceneLabel: '3D map of the site\'s infrastructure, with requests arriving and the ones the firewall stops',
@@ -1732,9 +1762,9 @@ export const ui = {
             title: 'Resolve the name',
             body: 'The browser asks DNS for the address of danielmala.co. The zone is signed with DNSSEC, so a validating resolver rejects an answer forged along the way.',
             dnssecLabel: 'DNSSEC',
-            dnssecValue: 'signed; the chain is validated daily on {n} resolvers',
+            dnssecValue: 'signed; a workflow validates the chain every week on {n} resolvers',
             caaLabel: 'Who issues certificates',
-            caaValue: 'only {list} (CAA record)',
+            caaValue: 'only the authorities in the CAA record: {list}. Cloudflare adds {extra} on its own.',
             liveLabel: 'DNS lookup',
           },
           edge: {
@@ -1781,7 +1811,7 @@ export const ui = {
         },
       },
       archBody:
-        'What reaches your browser is HTML and CSS generated at build time. There is no database, no accounts and no sessions. The few functions that need a server (the breached-password checker, the mirror, the certificate watch and the live panels) run on a separate Cloudflare Worker that stores no personal data. If the Worker fails, the rest of the site keeps working. Every push to GitHub deploys automatically.',
+        'What reaches your browser is HTML and CSS generated at build time. There are no accounts, no sessions and no user database. The few functions that need a server (the breached-password checker, the mirror, the certificate watch and the live panels) run on a separate Cloudflare Worker that stores only aggregate counters and cache, no personal data. If the Worker fails, the rest of the site keeps working. Every push to main deploys automatically.',
       stackTitle: 'Stack',
       stackFrontend: 'Frontend',
       stackBackend: 'Backend',
@@ -1803,6 +1833,7 @@ export const ui = {
       labelEnvironment: 'Environment',
       labelRegion: 'Region',
       valueProduction: 'Production',
+      valueRegion: 'Global (anycast)',
       compWorker: 'Worker / API',
       agoPrefix: '',
       unitSecond: 'seconds ago',
@@ -1843,7 +1874,13 @@ export const ui = {
       // boundary removes the wrong label instead of keeping it) -----
       cloudflareMetaTitle: 'Cloudflare: what the zone sees and stops, live',
       cloudflareTitle: 'Cloudflare',
-      cloudflareIntro: 'What Cloudflare sees and stops across this site’s whole zone: requests, classified threats and what the firewall blocked or challenged. Aggregated metadata only, never IPs; URLs and user-agents only appear once they have been seen at least 5 times, so no row describes a single visitor.',
+      cloudflareIntro: 'What Cloudflare sees and stops across this site’s whole zone: requests, classified threats and what the firewall blocked or challenged. Aggregated metadata only, never IPs; URLs and user-agents only appear from 5 events up, so a one-off request is never on show.',
+      cfWindowNote: 'Threats and error responses count the seven previous days plus the day of the reading, still incomplete (UTC days).',
+      dataAge: 'Data read from Cloudflare {ago}; the Worker reads it again every 6 hours.',
+      dataStale: 'These numbers are late: the next reading should have arrived by now.',
+      dailyNote: 'Each bar is the last reading of that day (UTC) and covers the 24 hours before it, so two days in a row can partly overlap.',
+      firewallMinEmpty: 'None reached 5 events in the last 24 hours.',
+      tlPartial: 'last day (incomplete)',
       threatsVsEvents: '“Threats” are the requests Cloudflare classified as a threat. The attack map counts firewall events, challenges included, so the numbers per country differ.',
       mapLink: 'See the attack map →',
       // ----- Performance -----
@@ -1854,7 +1891,16 @@ export const ui = {
       perfTabTraffic: 'Traffic',
       perfTabCwv: 'Core Web Vitals',
       perfNoData: 'Not enough samples yet. Web Vitals appear as visits come in.',
-      perfSamples: 'samples',
+      perfSamples: { one: '{n} page measured in the last 7 days.', other: '{n} pages measured in the last 7 days.' },
+      perfSamplesNote: 'The value is the p75: three out of four pages were at or below it. It comes from a histogram with fixed steps, hence the “≤”. The visitors’ browsers send these measurements with no authentication, so they can be forged: read them as an indication, not as proof.',
+      perfNoMetric: 'no samples',
+      perfVisitorsNote: 'Requests, visitors and bandwidth count the seven previous days plus the day of the reading, still incomplete (UTC days). Visitors are the sum of each day’s uniques: someone who comes on two days counts twice.',
+      perfMetricDesc: {
+        lcp: 'until the page’s largest element appears',
+        inp: 'from an interaction to the visible response',
+        cls: 'how much the content jumps while loading (no unit)',
+        ttfb: 'until the first byte arrives',
+      },
       ratingGood: 'Good',
       ratingNeeds: 'Needs work',
       ratingPoor: 'Poor',
@@ -1924,10 +1970,11 @@ export const ui = {
       // ----- Threat model -----
       threatTitle: 'Threat model',
       threatBody:
-        'There are no accounts, sessions, database or forms that store what you type, so there is little to attack. Two things are worth protecting: the integrity of what is served (nobody should be able to inject or alter code on the site) and the privacy of the people who visit. The headers take care of the first; the privacy section explains the second.',
+        'There are no accounts, sessions, user database or forms that store what you type, so there is little to attack. For visitors, two things need protecting: the integrity of what is served (nobody should be able to inject or alter code on the site) and privacy. The headers take care of the first; the privacy section explains the second. On the maintainer’s side, the biggest risk is control of the Cloudflare and GitHub accounts, because the site reaches you through them. The full document also covers the accepted risks.',
       // ----- Headers and why -----
       // The table lives on Evidence (the "why" column), next to what each
       // header requires; rows match on the name before the colon.
+      threatDocCta: 'Read the full threat model on GitHub →',
       headersCta: 'See each header and why it is there on Evidence →',
       headers: [
         { name: 'Content-Security-Policy', why: "script-src 'self' and style-src 'self', no 'unsafe-inline'. There is no inline JavaScript or CSS on the site, so only code served by this domain runs and an injected script does not execute. It is the main defence against XSS." },
@@ -1943,7 +1990,7 @@ export const ui = {
       // ----- Privacy and data -----
       privacyTitle: 'Privacy and data',
       privacyBody:
-        'There are no cookies, no analytics and no third-party scripts. The tools that run in the browser (subnets, hashes, password generator, email headers, EXIF, CSP analysis and the two phishing games) send nothing anywhere. The two that talk to the Worker (breached-password checker and mirror) say so on their own page and carry a badge on the tools index. Cloudflare, which serves the site, logs the connection data of every request by default (IP, User-Agent). This site does not add that, but I do not hide it either: it happens with any site behind a CDN.',
+        'The site uses no cookies, no analytics services and no third-party scripts. It measures one thing, with its own code: when you leave a page, the browser sends the Worker up to four loading figures (LCP, INP, CLS and TTFB), with no identifier and no page address. The Worker adds them to a daily histogram, deleted after 9 days, and does not keep the sample. Your best game scores and what you tick in the guide stay in your browser only. The tools that run in the browser (subnets, hashes, password generator, email headers, EXIF, CSP analysis and the two phishing games) send what you put in them nowhere. The two that talk to the Worker (breached-password checker and mirror) say so on their own page and carry a badge on the tools index. Cloudflare, which serves the site, logs the connection data of every request by default (IP, User-Agent). This site does not add that, but I do not hide it either: it happens with any site behind a CDN. If the firewall challenges you, Cloudflare runs the challenge, and the cookie that proves you passed it (cf_clearance) is theirs.',
       // ----- How to report -----
       reportTitle: 'How to report',
       reportBody:
@@ -1954,14 +2001,14 @@ export const ui = {
       // ----- Delivery chain (CI) -----
       ciTitle: 'Delivery chain',
       ciBody:
-        'Every push goes through automated checks: dependencies with known vulnerabilities or malicious packages, secrets in the code, static analysis of the scripts and an audit of the workflows themselves. The GitHub Actions are pinned by SHA and Renovate keeps the dependencies up to date. The full list, tool by tool, is on Evidence.',
+        'Every pull request and every push to main goes through automated checks: dependencies with known vulnerabilities or malicious packages, secrets in the code, static analysis of the scripts and an audit of the workflows themselves. The GitHub Actions are pinned by SHA and Renovate keeps the dependencies up to date. The list, tool by tool, is on Evidence.',
       ciCta: 'See the workflows on Evidence →',
     },
     evidence: {
       metaTitle: 'Evidence: verifiable transparency',
       title: 'Evidence',
       intro:
-        'Don’t trust, verify. Everything on this page is generated at build time or read live.',
+        'Don’t trust, verify. The data on this page is generated at build time or read live.',
       commitTitle: 'Latest commit',
       commitHashLabel: 'commit',
       commitSubjectLabel: 'message',
@@ -1976,7 +2023,7 @@ export const ui = {
       // Live curl -sI (HeaderProof.astro): the HEAD the browser makes now.
       proofLabel: 'This page’s headers, requested now by your browser',
       proofCaption:
-        'The same request the verify-headers workflow makes after every deploy, made now from your browser (a HEAD to this page) and checked against the contract in the table below.',
+        'The same check the verify-headers workflow runs after every deploy, run now from your browser (a HEAD to this page) against the contract in the table below.',
       proofExpected: 'expected',
       proofExpectedNote: 'Without JavaScript: the values the contract requires. With JavaScript, the ones the server returned.',
       proofAbsent: '(absent)',
@@ -2015,14 +2062,21 @@ export const ui = {
       pipelineCatchesCol: 'what it catches',
       pipeline: [
         { tool: 'Renovate', catches: 'Keeps dependencies current and pins Actions by SHA. Weekly.' },
-        { tool: 'Dependency Review', catches: "Blocks PRs that add a vulnerable dependency." },
+        { tool: 'Dependency Review', catches: 'Blocks PRs that add a vulnerable dependency or one with a licence outside the list.' },
+        { tool: 'Build and tests', catches: 'ESLint, type checking, build and unit tests of the site and the Worker. On every PR.' },
         { tool: 'OSV-Scanner', catches: 'Vulnerable or malicious dependencies, read from the lockfile.' },
         { tool: 'Gitleaks', catches: 'Committed secrets (tokens, private keys).' },
         { tool: 'CodeQL', catches: 'Semantic SAST of the JavaScript and TypeScript.' },
         { tool: 'Semgrep', catches: 'SAST: DOM XSS sinks in the client-side scripts.' },
-        { tool: 'zizmor', catches: 'Audit of the workflows themselves.' },
-        { tool: 'Supply chain', catches: 'npm signatures and an SBOM of the lockfiles. Weekly.' },
-        { tool: 'Invariants', catches: "Checks the Worker in production and opens an Issue if something breaks. Daily." },
+        { tool: 'zizmor', catches: 'Audit of the workflows themselves: permissions, pins and injection.' },
+        { tool: 'actionlint', catches: 'Syntax and shell errors in the workflows.' },
+        { tool: 'Supply chain', catches: 'npm signatures, on PRs that change a lockfile and every week, with an SBOM.' },
+        { tool: 'Invariants', catches: 'Checks the Worker in production and opens an Issue if something breaks. After every deploy and daily.' },
+        { tool: 'Headers', catches: 'Compares the headers in production with the contract above. After every deploy and daily.' },
+        { tool: 'DNS', catches: 'SPF, DMARC, CAA and the DNSSEC chain in production. Weekly.' },
+        { tool: 'TLS (testssl.sh)', catches: 'Weak protocols, known vulnerabilities and an invalid certificate. Monthly.' },
+        { tool: 'Mozilla Observatory', catches: 'Fails if the site’s grade drops to D or F; warns on B and C. Weekly.' },
+        { tool: 'OpenSSF Scorecard', catches: 'Repository practices: pins, permissions and branch protection. Weekly.' },
         { tool: 'Fuzzing (ClusterFuzzLite)', catches: 'Fuzzing of the Worker’s sanitizers. Weekly.' },
         { tool: 'Signed releases', catches: 'Provenance (Sigstore) and SBOM on every release.' },
       ],
@@ -2105,7 +2159,7 @@ export const ui = {
       tabWorld: 'World · last hour',
       // ----- This site (zone firewall, /api/threat-intel) -----
       selfNote:
-        'Firewall events on this site’s zone over the last 7 days. Each bubble is an origin country: its size is the number of events and its colour is the most common action. There are no arcs because the site has no place on the map: it is served by Cloudflare’s anycast network, from the data center closest to whoever asks. Details on the',
+        'Firewall events on this site’s zone over the last 7 days. Each bubble is an origin country: its size is the number of events and its colour is the most common action. There are no arcs because the site has no place on the map: it is served by Cloudflare’s anycast network, from the data center closest to whoever asks. The count is an underestimate: each day only contributes the ten countries with the most events and each one’s most common action. Tor is not a country, so it only appears in the table. Details on the',
       selfLink: 'Cloudflare page',
       legendBlocked: 'blocked',
       legendChallenged: 'challenged',
@@ -2123,6 +2177,7 @@ export const ui = {
       worldNote:
         'Each arc joins the origin country to the target country of the layer 7 (HTTP) attacks mitigated in the last hour; the thicker it is, the bigger its share of the total. Countries are the billing countries of the networks involved, not the exact location of the attacker. Updated every 30 minutes.',
       windowLabel: 'Window',
+      windowLate: 'late: the next reading has not arrived yet',
       legendOrigin: 'origin',
       legendTarget: 'target',
       legendDomestic: 'origin and target in the same country',
@@ -2135,7 +2190,7 @@ export const ui = {
       colShare: '% of total',
       unavailable: 'Cloudflare Radar data is not available right now. Try again later.',
       // ----- Shared -----
-      dragHint: 'Drag to rotate the globe.',
+      dragHint: 'Drag the globe, or use the arrow keys, to rotate it.',
       pause: 'Pause rotation',
       play: 'Rotate globe',
       loading: 'Loading…',
@@ -2147,10 +2202,11 @@ export const ui = {
     ctwatch: {
       title: 'Certificate Transparency watch',
       intro:
-        'Every TLS certificate issued for this domain lands in public Certificate Transparency logs. The Worker checks each issuance from the last 90 days against the expected issuers: a certificate I did not request shows up here.',
+        'For browsers to accept a TLS certificate, it has to be in the public Certificate Transparency logs. The Worker checks every certificate for this domain logged in the last 90 days, or still valid, against the expected issuers: one I did not request shows up here.',
       lifecycleTitle: 'Validity of the certificate in use',
       lifecycleDaysLeft: 'days until expiry',
       lifecycleDaysLeftOne: 'day until expiry',
+      lifecycleNote: 'Picked from the logs: the newest valid certificate for the domain from an expected issuer. The logs do not say which one Cloudflare is serving.',
       lifecycleIssued: 'issued',
       lifecycleExpires: 'expires',
       lifecycleToday: 'today',

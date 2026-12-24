@@ -66,6 +66,7 @@ const jsStrings = {
           <span id="ctw-bar-expires">—</span>
         </div>
       </div>
+      <p class="note">{c.lifecycleNote}</p>
       <p class="note warn" id="ctw-lifecycle-soon" hidden>⚠️ {c.lifecycleSoon}</p>
     </div>
     <p class="note warn" id="ctw-lifecycle-none" hidden>{c.lifecycleNone}</p>
@@ -203,6 +204,8 @@ const jsStrings = {
       document.getElementById('ctw-stat-unexpected')!.classList.toggle('amber', alarmed);
       const banner = document.getElementById('ctw-banner')!;
       banner.classList.toggle('alert', alarmed);
+      // No certificate observed is not "all as expected": no ✓ from an empty list.
+      banner.hidden = !alarmed && !(s.total > 0);
       banner.textContent = alarmed ? `▲ ${S.alertBanner}` : `✓ ${S.okBanner}`;
       document.getElementById('ctw-partial')!.hidden = data.partial !== true;
 

@@ -33,6 +33,10 @@ const contract = readRepoJson('.github/expected-headers.json').headers as Record
 const dns = readRepoJson('.github/expected-dns.json');
 const resolvers: number = Array.isArray(dns.dnssec?.resolvers) ? dns.dnssec.resolvers.length : 0;
 const issuers = caaIssuers(dns.caa?.expected);
+// Cloudflare injects these into the answer: `dig CAA` shows them too, so the
+// page can't say "only" about the first list without naming them.
+const extraIssuers = caaIssuers(dns.caa?.allowedExtra);
+const list = new Intl.ListFormat(lang === 'pt' ? 'pt-PT' : 'en-GB');
 const fill = (s: string, vars: Record<string, string | number>) =>
   s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
@@ -76,7 +80,7 @@ const jsStrings = {
         <p>{st.dns.body}</p>
         <dl class="rp-facts">
           <dt>{st.dns.dnssecLabel}</dt><dd>{fill(st.dns.dnssecValue, { n: resolvers })}</dd>
-          <dt>{st.dns.caaLabel}</dt><dd>{fill(st.dns.caaValue, { list: issuers.join(', ') })}</dd>
+          <dt>{st.dns.caaLabel}</dt><dd>{fill(st.dns.caaValue, { list: list.format(issuers), extra: list.format(extraIssuers) })}</dd>
           <dt class="rp-live">{st.dns.liveLabel}</dt><dd class="rp-live" data-live="dns">{p.unknown}</dd>
         </dl>
       </li>
@@ -371,6 +375,9 @@ const jsStrings = {
   .rp-link a:hover {
     text-decoration: underline;
   }
+  @media (pointer: coarse) {
+    .rp-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
   @media (max-width: 520px) {
     .rp-facts {
       grid-template-columns: minmax(0, 1fr);
@@ -443,7 +450,7 @@ const jsStrings = {
   .rp-label {
     fill: var(--muted);
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 13px;
   }
   .rp-colo {
     fill: var(--accent);

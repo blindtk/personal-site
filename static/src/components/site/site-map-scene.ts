@@ -152,7 +152,10 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
       const p = top.get(id);
       if (!p) continue;
       v.copy(p).project(camera);
-      el.style.transform = `translate(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
+      // Kept inside the stage: on a phone the outer labels were cut in half.
+      const half = el.offsetWidth / 2 + 2;
+      const x = Math.min(width - half, Math.max(half, ((v.x + 1) / 2) * width));
+      el.style.transform = `translate(${x}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
     }
   }
   function render() {
@@ -160,12 +163,16 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     placeLabels();
   }
   function resize() {
+    // Hidden (the reader went back to the list): nothing to measure.
+    if (canvas.hidden) return;
     width = stage.clientWidth;
     height = Math.round(Math.min(Math.max(width * 0.62, 320), 560));
     renderer.setSize(width, height, false);
     canvas.style.height = `${height}px`;
     const aspect = width / height;
-    const view = 6.6;
+    // Half-height of what's in view; on a narrow stage the width decides, or
+    // the outermost objects (visitor, honeypot) fall outside it.
+    const view = Math.max(6.6, 9.4 / aspect);
     camera.left = -view * aspect;
     camera.right = view * aspect;
     camera.top = view;
@@ -222,7 +229,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
   let raf = 0;
   let last = 0;
   let onScreen = false;
-  const running = () => onScreen && !document.hidden && !opts.still();
+  const running = () => onScreen && !canvas.hidden && !document.hidden && !opts.still();
   function frame(t: number) {
     raf = 0;
     const dt = last ? Math.min(0.1, Math.max(0, (t - last) / 1000)) : 0;

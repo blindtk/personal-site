@@ -7,6 +7,10 @@ import {
   formatNumber,
   formatBytes,
   formatPercent,
+  formatVital,
+  isStale,
+  DATA_STALE_MS,
+  agoText,
   relativeTime,
   groupBy,
   withBars,
@@ -40,7 +44,8 @@ test('formatBytes: base 1024 with known vectors', () => {
 test('formatPercent: fraction → percentage', () => {
   assert.equal(formatPercent(0.1234), '12.3%');
   assert.equal(formatPercent(1), '100.0%');
-  assert.equal(formatPercent(0, 0), '0%');
+  assert.equal(formatPercent(0), '0%');
+  assert.equal(formatPercent(0.4376, 'pt-PT'), '43,8%');
   assert.equal(formatPercent(NaN), '—');
 });
 
@@ -196,4 +201,38 @@ test('daysUntil and certProgressPct: certificate countdown and progress', () => 
   const notAfter = now + 60 * DAY;
   assert.equal(certProgressPct(notBefore, notAfter, now), 18);
   assert.equal(certProgressPct(now, now, now), 0); // span 0 does not blow up
+});
+
+test('formatPercent: a small but real rate never reads as zero', () => {
+  assert.equal(formatPercent(0.0004), '<0.1%');
+  assert.equal(formatPercent(0.0004, 'pt-PT'), '<0,1%');
+  assert.equal(formatPercent(0.0005), '0.1%');
+  assert.equal(formatPercent(0.00004, 'en-GB', 2), '<0.01%');
+});
+
+test('formatVital: a histogram edge is a bound, not a measurement', () => {
+  assert.equal(formatVital('lcp', { p75: 1500 }, 'pt-PT'), '≤ 1,5 s');
+  assert.equal(formatVital('inp', { p75: 200 }), '≤ 200 ms');
+  assert.equal(formatVital('ttfb', { p75: 1000 }), '≤ 1 s');
+  assert.equal(formatVital('cls', { p75: 0.05 }, 'pt-PT'), '≤ 0,05');
+  assert.equal(formatVital('lcp', { p75: 8000, overflow: true }), '> 8 s');
+  assert.equal(formatVital('cls', { p75: null }), '—');
+  assert.equal(formatVital('cls', null), '—');
+});
+
+test('isStale: only past the exact limit, and never for an unknown time', () => {
+  const now = 1_800_000_000_000;
+  assert.equal(isStale(now - DATA_STALE_MS, now), false);
+  assert.equal(isStale(now - DATA_STALE_MS - 1, now), true);
+  assert.equal(isStale(undefined, now), false);
+  assert.equal(isStale(null, now), false);
+});
+
+test('agoText: singular, plural and the language word order', () => {
+  const now = 1_800_000_000_000;
+  const pt = { ago: 'há', units: { hour: 'horas' }, unitsOne: { hour: 'hora' } };
+  const en = { ago: '', units: { hour: 'hours ago' }, unitsOne: { hour: 'hour ago' } };
+  assert.equal(agoText(now - 3600_000, pt, 'pt-PT', now), 'há 1 hora');
+  assert.equal(agoText(now - 7200_000, pt, 'pt-PT', now), 'há 2 horas');
+  assert.equal(agoText(now - 7200_000, en, 'en-GB', now), '2 hours ago');
 });

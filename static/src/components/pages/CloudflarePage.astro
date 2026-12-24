@@ -15,6 +15,18 @@ const s = dict.site;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
 const jsStrings = {
+  ago: s.agoPrefix,
+  unitsOne: s.unitsOne,
+  units: {
+    second: s.unitSecond, minute: s.unitMinute, hour: s.unitHour,
+    day: s.unitDay, month: s.unitMonth, year: s.unitYear,
+  },
+  dataAge: s.dataAge,
+  dataStale: s.dataStale,
+  dailyNote: s.dailyNote,
+  firewallMinEmpty: s.firewallMinEmpty,
+  tlPartial: s.tlPartial,
+  tlThreats: s.tlThreats,
   unavailable: s.unavailable,
   countriesEmpty: s.countriesEmpty,
   firewallEmpty: s.firewallEmpty,
@@ -44,6 +56,7 @@ const jsStrings = {
         <div class="stat amber"><div class="n" id="cf-errors">—</div><div class="l">{s.cardErrorResponses}</div></div>
         <div class="stat amber"><div class="n" id="cf-threatrate">—</div><div class="l">{s.cardThreatRate}</div></div>
       </div>
+      <p class="note">{s.cfWindowNote} <span id="cf-age"></span></p>
 
       {/* Mitigation per day and firewall per action side by side: the same
          7-day window seen from two angles. Alone at full width, the chart
@@ -79,7 +92,7 @@ const jsStrings = {
 <script>
   import {
     formatNumber, formatPercent, threatRate, withBars, sparkPath,
-    firewallActionTone, classifyDaily,
+    firewallActionClass, firewallActionTone, classifyDaily, agoText, isStale,
   } from '../../scripts/observability.js';
 
   const root = document.getElementById('cf-root')!;
@@ -150,7 +163,7 @@ const jsStrings = {
   const bars = (rows: any[], keyField: string, valField: string, tone?: string) =>
     rows.map((r) => ({ label: String(r[keyField]), value: Number(r[valField]) || 0, tone }));
 
-  function renderSpark(id: string, series: any[], valueKey: string) {
+  function renderSpark(id: string, series: any[], valueKey: string, readAt: number, title: string) {
     const host = document.getElementById(id);
     if (!host) return;
     host.replaceChildren();
@@ -180,20 +193,35 @@ const jsStrings = {
     const cap = document.createElement('div');
     cap.className = 'spark-cap';
     const last = document.createElement('span');
-    last.textContent = `${S.tlLast}: ${formatNumber(values[values.length - 1], locale)}`;
+    // The last point is the day of the reading, which was not over yet.
+    const partial = Number.isFinite(readAt) && series[series.length - 1]?.date === new Date(readAt).toISOString().slice(0, 10);
+    last.textContent = `${partial ? S.tlPartial : S.tlLast}: ${formatNumber(values[values.length - 1], locale)}`;
     const peak = document.createElement('span');
     peak.textContent = `${S.tlPeak}: ${formatNumber(max, locale)}`;
     cap.append(last, peak);
+    svg.setAttribute('aria-label', `${title}. ${last.textContent}; ${peak.textContent}`);
     host.append(cap);
   }
 
+  // One of the two requests failed: its panels say so and the others stay.
+  function failPanels(ids: string[]) {
+    for (const id of ids) {
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = S.unavailable;
+      document.getElementById(id)?.replaceChildren(note);
+    }
+  }
+
   // ---------- Cloudflare (threats to the zone, /api/cf-stats) ----------
-  async function loadCfThreats() {
+  async function loadCfThreats(): Promise<boolean> {
     try {
       const res = await fetch(`${base}/api/cf-stats`, { headers: { accept: 'application/json' } });
       const ctype = res.headers.get('content-type') ?? '';
       if (!res.ok || !ctype.includes('application/json')) throw new Error('no api');
-      const zone = (await res.json()).zone ?? {};
+      const data = await res.json();
+      const zone = data.zone ?? {};
+      const readAt = Number(data.fetchedAt);
 
       const requests = Number(zone.requests ?? 0);
       const threats = Number(zone.threats ?? 0);
@@ -201,7 +229,7 @@ const jsStrings = {
 
       setText('cf-threats', formatNumber(threats, locale));
       setText('cf-errors', formatNumber(errors, locale));
-      setText('cf-threatrate', formatPercent(threatRate(threats, requests)));
+      setText('cf-threatrate', formatPercent(threatRate(threats, requests), locale));
 
       renderBars(
         'cf-countries',
@@ -212,8 +240,8 @@ const jsStrings = {
       // Detail by URL/user-agent/ASN — comes from the RAW
       // firewallEventsAdaptive dataset (a sampled dataset): never IP, even
       // though that field is available in the source.
-      renderBars('cf-fw-paths', bars(zone.firewallByPath ?? [], 'key', 'count', 'warn'), S.firewallEmpty);
-      renderBars('cf-fw-uas', bars(zone.firewallByUserAgent ?? [], 'key', 'count', 'warn'), S.firewallEmpty);
+      renderBars('cf-fw-paths', bars(zone.firewallByPath ?? [], 'key', 'count', 'warn'), S.firewallMinEmpty);
+      renderBars('cf-fw-uas', bars(zone.firewallByUserAgent ?? [], 'key', 'count', 'warn'), S.firewallMinEmpty);
       renderBars(
         'cf-fw-asns',
         (zone.firewallByAsn ?? []).map((r: any) => ({
@@ -225,14 +253,14 @@ const jsStrings = {
       );
 
       const series = Array.isArray(zone.series) ? zone.series : [];
-      renderSpark('cf-tl-threats', series, 'threats');
-
-      document.getElementById('cf-loading')!.hidden = true;
-      document.getElementById('cf-body')!.hidden = false;
+      renderSpark('cf-tl-threats', series, 'threats', readAt, S.tlThreats);
+      if (readAt > 0) {
+        setText('cf-age', `${S.dataAge.replace('{ago}', agoText(readAt, S, locale))}${isStale(readAt) ? ` ${S.dataStale}` : ''}`);
+      }
+      return true;
     } catch {
-      const status = document.getElementById('cf-loading')!;
-      status.className = 'hp-fallback';
-      status.textContent = S.unavailable;
+      failPanels(['cf-tl-threats', 'cf-countries', 'cf-fw-paths', 'cf-fw-uas', 'cf-fw-asns']);
+      return false;
     }
   }
 
@@ -244,10 +272,10 @@ const jsStrings = {
     if (!host) return;
     host.replaceChildren();
     const rows = classifyDaily(daily);
-    if (rows.length === 0) {
+    if (rows.every((r) => r.total === 0)) {
       const el = document.createElement('p');
       el.className = 'note';
-      el.textContent = S.tiNoneYet;
+      el.textContent = S.firewallEmpty;
       host.append(el);
       return;
     }
@@ -270,7 +298,10 @@ const jsStrings = {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('class', 'daily-svg');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', S.tiDailyTitle);
+    // Every bar's own numbers, not just the chart's title.
+    svg.setAttribute('aria-label', `${S.tiDailyTitle}. ${rows.map((r) =>
+      `${dayFmt.format(new Date(`${r.date}T00:00:00Z`))}: ${S.tiDailyBlocked} ${formatNumber(r.blocked, locale)}, `
+      + `${S.tiDailyChallenged} ${formatNumber(r.challenged, locale)}, ${S.tiDailyAllowed} ${formatNumber(r.allowed, locale)}`).join('; ')}`);
     const axis = document.createElementNS(SVG_NS, 'line');
     axis.setAttribute('x1', String(ML));
     axis.setAttribute('y1', String(AXIS_Y));
@@ -348,9 +379,17 @@ const jsStrings = {
       legend.append(span);
     }
     host.append(legend);
+    const note = document.createElement('p');
+    note.className = 'note cf-daily-note';
+    note.textContent = S.dailyNote;
+    host.append(note);
   }
 
-  async function loadFirewallTrends() {
+  const CLASS_LABEL: Record<string, string> = {
+    blocked: S.tiDailyBlocked, challenged: S.tiDailyChallenged, allowed: S.tiDailyAllowed,
+  };
+
+  async function loadFirewallTrends(): Promise<boolean> {
     try {
       const res = await fetch(`${base}/api/threat-intel`, { headers: { accept: 'application/json' } });
       const ctype = res.headers.get('content-type') ?? '';
@@ -362,29 +401,47 @@ const jsStrings = {
       renderBars(
         'cf-fwaction',
         (fw.byAction ?? []).map((r: any) => ({
-          label: String(r.key),
+          // Cloudflare's own name for the action, plus what it means: the bar's
+          // colour alone didn't say it.
+          label: `${r.key} · ${CLASS_LABEL[firewallActionClass(r.key)]}`,
           value: Number(r.count) || 0,
           tone: firewallActionTone(r.key),
         })),
         S.firewallEmpty,
       );
+      return true;
     } catch {
-      // Only this request failed: the two panels say so, the rest stays.
-      for (const id of ['cf-daily', 'cf-fwaction']) {
-        const note = document.createElement('p');
-        note.className = 'note';
-        note.textContent = S.unavailable;
-        document.getElementById(id)?.replaceChildren(note);
-      }
+      failPanels(['cf-daily', 'cf-fwaction']);
+      return false;
     }
   }
 
-  loadCfThreats();
-  loadFirewallTrends();
+  const status = document.getElementById('cf-loading')!;
+  const reveal = (ok: boolean) => {
+    if (!ok) return;
+    status.hidden = true;
+    document.getElementById('cf-body')!.hidden = false;
+  };
+  // The page shows as soon as either answers; only with both down is there
+  // nothing to show.
+  const loads = [loadCfThreats(), loadFirewallTrends()];
+  for (const p of loads) p.then(reveal);
+  Promise.all(loads).then((oks) => {
+    if (oks.some(Boolean)) return;
+    status.className = 'hp-fallback';
+    status.textContent = S.unavailable;
+  });
 </script>
 
 <style>
   .an-mt { margin-top: 0.9rem; }
+  /* A URL or user-agent cut with "…" can't be read on a touch screen. */
+  #cf-body :global(.bar-label) { white-space: normal; overflow-wrap: anywhere; }
+  #cf-body :global(.bar-val) { flex: none; }
+  #cf-daily :global(.cf-daily-note) { margin: 0.6rem 0 0; }
+  /* viewBox units: at the widget's desktop width these are ~12px. */
+  #cf-daily :global(.chart-lbl),
+  #cf-daily :global(.chart-val) { font-size: 10.5px; }
   .wide-widget { grid-column: 1 / -1; }
   /* Alone in its row: two columns, or each bar is 1200px long.
      :global because the script creates the list. */
@@ -411,6 +468,6 @@ const jsStrings = {
      :global because the SVG is created by the script. */
   @media (max-width: 40rem) {
     #cf-daily :global(.chart-lbl),
-    #cf-daily :global(.chart-val) { font-size: 22px; }
+    #cf-daily :global(.chart-val) { font-size: 23px; }
   }
 </style>

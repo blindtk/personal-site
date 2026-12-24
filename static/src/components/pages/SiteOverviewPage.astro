@@ -81,7 +81,7 @@ const jsStrings = {
         <dt>{s.labelCommit}</dt><dd>{BUILD_INFO.commit}</dd>
         <dt>{s.labelBranch}</dt><dd>{BUILD_INFO.branch}</dd>
         <dt>{s.labelEnvironment}</dt><dd>{s.valueProduction}</dd>
-        <dt>{s.labelRegion}</dt><dd>{INFRA.region}</dd>
+        <dt>{s.labelRegion}</dt><dd>{s.valueRegion}</dd>
         <dt>{s.labelDeploy}</dt>
         <dd><time datetime={BUILD_INFO.builtAt} data-relative>{builtAbs}</time></dd>
       </dl>
@@ -113,6 +113,7 @@ const jsStrings = {
     <p class="arch-body">{sec.threatBody}</p>
     <ul class="sec-links mono">
       <li><a href={`${routes.evidence[lang]}#h-headers`}>{sec.headersCta}</a></li>
+      <li><a href={`${SITE.repo}/blob/main/docs/threat-model.md`} rel="noopener">{sec.threatDocCta}</a></li>
     </ul>
   </section>
 
@@ -160,7 +161,7 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
-  import { plural, relativeTime } from '../../scripts/observability.js';
+  import { agoText } from '../../scripts/observability.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
 
   const data = document.getElementById('ss-data');
@@ -179,9 +180,7 @@ const jsStrings = {
   // Relative time since the build (a proxy for the deploy). Without JS, the ISO date stays.
   const rel = document.querySelector<HTMLTimeElement>('time[data-relative]');
   if (rel?.dateTime) {
-    const { value, unit } = relativeTime(new Date(rel.dateTime).getTime());
-    const unitLabel = plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, S.locale) || unit;
-    rel.textContent = S.ago ? `${S.ago} ${value} ${unitLabel}` : `${value} ${unitLabel}`;
+    rel.textContent = agoText(new Date(rel.dateTime).getTime(), S, S.locale);
   }
 
   // Live check of the Worker/API — the only component worth checking live
@@ -211,6 +210,7 @@ const jsStrings = {
   @media (min-width: 760px) {
     .status-list { grid-template-columns: auto 1fr auto 1fr; }
     .status-list dt:nth-of-type(even) { padding-left: 2rem; }
+    .status-list dd { text-align: left; }
   }
   .status-overall {
     margin-bottom: 0.2rem;

@@ -24,11 +24,54 @@ export function formatBytes(bytes, locale = 'en-GB') {
   return `${shown.toLocaleString(locale)} ${units[i]}`;
 }
 
-/** Fraction [0,1] → percentage with `digits` places (e.g. 0.1234 → "12.3%"). */
-export function formatPercent(fraction, digits = 1) {
+/**
+ * Fraction [0,1] → percentage in the locale's own notation, with `digits`
+ * places (0.1234 → "12.3%" in en-GB, "12,3%" in pt-PT). A value above zero
+ * that would round to zero becomes "<0.1%": "0.0%" next to "7 threats" reads
+ * as a contradiction.
+ */
+export function formatPercent(fraction, locale = 'en-GB', digits = 1) {
   const v = Number(fraction);
   if (!Number.isFinite(v)) return '—';
-  return `${(v * 100).toFixed(digits)}%`;
+  const show = (n) => new Intl.NumberFormat(locale, {
+    style: 'percent', minimumFractionDigits: n === 0 ? 0 : digits, maximumFractionDigits: digits,
+  }).format(n);
+  const smallest = 10 ** -(digits + 2);
+  return v > 0 && v < smallest / 2 ? `<${show(smallest)}` : show(v);
+}
+
+/**
+ * p75 of a Web Vital as the Worker sends it → text. The Worker keeps a
+ * histogram, so `p75` is the upper edge of a bucket: "≤ 1.5 s", never an
+ * exact time. `overflow` means above the last edge ("> 8 s"). CLS has no unit.
+ */
+export function formatVital(key, metric, locale = 'en-GB') {
+  const v = Number(metric?.p75);
+  if (metric?.p75 == null || !Number.isFinite(v)) return '—';
+  const num = (n) => n.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const text = key === 'cls' ? num(v) : v >= 1000 ? `${num(v / 1000)} s` : `${num(v)} ms`;
+  return `${metric.overflow ? '>' : '≤'} ${text}`;
+}
+
+// The Worker refreshes the Cloudflare numbers every 6 h and the page may add
+// its own caches (30 min at the edge, 30 min in the browser). Past this age a
+// refresh was missed, and the panel says so instead of passing them as current.
+export const DATA_STALE_MS = 8 * 3600_000;
+
+/** Is a reading taken at `fetchedAt` older than it should ever be? Unknown time → false. */
+export function isStale(fetchedAt, now = Date.now(), maxAgeMs = DATA_STALE_MS) {
+  const t = Number(fetchedAt);
+  return Number.isFinite(t) && t > 0 && now - t > maxAgeMs;
+}
+
+/**
+ * "há 2 horas" / "2 hours ago" from an instant and the page's strings
+ * ({ ago, units, unitsOne }).
+ */
+export function agoText(fromMs, S, locale = 'en-GB', now = Date.now()) {
+  const { value, unit } = relativeTime(fromMs, now);
+  const label = plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, locale) || unit;
+  return `${S.ago ? `${S.ago} ` : ''}${value} ${label}`;
 }
 
 /**

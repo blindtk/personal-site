@@ -7,9 +7,9 @@ order: 1
 
 ### Astro, sem framework no browser
 
-As páginas são geradas no build e leem-se sem JavaScript. Todas carregam dois
-scripts pequenos, o do menu e o das métricas, e as partes interativas (as
-ferramentas e o Lab) têm os seus, sem React, Vue ou outro runtime de
+As páginas são geradas no build e leem-se sem JavaScript. Todas carregam três
+scripts pequenos, o do menu, o das métricas e o do Raio-X, e as partes
+interativas (as ferramentas e o Lab) têm os seus, sem React, Vue ou outro runtime de
 hidratação.
 
 Não foi só por performance. Sem um framework a injetar estilos ou scripts

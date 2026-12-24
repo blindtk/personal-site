@@ -8,7 +8,7 @@ order: 1
 ### Astro, with no framework in the browser
 
 Pages are generated at build time and can be read without JavaScript. They all
-load two small scripts, one for the menu and one for the metrics, and the
+load three small scripts, for the menu, the metrics and the X-ray, and the
 interactive parts (the tools and the Lab) have their own, with no React, Vue or
 other hydration runtime.
 
