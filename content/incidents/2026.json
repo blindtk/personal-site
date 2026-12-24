@@ -632,7 +632,7 @@
       "type": "data-breach",
       "status": "investigating",
       "data": "exposed",
-      "confirmedBy": "authority",
+      "confirmedBy": "press",
       "summary": {
         "pt": "O Conselho de Investigação da Noruega tirou o seu sistema da nuvem da OutSystems em setembro. Em dezembro revelou que foram roubados backups que a fornecedora já devia ter apagado, com dados de cerca de 28 mil pessoas. Participou o caso à polícia. As fontes não falam de pessoas em Portugal.",
         "en": "The Research Council of Norway moved its system off OutSystems’ cloud in September. In December it disclosed the theft of backups the supplier should already have deleted, with data on around 28,000 people. It reported the case to the police. The sources do not mention people in Portugal."

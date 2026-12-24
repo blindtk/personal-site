@@ -10,7 +10,7 @@
     {
       "id": "accounts",
       "title": "Contas",
-      "lead": "O e-mail abre as outras contas todas, por isso é por ele que começas."
+      "lead": "O email abre as outras contas todas, por isso é por ele que começas."
     },
     {
       "id": "money",
@@ -20,7 +20,7 @@
     {
       "id": "phone",
       "title": "Telemóvel",
-      "lead": "Banco, e-mail e documentos num só objeto que anda no bolso e se perde num táxi."
+      "lead": "Banco, email e documentos num só objeto que anda no bolso e se perde num táxi."
     },
     {
       "id": "devices",
@@ -212,7 +212,7 @@
       "title": "Reduz o que se sabe de ti em público",
       "why": "Morada, família, férias e chefias, tudo público, dão a quem te quer enganar uma história credível feita à medida.",
       "steps": [
-        "Pesquisa o teu nome, o telemóvel e o e-mail, e anota o que aparece.",
+        "Pesquisa o teu nome, o telemóvel e o email, e anota o que aparece.",
         "Fecha a lista de amigos e as publicações antigas nas redes sociais, e retira o telemóvel do perfil.",
         "Vê se as fotografias que publicas em sites próprios levam a localização nos metadados, os dados escondidos dentro do ficheiro."
       ],
@@ -225,8 +225,8 @@
       "area": "accounts",
       "level": 1,
       "minutes": 15,
-      "title": "Tranca o e-mail com um segundo passo",
-      "why": "Quem entra no teu e-mail pede uma palavra-passe nova em todas as outras contas. O segundo passo trava quem só tem a palavra-passe.",
+      "title": "Tranca o email com um segundo passo",
+      "why": "Quem entra no teu email pede uma palavra-passe nova em todas as outras contas. O segundo passo trava quem só tem a palavra-passe.",
       "steps": [
         "Google: em myaccount.google.com, na secção de segurança, ativa a verificação em dois passos.",
         "Apple: Definições, o teu nome, Início de sessão e segurança. Confirma que está ativada.",
@@ -254,13 +254,13 @@
       "level": 1,
       "minutes": 10,
       "title": "Vê se os teus dados já andam em fugas",
-      "why": "Listas de e-mails e palavras-passe roubadas são testadas noutros sites, anos depois do ataque que as expôs.",
+      "why": "Listas de emails e palavras-passe roubadas são testadas noutros sites, anos depois do ataque que as expôs.",
       "steps": [
-        "Pesquisa o teu e-mail em haveibeenpwned.com e lê que dados saíram de cada serviço.",
+        "Pesquisa o teu email em haveibeenpwned.com e lê que dados saíram de cada serviço.",
         "Testa as palavras-passe mais antigas na ferramenta deste site, que não envia a palavra-passe.",
         "Troca as que aparecerem, em todos os sítios onde as usaste."
       ],
-      "check": "A palavra-passe atual do teu e-mail dá zero ocorrências na ferramenta.",
+      "check": "A palavra-passe atual do teu email dá zero ocorrências na ferramenta.",
       "tool": "pwned",
       "incidents": [
         "data-breach"
@@ -278,9 +278,9 @@
         "Escolhe um gestor: o que vem no iPhone ou no Android serve, tal como o Bitwarden ou o 1Password.",
         "Cria uma palavra-passe mestra longa, com várias palavras, que não uses em mais lado nenhum.",
         "Escreve-a em papel e guarda-a em casa, à parte da folha dos contactos. Se a esqueceres, o serviço pode não ter forma de a recuperar.",
-        "Troca hoje as do e-mail, do banco e da conta Apple ou Google. As outras, à medida que as usares."
+        "Troca hoje as do email, do banco e da conta Apple ou Google. As outras, à medida que as usares."
       ],
-      "check": "O gestor preenche a entrada no teu e-mail, e a palavra-passe que lá está é diferente de todas as outras.",
+      "check": "O gestor preenche a entrada no teu email, e a palavra-passe que lá está é diferente de todas as outras.",
       "tool": "passwords",
       "incidents": [
         "data-breach",
@@ -302,10 +302,10 @@
       "why": "A conta está presa ao número, não ao aparelho. Sem segundo código, seis dígitos ditos ao telefone chegam para mudar de mãos.",
       "steps": [
         "Nas definições da conta, ativa a verificação em dois passos e cria o PIN ou a palavra-passe que te pedir.",
-        "Junta um endereço de e-mail, para poderes recuperar esse código.",
+        "Junta um endereço de email, para poderes recuperar esse código.",
         "Abre os dispositivos associados e termina a sessão dos que não reconheces."
       ],
-      "check": "Sabes o PIN de cor, e o e-mail que deste para o recuperar é um a que ainda tens acesso.",
+      "check": "Sabes o PIN de cor, e o email que deste para o recuperar é um a que ainda tens acesso.",
       "incidents": [
         "account-compromise"
       ],
@@ -351,11 +351,11 @@
       "title": "Cuida da Chave Móvel Digital como da carteira",
       "why": "A Chave Móvel Digital entra em portais públicos e privados em teu nome e pode assinar documentos.",
       "steps": [
-        "Entra na área reservada de autenticacao.gov.pt e confirma que o e-mail que lá está é o teu.",
+        "Entra na área reservada de autenticacao.gov.pt e confirma que o email que lá está é o teu.",
         "Usa um PIN que não seja a data de nascimento nem o código do telemóvel.",
         "Escreve o código temporário só quando foste tu a começar a entrada no portal."
       ],
-      "check": "Entras na área reservada, vês o teu e-mail atual e o PIN não é igual ao do telemóvel.",
+      "check": "Entras na área reservada, vês o teu email atual e o PIN não é igual ao do telemóvel.",
       "incidents": [
         "account-compromise"
       ],
@@ -380,7 +380,7 @@
       "steps": [
         "Vê em google.com/devices, ou na lista de dispositivos da tua conta, e termina o que não reconheces.",
         "No Gmail, abre as definições e lê o separador de reencaminhamento e os filtros.",
-        "Confirma o número e o e-mail de recuperação, e retira as apps ligadas que já não usas."
+        "Confirma o número e o email de recuperação, e retira as apps ligadas que já não usas."
       ],
       "check": "Todos os aparelhos da lista são teus e não há nenhum reencaminhamento que não tenhas criado.",
       "incidents": [
@@ -458,7 +458,7 @@
       "why": "Um código pode ser ditado, copiado ou reencaminhado. A resposta de uma chave física só serve no endereço onde a registaste.",
       "steps": [
         "Compra duas chaves compatíveis com FIDO2. Com uma só, perdê-la pode deixar-te fora da conta.",
-        "Regista as duas no e-mail e no gestor de palavras-passe.",
+        "Regista as duas no email e no gestor de palavras-passe.",
         "Depois, retira o SMS como segundo passo nas contas que o permitam."
       ],
       "check": "A conta lista duas chaves, com nomes que sabes distinguir, e o SMS desapareceu das opções.",
@@ -661,7 +661,7 @@
       "level": 1,
       "minutes": 5,
       "title": "Põe um código de seis dígitos ou mais",
-      "why": "Quem te vê escrever quatro dígitos e leva o telemóvel fica com o e-mail, as fotografias e os códigos do banco.",
+      "why": "Quem te vê escrever quatro dígitos e leva o telemóvel fica com o email, as fotografias e os códigos do banco.",
       "steps": [
         "Muda o bloqueio de ecrã para seis dígitos ou mais, sem datas nem repetições.",
         "Regista o rosto ou o dedo. Na rua, o código fica para quando o sensor falhar.",
@@ -767,7 +767,7 @@
         "Não partilhes o código de validação da portabilidade (CVP), usado para mudar o número de operador.",
         "Ficaste sem rede e quem está ao lado tem, na mesma operadora? Reinicia. Se continuar, liga-lhe já de outro telefone."
       ],
-      "check": "Na área de cliente só aparecem os teus números, e o e-mail e a morada de contacto são os atuais.",
+      "check": "Na área de cliente só aparecem os teus números, e o email e a morada de contacto são os atuais.",
       "incidents": [
         "account-compromise"
       ],
@@ -1040,11 +1040,11 @@
       "title": "Ensaia um dia sem telemóvel",
       "why": "Um plano que nunca foi testado falha no passo de que ninguém se lembrou. É melhor descobri-lo num sábado calmo.",
       "steps": [
-        "Desliga o telemóvel e, noutro aparelho, tenta entrar no e-mail só com a folha e os códigos.",
+        "Desliga o telemóvel e, noutro aparelho, tenta entrar no email só com a folha e os códigos.",
         "Confirma que sabes bloquear cartões, cartão SIM e telemóvel sem o teu aparelho.",
         "Cada ponto em que ficaste preso é uma linha a acrescentar à folha. Repete quando trocares de telemóvel."
       ],
-      "check": "Entraste no e-mail e no gestor de palavras-passe em menos de uma hora, sem o telemóvel.",
+      "check": "Entraste no email e no gestor de palavras-passe em menos de uma hora, sem o telemóvel.",
       "incidents": [
         "account-compromise"
       ],
@@ -1058,7 +1058,7 @@
       "when": "Recebeste um aviso, ou leste a notícia, de que uma empresa onde tens conta foi atacada.",
       "steps": [
         "Confirma a fuga no site oficial da empresa, escrito por ti. O próprio aviso pode ser falso, feito para te enganar (phishing).",
-        "Muda a palavra-passe desse serviço e de todos os outros onde a repetiste, a começar pelo e-mail.",
+        "Muda a palavra-passe desse serviço e de todos os outros onde a repetiste, a começar pelo email.",
         "Ativa a verificação em dois passos nessas contas e termina as sessões abertas.",
         "Se saíram dados do cartão ou do banco, liga ao banco, para o número que vem no cartão, e pede para o substituir.",
         "Se saiu o documento de identificação, consulta o mapa de responsabilidades de crédito agora e de novo daqui a uns meses.",
@@ -1123,7 +1123,7 @@
         "Liga ao banco e pede para bloquear a app, o MB WAY e os cartões que estavam no telemóvel. Cartões também na SIBS: 808 201 251, ou +351 217 918 780 do estrangeiro.",
         "Se o banco não cancelar o MB WAY, cancela-o tu num Multibanco, com um cartão ainda ativo que lhe esteja associado. Faz isso antes de cancelares esse cartão.",
         "Pede à operadora para bloquear o cartão SIM e o próprio telemóvel, pelo IMEI: o número que identifica o aparelho e que vem na caixa.",
-        "Num aparelho de confiança, muda a palavra-passe do e-mail e termina a sessão do telemóvel perdido. Não retires um iPhone da app Encontrar: perdes o Bloqueio de ativação.",
+        "Num aparelho de confiança, muda a palavra-passe do email e termina a sessão do telemóvel perdido. Não retires um iPhone da app Encontrar: perdes o Bloqueio de ativação.",
         "Cancela a Chave Móvel Digital em autenticacao.gov.pt, com o Cartão de Cidadão e um leitor, ou num Espaço Cidadão.",
         "Apresenta queixa na polícia. Se o Cartão de Cidadão também foi, cancela-o já: 210 990 111, a qualquer hora. O prazo legal é de 10 dias.",
         "Se perdeste documentos, comunica-o também ao Banco de Portugal, no formulário de extravio, com a queixa em anexo.",
@@ -1157,12 +1157,12 @@
       "title": "Perdeste o controlo de uma conta",
       "when": "A palavra-passe deixou de funcionar, ou os teus contactos recebem mensagens que não enviaste.",
       "steps": [
-        "Começa pelo e-mail, se também o perdeste. As outras contas recuperam-se através dele.",
+        "Começa pelo email, se também o perdeste. As outras contas recuperam-se através dele.",
         "Usa só a página oficial: g.co/recover, iforgot.apple.com, instagram.com/hacked ou facebook.com/hacked.",
         "WhatsApp: volta a registar o teu número com o código do SMS. Se pedir um PIN ou uma palavra-passe que não criaste, espera 7 dias e repete.",
         "Avisa os teus contactos por outro meio: não paguem nada nem enviem códigos em teu nome.",
         "Já dentro da conta, muda a palavra-passe, termina as outras sessões e ativa a verificação em dois passos.",
-        "Confirma que o número e o e-mail de recuperação são teus, e apaga reencaminhamentos e apps que não conheces.",
+        "Confirma que o número e o email de recuperação são teus, e apaga reencaminhamentos e apps que não conheces.",
         "Se alguém pagou ou houve chantagem, guarda as provas e apresenta queixa. Não pagues para reaver a conta."
       ],
       "sources": [
@@ -1193,7 +1193,7 @@
         "Não pagues. Pagar não garante que recebas os ficheiros de volta.",
         "Fotografa a mensagem de resgate e guarda alguns ficheiros cifrados. Vão servir para identificar o ataque.",
         "Noutro computador, usa o Crypto Sheriff do No More Ransom, para ver se já existe uma chave gratuita.",
-        "Muda as palavras-passe do e-mail e do banco a partir de um aparelho limpo.",
+        "Muda as palavras-passe do email e do banco a partir de um aparelho limpo.",
         "Apresenta queixa na PJ e reporta ao CERT.PT (cert@cert.pt) antes de apagares o disco. O reporte não substitui a queixa.",
         "Sem cópia de tudo, guarda primeiro os ficheiros cifrados num disco à parte: a chave pode surgir mais tarde. Só depois reinstala o sistema e, no fim, liga o disco com as cópias."
       ],

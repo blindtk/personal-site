@@ -14,6 +14,7 @@ import EmailHeaderTool from '../tools/EmailHeaderTool.astro';
 import { SITE } from '../../config';
 // content/ is the source of truth; JSON imported directly (see CLAUDE.md).
 import attackData from '../../../../content/attack.json';
+import { coverageCounts } from '../../scripts/attack-coverage.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -51,9 +52,7 @@ const coveredTechniques = attackData.tactics.flatMap((tac) =>
     .map((te) => ({ id: te.id, name: te.name, tactic: tac.name, level: te.level })),
 );
 const attackSummary = {
-  prod: coveredTechniques.filter((te) => te.level === 'prod').length,
-  exp: coveredTechniques.filter((te) => te.level === 'exp').length,
-  total: coveredTechniques.length,
+  ...coverageCounts(attackData.tactics),
   techniques: coveredTechniques,
 };
 
