@@ -466,8 +466,8 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Num email a clientes, a cadeia do grupo Ingesport contou que sofreu um ciberataque a 19 de dezembro, com acesso a dados como a morada, o telemóvel, o email e a data de nascimento. A Lusa acrescenta os cartões de cidadão. A empresa diz ter reforçado a monitorização e notificado a CNPD.",
-        "en": "In an email to customers, the Ingesport-owned chain said it suffered a cyberattack on 19 December that gave access to data such as home address, mobile number, email and date of birth. The Lusa news agency adds citizen cards. The company says it stepped up monitoring and notified the CNPD."
+        "pt": "Num email a clientes, a cadeia do grupo Ingesport contou que sofreu um ciberataque a 19 de dezembro, com acesso a dados como a morada, o telemóvel, o email e a data de nascimento. A Lusa acrescenta os cartões de cidadão. A empresa diz ter reforçado a monitorização e avisado a autoridade de proteção de dados (CNPD).",
+        "en": "In an email to customers, the Ingesport-owned chain said it suffered a cyberattack on 19 December that gave access to data such as home address, mobile number, email and date of birth. The Lusa news agency adds citizen cards. The company says it stepped up monitoring and notified the data protection authority."
       },
       "advice": {
         "pt": "Pede à GoFit, por escrito, que te diga que dados teus foram acedidos: o RGPD dá-te esse direito.",
@@ -539,7 +539,7 @@
       "confirmedBy": "entity",
       "summary": {
         "pt": "Um utilizador comunicou uma autenticação não autorizada no serviço. A ARTE, a agência responsável, aplicou a correção na madrugada de sábado, dia 19, e terminou todas as sessões abertas. Afirma que não encontrou provas de que alguém tenha consultado dados de cidadãos sem autorização.",
-        "en": "A user reported an unauthorised login on the service. The agency that runs it fixed the vulnerability in the early hours of 19 December and ended all active sessions. It says it found no evidence of improper access to citizens' personal data."
+        "en": "A user reported an unauthorised login on the service. ARTE, the agency in charge, applied the fix in the early hours of Saturday 19 December and ended all open sessions. It says it found no evidence that anyone viewed citizens’ data without authorisation."
       },
       "advice": {
         "pt": "A ARTE encerrou as sessões ativas, por isso podes ter de voltar a autenticar-te. Não aproves na Chave Móvel Digital nenhum pedido que não tenhas iniciado.",
@@ -632,7 +632,7 @@
       "type": "data-breach",
       "status": "investigating",
       "data": "exposed",
-      "confirmedBy": "authority",
+      "confirmedBy": "press",
       "summary": {
         "pt": "O Conselho de Investigação da Noruega tirou o seu sistema da nuvem da OutSystems em setembro. Em dezembro revelou que foram roubados backups que a fornecedora já devia ter apagado, com dados de cerca de 28 mil pessoas. Participou o caso à polícia. As fontes não falam de pessoas em Portugal.",
         "en": "The Research Council of Norway moved its system off OutSystems’ cloud in September. In December it disclosed the theft of backups the supplier should already have deleted, with data on around 28,000 people. It reported the case to the police. The sources do not mention people in Portugal."
@@ -698,7 +698,7 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A empresa começou por comunicar o acesso a credenciais das áreas de cliente, detetado a 14 de dezembro. A investigação mostrou depois que o ataque foi mais longe: levou também dados pessoais e o conteúdo de tickets de suporte enviados a partir de 21 de outubro. A CNPD foi notificada.",
+        "pt": "A empresa começou por comunicar o acesso a credenciais das áreas de cliente, detetado a 14 de dezembro. A investigação mostrou depois que o ataque foi mais longe: levou também dados pessoais e o conteúdo de tickets de suporte enviados a partir de 21 de outubro. A autoridade de proteção de dados (CNPD) foi notificada.",
         "en": "The company first reported access to customer-area credentials, detected on 14 December. Its investigation then showed the attack had gone further: it also took personal data and the content of support tickets sent from 21 October onwards. The data protection authority (CNPD) was notified."
       },
       "advice": {
@@ -770,7 +770,7 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A 10 e 11 de dezembro, um servidor Windows por atualizar foi invadido e posto a minerar criptomoedas; foi o excesso de processamento que deu o alarme. A empresa, que tem cerca de 600 mediadores como utilizadores, trocou o servidor e as credenciais e diz-se «99% certa» de que a base de dados não foi acedida.",
+        "pt": "A 10 e 11 de dezembro, um servidor Windows por atualizar foi invadido e posto a minerar criptomoedas; foi o excesso de processamento que deu o alarme. A empresa, que tem cerca de 600 mediadores de seguros como utilizadores, trocou o servidor e as credenciais e diz-se «99% certa» de que a base de dados não foi acedida.",
         "en": "On 10 and 11 December, an unpatched Windows server was broken into and set to mine cryptocurrency; the unusual processing load gave it away. The company, whose users include about 600 insurance brokers, replaced the server and credentials and says it is “99% certain” the database was not accessed."
       },
       "sources": [
@@ -850,7 +850,7 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A empresa detetou atividade maliciosa em alguns servidores, a 9 e 10 de dezembro, e isolou da internet o sistema de informação geográfica. Não confirma nem exclui o acesso a nomes e contactos de clientes. Notificou a CNPD.",
+        "pt": "A empresa detetou atividade maliciosa em alguns servidores, a 9 e 10 de dezembro, e isolou da internet o sistema de informação geográfica. Não confirma nem exclui o acesso a nomes e contactos de clientes. Notificou a autoridade de proteção de dados (CNPD).",
         "en": "The utility detected malicious activity on some of its servers, on 9 and 10 December, and cut its geographic information system off from the internet. It neither confirms nor rules out access to customers' names and contact details. It notified the data protection authority (CNPD)."
       },
       "sources": [
@@ -946,8 +946,8 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A página inicial foi alterada e o portal ficou em baixo até à manhã de 9 de dezembro. O ministério disse que o Citius não foi afetado e a ministra que não há indícios de acesso a dados pessoais. A PJ e o CNCS acompanham o caso.",
-        "en": "The home page was altered and the portal was down until the morning of 9 December. The ministry said the Citius court system was not affected and the minister that there is no sign of access to personal data. The criminal police (PJ) and CNCS are on the case."
+        "pt": "A página inicial foi alterada e o portal ficou em baixo até à manhã de 9 de dezembro. O ministério disse que o Citius não foi afetado e a ministra que não há indícios de acesso a dados pessoais. A Polícia Judiciária e o Centro Nacional de Cibersegurança acompanham o caso.",
+        "en": "The home page was altered and the portal was down until the morning of 9 December. The ministry said the Citius court system was not affected and the minister that there is no sign of access to personal data. The criminal police (PJ) and the national cybersecurity centre are on the case."
       },
       "sources": [
         {
@@ -1009,7 +1009,7 @@
       "date": "2026-11-23",
       "dateKind": "disclosed",
       "entity": {
-        "pt": "ADENE (Portal SCE)",
+        "pt": "ADENE, Agência para a Energia (portal da certificação energética)",
         "en": "ADENE energy agency (building certification portal)"
       },
       "sector": "energy-water",
@@ -1077,7 +1077,7 @@
       "date": "2026-11-19",
       "dateKind": "disclosed",
       "entity": {
-        "pt": "IMT",
+        "pt": "IMT (Instituto da Mobilidade e dos Transportes)",
         "en": "IMT (mobility and transport institute)"
       },
       "sector": "transport",
@@ -1086,8 +1086,8 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O instituto disse ter sido alvo de \"vários ciberataques\" e suspendeu serviços digitais por precaução. Nessa data não tinha indícios de dados comprometidos. O site regressou, mas não há confirmação oficial conhecida de reposição total.",
-        "en": "The institute said it was hit by \"several cyberattacks\" and suspended digital services as a precaution. At that date it had no sign of compromised data. The website came back, but there is no known official confirmation of full recovery."
+        "pt": "O instituto disse ter sido alvo de «vários ciberataques» e suspendeu serviços digitais por precaução. Nessa data não tinha indícios de dados comprometidos. O site regressou, mas não há confirmação oficial conhecida de reposição total.",
+        "en": "The institute said it was hit by “several cyberattacks” and suspended digital services as a precaution. At that date it had no sign of compromised data. The website came back, but there is no known official confirmation of full recovery."
       },
       "sources": [
         {
@@ -1109,7 +1109,7 @@
       "date": "2026-11-15",
       "dateKind": "incident",
       "entity": {
-        "pt": "ASAE",
+        "pt": "ASAE (Autoridade de Segurança Alimentar e Económica)",
         "en": "ASAE (food safety and economic authority)"
       },
       "sector": "public-admin",
@@ -1141,7 +1141,7 @@
       "date": "2026-11-12",
       "dateKind": "disclosed",
       "entity": {
-        "pt": "SMAS de Sintra",
+        "pt": "SMAS de Sintra (água e saneamento)",
         "en": "SMAS de Sintra (water utility)"
       },
       "sector": "energy-water",
@@ -1250,7 +1250,7 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O ataque, de madrugada, afetou os sistemas do município e deixou o email e os telefones fixos indisponíveis. No dia seguinte o atendimento continuava, mas sem acesso às aplicações municipais. O CNCS foi informado.",
+        "pt": "O ataque, de madrugada, afetou os sistemas do município e deixou o email e os telefones fixos indisponíveis. No dia seguinte o atendimento continuava, mas sem acesso às aplicações municipais. O Centro Nacional de Cibersegurança foi informado.",
         "en": "The attack, in the early hours, affected the council's systems and took down email and landlines. The next day service desks were open but had no access to municipal applications. The national cybersecurity centre was informed."
       },
       "sources": [
@@ -1273,7 +1273,7 @@
       "date": "2026-11-04",
       "dateKind": "incident",
       "entity": {
-        "pt": "IHRU (Portal da Habitação)",
+        "pt": "IHRU, Instituto da Habitação e da Reabilitação Urbana (Portal da Habitação)",
         "en": "IHRU (national housing institute website)"
       },
       "sector": "public-admin",
@@ -1378,7 +1378,7 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Os sistemas de refrigeração de sete lojas foram afetados por um ataque que terá visado o fornecedor externo que os gere, segundo o Grupo Mosqueteiros. Três lojas perderam produtos. O CNCS acompanhou o caso e, a 3 de novembro, a análise forense ainda decorria.",
+        "pt": "Os sistemas de refrigeração de sete lojas foram afetados por um ataque que terá visado o fornecedor externo que os gere, segundo o Grupo Mosqueteiros. Três lojas perderam produtos. O Centro Nacional de Cibersegurança acompanhou o caso e, a 3 de novembro, a análise forense ainda decorria.",
         "en": "The refrigeration systems of seven stores were hit by an attack thought to have targeted the outside supplier that manages them, according to the parent group. Three stores lost products. The national cybersecurity centre (CNCS) followed the case and, on 3 November, forensic analysis was still under way."
       },
       "sources": [
@@ -1434,7 +1434,7 @@
       "dateKind": "disclosed",
       "entity": {
         "pt": "Câmara Municipal de Ovar",
-        "en": "Ovar Municipal Council"
+        "en": "Ovar city council"
       },
       "sector": "local-gov",
       "type": "intrusion",
@@ -1473,7 +1473,7 @@
       "date": "2026-10-08",
       "dateKind": "disclosed",
       "entity": {
-        "pt": "SIRP (servidor de um fornecedor)",
+        "pt": "SIRP, serviços de informações (servidor de um fornecedor)",
         "en": "SIRP, Portugal's intelligence system (supplier's server)"
       },
       "sector": "public-admin",
@@ -1510,7 +1510,7 @@
       "data": "exposed",
       "confirmedBy": "authority",
       "summary": {
-        "pt": "De 25 de setembro a 8 de outubro, um agente de IA dirigido por uma pessoa atacou cinco organizações, segundo a Modat e o CERT.PT. Numa delas foram desencriptados 170.328 registos de utilizadores. O relatório não identifica as vítimas.",
+        "pt": "De 25 de setembro a 8 de outubro, um agente de IA dirigido por uma pessoa atacou cinco organizações, segundo a Modat e o CERT.PT. Numa delas foram desencriptados 170 328 registos de utilizadores. O relatório não identifica as vítimas.",
         "en": "From 25 September to 8 October, an AI agent directed by a person attacked five organisations, according to Modat and CERT.PT. At one of them, 170,328 user records were decrypted. The report does not name the victims."
       },
       "sources": [
@@ -1630,8 +1630,8 @@
       "data": "exposed",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O CNCS, notificado a 20 de julho, classifica o caso como ransomware e diz que foram extraídos emails e pelo menos uma base de dados. A universidade confirmou a 29 de julho a exposição de dados pessoais e obrigou toda a gente a mudar a palavra-passe.",
-        "en": "The CNCS, notified on 20 July, classes this as ransomware and says emails and at least one database were extracted. On 29 July the university confirmed that personal data had been exposed and made everyone change their password."
+        "pt": "O Centro Nacional de Cibersegurança (CNCS), notificado a 20 de julho, classifica o caso como ransomware e diz que foram extraídos emails e pelo menos uma base de dados. A universidade confirmou a 29 de julho a exposição de dados pessoais e obrigou toda a gente a mudar a palavra-passe.",
+        "en": "The national cybersecurity centre (CNCS), notified on 20 July, classes this as ransomware and says emails and at least one database were extracted. On 29 July the university confirmed that personal data had been exposed and made everyone change their password."
       },
       "advice": {
         "pt": "Se tens ou tiveste conta na UA, não reutilizes essa palavra-passe e desconfia de contactos que citem os teus dados.",
@@ -1657,8 +1657,8 @@
       "date": "2026-07-19",
       "dateKind": "incident",
       "entity": {
-        "pt": "CCDR Algarve",
-        "en": "CCDR Algarve"
+        "pt": "CCDR Algarve (Comissão de Coordenação e Desenvolvimento Regional)",
+        "en": "CCDR Algarve (regional development body)"
       },
       "sector": "public-admin",
       "type": "intrusion",
@@ -1762,7 +1762,7 @@
       "dateKind": "disclosed",
       "entity": {
         "pt": "Junta de Freguesia de Águeda (página de Facebook)",
-        "en": "Águeda Parish Council (Facebook page)"
+        "en": "Águeda parish council (Facebook page)"
       },
       "sector": "local-gov",
       "type": "account-compromise",
@@ -1795,7 +1795,7 @@
       "confirmedBy": "entity",
       "summary": {
         "pt": "O ataque foi detetado a 8 de junho e terá ocorrido no fim de semana anterior. Obrigou a cancelar consultas externas, mas os lares não foram afetados. A PJ foi informada. A 16 de junho, o TugaTech noticiou a publicação de ficheiros internos na dark web.",
-        "en": "The attack was detected on 8 June and is thought to have happened over the weekend before. Outpatient appointments were cancelled, but care homes were not affected. The PJ was informed. On 16 June, TugaTech reported that internal files had been published on the dark web."
+        "en": "The attack was detected on 8 June and is thought to have happened over the weekend before. Outpatient appointments were cancelled, but care homes were not affected. The criminal police (PJ) were informed. On 16 June, TugaTech reported that internal files had been published on the dark web."
       },
       "advice": {
         "pt": "Se és utente, desconfia de contactos que usem os teus dados pessoais. A instituição tem um encarregado de proteção de dados a quem podes pedir esclarecimentos.",
@@ -1822,7 +1822,7 @@
       "dateKind": "incident",
       "entity": {
         "pt": "Câmara Municipal de Serpa",
-        "en": "Serpa Municipal Council"
+        "en": "Serpa city council"
       },
       "sector": "local-gov",
       "type": "intrusion",
@@ -1862,8 +1862,8 @@
       "data": "exposed",
       "confirmedBy": "authority",
       "summary": {
-        "pt": "As credenciais comprometidas de um médico foram usadas para aceder a dados de utentes. A PJ fala em mais de 100 mil vítimas em todo o país. As contas foram desativadas e, a 1 de junho, o CNCS dava a situação como contida, com a investigação em curso.",
-        "en": "A doctor's compromised credentials were used to access patient data. The criminal police (PJ) put the number of victims at over 100,000 nationwide. The accounts were disabled and on 1 June the CNCS said the situation was contained, with the investigation continuing."
+        "pt": "As credenciais comprometidas de um médico foram usadas para aceder a dados de utentes. A PJ fala em mais de 100 mil vítimas em todo o país. As contas foram desativadas e, a 1 de junho, o Centro Nacional de Cibersegurança dava a situação como contida, com a investigação em curso.",
+        "en": "A doctor's compromised credentials were used to access patient data. The criminal police (PJ) put the number of victims at over 100,000 nationwide. The accounts were disabled and on 1 June the national cybersecurity centre said the situation was contained, with the investigation continuing."
       },
       "advice": {
         "pt": "Desconfia de contactos que usem os teus dados pessoais para te pedir pagamentos ou códigos, mesmo que pareçam vir do SNS.",
@@ -1898,7 +1898,7 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "As duas instituições foram abrangidas pelo ataque à plataforma Canvas, da Instructure. Admitem que dados de identificação e mensagens académicas possam ter sido expostos, dizem não haver sinais de palavras-passe comprometidas e notificaram a CNPD.",
+        "pt": "As duas instituições foram abrangidas pelo ataque à plataforma Canvas, da Instructure. Admitem que dados de identificação e mensagens académicas possam ter sido expostos, dizem não haver sinais de palavras-passe comprometidas e notificaram a autoridade de proteção de dados (CNPD).",
         "en": "Both institutions were caught up in the attack on Instructure's Canvas platform. They say identification data and academic messages may have been exposed, report no sign of compromised passwords, and notified the data protection authority."
       },
       "advice": {
@@ -1990,7 +1990,7 @@
       "dateKind": "incident",
       "entity": {
         "pt": "Câmara Municipal do Cartaxo",
-        "en": "Cartaxo Municipal Council"
+        "en": "Cartaxo city council"
       },
       "sector": "local-gov",
       "type": "account-compromise",
@@ -1998,7 +1998,7 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "A conta de email institucional do presidente da câmara foi usada para enviar uma fatura falsa. O município bloqueou a conta, mudou as credenciais, avisou a CNPD e o CNCS e apresentou queixa-crime.",
+        "pt": "A conta de email institucional do presidente da câmara foi usada para enviar uma fatura falsa. O município bloqueou a conta, mudou as credenciais, avisou as autoridades de proteção de dados (CNPD) e de cibersegurança (CNCS) e apresentou queixa-crime.",
         "en": "The mayor's official email account was used to send out a fake invoice. The council locked the account, reset its credentials, told the data protection authority and the national cybersecurity centre, and filed a criminal complaint."
       },
       "advice": {
@@ -2018,7 +2018,7 @@
       "dateKind": "incident",
       "entity": {
         "pt": "Câmara Municipal da Guarda",
-        "en": "Guarda City Council"
+        "en": "Guarda city council"
       },
       "sector": "local-gov",
       "type": "intrusion",

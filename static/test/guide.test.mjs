@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guideIssues, loadDone, parseDone, progress, saveDone } from '../src/scripts/guide.js';
+import { guideIssues, linkify, loadDone, parseDone, progress, saveDone } from '../src/scripts/guide.js';
 
 const text = { title: 'T', why: 'W', check: 'C' };
 const guide = () => ({
@@ -76,4 +76,17 @@ test('progress: counts only up to the level, and the next step is always the mos
   assert.deepEqual(progress(measures, ['first', 'hard'], 1), { total: 2, done: 1, minutesLeft: 5, next: 'second' });
   assert.equal(progress(measures, ['first', 'second'], 2).next, 'hard');
   assert.deepEqual(progress(measures, ['first', 'second', 'hard'], 3), { total: 3, done: 3, minutesLeft: 0, next: null });
+});
+
+test('linkify: addresses and phone numbers become links, and the text stays the same', () => {
+  const links = (text) => {
+    const parts = linkify(text);
+    assert.equal(parts.map((p) => p.text).join(''), text);
+    return parts.filter((p) => p.href).map((p) => p.href);
+  };
+  assert.deepEqual(links('Abre icloud.com/find (Modo perdido), g.co/recover ou autenticacao.gov.pt.'),
+    ['https://icloud.com/find', 'https://g.co/recover', 'https://autenticacao.gov.pt']);
+  assert.deepEqual(links('SIBS: 808 201 251, ou +351 217 918 780 do estrangeiro. Linha: 800 21 90 90, até às 22h.'),
+    ['tel:808201251', 'tel:+351217918780', 'tel:800219090']);
+  assert.deepEqual(links('Escreve a alguem@banco.pt, marca *#06# e guarda 123 456 789 ou 210 990 1112.'), []);
 });

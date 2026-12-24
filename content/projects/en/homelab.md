@@ -30,9 +30,10 @@ their own.
   <path class="diagram-edge" d="M560,64 L560,110"></path>
   <rect class="diagram-node diagram-node--prod" x="492" y="110" width="136" height="84" rx="6"></rect>
   <text class="diagram-node-title" x="560" y="146" text-anchor="middle">bench</text>
-  <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">where I run everything</text>
+  <text class="diagram-node-sub" x="560" y="164" text-anchor="middle">where I manage everything</text>
 </svg>
 </div>
+<p class="diagram-hint" aria-hidden="true">swipe to see all four segments →</p>
 
 *The segments only talk through the firewall, which blocks anything without an explicit rule.*
 
@@ -42,7 +43,7 @@ No machine trusts another just because it is on the same network. The
 firewall denies all traffic between segments by default (deny all) and only
 opens what each role needs, with an explicit rule. Each Raspberry Pi has one
 role (vault, archive or workshop) and lives in its own segment, and the
-laptops form the bench, where I administer.
+laptops form the bench, from which I administer the rest.
 
 ## What it uses
 
@@ -52,7 +53,6 @@ laptops form the bench, where I administer.
 - **Tailscale.** The mesh VPN for remote access.
 - **Docker.** Services run in containers, managed with Compose, each with its
   own user.
-- **Password manager.** Self-hosted.
 - **GitHub Actions runners.** My own CI.
 - **k3s.** A lightweight Kubernetes, for learning and testing.
 

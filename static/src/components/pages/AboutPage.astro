@@ -10,7 +10,7 @@ import { routes } from '../../i18n/routes';
 // proof, not hand-written text — the images live in static/public/awards/.
 import awards from '../../../../content/awards.json';
 import about from '../../../../content/about.json';
-import { aboutIssues } from '../../scripts/about.js';
+import { aboutIssues, awardId } from '../../scripts/about.js';
 import AboutHero from '../about/AboutHero.astro';
 import CareerLine from '../about/CareerLine.astro';
 import DefenseRings from '../about/DefenseRings.astro';
@@ -29,11 +29,11 @@ const { Content } = await render(entry);
 const issues = aboutIssues(about);
 if (issues.length > 0) throw new Error(`content/about.json: ${issues.join('; ')}`);
 
-type Award = { event: string; org: string; year: number; image: string; width: number; height: number; note: Record<Lang, string> };
+type Award = { event: string; org: string; year: number; image: string; width: number; height: number; focus?: string; note: Record<Lang, string> };
 const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
 ---
 
-<BaseLayout lang={lang} title={dict.nav.about} altUrl={routes.about[other]} active="about">
+<BaseLayout lang={lang} title={dict.sections.pages.about} altUrl={routes.about[other]} active="about">
   <div class="page-head">
     <h1 class="glitch" data-text={entry.data.title}>{entry.data.title}</h1>
   </div>
@@ -52,9 +52,10 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     <p class="intro">{a.intro}</p>
     <div class="grid grid-2 awards-grid">
       {items.map((item) => (
-        <figure class="card award-card">
+        <figure class="card award-card" id={awardId(item)} tabindex="-1">
           <span class="ribbon mono" aria-hidden="true">#1</span>
           <img
+            class:list={[item.focus]}
             src={item.image}
             width={item.width}
             height={item.height}
@@ -113,6 +114,7 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     margin-top: 1rem;
   }
   .award-card {
+    margin: 0;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -192,6 +194,11 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     display: block;
     border-bottom: 1px solid var(--border);
   }
+  .award-card img.middle { object-position: center 45%; }
+  /* Reached from the career line: below the sticky nav, with a ring. */
+  .award-card { scroll-margin-top: calc(var(--nav-h) + 1rem); }
+  .award-card:focus { outline: none; }
+  .award-card:target { outline: 2px solid var(--accent-2); outline-offset: 2px; }
   .award-card figcaption {
     padding: 1rem 1.1rem 1.2rem;
     display: flex;
@@ -208,6 +215,7 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     margin: 0;
   }
   .award-card .badge {
+    font-size: 0.75rem;
     align-self: flex-start;
   }
   @media (max-width: 640px) {

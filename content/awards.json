@@ -1,11 +1,12 @@
 {
-  "_comment": "CTFs vencidos (1.º lugar), com foto/coin como prova. 'note' é bilingue; 'event' e 'org' ficam em inglês (nomes próprios do evento).",
+  "_comment": "CTFs vencidos (1.º lugar), com foto/coin como prova. 'note' é bilingue; 'event' e 'org' ficam em inglês (nomes próprios do evento). 'focus': \"middle\" centra o corte da imagem a meio, para o que está mais abaixo na foto.",
   "items": [
     {
       "event": "SEC504: Hacker Tools, Techniques, and Incident Handling",
       "org": "SANS Institute",
       "year": 2022,
       "image": "/awards/sec504-coin.jpg",
+      "focus": "middle",
       "width": 900,
       "height": 1600,
       "note": {

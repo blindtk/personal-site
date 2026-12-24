@@ -47,8 +47,8 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
         {tally.map((tac) => (
           <li class="sh-tac" data-tactic={tac.id}>
             <span class="sh-tac-name">{tac.name}</span>
-            <span class="sh-tac-techs mono">
-              {tac.techniques.map((id) => <span class="sh-cell" data-tech={id} title={names[id]}>{id}</span>)}
+            <span class="sh-tac-techs">
+              {tac.techniques.map((id) => <span class="sh-tac-tech"><span class="sh-cell" data-tech={id}>{id}</span> <span class="sh-tech-name">{names[id]}</span></span>)}
             </span>
           </li>
         ))}
@@ -138,10 +138,10 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
     margin-top: 0.8rem;
   }
   @media (min-width: 900px) {
-    .sh-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+    .sh-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
   }
   .sh-term {
-    background: #05080a;
+    background: var(--bg);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);
     padding: 0.9rem 1rem;
@@ -163,11 +163,11 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
     display: inline-block;
     padding: 0 0.4rem;
     border-radius: 4px;
-    font-size: 0.7rem;
-    color: #1a1204;
+    font-size: 0.75rem;
+    color: var(--bg);
     background: var(--accent-2);
   }
-  .sh-none { font-size: 0.7rem; color: var(--muted); font-style: italic; }
+  .sh-none { font-size: 0.75rem; color: var(--muted); font-style: italic; }
   .sh-wait { visibility: hidden; }
   .sh-cursor .sh-cmd::after {
     content: '▋';
@@ -184,29 +184,32 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
   }
   .sh-tac {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.6rem;
-    align-items: center;
-    padding: 0.35rem 0.6rem;
+    gap: 0.2rem;
+    padding: 0.4rem 0.6rem;
     background: var(--bg-raise);
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 0.8rem;
   }
-  .sh-tac-techs { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: end; }
+  .sh-tac-name { font-weight: 600; }
+  .sh-tac-techs { display: grid; gap: 0.2rem; }
+  .sh-tac-tech { display: flex; gap: 0.5rem; align-items: baseline; }
+  .sh-tech-name { color: var(--muted); min-width: 0; }
   .sh-cell {
-    font-size: 0.68rem;
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.75rem;
     padding: 0 0.35rem;
     border-radius: 4px;
     border: 1px solid var(--accent-2);
-    color: #1a1204;
+    color: var(--bg);
     background: var(--accent-2);
     transition: background-color 0.3s, color 0.3s, opacity 0.3s;
   }
   /* During the session, the techniques not yet seen are dimmed and light up
      when a command shows them; outside it (and without JS) they're all lit. */
   .sh-playing .sh-cell:not(.sh-lit) {
-    opacity: 0.3;
+    opacity: 0.55;
     color: var(--accent-2);
     background: transparent;
   }

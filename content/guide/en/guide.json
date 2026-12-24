@@ -90,7 +90,7 @@
       "level": 1,
       "minutes": 0,
       "title": "Do not follow a buyer’s MB WAY instructions",
-      "why": "Joining MB WAY at a Multibanco machine ties a number to a card. If the number is the “buyer’s”, they are the one paying with yours.",
+      "why": "Joining MB WAY at a Multibanco cash machine ties a number to a card. If the number is the “buyer’s”, they are the one paying with yours.",
       "steps": [
         "Link only your own number to MB WAY, and never with a stranger dictating the steps.",
         "Give your number and nothing else. If the deal only moves forward with a Multibanco machine or a code, there is no deal.",
@@ -214,7 +214,7 @@
       "steps": [
         "Search for your name, phone number and email, and note what comes up.",
         "Close your friends list and old posts on social networks, and take your phone number off the profile.",
-        "Check whether the photos you publish on your own sites carry the location in their metadata."
+        "Check whether the photos you publish on your own sites carry the location in their metadata, the data hidden inside the file."
       ],
       "check": "In a private window, signed out, a search for your name no longer shows your address or phone number.",
       "tool": "exif",
@@ -582,11 +582,11 @@
       "title": "Lower your transfer limits at the bank",
       "why": "An instant transfer lands in seconds. A low limit is what stands between a mistake and an empty account.",
       "steps": [
-        "In home banking or with your bank, look up the daily limits for transfers, withdrawals and purchases.",
+        "In online banking or with your bank, look up the daily limits for transfers, withdrawals and purchases.",
         "Look up your largest transfer of the last three months and round it up. For a deposit or building work, raise the limit for that day only.",
         "For instant transfers, the bank must let you set a maximum, per day or per transfer. Ask too how long it takes to raise the other limits."
       ],
-      "check": "Home banking shows the new limit, and you can recall the amount from memory.",
+      "check": "Online banking shows the new limit, and you can recall the amount from memory.",
       "incidents": [
         "account-compromise"
       ],
@@ -628,7 +628,7 @@
       "title": "Review your authorised direct debits",
       "why": "Leaving the gym or switching insurer does not, in itself, delete the mandate you gave them. It stays there, ready to be used.",
       "steps": [
-        "Open the list of mandates in home banking and cancel those you no longer recognise.",
+        "Open the list of mandates in online banking and cancel those you no longer recognise.",
         "Where the bank allows it, set a maximum amount and an end date for each mandate.",
         "Ask for refunds in time: 8 weeks if you authorised the debit, 13 months if you did not."
       ],
@@ -808,7 +808,7 @@
       "level": 3,
       "minutes": 15,
       "title": "Know lockdown mode, and use it if targeted",
-      "why": "Expensive spyware exists and is used against few people. If your work puts you in that group, there is a mode built for it.",
+      "why": "Expensive spy programs (spyware) exist and are used against few people. If your work puts you in that group, there is a mode built for it.",
       "steps": [
         "iPhone: in Settings, Privacy & Security, turn on Lockdown Mode. Some features stop being available.",
         "Android: in Settings, Security & privacy, turn on Advanced Protection, if your device has it.",
@@ -838,7 +838,7 @@
       "why": "Windows 10 lost support on 14 October 2025. Without the extension programme, it stopped getting fixes.",
       "steps": [
         "Windows 11: Settings, Windows Update. Windows 10: Settings, Update & Security, Windows Update. Mac: System Settings, General, Software Update.",
-        "On Windows 10, move to 11 or enrol in the ESU programme, which runs until 12 October 2027.",
+        "On Windows 10, move to 11 or enrol in the ESU programme, which extends security fixes until 12 October 2027.",
         "Let your browser update itself, and restart it when it asks."
       ],
       "check": "The computer says it is up to date, and you know how long your version will get fixes.",
@@ -867,7 +867,7 @@
       "steps": [
         "Windows: Settings, Privacy & security, Device encryption. If it is not there, that computer or that account does not support it.",
         "Mac: System Settings, Privacy & Security, FileVault.",
-        "Keep the recovery key away from the computer. Without it, you could lose everything."
+        "Write down the recovery key and keep it away from the laptop. Without it, you could lose everything."
       ],
       "check": "Settings show encryption as on, and the recovery key is somewhere you can reach without the laptop.",
       "incidents": [
@@ -971,7 +971,7 @@
       "why": "The numbers you need to block everything are usually on the phone you have just lost.",
       "steps": [
         "Note your bank’s number and SIBS’s card-cancelling line: 808 201 251, or +351 217 918 780 from abroad.",
-        "Add your operator’s support line and your phone’s IMEI. Finish with the date: an old sheet misleads.",
+        "Add your operator’s support line and your phone’s IMEI, shown when you dial *#06#. Finish with the date: an old sheet misleads.",
         "Leave one at home and another at work or with a friend who picks up at night. PINs and passwords stay off it."
       ],
       "check": "Dial your bank’s number exactly as you wrote it: your bank really does answer.",
@@ -1057,13 +1057,13 @@
       "title": "Your data leaked in a breach",
       "when": "You were notified, or read in the news, that a company you have an account with was attacked.",
       "steps": [
-        "Confirm the breach on the company’s official site, typed by you. The notice itself may be phishing.",
+        "Confirm the breach on the company’s official site, typed by you. The notice itself may be a fake made to trick you (phishing).",
         "Change the password on that service and everywhere you reused it, starting with your email.",
         "Turn on two-step verification on those accounts and end open sessions.",
         "If card or bank details leaked, call your bank on the number on the card and ask for a replacement.",
         "If your ID document leaked, check your credit map at Banco de Portugal now, and again in a few months.",
         "Ask the company in writing which of your data leaked. As a rule, it has one month to answer.",
-        "If it does not answer, complain to CNPD. In the weeks after, be wary of anyone using that data to convince you."
+        "If it does not answer, complain to CNPD, the data protection authority. In the weeks after, be wary of anyone using that data to convince you."
       ],
       "sources": [
         {
@@ -1082,11 +1082,11 @@
       "when": "You paid, or gave out a code or your card details, and realised it was a lie.",
       "steps": [
         "Call your bank now. If you installed an app for them, first take that device offline and use another phone. Ask the bank to block cards and access and to try to stop the transfer.",
-        "If you cannot reach the bank, cancel your cards with SIBS: 808 201 251, or +351 217 918 780 from abroad.",
+        "If you cannot reach the bank, cancel your cards with SIBS, which runs the Multibanco network: 808 201 251, or +351 217 918 780 from abroad.",
         "If you installed an app, change your passwords from another device, and do not use that one again until it is cleaned.",
         "Keep everything: messages, numbers, IBAN, receipts and screenshots. Do not delete the conversation.",
-        "File a complaint with PSP, GNR, PJ or the Ministério Público, or online. It is free and, as a rule, you have 6 months.",
-        "If you did not authorise the payment, dispute it in writing. As a rule you bear up to €50, barring gross negligence or fraud on your part.",
+        "File a complaint with the police (PSP, GNR or PJ) or the public prosecutor (Ministério Público), or online. It is free and, as a rule, you have 6 months.",
+        "If you did not authorise the payment, dispute it in writing. As a rule, you bear up to €50, barring gross negligence or fraud on your part.",
         "If the bank refuses, complain through the online Livro de Reclamações: it has 15 working days to answer.",
         "Ignore anyone promising to recover the money for a fee: that is the second scam.",
         "For free support in Portugal, call Linha Internet Segura: 800 21 90 90, weekdays, 8:00 to 23:00."
@@ -1121,10 +1121,10 @@
       "steps": [
         "Lock it from another device: icloud.com/find (Lost Mode) for iPhone. For Android, android.com/lock or, if that fails, google.com/android/find.",
         "Call your bank and ask it to block the app, MB WAY and the cards that were on the phone. Cards can also go through SIBS: 808 201 251, or +351 217 918 780 from abroad.",
-        "If the bank does not cancel MB WAY, do it at a Multibanco machine, with a card that is linked to it and still active. Do that before cancelling that card.",
-        "Ask your operator to block the SIM card and the phone itself, by its IMEI.",
+        "If the bank does not cancel MB WAY, do it at a Multibanco cash machine, with a card that is linked to it and still active. Do that before cancelling that card.",
+        "Ask your operator to block the SIM card and the phone itself, by its IMEI: the number that identifies the device and comes on its box.",
         "On a device you trust, change your email password and sign the lost phone out. Do not remove an iPhone from Find My: you would lose Activation Lock.",
-        "Cancel the Chave Móvel Digital at autenticacao.gov.pt, with your Cartão de Cidadão and a card reader, or at an Espaço Cidadão.",
+        "Cancel the Chave Móvel Digital, your state digital ID, at autenticacao.gov.pt, with your citizen card (Cartão de Cidadão) and a card reader, or at an Espaço Cidadão service desk.",
         "Report it to the police. If your Cartão de Cidadão went too, cancel it now: 210 990 111, at any hour. The legal deadline is 10 days.",
         "If you lost ID documents, also tell Banco de Portugal through its lost-documents form, with the police report attached.",
         "If a message says your phone was found and asks for your passcode, ignore it. Apple never makes that contact."

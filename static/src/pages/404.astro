@@ -1,30 +1,74 @@
 ---
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { t } from '../i18n/ui';
+import { routes, projectUrl, toolUrl } from '../i18n/routes';
+import { TOOLS } from '../lib/tools';
+import type { Lang } from '../config';
 
 const dict = t('pt');
 const dictEn = t('en');
+
+// Every page the script below may suggest. The blog has no published post, so
+// its address would be another 404.
+const projects = await getCollection('projects');
+const known = [...new Set([
+  ...Object.entries(routes).filter(([key]) => key !== 'blog').flatMap(([, r]) => [r.pt, r.en]),
+  ...TOOLS.flatMap((tool) => [toolUrl('pt', tool.slug), toolUrl('en', tool.slug)]),
+  ...projects.map((p) => projectUrl(p.id.slice(0, 2) as Lang, p.id.slice(3))),
+])];
 ---
 
-<BaseLayout lang="pt" title="404">
+<BaseLayout
+  lang="pt"
+  title={`404: ${dict.notFound.title} / ${dictEn.notFound.title}`}
+  description={`${dict.notFound.body} ${dictEn.notFound.body}`}
+  noindex
+>
   <div class="page-head not-found-head">
     <h1>404</h1>
     <p class="intro">{dict.notFound.body}</p>
     <p class="intro" lang="en">{dictEn.notFound.body}</p>
   </div>
-  <pre>~$ cd /404
+  <pre id="nf-shell">~$ cd /404
 bash: cd: /404: No such file or directory</pre>
+  <p id="nf-maybe" data-routes={JSON.stringify(known)} hidden>
+    <span data-for="pt">{dict.notFound.maybe}</span><span data-for="en" lang="en">{dictEn.notFound.maybe}</span>{' '}
+    <a class="mono"></a>
+  </p>
   <p>
     <a href="/" class="mono">→ {dict.notFound.home}</a> ·{' '}
     <a href="/en/" class="mono" lang="en">→ {dictEn.notFound.home}</a>
   </p>
 </BaseLayout>
 
+<script>
+  import { closestRoute } from '../scripts/not-found.js';
+
+  // The terminal shows the address that was asked for (as text, cut short).
+  const shell = document.getElementById('nf-shell')!;
+  const path = location.pathname;
+  const shown = path.length > 80 ? `${path.slice(0, 80)}…` : path;
+  shell.textContent = shell.textContent!.replaceAll('/404', () => shown);
+
+  const maybe = document.getElementById('nf-maybe')!;
+  const guess = closestRoute(path, JSON.parse(maybe.dataset.routes ?? '[]'));
+  if (guess) {
+    const lang = guess.startsWith('/en/') ? 'en' : 'pt';
+    for (const text of maybe.querySelectorAll<HTMLElement>('[data-for]')) text.hidden = text.dataset.for !== lang;
+    const link = maybe.querySelector('a')!;
+    link.href = guess;
+    link.textContent = guess;
+    maybe.hidden = false;
+  }
+</script>
+
 <style>
   .not-found-head { margin-top: 3rem; }
-  pre { white-space: pre-wrap; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  p > a { display: inline-block; padding-block: 0.6rem; }
   .not-found-head h1 {
     font-size: clamp(5rem, 20vw, 10rem);
     line-height: 0.9;

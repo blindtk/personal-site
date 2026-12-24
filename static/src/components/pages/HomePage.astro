@@ -27,12 +27,9 @@ const posts = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`) &&
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 
-// Tool selection for the Home — "featured"; the full list lives in Tools.
-// First the subnet calculator, then the browser-only ones not found
-// everywhere (CSP and header analysis), then the two phishing games and,
-// last, the mirror (the only one needing a server: it shows the visitor their
-// public IP and what the server sees). The glyphs come from TOOLS.
-const featured = ['subnets', 'csp', 'email-headers', 'phishing', 'link-game', 'mirror'] as const;
+// Three tools on the Home, one of each kind (a game, one that runs only in
+// the browser, one that needs the server); the full list lives in Tools.
+const featured = ['phishing', 'email-headers', 'mirror'] as const;
 const tools = featured.map((slug) => {
   const tool = TOOLS.find((x) => x.slug === slug)!;
   return { ...tool, group: toolGroup(tool), ...dict.tools[slug] };
@@ -45,29 +42,33 @@ const toolCsp = siteCsp();
 const builtAbs = new Date(BUILD_INFO.builtAt).toISOString().slice(0, 10);
 const proofStrings = {
   firewallLive: dict.home.proof.firewallLive,
+  firewallLiveOne: dict.home.proof.firewallLiveOne,
   ctLive: dict.home.proof.ctLive,
+  ctLiveOne: dict.home.proof.ctLiveOne,
   pulseRealtime: dict.home.proof.pulseRealtime,
   pulseRealtimeOne: dict.home.proof.pulseRealtimeOne,
   pulseTimelapse: dict.home.proof.pulseTimelapse,
   pulseStill: dict.home.proof.pulseStill,
   pulseNone: dict.home.proof.pulseNone,
   ago: dict.site.agoPrefix,
+  unitsOne: dict.site.unitsOne,
   units: {
     second: dict.site.unitSecond, minute: dict.site.unitMinute, hour: dict.site.unitHour,
     day: dict.site.unitDay, month: dict.site.unitMonth, year: dict.site.unitYear,
   },
 };
 
-const portugal = [
-  { href: routes.incidents[lang], n: REGISTER.incidents.length, ...dict.home.portugal.incidents },
-  { href: routes.guide[lang], n: GUIDES[lang].measures.length, ...dict.home.portugal.guide },
-];
+const pt = dict.home.portugal;
+const exposed = REGISTER.incidents.filter((it) => it.data === 'exposed').length;
+const latest = REGISTER.incidents.slice(0, 3);
+const playbooks = GUIDES[lang].playbooks.slice(0, 3);
+const dayMonth = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
 const explore = [
-  { href: routes.radar[lang], glyph: '◉', ...dict.home.explore.radar },
-  { href: routes.links[lang], glyph: '★', ...dict.home.explore.links },
   { href: routes.attack[lang], glyph: '▦', ...dict.home.explore.attack },
   { href: routes.certifications[lang], glyph: '✓', ...dict.home.explore.certs },
+  { href: routes.links[lang], glyph: '★', ...dict.home.explore.links },
+  { href: routes.lab[lang], glyph: '⚡', ...dict.home.explore.lab },
 ];
 
 const dateFmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { dateStyle: 'medium' });
@@ -77,6 +78,7 @@ import BootSequence from '../site/BootSequence.astro';
 <BaseLayout
   lang={lang}
   title={dict.home.metaTitle}
+  description={dict.home.metaDescription}
   altUrl={routes.home[other]}
 >
   <BootSequence lang={lang} />
@@ -161,6 +163,40 @@ import BootSequence from '../site/BootSequence.astro';
     </ol>
   </section>
 
+  <section aria-labelledby="h-portugal">
+    <div class="section-title">
+      <h2 id="h-portugal">{pt.title}</h2>
+    </div>
+    <div class="grid grid-3 pt-cards">
+      <article class="card">
+        <h3><a href={routes.incidents[lang]}>{pt.incidentsName.replace('{year}', String(REGISTER.year))}</a></h3>
+        <p>{pt.incidentsCount.replace('{n}', String(REGISTER.incidents.length)).replace('{x}', String(exposed))}</p>
+        <ul>
+          {latest.map((it) => (
+            <li><a href={`${routes.incidents[lang]}#${it.id}`}><time class="mono" datetime={it.date}>{dayMonth.format(new Date(`${it.date}T00:00:00Z`))}</time>{it.entity[lang]}</a></li>
+          ))}
+        </ul>
+        <a class="more" href={routes.incidents[lang]}>{pt.incidentsMore} →</a>
+      </article>
+      <article class="card">
+        <h3><a href={routes.guide[lang]}>{pt.guideName}</a></h3>
+        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length))}</p>
+        <ul>
+          {playbooks.map((p) => <li><a href={`${routes.guide[lang]}#${p.id}`}><span class="mono bang" aria-hidden="true">!</span>{p.title}</a></li>)}
+        </ul>
+        <a class="more" href={routes.guide[lang]}>{pt.guideMore} →</a>
+      </article>
+      <article class="card">
+        <h3><a href={routes.radar[lang]}>{pt.radarName}</a></h3>
+        <p>{pt.radarDesc}</p>
+        <ul class="sources">
+          {pt.radarSources.map((src) => <li><span class="mono">{src.name}</span>{src.desc}</li>)}
+        </ul>
+        <a class="more" href={routes.radar[lang]}>{pt.radarMore} →</a>
+      </article>
+    </div>
+  </section>
+
   {posts.length > 0 && (
     <section aria-labelledby="h-posts">
       <div class="section-title">
@@ -206,21 +242,6 @@ import BootSequence from '../site/BootSequence.astro';
     </section>
   )}
 
-  <section aria-labelledby="h-portugal">
-    <div class="section-title">
-      <h2 id="h-portugal">{dict.home.portugal.title}</h2>
-    </div>
-    <div class="grid grid-2">
-      {portugal.map((item) => (
-        <a class="card" href={item.href}>
-          <h3>{item.name}</h3>
-          <p>{item.desc}</p>
-          <div class="meta"><span>{item.n} {item.count}</span></div>
-        </a>
-      ))}
-    </div>
-  </section>
-
   <section aria-labelledby="h-tools">
     <div class="section-title">
       <h2 id="h-tools">{dict.home.featuredTools}</h2>
@@ -252,7 +273,7 @@ import BootSequence from '../site/BootSequence.astro';
 <script>
   import { wireToolDemos } from '../tools/tool-demo-wiring';
   wireToolDemos(document.getElementById('home-tool-demos'));
-  import { relativeTime } from '../../scripts/observability.js';
+  import { plural, relativeTime } from '../../scripts/observability.js';
   import { firewallStopped, unexpectedCerts, pulseCadence } from '../../scripts/home-proof.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
 
@@ -267,7 +288,7 @@ import BootSequence from '../site/BootSequence.astro';
   const deploy = document.getElementById('proof-deploy') as HTMLTimeElement | null;
   if (deploy?.dateTime) {
     const { value, unit } = relativeTime(new Date(deploy.dateTime).getTime());
-    deploy.textContent = `${S.ago} ${value} ${S.units?.[unit] ?? unit}`;
+    deploy.textContent = `${S.ago} ${value} ${plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, locale) || unit}`;
   }
 
   // Counts from 0 to the value in ~0.7 s (still under reduced-motion). The
@@ -286,7 +307,7 @@ import BootSequence from '../site/BootSequence.astro';
     requestAnimationFrame(tick);
   }
 
-  async function fill(path: string, pick: (doc: unknown) => number | null, id: string, label: string, alarm = false): Promise<number | null> {
+  async function fill(path: string, pick: (doc: unknown) => number | null, id: string, label: { one: string; other: string }, alarm = false): Promise<number | null> {
     try {
       // fetchJsonOnce: the Verified boot asks for the same JSON; only one request goes out.
       const value = pick(await fetchJsonOnce(`${base}${path}`));
@@ -294,7 +315,7 @@ import BootSequence from '../site/BootSequence.astro';
       const n = document.getElementById(id)!;
       n.removeAttribute('aria-hidden');
       if (alarm && value > 0) n.closest('.proof-cell')?.classList.add('alarm');
-      document.getElementById(`${id}-l`)!.textContent = label;
+      document.getElementById(`${id}-l`)!.textContent = plural(value, label, locale);
       countTo(n, value);
       return value;
     } catch {
@@ -330,7 +351,20 @@ import BootSequence from '../site/BootSequence.astro';
     legend.hidden = false;
   }
 
-  fill('/api/threat-intel', firewallStopped, 'proof-fw', S.firewallLive).then(tunePulse);
-  fill('/api/ct', unexpectedCerts, 'proof-ct', S.ctLive, true);
+  fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then(tunePulse);
+  fill('/api/ct', unexpectedCerts, 'proof-ct', { one: S.ctLiveOne, other: S.ctLive }, true);
 </script>
 
+<style>
+  .pt-cards .card { display: flex; flex-direction: column; }
+  .pt-cards h3 a { display: block; margin-block: -0.75rem; padding-block: 0.75rem; color: var(--text); }
+  .pt-cards ul { list-style: none; margin: 0.7rem 0 0; padding: 0; }
+  .pt-cards li a { display: flex; gap: 0.7rem; align-items: center; min-height: 44px; border-top: 1px solid var(--border); font-size: 0.92rem; color: var(--text); }
+  .pt-cards li a:hover { color: var(--accent); }
+  /* The same rows as the other two cards, but not links: they say who the radar listens to. */
+  .pt-cards .sources li { display: flex; gap: 0.7rem; align-items: center; min-height: 44px; border-top: 1px solid var(--border); font-size: 0.92rem; }
+  .pt-cards .sources .mono { flex: none; min-width: 4.6rem; font-size: 0.75rem; color: var(--accent-2); }
+  .pt-cards time { flex: none; font-size: 0.75rem; color: var(--muted); }
+  .pt-cards .bang { color: var(--accent-2); font-weight: 700; }
+  .pt-cards .more { margin-top: auto; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--mono); font-size: 0.8rem; }
+</style>

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 // Protection guide. Everything is in the HTML; the script adds the plan
 // (level, progress, next step), kept only in this browser.
+import Linked from '../guide/Linked.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -39,7 +40,7 @@ const areas = guide.areas.map((a) => ({
 const plan = areas.flatMap((a) => a.measures.map(({ id, level, minutes, title }) => ({ id, level, minutes, title })));
 const jsStrings = {
   progress: s.progressText, timeLeft: s.timeLeft, allDone: s.allDone, levelDesc: s.levelDesc,
-  minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed,
+  ofMany: s.ofMany, minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed, resetConfirm: s.resetConfirm,
 };
 ---
 
@@ -50,15 +51,15 @@ const jsStrings = {
     <p class="reviewed mono">{s.version} {guide.version}, {s.reviewed} <time datetime={guide.reviewed}>{longDate.format(new Date(`${guide.reviewed}T00:00:00Z`))}</time></p>
   </div>
 
-  <section aria-labelledby="h-now" class="now">
-    <h2 id="h-now">{s.emergencyTitle}</h2>
+  <section aria-labelledby="h-now">
+    <div class="section-title now"><h2 id="h-now">{s.emergencyTitle}</h2></div>
     <p class="lead">{s.emergencyIntro}</p>
     <div class="playbooks">
       {guide.playbooks.map((p) => (
-        <details id={p.id}>
-          <summary><span class="name">{p.title}</span><span class="sub">{p.when}</span></summary>
-          <div class="body">
-            <ol>{p.steps.map((step) => <li>{step}</li>)}</ol>
+        <details class="fold" id={p.id}>
+          <summary><div class="fold-head"><h3>{p.title}</h3><p class="when">{p.when}</p></div></summary>
+          <div class="fold-body">
+            <ol>{p.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
             {p.sources.length > 0 && (
               <p class="foot">{s.sources}: {p.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}</p>
             )}
@@ -68,67 +69,72 @@ const jsStrings = {
     </div>
   </section>
 
-  <section class="panel plan" id="plan" aria-labelledby="h-plan" data-strings={JSON.stringify(jsStrings)} data-plan={JSON.stringify(plan)} hidden>
-    <h2 id="h-plan">{s.progressTitle}</h2>
-    <fieldset class="levels">
-      <legend>{s.levelsLabel}</legend>
-      {LEVELS.map((l) => (
-        <label class="filter-chip"><input type="radio" name="level" value={l} checked={l === 1} /> {levelName(l)}</label>
+  <section aria-labelledby="h-measures">
+    <div class="section-title"><h2 id="h-measures">{s.measuresTitle}</h2></div>
+
+    <div class="plan" id="plan" data-strings={JSON.stringify(jsStrings)} data-plan={JSON.stringify(plan)} hidden>
+      <fieldset class="levels">
+        <legend>{s.levelsLabel}</legend>
+        {LEVELS.map((l) => (
+          <label class="filter-chip"><input type="radio" name="level" value={l} checked={l === 1} /> {levelName(l)}</label>
+        ))}
+      </fieldset>
+      <p class="level-desc" id="plan-desc">{s.levelDesc[1]}</p>
+      <div class="meter" aria-hidden="true"><div class="fill" id="plan-fill"></div></div>
+      <p class="mono" id="plan-status" role="status"></p>
+      <p id="plan-next" hidden>{s.next}: <a href="#"></a></p>
+    </div>
+
+    {/* One fold per area: the list of areas is also the index of the guide,
+       with how far the visitor is in each. */}
+    <div class="areas">
+      {areas.map((a, i) => (
+        <details class="fold area" id={`area-${a.id}`} open={i === 0}>
+          <summary>
+            <h3 class="fold-head">{a.title} <span class="fold-meta" data-area-count>{s.countMany.replace('{n}', String(a.measures.length))}</span></h3>
+          </summary>
+          <p class="lead">{a.lead}</p>
+          <ul class="measures">
+            {a.measures.map((m) => (
+              <li class="measure" data-level={m.level}>
+                <label class="tick" hidden>
+                  <input type="checkbox" value={m.id} aria-label={`${s.markDone}: ${m.title}`} />
+                </label>
+                <details class="fold" id={m.id}>
+                  <summary>
+                    <span class="fold-head">{m.title}<span class="fold-meta"><span class={`l${m.level}`}>{levelName(m.level)}</span> · {duration(m)}</span></span>
+                  </summary>
+                  <div class="fold-body">
+                    <p><strong>{s.why}.</strong> {m.why}</p>
+                    <p class="how"><strong>{s.steps}.</strong></p>
+                    <ol>{m.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
+                    <p class="check"><strong>{s.check}.</strong> <Linked text={m.check} /></p>
+                    {m.tool && <p class="foot">{s.toolLink}: <a href={toolUrl(lang, m.tool)}>{(dict.tools[m.tool] as { name: string }).name}</a></p>}
+                    {casesOf(m).map((c) => <p class="foot">{c.name}: <a href={c.href}>{c.text}</a></p>)}
+                    {m.sources.length > 0 && (
+                      <p class="foot">{s.sources}: {m.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}</p>
+                    )}
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </details>
       ))}
-    </fieldset>
-    <p class="level-desc" id="plan-desc">{s.levelDesc[1]}</p>
-    <div class="meter" aria-hidden="true"><div class="fill" id="plan-fill"></div></div>
-    <p class="mono" id="plan-status" role="status"></p>
-    <p id="plan-next" hidden>{s.next}: <a href="#"></a></p>
-    <div class="btn-row">
+    </div>
+
+    <div class="btn-row" id="plan-actions" hidden>
       <button type="button" class="btn ghost small" id="plan-print">{s.print}</button>
       <button type="button" class="btn ghost small" id="plan-reset" hidden>{s.reset}</button>
     </div>
-    <p class="note" id="plan-storage">{s.storageNote}</p>
-  </section>
-
-  {areas.map((a) => (
-    <section aria-labelledby={`h-${a.id}`} class="area">
-      <div class="section-title"><h2 id={`h-${a.id}`}>{a.title}</h2></div>
-      <p class="lead">{a.lead}</p>
-      <ul class="measures">
-        {a.measures.map((m) => (
-          <li class="measure" data-level={m.level}>
-            <label class="tick" hidden>
-              <input type="checkbox" value={m.id} aria-label={`${s.markDone}: ${m.title}`} />
-            </label>
-            <details id={m.id}>
-              <summary>
-                <span class="name">{m.title}</span>
-                <span class="tags"><span class={`tag l${m.level}`}>{levelName(m.level)}</span><span class="tag">{duration(m)}</span></span>
-              </summary>
-              <div class="body">
-                <p><strong>{s.why}.</strong> {m.why}</p>
-                <p class="how"><strong>{s.steps}.</strong></p>
-                <ol>{m.steps.map((step) => <li>{step}</li>)}</ol>
-                <p class="check"><strong>{s.check}.</strong> {m.check}</p>
-                {m.tool && <p class="foot">{s.toolLink}: <a href={toolUrl(lang, m.tool)}>{(dict.tools[m.tool] as { name: string }).name}</a></p>}
-                {casesOf(m).map((c) => <p class="foot">{c.name}: <a href={c.href}>{c.text}</a></p>)}
-                {m.sources.length > 0 && (
-                  <p class="foot">{s.sources}: {m.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}</p>
-                )}
-              </div>
-            </details>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
-
-  <section class="end">
+    <p class="note" id="plan-storage" hidden>{s.storageNote}</p>
     <p>{s.disclaimer}</p>
-    <p><a href={routes.incidents[lang]}>{s.seeIncidents} →</a></p>
   </section>
 </BaseLayout>
 
 <script>
   import { loadDone, progress, saveDone } from '../../scripts/guide.js';
-  import { hashDetails, onHashLink, openForPrint } from './disclosure';
+  import { hashDetails, onHashLink, openForPrint, reveal } from './disclosure';
 
   const KEY = 'guide-done';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -161,6 +167,12 @@ const jsStrings = {
       tick.closest('.measure')!.classList.toggle('done', tick.checked);
     }
     document.querySelectorAll<HTMLElement>('.measure').forEach((m) => { m.hidden = Number(m.dataset.level) > level; });
+    document.querySelectorAll<HTMLElement>('.area').forEach((a) => {
+      const inScope = [...a.querySelectorAll<HTMLElement>('.measure:not([hidden])')];
+      a.hidden = inScope.length === 0;
+      a.querySelector('[data-area-count]')!.textContent = S.ofMany
+        .replace('{done}', inScope.filter((m) => m.classList.contains('done')).length).replace('{total}', inScope.length);
+    });
     for (const l of levels) {
       l.checked = Number(l.value) === level;
       l.parentElement!.classList.toggle('active', l.checked);
@@ -199,8 +211,7 @@ const jsStrings = {
     if (!target) return;
     const own = plan.find((m) => m.id === target.id);
     if (own && own.level > level) { level = own.level; render(); }
-    target.open = true;
-    target.scrollIntoView();
+    reveal(target);
   }
 
   for (const tick of ticks) {
@@ -214,6 +225,8 @@ const jsStrings = {
   }
   for (const l of levels) l.addEventListener('change', () => { level = Number(l.value); render(); });
   $('plan-reset').addEventListener('click', () => {
+    // One tap would otherwise throw away weeks of ticks, with no way back.
+    if (!window.confirm(S.resetConfirm)) return;
     done = [];
     store();
     levels.find((l) => l.checked)?.focus(); // the button hides itself
@@ -224,70 +237,64 @@ const jsStrings = {
   onHashLink(openTarget);
   openForPrint();
 
-  root.hidden = false;
+  for (const id of ['plan', 'plan-actions', 'plan-storage']) $(id).hidden = false;
   render();
+  // Coming back: the open area is the one of the next measure, not the first.
+  const next = $('plan-next').querySelector('a')!.hash.slice(1);
+  if (next) document.querySelectorAll<HTMLDetailsElement>('.area').forEach((a) => { a.open = a.contains($(next)); });
   openTarget();
 </script>
 
 <style>
   .reviewed { margin: 0.8rem 0 0; font-size: 0.8rem; color: var(--muted); }
   .lead { color: var(--muted); margin-top: 0; }
+  .now::before { content: '!'; color: var(--accent-2); font-weight: 700; }
+  .now h2 { color: var(--accent-2); }
+  h3 { margin: 0; font-size: 1rem; }
+  .playbooks { border-left: 3px solid var(--accent-2); padding-left: 0.8rem; }
+  .playbooks h3 { margin: 0; font-size: 1rem; }
+  .when { margin: 0.1rem 0 0; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
 
-  .now h2, .plan h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
-  .now { border-left: 3px solid var(--accent-2); padding-left: 1.1rem; }
-  .playbooks details { border-top: 1px solid var(--border); }
-  .playbooks details:last-child { border-bottom: 1px solid var(--border); }
-
-  /* The fixed nav would cover the top of a measure opened from a link. */
-  details { scroll-margin-top: calc(var(--nav-h) + 1rem); }
-  summary { cursor: pointer; list-style: none; min-height: 44px; padding: 0.7rem 0.3rem; display: grid; gap: 0.2rem 0.8rem; }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover { background: var(--bg-raise); }
-  summary:focus-visible, .tick input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .name { font-weight: 600; }
-  .name::after { content: ' +'; font-family: var(--mono); color: var(--muted); font-weight: 400; }
-  details[open] .name::after { content: ' −'; }
-  .sub { color: var(--muted); font-size: 0.88rem; }
-
-  .plan { margin-top: 2rem; }
-  .levels { border: 0; padding: 0; margin: 0.6rem 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .levels legend { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); padding: 0; margin-bottom: 0.4rem; }
-  .levels .filter-chip { gap: 0.45rem; }
-  .levels input { accent-color: var(--accent); }
+  .plan { margin-bottom: 1.4rem; padding: 1rem 1.1rem; background: var(--bg-raise); border: 1px solid var(--border); border-radius: var(--radius); }
+  .plan[hidden] { display: none; }
+  .levels { border: 0; padding: 0; margin: 0 0 0.7rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  .levels legend { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); padding: 0; margin-bottom: 0.5rem; }
+  .levels .filter-chip { justify-content: center; padding-inline: 0.3rem; }
+  /* The chip itself is the control; the radio stays for keyboard and screen readers. */
+  .levels input { position: absolute; opacity: 0; pointer-events: none; }
   .filter-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .level-desc { color: var(--muted); margin: 0 0 0.8rem; font-size: 0.92rem; }
   .plan .meter .fill { background: var(--accent); }
   @media (forced-colors: active) { .plan .meter .fill { background: Highlight; forced-color-adjust: none; } }
-  #plan-status { font-size: 0.85rem; margin: 0.7rem 0 0.3rem; }
-  #plan-next { margin: 0 0 1rem; }
+  #plan-status { font-size: 0.82rem; margin: 0.7rem 0 0.3rem; }
+  #plan-next { margin: 0; }
 
-  .measures { list-style: none; margin: 0; padding: 0; }
-  .measure { display: flex; align-items: flex-start; border-top: 1px solid var(--border); }
-  .measure:last-child { border-bottom: 1px solid var(--border); }
+  #plan-actions { margin-top: 1.4rem; }
+  #plan-actions[hidden] { display: none; }
+  .area h3 { font-size: 1.05rem; }
+  .area h3 .fold-meta { display: inline; margin-left: 0.4rem; }
+  .area > .lead { padding: 0 0.3rem; margin-bottom: 0.6rem; }
+  .measures { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+  .measure { display: flex; align-items: flex-start; }
   .measure[hidden], .tick[hidden] { display: none; }
-  .measure details { flex: 1; min-width: 0; }
-  .tick { display: grid; place-items: center; width: 44px; height: 48px; flex: none; cursor: pointer; }
-  .tick input { width: 1.15rem; height: 1.15rem; margin: 0; }
-  .measure.done .name { color: var(--muted); }
-  .tags { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
-  @media (min-width: 760px) { .measure summary { grid-template-columns: minmax(0, 1fr) auto; } }
-  .tag { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 999px; padding: 0.05rem 0.55rem; white-space: nowrap; }
-  .l1 { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-  .l2 { color: var(--accent-3); border-color: color-mix(in srgb, var(--accent-3) 40%, transparent); }
-  .l3 { color: var(--accent-2); border-color: color-mix(in srgb, var(--accent-2) 40%, transparent); }
+  .measure > .fold { flex: 1; min-width: 0; border-bottom: 0; }
+  .tick { display: grid; place-items: center; width: 44px; height: 56px; flex: none; cursor: pointer; }
+  .tick input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent); }
+  .tick input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .measure.done .fold-head { color: var(--muted); }
+  .l1 { color: var(--accent); }
+  .l2 { color: var(--accent-3); }
+  .l3 { color: var(--accent-2); }
 
-  .body { padding: 0 0.3rem 1rem; }
-  .body p { margin: 0 0 0.6rem; }
-  .body .how { margin-bottom: 0.2rem; }
-  .body ol { margin: 0 0 0.8rem; padding-left: 1.4rem; }
-  .body li { padding: 0.15rem 0; }
+  .fold-body .how { margin-bottom: 0.2rem; }
+  .fold-body ol { margin: 0 0 0.8rem; padding-left: 1.4rem; }
+  .fold-body li { padding: 0.15rem 0; }
   .check { border-left: 2px solid var(--accent); padding-left: 0.8rem; }
   .foot { font-size: 0.8rem; color: var(--muted); }
-  .end { margin-top: 2.8rem; }
 
   @media print {
-    .plan { display: none; }
-    details { break-inside: avoid; }
-    .name::after { content: none !important; }
+    .plan, #plan-actions, #plan-storage { display: none; }
+    /* An area is longer than a page: only the measures stay whole. */
+    .area { break-inside: auto; }
   }
 </style>

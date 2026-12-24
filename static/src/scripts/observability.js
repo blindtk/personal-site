@@ -13,6 +13,17 @@ export function formatNumber(n, locale = 'en-GB') {
   return Number.isFinite(v) ? v.toLocaleString(locale) : '—';
 }
 
+/**
+ * Like formatNumber, but from `from` upwards in compact notation with three
+ * significant digits ("6.91m"), for places a long number does not fit: a
+ * stat card on a phone, a label above a chart bar.
+ */
+export function formatCompact(n, locale = 'en-GB', from = 1_000_000) {
+  const v = Number(n);
+  if (!Number.isFinite(v) || Math.abs(v) < from) return formatNumber(n, locale);
+  return v.toLocaleString(locale, { notation: 'compact', maximumSignificantDigits: 3 });
+}
+
 /** Bytes → readable string (B/KB/MB/GB/TB), base 1024, 1 decimal place. */
 export function formatBytes(bytes, locale = 'en-GB') {
   const v = Number(bytes);
@@ -24,11 +35,54 @@ export function formatBytes(bytes, locale = 'en-GB') {
   return `${shown.toLocaleString(locale)} ${units[i]}`;
 }
 
-/** Fraction [0,1] → percentage with `digits` places (e.g. 0.1234 → "12.3%"). */
-export function formatPercent(fraction, digits = 1) {
+/**
+ * Fraction [0,1] → percentage in the locale's own notation, with `digits`
+ * places (0.1234 → "12.3%" in en-GB, "12,3%" in pt-PT). A value above zero
+ * that would round to zero becomes "<0.1%": "0.0%" next to "7 threats" reads
+ * as a contradiction.
+ */
+export function formatPercent(fraction, locale = 'en-GB', digits = 1) {
   const v = Number(fraction);
   if (!Number.isFinite(v)) return '—';
-  return `${(v * 100).toFixed(digits)}%`;
+  const show = (n) => new Intl.NumberFormat(locale, {
+    style: 'percent', minimumFractionDigits: n === 0 ? 0 : digits, maximumFractionDigits: digits,
+  }).format(n);
+  const smallest = 10 ** -(digits + 2);
+  return v > 0 && v < smallest / 2 ? `<${show(smallest)}` : show(v);
+}
+
+/**
+ * p75 of a Web Vital as the Worker sends it → text. The Worker keeps a
+ * histogram, so `p75` is the upper edge of a bucket: "≤ 1.5 s", never an
+ * exact time. `overflow` means above the last edge ("> 8 s"). CLS has no unit.
+ */
+export function formatVital(key, metric, locale = 'en-GB') {
+  const v = Number(metric?.p75);
+  if (metric?.p75 == null || !Number.isFinite(v)) return '—';
+  const num = (n) => n.toLocaleString(locale, { maximumFractionDigits: 2 });
+  const text = key === 'cls' ? num(v) : v >= 1000 ? `${num(v / 1000)} s` : `${num(v)} ms`;
+  return `${metric.overflow ? '>' : '≤'} ${text}`;
+}
+
+// The Worker refreshes the Cloudflare numbers every 6 h and the page may add
+// its own caches (30 min at the edge, 30 min in the browser). Past this age a
+// refresh was missed, and the panel says so instead of passing them as current.
+export const DATA_STALE_MS = 8 * 3600_000;
+
+/** Is a reading taken at `fetchedAt` older than it should ever be? Unknown time → false. */
+export function isStale(fetchedAt, now = Date.now(), maxAgeMs = DATA_STALE_MS) {
+  const t = Number(fetchedAt);
+  return Number.isFinite(t) && t > 0 && now - t > maxAgeMs;
+}
+
+/**
+ * "há 2 horas" / "2 hours ago" from an instant and the page's strings
+ * ({ ago, units, unitsOne }).
+ */
+export function agoText(fromMs, S, locale = 'en-GB', now = Date.now()) {
+  const { value, unit } = relativeTime(fromMs, now);
+  const label = plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, locale) || unit;
+  return `${S.ago ? `${S.ago} ` : ''}${value} ${label}`;
 }
 
 /**
@@ -96,16 +150,22 @@ export function withBars(rows, valueKey = 'value') {
 export function sparkPath(values, { width = 100, height = 30, pad = 2 } = {}) {
   const arr = (Array.isArray(values) ? values : []).map((v) => Number(v) || 0);
   if (arr.length === 0) return { line: '', area: '', max: 0 };
-  const max = Math.max(...arr, 1);
+  // `max` is shown as the peak, so it stays the real one; only the scale is
+  // kept off zero, for a window with nothing in it.
+  const max = Math.max(...arr);
+  const scale = Math.max(max, 1);
   const n = arr.length;
   const innerW = width - pad * 2;
   const innerH = height - pad * 2;
-  const x = (i) => pad + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
-  const y = (v) => pad + innerH - (v / max) * innerH;
-  const pts = arr.map((v, i) => [x(i), y(v)]);
+  const x = (i) => pad + (i / (n - 1)) * innerW;
+  const y = (v) => pad + innerH - (v / scale) * innerH;
+  // One value is a level line: a path with a single point draws nothing.
+  const pts = n === 1
+    ? [[pad, y(arr[0])], [width - pad, y(arr[0])]]
+    : arr.map((v, i) => [x(i), y(v)]);
   const line = pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'}${px.toFixed(2)} ${py.toFixed(2)}`).join(' ');
   const base = height - pad;
-  const area = `${line} L${x(n - 1).toFixed(2)} ${base.toFixed(2)} L${x(0).toFixed(2)} ${base.toFixed(2)} Z`;
+  const area = `${line} L${(width - pad).toFixed(2)} ${base.toFixed(2)} L${pad.toFixed(2)} ${base.toFixed(2)} Z`;
   return { line, area, max };
 }
 

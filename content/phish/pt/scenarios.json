@@ -1,13 +1,14 @@
 [
   {
     "id": "ctt-taxa-sms",
+    "context": "Estás à espera de uma encomenda pelos CTT.",
     "channel": "sms",
     "from": { "name": "+351 91X XXX 214", "address": "" },
     "subject": "",
     "body": ["CTT: a sua encomenda PT48210 está retida por falta de 1,99 € de taxa. Pague em 48h ou será devolvida: ctt-entregas-pt.top/pagar"],
     "verdict": "phishing",
     "signals": [
-      { "kind": "sender", "tone": "bad", "quote": "+351 91X XXX 214", "why": "Os CTT identificam-se pelo nome no SMS, não por um número de telemóvel comum." },
+      { "kind": "sender", "tone": "bad", "quote": "+351 91X XXX 214", "why": "Os CTT identificam-se pelo nome no SMS, não por um número de telemóvel comum. (O contrário não é garantia: o nome também se falsifica.)" },
       { "kind": "urgency", "tone": "bad", "quote": "Pague em 48h ou será devolvida", "why": "Um prazo curto com ameaça de devolução serve para te fazer agir sem pensar." },
       { "kind": "link", "tone": "bad", "quote": "ctt-entregas-pt.top/pagar", "why": "O domínio é «.top», não «ctt.pt». O nome dos CTT no meio de um endereço não o torna dos CTT." },
       { "kind": "data", "tone": "bad", "quote": "falta de 1,99 € de taxa", "why": "Uma taxa pequena é a isca: o objetivo é ficarem com os dados do teu cartão na página de pagamento." }
@@ -45,7 +46,7 @@
     "verdict": "phishing",
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "servico@seg-social-acesso.net", "why": "O endereço oficial é «seg-social.pt». «seg-social-acesso.net» é outro domínio, registado por qualquer pessoa." },
-      { "kind": "data", "tone": "bad", "quote": "introduza o NISS e a palavra-passe", "why": "Ninguém legítimo te pede a palavra-passe por e-mail. Quem a recebe fica com a tua conta." },
+      { "kind": "data", "tone": "bad", "quote": "introduza o NISS e a palavra-passe", "why": "Ninguém legítimo te pede a palavra-passe por email. Quem a recebe fica com a tua conta." },
       { "kind": "link", "tone": "bad", "quote": "seg-social-acesso.net/validar", "why": "Página de login falsa. Para entrar, escreve tu o endereço oficial no browser em vez de clicares." },
       { "kind": "urgency", "tone": "bad", "quote": "Se não o fizer em 24 horas", "why": "A ameaça do balcão e as 24 horas empurram-te a clicar antes de verificares." }
     ]
@@ -68,6 +69,7 @@
   },
   {
     "id": "banco-cartao-sms",
+    "context": "O teu banco é o Banco Meridional (meridional.pt).",
     "channel": "sms",
     "from": { "name": "BancoMeridional", "address": "" },
     "subject": "",
@@ -81,6 +83,7 @@
   },
   {
     "id": "operadora-fatura-exe",
+    "context": "O teu telemóvel é da LusoMóvel (lusomovel.pt).",
     "channel": "email",
     "from": { "name": "Apoio Cliente LusoMóvel", "address": "faturacao.lusomovel@mail-clientes.biz" },
     "subject": "Fatura em atraso – corte de serviço",
@@ -98,6 +101,7 @@
   },
   {
     "id": "filho-novo-numero-wa",
+    "context": "Tens um filho, com o número guardado no telemóvel.",
     "channel": "whatsapp",
     "from": { "name": "+351 93X XXX 590", "address": "" },
     "subject": "",
@@ -114,6 +118,7 @@
   },
   {
     "id": "encomenda-reagendar-sms",
+    "context": "Compraste uma prenda online e ainda não chegou.",
     "channel": "sms",
     "from": { "name": "RapidoExpress", "address": "" },
     "subject": "",
@@ -122,11 +127,12 @@
     "signals": [
       { "kind": "link", "tone": "bad", "quote": "enc.pt-rastreio.cc/9Fq", "why": "Domínio estranho e «.cc». As transportadoras verdadeiras pedem o número de seguimento no site delas, não um link genérico." },
       { "kind": "data", "tone": "bad", "quote": "confirme a sua morada e o cartão para taxas", "why": "Reagendar uma entrega não exige um cartão. Se esperavas uma encomenda, vai tu ao site do vendedor ou do transportador." },
-      { "kind": "sender", "tone": "bad", "quote": "RapidoExpress", "why": "Não referes nenhuma encomenda que tenhas feito a este transportador; a mensagem é genérica porque foi enviada a milhares de pessoas." }
+      { "kind": "sender", "tone": "bad", "quote": "RapidoExpress", "why": "A mensagem não diz qual é a encomenda nem quem a vendeu. É genérica porque foi enviada a milhares de pessoas." }
     ]
   },
   {
     "id": "webmail-caixa-cheia",
+    "context": "O teu email é do CorreioLuso (correioluso.pt).",
     "channel": "email",
     "from": { "name": "Administrador de Sistema", "address": "admin@suporte-correio.help" },
     "subject": "Caixa de correio cheia – ação necessária",
@@ -139,12 +145,13 @@
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "admin@suporte-correio.help", "why": "Um «administrador» que não é do teu domínio nem do da tua empresa." },
       { "kind": "urgency", "tone": "bad", "quote": "dentro de 12 horas", "why": "Falsos prazos técnicos. Quando uma caixa enche, ficas a saber ao tentar enviar ou ao receber um aviso do próprio serviço." },
-      { "kind": "link", "tone": "bad", "quote": "suporte-correio.help/quota", "why": "Página de login falsa para roubar a palavra-passe do e-mail, que dá acesso a todas as outras contas." },
-      { "kind": "data", "tone": "bad", "quote": "iniciando sessão aqui", "why": "Iniciar sessão a partir de um link num e-mail é o gesto que as burlas procuram." }
+      { "kind": "link", "tone": "bad", "quote": "suporte-correio.help/quota", "why": "Página de login falsa para roubar a palavra-passe do email, que dá acesso a todas as outras contas." },
+      { "kind": "data", "tone": "bad", "quote": "iniciando sessão aqui", "why": "Iniciar sessão a partir de um link num email é o gesto que as burlas procuram." }
     ]
   },
   {
     "id": "streaming-pagamento-falhou",
+    "context": "Tens uma subscrição do StreamPT+ (streampt.pt).",
     "channel": "email",
     "from": { "name": "StreamPT+", "address": "conta@streampt-faturacao.com" },
     "subject": "O seu pagamento falhou – atualize o cartão",
@@ -157,12 +164,13 @@
     "signals": [
       { "kind": "sender", "tone": "bad", "quote": "conta@streampt-faturacao.com", "why": "Domínio acrescentado com «faturacao»: parece oficial, mas o serviço verdadeiro usa o domínio principal da marca." },
       { "kind": "link", "tone": "bad", "quote": "https://streampt-faturacao.com/cartao", "why": "Um formulário de cartão num domínio alternativo. Se tens dúvidas, abre a app do serviço diretamente." },
-      { "kind": "data", "tone": "bad", "quote": "Atualize os dados de pagamento", "why": "O pedido de dados do cartão por e-mail é o objetivo da mensagem." },
+      { "kind": "data", "tone": "bad", "quote": "Atualize os dados de pagamento", "why": "O pedido de dados do cartão por email é o objetivo da mensagem." },
       { "kind": "urgency", "tone": "bad", "quote": "ficará suspensa a 31 de outubro", "why": "Uma data com ameaça. Aqui o serviço real costuma tentar de novo e avisar na própria app." }
     ]
   },
   {
     "id": "portagens-divida-sms",
+    "context": "Passaste numa autoestrada na semana passada.",
     "channel": "sms",
     "from": { "name": "Portagens PT", "address": "" },
     "subject": "",
@@ -185,13 +193,14 @@
     ],
     "verdict": "phishing",
     "signals": [
-      { "kind": "sender", "tone": "bad", "quote": "premios@hipersol-sorteios.shop", "why": "O domínio não é o da loja. Quem organiza sorteios a sério não usa «.shop» com hífens." },
+      { "kind": "sender", "tone": "bad", "quote": "premios@hipersol-sorteios.shop", "why": "O domínio não é o da loja. «hipersol-sorteios.shop» só junta o nome dela a uma palavra, e qualquer pessoa pode registar um assim." },
       { "kind": "data", "tone": "bad", "quote": "pague apenas 2,50 € de portes", "why": "Nunca se paga para receber um prémio. O pagamento serve para recolher o teu cartão." },
       { "kind": "urgency", "tone": "bad", "quote": "Tem 30 minutos para reclamar.", "why": "Um prémio verdadeiro não desaparece em meia hora." }
     ]
   },
   {
     "id": "comprador-anuncio-wa",
+    "context": "Tens uma bicicleta à venda num site de anúncios.",
     "channel": "whatsapp",
     "from": { "name": "Ricardo (comprador)", "address": "" },
     "subject": "",
@@ -208,6 +217,7 @@
   },
   {
     "id": "chefe-transferencia",
+    "context": "Trabalhas na ACME (acme.pt). A Teresa Almeida é a diretora.",
     "channel": "email",
     "from": { "name": "Teresa Almeida (Direção)", "address": "teresa.almeida@acme-solucoes-pt.com" },
     "subject": "Preciso de um favor discreto",
@@ -234,9 +244,9 @@
     ],
     "verdict": "phishing",
     "signals": [
-      { "kind": "sender", "tone": "bad", "quote": "renovacao@imt-cartas-online.org", "why": "O IMT usa domínios do Estado («.pt»). «.org» com «online» é uma imitação." },
+      { "kind": "sender", "tone": "bad", "quote": "renovacao@imt-cartas-online.org", "why": "O site do IMT é «imt-ip.pt». «imt-cartas-online.org» é outro domínio, que qualquer pessoa pode registar." },
       { "kind": "urgency", "tone": "bad", "quote": "Para evitar coima", "why": "A coima é só ameaça para acelerar a decisão." },
-      { "kind": "data", "tone": "bad", "quote": "uma fotografia do documento de identificação e dos dados do cartão", "why": "Cópia do documento mais cartão dá para fraude de identidade e de pagamentos. Um serviço verdadeiro não pede ambos por e-mail." }
+      { "kind": "data", "tone": "bad", "quote": "uma fotografia do documento de identificação e dos dados do cartão", "why": "Cópia do documento mais cartão dá para fraude de identidade e de pagamentos. Um serviço verdadeiro não pede ambos por email." }
     ]
   },
   {
@@ -257,13 +267,14 @@
   },
   {
     "id": "ctt-levantamento-sms",
+    "context": "Estás à espera de uma encomenda pelos CTT.",
     "channel": "sms",
     "from": { "name": "CTT", "address": "" },
     "subject": "",
     "body": ["CTT: a encomenda RB123456789PT já está disponível para levantamento no Ponto CTT Mercearia Nova (Rua das Flores, 12). Leve documento de identificação. Prazo: 7 dias úteis. Detalhes: ctt.pt/rastreio"],
     "verdict": "legit",
     "signals": [
-      { "kind": "sender", "tone": "ok", "quote": "CTT", "why": "Remetente alfanumérico com o nome da empresa, sem número de telemóvel anónimo." },
+      { "kind": "sender", "tone": "ok", "quote": "CTT", "why": "Traz o nome da empresa e não um telemóvel anónimo. Só por si não prova nada, porque o nome de um SMS pode ser falsificado: o que decide aqui é o link e não haver pagamento." },
       { "kind": "link", "tone": "ok", "quote": "ctt.pt/rastreio", "why": "O domínio é «ctt.pt» e o caminho é de seguimento. Mesmo assim, podes escrever o endereço tu mesmo." },
       { "kind": "urgency", "tone": "ok", "quote": "Prazo: 7 dias úteis", "why": "Um prazo real e longo, sem ameaça. Não te pedem nada urgente nem pagamento." }
     ]
@@ -282,24 +293,26 @@
     "signals": [
       { "kind": "sender", "tone": "ok", "quote": "no-reply@portaldasfinancas.gov.pt", "why": "Domínio do Estado, «.gov.pt», e o nome do portal que de facto existe." },
       { "kind": "link", "tone": "ok", "quote": "escrevendo o endereço no browser", "why": "Não há link para clicar: manda-te ir tu ao site, que é exatamente o hábito seguro." },
-      { "kind": "data", "tone": "ok", "quote": "com as suas credenciais habituais", "why": "Não pede dados no e-mail. A palavra-passe só é usada na página oficial." }
+      { "kind": "data", "tone": "ok", "quote": "com as suas credenciais habituais", "why": "Não pede dados no email. A palavra-passe só é usada na página oficial." }
     ]
   },
   {
     "id": "mbway-comprovativo-sms",
+    "context": "Pagaste o lanche com MB WAY na Pastelaria Doce Rua, a 28 de outubro.",
     "channel": "sms",
     "from": { "name": "MBWAY", "address": "" },
     "subject": "",
     "body": ["MB WAY: pagou 23,40 € a Pastelaria Doce Rua em 28/10 às 15:12. Se não reconhece esta operação, contacte o seu banco."],
     "verdict": "legit",
     "signals": [
-      { "kind": "sender", "tone": "ok", "quote": "MBWAY", "why": "Notificação de operação tal como o serviço as envia, associada ao teu número." },
+      { "kind": "sender", "tone": "ok", "quote": "MBWAY", "why": "Notificação de uma operação, como as que o serviço envia. O nome pode ser falsificado, mas esta mensagem não te pede nada que um burlão pudesse aproveitar." },
       { "kind": "data", "tone": "ok", "quote": "Se não reconhece esta operação, contacte o seu banco.", "why": "Não te pedem códigos nem links. Mandam-te falar com o banco pelos canais que já conheces." },
-      { "kind": "urgency", "tone": "ok", "quote": "pagou 23,40 € a Pastelaria Doce Rua", "why": "Tem montante, comerciante e hora precisos. Se reconheces o café, não há nada a fazer." }
+      { "kind": "urgency", "tone": "ok", "quote": "pagou 23,40 € a Pastelaria Doce Rua", "why": "Tem montante, comerciante e hora precisos. Se reconheces a compra, não há nada a fazer." }
     ]
   },
   {
     "id": "banco-codigo-2fa",
+    "context": "Estás a pagar 59,90 € numa loja online, com o cartão do Banco Meridional.",
     "channel": "sms",
     "from": { "name": "BancoMeridional", "address": "" },
     "subject": "",
@@ -313,6 +326,7 @@
   },
   {
     "id": "operadora-fatura-disponivel",
+    "context": "Chamas-te Marta e o teu telemóvel é da LusoMóvel (lusomovel.pt).",
     "channel": "email",
     "from": { "name": "LusoMóvel", "address": "faturas@lusomovel.pt" },
     "subject": "A sua fatura de outubro já está disponível",
@@ -330,6 +344,7 @@
   },
   {
     "id": "livraria-encomenda-enviada",
+    "context": "Compraste dois livros na Fio de Prumo (fiodeprumo.pt).",
     "channel": "email",
     "from": { "name": "Livraria Fio de Prumo", "address": "encomendas@fiodeprumo.pt" },
     "subject": "A sua encomenda #A-48213 foi enviada",
@@ -347,29 +362,31 @@
   },
   {
     "id": "ss-declaracao-anexo",
+    "context": "Pediste hoje uma declaração na Segurança Social Direta.",
     "channel": "email",
     "from": { "name": "Segurança Social Direta", "address": "noreply@seg-social.pt" },
     "subject": "Documento pedido: declaração de situação contributiva",
     "body": [
       "Em resposta ao pedido que efetuou hoje na Segurança Social Direta, segue em anexo a sua declaração de situação contributiva.",
-      "Não responda a este e-mail."
+      "Não responda a este email."
     ],
     "attachment": "declaracao-situacao-contributiva.pdf",
     "verdict": "legit",
     "signals": [
       { "kind": "sender", "tone": "ok", "quote": "noreply@seg-social.pt", "why": "Domínio oficial da Segurança Social." },
-      { "kind": "attachment", "tone": "ok", "quote": "declaracao-situacao-contributiva.pdf", "why": "É um PDF verdadeiro e é exatamente o documento que pediste há minutos. Um anexo esperado e coerente é normal." },
+      { "kind": "attachment", "tone": "ok", "quote": "declaracao-situacao-contributiva.pdf", "why": "O nome termina mesmo em «.pdf» (e não em «.pdf.exe») e é o documento que pediste há minutos. Um anexo esperado e coerente é normal." },
       { "kind": "data", "tone": "ok", "quote": "Em resposta ao pedido que efetuou hoje", "why": "A mensagem responde a algo que fizeste tu e não pede mais nada." }
     ]
   },
   {
     "id": "banco-aviso-burlas",
+    "context": "O teu banco é o Banco Meridional (meridional.pt).",
     "channel": "email",
     "from": { "name": "Banco Meridional", "address": "seguranca@meridional.pt" },
     "subject": "Atenção a falsos SMS em nome do banco",
     "body": [
       "Estão a circular mensagens fraudulentas em nome do Banco Meridional a pedir dados de cartão ou códigos.",
-      "O banco nunca lhe pede o PIN, a palavra-passe ou códigos de confirmação por SMS, e-mail ou telefone.",
+      "O banco nunca lhe pede o PIN, a palavra-passe ou códigos de confirmação por SMS, email ou telefone.",
       "Mais dicas de segurança em meridional.pt/seguranca. Em caso de dúvida, ligue para o número do verso do seu cartão."
     ],
     "verdict": "legit",
@@ -381,6 +398,7 @@
   },
   {
     "id": "amiga-mbway-jantar",
+    "context": "Jantaste ontem com a Mariana e foi ela que pagou.",
     "channel": "whatsapp",
     "from": { "name": "Mariana (Pilates)", "address": "" },
     "subject": "",
@@ -397,6 +415,7 @@
   },
   {
     "id": "clinica-lembrete-wa",
+    "context": "Chamas-te Pedro e tens consulta amanhã na Clínica Sorriso.",
     "channel": "whatsapp",
     "from": { "name": "Clínica Sorriso", "address": "" },
     "subject": "",
@@ -413,25 +432,27 @@
   },
   {
     "id": "centro-saude-consulta-sms",
+    "context": "Marcaste uma consulta no centro de saúde para novembro.",
     "channel": "sms",
     "from": { "name": "SNS", "address": "" },
     "subject": "",
-    "body": ["SNS: tem consulta marcada no Centro de Saúde a 4/11 às 9h20. Se não puder comparecer, desmarque pelo 800 24 24 24 ou na área do utente."],
+    "body": ["SNS: tem consulta marcada no Centro de Saúde a 4/11 às 9h20. Se não puder comparecer, desmarque pelo 808 24 24 24 ou na área do utente."],
     "verdict": "legit",
     "signals": [
       { "kind": "sender", "tone": "ok", "quote": "SNS", "why": "Notificação de uma marcação que fizeste, enviada por um serviço de saúde que tens." },
       { "kind": "data", "tone": "ok", "quote": "tem consulta marcada no Centro de Saúde a 4/11 às 9h20", "why": "Data e local concretos, que confirmas na tua agenda. Os falsos evitam detalhes verificáveis." },
-      { "kind": "link", "tone": "ok", "quote": "desmarque pelo 800 24 24 24 ou na área do utente", "why": "Duas formas de agir, sem link. Se quiseres desmarcar, abre tu o portal." }
+      { "kind": "link", "tone": "ok", "quote": "desmarque pelo 808 24 24 24 ou na área do utente", "why": "Duas formas de agir, sem link. Se quiseres desmarcar, abre tu o portal." }
     ]
   },
   {
     "id": "conferencia-bilhetes",
+    "context": "Subscreveste a newsletter da CiberLisboa (ciberlisboa.pt).",
     "channel": "email",
     "from": { "name": "CiberLisboa 2026", "address": "bilhetes@ciberlisboa.pt" },
     "subject": "Últimos bilhetes early bird – só até sexta",
     "body": [
       "Olá! Subscreveste a newsletter da CiberLisboa 2026 e queremos avisar-te: os bilhetes early bird (89 €) acabam sexta às 23h59.",
-      "Programa e compra em ciberlisboa.pt/bilhetes. Se não quiseres receber mais mensagens, usa a ligação de cancelamento no fim do e-mail."
+      "Programa e compra em ciberlisboa.pt/bilhetes. Se não quiseres receber mais mensagens, usa a ligação de cancelamento no fim do email."
     ],
     "verdict": "legit",
     "signals": [
@@ -442,6 +463,7 @@
   },
   {
     "id": "rh-recibo-vencimento",
+    "context": "Trabalhas no Estúdio Palma (estudiopalma.pt).",
     "channel": "email",
     "from": { "name": "Recursos Humanos", "address": "rh@estudiopalma.pt" },
     "subject": "Recibo de vencimento de outubro",
@@ -459,6 +481,7 @@
   },
   {
     "id": "seguro-referencia-mb",
+    "context": "O teu carro está seguro na Seguradora Atlântica (seguradora-atlantica.pt), por 214,30 € ao ano, até 15 de novembro.",
     "channel": "email",
     "from": { "name": "Seguradora Atlântica", "address": "clientes@seguradora-atlantica.pt" },
     "subject": "Renovação do seguro automóvel – referência para pagamento",
@@ -470,12 +493,13 @@
     "verdict": "legit",
     "signals": [
       { "kind": "sender", "tone": "ok", "quote": "clientes@seguradora-atlantica.pt", "why": "Domínio igual ao do site da tua seguradora." },
-      { "kind": "data", "tone": "ok", "quote": "Entidade 21999 · Referência 123 456 789 · Montante 214,30 €", "why": "Uma referência Multibanco só serve para pagar, não para retirar dinheiro. Confirma o montante contra o da tua apólice." },
+      { "kind": "data", "tone": "ok", "quote": "Entidade 21999 · Referência 123 456 789 · Montante 214,30 €", "why": "O montante e a data batem certo com a tua apólice. Atenção: também há burlas com referências Multibanco falsas, por isso confirma na área de cliente antes de pagar." },
       { "kind": "urgency", "tone": "ok", "quote": "renova a 15 de novembro", "why": "A data decorre da apólice que tens, não de uma ameaça." }
     ]
   },
   {
     "id": "energia-leitura-contador",
+    "context": "A tua eletricidade é da Luzoeste (luzoeste.pt).",
     "channel": "sms",
     "from": { "name": "Luzoeste", "address": "" },
     "subject": "",
@@ -489,6 +513,7 @@
   },
   {
     "id": "conta-novo-acesso",
+    "context": "O teu email é do CorreioLuso (correioluso.pt). Acabaste de iniciar sessão num computador novo.",
     "channel": "email",
     "from": { "name": "Contas CorreioLuso", "address": "seguranca@contas.correioluso.pt" },
     "subject": "Novo início de sessão na sua conta",
@@ -498,7 +523,7 @@
     ],
     "verdict": "legit",
     "signals": [
-      { "kind": "sender", "tone": "ok", "quote": "seguranca@contas.correioluso.pt", "why": "Subdomínio de «correioluso.pt», o domínio do serviço de e-mail que usas." },
+      { "kind": "sender", "tone": "ok", "quote": "seguranca@contas.correioluso.pt", "why": "Subdomínio de «correioluso.pt», o domínio do serviço de email que usas." },
       { "kind": "data", "tone": "ok", "quote": "Lisboa, Chrome no Windows, hoje às 08:41", "why": "Cidade, browser e hora que podes comparar com o que fizeste. Não pede a palavra-passe." },
       { "kind": "urgency", "tone": "ok", "quote": "Se foi você, não precisa de fazer nada.", "why": "O aviso só pede ação se não fores tu. Quem te quer enganar começa pela pressa." }
     ]

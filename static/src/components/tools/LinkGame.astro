@@ -44,9 +44,11 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     <h2 class="lg-prompt" id="lg-prompt" tabindex="-1"></h2>
     <div class="lg-options" id="lg-options" role="group" aria-label={s.optionsLabel}></div>
     <p class="note">{s.keysHint}</p>
-    <div class="lg-feedback" id="lg-feedback" aria-live="polite"></div>
-    <div class="btn-row">
-      <button type="button" class="btn" id="lg-next" hidden></button>
+    <div id="lg-after">
+      <div class="lg-feedback" id="lg-feedback" aria-live="polite"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="lg-next" hidden></button>
+      </div>
     </div>
   </section>
 
@@ -55,7 +57,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     <p class="game-final" id="lg-final"></p>
     <p id="lg-rating"></p>
     <p class="note" id="lg-best" hidden></p>
-    <h3>{s.rulesTitle}</h3>
+    <h2>{s.rulesTitle}</h2>
     <ol class="game-rules">
       {s.rules.map((rule) => <li>{rule}</li>)}
     </ol>
@@ -147,6 +149,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
       }),
     );
     promptEl.focus({ preventScroll: true });
+    if (roundEl.getBoundingClientRect().top < 0) roundEl.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
   function annotate(btn: Element, opt: any) {
@@ -198,6 +201,9 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     nextBtn.textContent = `${idx + 1 < rounds.length ? S.next : S.finish} ⏎`;
     nextBtn.hidden = false;
     nextBtn.focus({ preventScroll: true });
+    // On a phone the verdict lands below the screen: bring it just into view,
+    // with the annotated links still above it.
+    $('lg-after').scrollIntoView({ block: 'nearest' });
   }
 
   function next() {
@@ -225,6 +231,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     roundEl.hidden = true;
     doneEl.hidden = false;
     $('lg-done-title').focus({ preventScroll: true });
+    doneEl.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
   $('lg-start').addEventListener('click', start);

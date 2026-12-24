@@ -68,9 +68,7 @@ const contract = JSON.parse(
 
 <style>
   .xray-toggle {
-    /* In the footer grid, a button the size of the text, not of the cell. */
-    justify-self: start;
-    align-self: start;
+    /* A button the size of its text, wherever the footer puts it. */
     background: none;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
@@ -78,6 +76,12 @@ const contract = JSON.parse(
     font-size: 0.75rem;
     padding: 0.15rem 0.7rem;
     cursor: pointer;
+  }
+  @media (max-width: 47.99rem) {
+    .xray-toggle { min-height: 44px; }
+  }
+  @media (min-width: 48rem) {
+    .xray-toggle { margin-left: auto; }
   }
   .xray-toggle:hover,
   .xray-toggle[aria-pressed='true'] {
@@ -92,7 +96,7 @@ const contract = JSON.parse(
     top: 0;
     width: 0;
     height: 0;
-    z-index: 900;
+    z-index: 40; /* under the sticky nav (50) */
     pointer-events: none;
   }
   :global(.xray-box) {

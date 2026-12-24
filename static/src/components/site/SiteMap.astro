@@ -39,6 +39,9 @@ const nodes = SITE_MAP.nodes.map((n) => ({
 const strings = {
   legendStopped: m.legendStopped,
   legendStoppedLapse: m.legendStoppedLapse,
+  legendStoppedBatch: m.legendStoppedBatch,
+  view3d: m.view3d,
+  viewList: m.viewList,
   workerOk: m.workerOk,
   workerDown: m.workerDown,
   loading3d: m.loading3d,
@@ -114,10 +117,23 @@ const strings = {
       const li = root.querySelector<HTMLElement>('[data-stopped]')!;
       li.querySelector('span')!.textContent = (c.speedup ?? 1) > 1
         ? S.legendStoppedLapse.replace('{f}', String(c.speedup))
-        : S.legendStopped;
+        : (c.eventsPerPulse ?? 1) > 1
+          ? S.legendStoppedBatch.replace('{n}', String(c.eventsPerPulse))
+          : S.legendStopped;
       li.hidden = false;
       scene?.setCadence(cadence);
     }, () => {});
+
+    // The 3D scene or the list: same nodes, two layouts.
+    function show(three: boolean) {
+      canvas.hidden = !three;
+      stage.classList.toggle('is-3d', three);
+      root!.querySelector<HTMLElement>('.sm-zone')!.hidden = !three;
+      root!.querySelector<HTMLElement>('.sm-rot')!.hidden = !(three && scene);
+      btn.textContent = three ? S.viewList : S.view3d;
+      // The loop stops while the canvas is hidden; this starts it again.
+      if (three) scene?.setCadence(cadence);
+    }
 
     async function mount() {
       btn.disabled = true;
@@ -126,22 +142,22 @@ const strings = {
         const { mountSiteMap } = await import('./site-map-scene');
         const labels = new Map<string, HTMLElement>();
         for (const el of stage.querySelectorAll<HTMLElement>('[data-node]')) labels.set(el.dataset.node!, el);
-        canvas.hidden = false;
-        stage.classList.add('is-3d');
-        root!.querySelector<HTMLElement>('.sm-zone')!.hidden = false;
+        show(true);
         scene = mountSiteMap(stage, canvas, { map, labels, still: () => still.matches });
         if (!scene) throw new Error('webgl');
-        root!.querySelector<HTMLElement>('.sm-rot')!.hidden = false;
-        btn.hidden = true;
         scene.setWorker(worker);
         scene.setCadence(cadence);
         for (const b of stage.querySelectorAll<HTMLButtonElement>('[data-rot]')) {
           b.addEventListener('click', () => scene?.rotate(Number(b.dataset.rot) as 1 | -1));
         }
+        // In 3D only the names show: the way back to the list, with each
+        // component's description, has to stay in reach.
+        btn.disabled = false;
+        btn.hidden = false;
+        show(true);
+        btn.addEventListener('click', () => show(!stage.classList.contains('is-3d')));
       } catch {
-        canvas.hidden = true;
-        stage.classList.remove('is-3d');
-        root!.querySelector<HTMLElement>('.sm-zone')!.hidden = true;
+        show(false);
         btn.hidden = false;
         btn.textContent = S.no3d;
       }
@@ -231,6 +247,10 @@ const strings = {
   .sm-stage.is-3d .sm-node {
     border-color: var(--border);
   }
+  /* Back in the list, the position the scene wrote on each label is void. */
+  .sm-stage:not(.is-3d) .sm-node {
+    transform: none !important;
+  }
   .sm-stage.is-3d .sm-desc {
     /* Kept for screen readers; in 3D only the name is visible. */
     position: absolute;
@@ -277,6 +297,7 @@ const strings = {
     display: none;
   }
   .sm-sw {
+    flex: none;
     display: inline-block;
     width: 1.1rem;
     height: 0;
@@ -289,6 +310,7 @@ const strings = {
     border-top: 2px dashed var(--muted);
   }
   .sm-led {
+    flex: none;
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;

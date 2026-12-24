@@ -1,5 +1,5 @@
 {
-  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*; the homelab edges are where honeypot-vps-infra and github-stars run their CI/CD). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
+  "$comment": "Constellation on /projetos/: how the projects really connect, only with flows documented elsewhere (docs/intel-sync.md, docs/catalog-sync.md, content/projects/*; the homelab edges are where honeypot-vps-infra and github-stars run their CI/CD). Nodes with a `project` key are the projects (content/projects/{pt,en}/<slug>.md); the others are external sources, with a `short` name (the same in both languages) for the phone-sized drawing. Positions are in the SVG's 780x330 viewBox. Validated by static/test/projects-graph.test.mjs.",
   "nodes": [
     {
       "id": "internet",
@@ -8,7 +8,8 @@
       "label": {
         "pt": "Internet: scanners e bots",
         "en": "Internet: scanners and bots"
-      }
+      },
+      "short": "Internet"
     },
     {
       "id": "threat-intel",
@@ -29,7 +30,8 @@
       "label": {
         "pt": "As minhas estrelas no GitHub",
         "en": "My GitHub stars"
-      }
+      },
+      "short": "GitHub"
     },
     {
       "id": "star-organizer",

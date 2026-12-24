@@ -24,6 +24,7 @@ const tabs = [
 const jsStrings = {
   never: s.never,
   sourceOk: s.sourceOk,
+  sourceAbout: s.sourceAbout,
   sourceDown: s.sourceDown,
   sourceDownSince: s.sourceDownSince,
   sourceErr: s.sourceErr,
@@ -36,6 +37,7 @@ const jsStrings = {
   scopeLabel: s.scopeLabel,
   scopeOlder: s.scopeOlder,
   scopeRings: s.scopeRings,
+  showMore: dict.site.showMore,
 };
 ---
 
@@ -56,7 +58,9 @@ const jsStrings = {
     </details>
 
     <p class="hp-loading" id="radar-status" role="status">{s.loading}</p>
-    <p class="hp-fallback" id="radar-fallback" hidden></p>
+    <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
+    <p class="hp-fallback" id="radar-fallback" role="status" hidden></p>
+    <button type="button" class="btn ghost small" id="radar-retry" hidden>{s.retry}</button>
 
     <div id="radar-body" hidden>
       {/* Sweeping radar: the same content as the list, positioned by
@@ -68,6 +72,8 @@ const jsStrings = {
           <span><i class="rs-sw alert" aria-hidden="true"></i>{s.scopeAlert}</span>
           <span><i class="rs-sw news" aria-hidden="true"></i>{s.scopeNews}</span>
           <span>{s.scopeLegend}</span>
+          <span class="rs-hover">{s.scopeHover}</span>
+          <span class="rs-touch">{s.scopeTouch}</span>
           <span data-older></span>
         </figcaption>
       </figure>
@@ -75,6 +81,7 @@ const jsStrings = {
         {tabs.map((tab) => (
           <div slot={tab.id}>
             <ol class="radar-list" data-list={tab.id}></ol>
+            <button type="button" class="btn ghost small radar-more" data-more={tab.id} hidden></button>
             <p class="note" data-empty={tab.id} hidden>{s.emptyTab}</p>
           </div>
         ))}
@@ -87,11 +94,12 @@ const jsStrings = {
 
 <style>
   .radar-kind {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     letter-spacing: normal;
     vertical-align: middle;
     margin-left: 0.4rem;
   }
+  .rs[hidden] { display: none; }
   .rs {
     position: relative;
     margin: 0 0 1.4rem;
@@ -115,7 +123,7 @@ const jsStrings = {
     background: var(--bg-raise);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--text);
     pointer-events: none;
   }
@@ -125,8 +133,13 @@ const jsStrings = {
     justify-content: center;
     gap: 0.3rem 1rem;
     margin-top: 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
+  }
+  .rs-touch { display: none; }
+  @media (hover: none) {
+    .rs-touch { display: inline; }
+    .rs-hover { display: none; }
   }
   .rs-sw {
     display: inline-block;
@@ -152,10 +165,11 @@ const jsStrings = {
   }
   .radar-sources[hidden] { display: none; }
   .radar-sources {
-    padding: 0.7rem 1rem;
+    padding: 0 1rem;
     margin-bottom: 1.2rem;
   }
   .radar-sources summary {
+    padding: 0.75rem 0;
     cursor: pointer;
     font-size: 0.78rem;
     color: var(--muted);
@@ -164,7 +178,7 @@ const jsStrings = {
   }
   #radar-sources {
     list-style: none;
-    margin: 0.7rem 0 0;
+    margin: 0 0 0.8rem;
     padding: 0;
     display: grid;
     gap: 0.35rem;
@@ -177,7 +191,11 @@ const jsStrings = {
      hence :global, always anchored to .radar so it doesn't leak. */
   .radar :global(.src-ok) { color: var(--accent); }
   .radar :global(.src-down) { color: var(--accent-2); }
-  .radar :global(.src-meta) { color: var(--faint); }
+  .radar :global(.src-meta) { color: var(--muted); }
+  .radar :global(.badge) { font-size: 0.75rem; }
+  .radar :global(.src-about) { display: block; padding-left: 1.2em; font-family: var(--sans); color: var(--muted); }
+  .radar :global(.radar-item a) { display: inline-block; }
+  .radar-more { margin-top: 1rem; }
   .radar-list {
     list-style: none;
     margin: 0;
@@ -205,7 +223,7 @@ const jsStrings = {
     align-items: center;
     margin-top: 0.3rem;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
   }
   .radar :global(.sr-only) {
@@ -220,6 +238,7 @@ const jsStrings = {
 
 <script>
   import { normalizeRadar, itemsFor } from '../../scripts/radar.js';
+  import { showMore } from '../site/show-more';
 
   const root = document.getElementById('radar-root')!;
   const base = root.dataset.api ?? '';
@@ -246,6 +265,14 @@ const jsStrings = {
     return node;
   }
 
+  const retryEl = document.getElementById('radar-retry') as HTMLButtonElement;
+  retryEl.addEventListener('click', () => {
+    retryEl.hidden = true;
+    fallbackEl.hidden = true;
+    statusEl.hidden = false;
+    load();
+  });
+
   function showFallback(text: string) {
     statusEl.hidden = true;
     fallbackEl.textContent = text;
@@ -270,6 +297,8 @@ const jsStrings = {
         el('span', 'src-meta', ` · ${src.type === 'alert' ? S.typeAlert : S.typeNews} · ${src.lang.toUpperCase()} · `),
         el('span', src.ok ? '' : 'src-down', src.ok ? S.sourceOk : downText(src)),
       );
+      const about = S.sourceAbout[src.id];
+      if (about) li.append(el('span', 'src-about', about));
       sourcesEl.append(li);
     }
     const up = sources.filter((src) => src.ok).length;
@@ -299,11 +328,13 @@ const jsStrings = {
             el('span', `badge${it.type === 'alert' ? ' amber' : ''}`, it.type === 'alert' ? S.typeAlert : S.typeNews),
             el('span', '', it.source),
             time,
+            el('span', '', it.lang.toUpperCase()),
           );
           li.append(a, meta);
           return li;
         }),
       );
+      showMore(list, root.querySelector<HTMLButtonElement>(`[data-more="${tab}"]`)!, 15, S.showMore);
       const empty = root.querySelector<HTMLElement>(`[data-empty="${tab}"]`);
       if (empty) empty.hidden = subset.length > 0;
     }
@@ -339,6 +370,7 @@ const jsStrings = {
       doc = normalizeRadar(await res.json());
     } catch {
       showFallback(S.unavailable);
+      retryEl.hidden = false;
       return;
     }
     if (doc.generated) {

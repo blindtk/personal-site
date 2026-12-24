@@ -36,6 +36,7 @@ const contract = JSON.parse(
 const strings = {
   ...b,
   ago: dict.site.agoPrefix,
+  unitsOne: dict.site.unitsOne,
   units: {
     second: dict.site.unitSecond, minute: dict.site.unitMinute, hour: dict.site.unitHour,
     day: dict.site.unitDay, month: dict.site.unitMonth, year: dict.site.unitYear,
@@ -72,10 +73,10 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
 
 <script>
   import { navPhases, checkHeaders, mirrorFacts } from '../../scripts/request-path.js';
-  import { bootLines } from '../../scripts/boot.js';
+  import { bootLines, bootVerdict } from '../../scripts/boot.js';
   import { firewallStopped } from '../../scripts/home-proof.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
-  import { relativeTime } from '../../scripts/observability.js';
+  import { plural, relativeTime } from '../../scripts/observability.js';
 
   const el = document.getElementById('boot');
   const shown = el && getComputedStyle(el).display !== 'none';
@@ -129,7 +130,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
     }), 1600);
     const built = root.dataset.built ? new Date(root.dataset.built).getTime() : NaN;
     const ago = Number.isFinite(built)
-      ? (({ value, unit }) => `${S.ago} ${value} ${S.units?.[unit] ?? unit}`)(relativeTime(built))
+      ? (({ value, unit }) => `${S.ago} ${value} ${plural(value, { one: S.unitsOne?.[unit], other: S.units?.[unit] }, locale) || unit}`)(relativeTime(built))
       : '';
 
     // Lines come in every 160 ms; the value appears when it arrives.
@@ -150,7 +151,13 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
         const colo = lines.find((l) => l.key === 'tls' && l.status === 'ok')?.value.split(' · ').pop();
         const edge = document.getElementById('net-edge-label');
         if (edge && colo && /^[A-Z]{3}$/.test(colo)) edge.textContent = colo;
-        root.querySelector('[data-done]')?.classList.add('on');
+        const done = root.querySelector<HTMLElement>('[data-done]');
+        if (done) {
+          const verdict = bootVerdict(lines);
+          done.textContent = { ok: S.done, warn: S.doneWarn, partial: S.donePartial }[verdict];
+          done.dataset.status = verdict;
+          done.classList.add('on');
+        }
         setTimeout(() => finish(lines.filter((l) => l.status === 'ok').map((l) => l.key)), 650);
       }, wait);
     });

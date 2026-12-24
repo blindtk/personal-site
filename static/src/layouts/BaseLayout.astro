@@ -5,6 +5,8 @@ import { getCollection } from 'astro:content';
 import { SITE, SITE_URL, type Lang } from '../config';
 import { t } from '../i18n/ui';
 import { routes, type RouteKey } from '../i18n/routes';
+import { SECTIONS, sectionOf, type SectionKey } from '../lib/sections';
+import SectionTabs from '../components/site/SectionTabs.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -17,9 +19,11 @@ interface Props {
   active?: RouteKey;
   /** Widens the container (dashboard pages: Analytics, Performance). */
   wide?: boolean;
+  /** For the 404: it answers any URL, so it has no address of its own to index or share. */
+  noindex?: boolean;
 }
 
-const { lang, title, description, altUrl, active, wide } = Astro.props;
+const { lang, title, description, altUrl, active, wide, noindex } = Astro.props;
 const dict = t(lang);
 const otherLang: Lang = lang === 'pt' ? 'en' : 'pt';
 // Description: the one the page passes (projects, posts, tools) or, for the
@@ -36,50 +40,36 @@ const pageTitle = `${title} · ${SITE.handle}`;
 const publishedPosts = await getCollection('blog', (e) => !e.data.draft);
 const hasBlog = publishedPosts.length > 0;
 
-const navItems: { key: RouteKey; label: string }[] = [
-  { key: 'about', label: dict.nav.about },
-  ...(hasBlog ? [{ key: 'blog' as const, label: dict.nav.blog }] : []),
-  { key: 'projects', label: dict.nav.projects },
-  { key: 'tools', label: dict.nav.tools },
-];
-
-const navItemsAfterSecurity: { key: RouteKey; label: string }[] = [
-  { key: 'contact', label: dict.nav.contact },
-];
-
-// "Resources" groups the Portuguese register, the protection guide, the
-// Radar and the Links: material for the visitor. They're one click away (a
-// dropdown like "This site"'s), on the home page and in the footer, and the
-// main nav keeps what presents the author.
-const resourcesGroup: { href: string; label: string }[] = [
-  { href: routes.incidents[lang], label: dict.nav.incidents },
-  { href: routes.guide[lang], label: dict.nav.guide },
-  { href: routes.radar[lang], label: dict.nav.radar },
-  { href: routes.links[lang], label: dict.nav.links },
-];
-
 const currentPath = Astro.url.pathname;
 // Terminal prompt above the internal pages' title: the page's real path.
 // An element and not a style attribute — the CSP (style-src 'self') blocks
 // inline styles. Only shows where there's a .page-head (global.css).
 const promptPath = currentPath.replace(/\/$/, '');
 
-// "This site" groups the section's four pages in the nav, in the same order
-// as the tabs at the top of each one (SiteLayers.astro). Cloudflare and the
-// Attack map (what's happening live) come before Proofs (commit, headers,
-// CI): first what's happening, then the "don't believe it, verify it".
-// ATT&CK and Certifications are left out on purpose: they're not about the
-// site, they're about personal credentials and path. The natural place for
-// both is About, which already links them in prose; they're also still
-// reachable from the footer.
-const siteGroup: { href: string; label: string }[] = [
-  { href: routes.siteOverview[lang], label: dict.nav.overview },
-  { href: routes.cloudflare[lang], label: dict.nav.cloudflare },
-  { href: routes.attackMap[lang], label: dict.layers.attackMap },
-  { href: routes.evidence[lang], label: dict.footer.evidence },
+// The section this page belongs to: its tabs go at the top of the page and
+// its menu is the one marked in the nav.
+const section = sectionOf(currentPath, lang);
+
+// Every section opens a menu, so no page is only reachable through a tab.
+// Tools is one page: a plain link.
+type NavEntry = { page: RouteKey; label: string } | { menu: SectionKey };
+const navEntries: NavEntry[] = [
+  { menu: 'about' },
+  ...(hasBlog ? [{ page: 'blog' as const, label: dict.nav.blog }] : []),
+  { page: 'projects', label: dict.nav.projects },
+  { page: 'tools', label: dict.nav.tools },
+  { menu: 'site' },
+  { menu: 'resources' },
+  { page: 'contact', label: dict.nav.contact },
 ];
-const siteActive = siteGroup.some((item) => item.href === currentPath);
-const resourcesActive = resourcesGroup.some((item) => item.href === currentPath);
+const isHere = (key: RouteKey) => (routes[key][lang] === currentPath ? 'page' : undefined);
+// 'page' on the page itself; 'true' on the entry it hangs from (a project).
+const currentEntry = (key: RouteKey) => isHere(key) ?? (active === key ? 'true' : undefined);
+// The footer's last column: the nav entries that have no menu.
+const single: { page: RouteKey; label: string }[] = [
+  ...navEntries.filter((e) => 'page' in e),
+  { page: 'lab', label: dict.nav.lab },
+];
 
 // Share image (LinkedIn, Twitter/X, etc.) — one per language, generated from
 // the site's own design system.
@@ -109,7 +99,7 @@ import XRay from '../components/site/XRay.astro';
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="canonical" href={new URL(currentPath, SITE_URL)} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(currentPath, SITE_URL)} />}
     {/* Each version lists itself too, or search engines ignore the pair; PT, at the root, is the default. */}
     {altUrl && (
       <>
@@ -121,10 +111,11 @@ import XRay from '../components/site/XRay.astro';
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(currentPath, SITE_URL)} />
+    {!noindex && <meta property="og:url" content={new URL(currentPath, SITE_URL)} />}
     <meta property="og:image" content={new URL(ogImage, SITE_URL)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name}, ${SITE.role[lang]}`} />
     {/* < keeps a config value containing "</script>" from ever breaking out
        of the tag — today the values are all static and harmless, but it's
        the standard mitigation for JSON-LD via set:html.
@@ -162,64 +153,22 @@ import XRay from '../components/site/XRay.astro';
           <span class="nav-toggle-label">{dict.nav.menu}</span> <span class="nav-toggle-icon">≡</span>
         </button>
         <ul class="nav-links" id="nav-links">
-          {navItems.map((item) => (
-            <li>
-              <a
-                href={routes[item.key][lang]}
-                aria-current={active === item.key ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
+          {navEntries.map((entry) => ('menu' in entry ? (
+            <li class="nav-group">
+              {/* Never open on load: the floating panel would cover the
+                 page's own intro. The active section is marked on the summary. */}
+              <details name="nav-group">
+                <summary aria-current={section === entry.menu ? 'true' : undefined}>{dict.sections[entry.menu]}</summary>
+                <ul class="sub-links">
+                  {SECTIONS[entry.menu].map((key) => (
+                    <li><a href={routes[key][lang]} aria-current={isHere(key)}>{dict.sections.pages[key]}</a></li>
+                  ))}
+                </ul>
+              </details>
             </li>
-          ))}
-          <li class="nav-security">
-            {/* No open={siteActive}: opening by default put the floating
-               panel (position: absolute) over the page's own intro on the
-               first paint, without any interaction needed. The active
-               section is still marked — only in the summary's aria-current. */}
-            <details name="nav-group">
-              <summary aria-current={siteActive ? 'page' : undefined}>{dict.nav.thisSite}</summary>
-              <ul class="sub-links">
-                {siteGroup.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={currentPath === item.href ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-          <li class="nav-security">
-            <details name="nav-group">
-              <summary aria-current={resourcesActive ? 'page' : undefined}>{dict.nav.resources}</summary>
-              <ul class="sub-links">
-                {resourcesGroup.map((item) => (
-                  <li>
-                    <a
-                      href={item.href}
-                      aria-current={currentPath === item.href ? 'page' : undefined}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-          {navItemsAfterSecurity.map((item) => (
-            <li>
-              <a
-                href={routes[item.key][lang]}
-                aria-current={active === item.key ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
+          ) : (
+            <li><a href={routes[entry.page][lang]} aria-current={currentEntry(entry.page)}>{entry.label}</a></li>
+          )))}
           <li>
             <a
               class="lab-link"
@@ -230,7 +179,7 @@ import XRay from '../components/site/XRay.astro';
             </a>
           </li>
           <li>
-            <a class="lang-switch" href={altUrl ?? routes.home[otherLang]} aria-label={dict.a11y.switchLang}>
+            <a class="lang-switch" href={altUrl ?? routes.home[otherLang]} hreflang={otherLang} lang={otherLang} aria-label={dict.a11y.switchLang}>
               {otherLang.toUpperCase()}
             </a>
           </li>
@@ -240,45 +189,33 @@ import XRay from '../components/site/XRay.astro';
 
     <main id="main" class:list={['container', { wide }]}>
       <p class="page-prompt" aria-hidden="true">{SITE.handle}:~{promptPath}$</p>
+      {section && <SectionTabs lang={lang} section={section} />}
       <slot />
     </main>
 
     <footer class="site-footer">
       <div class:list={['container', 'inner', { wide }]}>
-        <span>
-          © {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}
-        </span>
-        {/* Two groups, not a single list: "This site" (the security/telemetry
-           pages) and "Path" (personal credentials — ATT&CK,
-           Certifications). Mixed in a single list, they looked like the same
-           family; see the note in SiteLayers.astro on why
-           ATT&CK/Certifications aren't "layers" of the site. */}
-        <span class="footer-group">
-          {dict.footer.thisSiteLabel}{' '}
-          <a href={routes.siteOverview[lang]}>{dict.footer.overview}</a> ·{' '}
-          <a href={routes.cloudflare[lang]}>{dict.footer.cloudflare}</a> ·{' '}
-          <a href={routes.attackMap[lang]}>{dict.layers.attackMap}</a> ·{' '}
-          <a href={routes.evidence[lang]}>{dict.footer.evidence}</a>
-        </span>
-        <span class="footer-group">
-          {dict.footer.resourcesLabel}{' '}
-          <a href={routes.incidents[lang]}>{dict.nav.incidents}</a> ·{' '}
-          <a href={routes.guide[lang]}>{dict.nav.guide}</a> ·{' '}
-          <a href={routes.radar[lang]}>{dict.nav.radar}</a> ·{' '}
-          <a href={routes.links[lang]}>{dict.nav.links}</a>
-        </span>
-        <span class="footer-group">
-          {dict.footer.pathLabel}{' '}
-          <a href={routes.attack[lang]}>{dict.footer.attack}</a> ·{' '}
-          <a href={routes.certifications[lang]}>{dict.footer.certs}</a> ·{' '}
-          <a href={routes.cv[lang]}>{dict.footer.cv}</a>
-        </span>
-        <span>
-          {dict.footer.built}
-          {' '}
-          <a href={SITE.repo} rel="noopener">GitHub</a>.
-        </span>
-        <XRay lang={lang} />
+        <div class="footer-groups">
+          {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
+            <div>
+              <p class="footer-title" id={`footer-${key}`}>{dict.sections[key]}</p>
+              <ul aria-labelledby={`footer-${key}`}>
+                {SECTIONS[key].map((page) => <li><a href={routes[page][lang]}>{dict.sections.pages[page]}</a></li>)}
+              </ul>
+            </div>
+          ))}
+          <div>
+            <p class="footer-title" id="footer-more">{dict.sections.more}</p>
+            <ul aria-labelledby="footer-more">
+              {single.map(({ page, label }) => <li><a href={routes[page][lang]}>{label}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <div class="footer-end">
+          <span class="footer-name">© {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}</span>
+          <span>{dict.footer.built} <a href={SITE.repo} rel="noopener">GitHub</a>.</span>
+          <XRay lang={lang} />
+        </div>
       </div>
     </footer>
 

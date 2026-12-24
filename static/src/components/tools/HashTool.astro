@@ -8,7 +8,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools.hashes;
 
-const jsStrings = { copy: s.copy, copied: s.copied, noMatch: s.noMatch, noFileChosen: s.noFileChosen };
+const jsStrings = { copy: s.copy, copied: s.copied, noMatch: s.noMatch, noFileChosen: s.noFileChosen, match: s.match, computing: s.computing, generate: s.generate, copyFailed: s.copyFailed };
 const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 ---
 
@@ -31,6 +31,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   </div>
   <div class="btn-row">
     <button type="button" class="btn" id="hash-generate">{s.generate}</button>
+    <button type="button" class="btn ghost" id="hash-clear">{s.clear}</button>
   </div>
 
   <div id="hash-results" hidden>
@@ -41,7 +42,9 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
         <button type="button" class="btn ghost small copy-btn">{s.copy}</button>
       </div>
     ))}
-    <p class="error-msg" id="hash-nomatch" hidden>{s.noMatch}</p>
+    <p class="note" id="hash-empty" hidden>{s.emptyNote}</p>
+    <p class="note hash-ok" id="hash-match" role="status" hidden></p>
+    <p class="error-msg" id="hash-nomatch" role="alert" hidden>{s.noMatch}</p>
     <p class="error-msg" id="hash-error" role="alert" hidden>{s.hashError}</p>
   </div>
 
@@ -50,6 +53,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 
 <script>
   import { md5 } from '../../scripts/md5.js';
+  import { parseExpectedHash } from '../../scripts/hash-verify.js';
 
   const root = document.getElementById('hash-tool')!;
   const strings = JSON.parse(root.dataset.strings!);
@@ -58,7 +62,10 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   const verifyInput = document.getElementById('hash-verify') as HTMLInputElement;
   const results = document.getElementById('hash-results')!;
   const noMatchEl = document.getElementById('hash-nomatch')!;
+  const matchEl = document.getElementById('hash-match')!;
+  const emptyEl = document.getElementById('hash-empty')!;
   const errorEl = document.getElementById('hash-error')!;
+  const generateBtn = document.getElementById('hash-generate') as HTMLButtonElement;
   const fileNameEl = document.getElementById('hash-file-name')!;
 
   async function digest(alg: string, bytes: Uint8Array): Promise<string> {
@@ -83,12 +90,16 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
       row.querySelector('.val')!.textContent = '';
       row.classList.remove('match');
     }
-    noMatchEl.hidden = true;
-    errorEl.hidden = true;
+    for (const el of [noMatchEl, matchEl, emptyEl, errorEl]) el.hidden = true;
+    generateBtn.disabled = true;
+    generateBtn.textContent = strings.computing;
+    // Two frames, so «computing…» is painted before a big file blocks on MD5.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
       const bytes = await getInputBytes();
-      const expected = verifyInput.value.trim().toLowerCase();
-      let anyMatch = false;
+      const expected = parseExpectedHash(verifyInput.value);
+      let matched = '';
+      emptyEl.hidden = bytes.length > 0;
 
       for (const row of rows) {
         const alg = row.dataset.alg!;
@@ -96,31 +107,60 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
         row.querySelector('.val')!.textContent = hash;
         const match = expected !== '' && hash === expected;
         row.classList.toggle('match', match);
-        if (match) anyMatch = true;
+        if (match) matched = alg;
       }
 
-      noMatchEl.hidden = !(expected !== '' && !anyMatch);
+      noMatchEl.hidden = expected === '' || matched !== '';
+      matchEl.hidden = matched === '';
+      matchEl.textContent = `${strings.match} (${matched})`;
     } catch {
       for (const row of rows) row.querySelector('.val')!.textContent = '';
       errorEl.hidden = false;
+    } finally {
+      generateBtn.disabled = false;
+      generateBtn.textContent = strings.generate;
     }
     results.hidden = false;
   }
 
-  document.getElementById('hash-generate')!.addEventListener('click', run);
+  // Hashes on screen must belong to the input on screen.
+  const stale = () => { results.hidden = true; };
+
+  generateBtn.addEventListener('click', run);
+  verifyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+  verifyInput.addEventListener('input', stale);
+  document.getElementById('hash-clear')!.addEventListener('click', () => {
+    input.value = '';
+    fileInput.value = '';
+    verifyInput.value = '';
+    fileNameEl.textContent = strings.noFileChosen;
+    stale();
+    input.focus();
+  });
   // clear the other input when one is used, so it's clear which is the source
   fileInput.addEventListener('change', () => {
     if (fileInput.files?.length) input.value = '';
     fileNameEl.textContent = fileInput.files?.[0]?.name ?? strings.noFileChosen;
+    stale();
   });
-  input.addEventListener('input', () => { if (input.value) fileInput.value = ''; });
+  input.addEventListener('input', () => {
+    if (input.value) {
+      fileInput.value = '';
+      fileNameEl.textContent = strings.noFileChosen;
+    }
+    stale();
+  });
 
   results.addEventListener('click', async (e) => {
     const btn = (e.target as HTMLElement).closest('.copy-btn') as HTMLButtonElement | null;
     if (!btn) return;
     const val = btn.parentElement!.querySelector('.val')!.textContent ?? '';
-    await navigator.clipboard.writeText(val);
-    btn.textContent = strings.copied;
+    try {
+      await navigator.clipboard.writeText(val);
+      btn.textContent = strings.copied;
+    } catch {
+      btn.textContent = strings.copyFailed;
+    }
     setTimeout(() => (btn.textContent = strings.copy), 1500);
   });
 </script>
@@ -139,6 +179,11 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     white-space: nowrap;
     border: 0;
   }
+  .sr-only:focus-visible + .btn {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hash-ok { color: var(--accent); }
   .file-picker {
     display: flex;
     align-items: center;

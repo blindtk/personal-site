@@ -9,6 +9,7 @@ import {
   extractAddress,
   domainOf,
   domainsAligned,
+  decodeWords,
   parseReceived,
   parseAuthResults,
   verdictClass,
@@ -301,4 +302,72 @@ test('analyze: DKIM pass but from a domain not aligned with From', () => {
 test('analyze: text without headers returns null', () => {
   assert.equal(analyze('ola, isto e so texto'), null);
   assert.equal(analyze(''), null);
+});
+
+test('decodeWords: RFC 2047 vectors, both encodings, runs and a character cut in two', () => {
+  assert.equal(decodeWords('=?ISO-8859-1?Q?Keld_J=F8rn_Simonsen?= <keld@dkuug.example>'), 'Keld Jørn Simonsen <keld@dkuug.example>');
+  assert.equal(decodeWords('=?ISO-8859-1?Q?a?= =?ISO-8859-1?Q?b?='), 'ab');
+  assert.equal(decodeWords('=?ISO-8859-1?Q?a_b?= c'), 'a b c');
+  assert.equal(decodeWords('=?UTF-8?B?UHJvbW/Dp8Ojbw==?='), 'Promoção');
+  // «ç» (C3 A7) split between two words
+  assert.equal(decodeWords('=?UTF-8?Q?promo=C3?=\n =?UTF-8?Q?=A7a?=').normalize(), 'promoça');
+  assert.equal(decodeWords('=?no-such-charset?Q?a?='), '=?no-such-charset?Q?a?=');
+  assert.equal(decodeWords('=?UTF-8?B?!!!?='), '=?UTF-8?B?!!!?=');
+  assert.equal(decodeWords(null), null);
+});
+
+test('unfoldHeaders: blank lines before the first header are skipped, not taken as the end', () => {
+  assert.deepEqual(unfoldHeaders('\n  \r\nFrom: a@example.org\n\nTo: body').map((h) => h.name), ['From']);
+});
+
+test('domainsAligned: siblings share an owner, two names under a public suffix do not', () => {
+  assert.ok(domainsAligned('news.example.com', 'bounce.example.com'));
+  assert.ok(domainsAligned('mail.loja.com.pt', 'info.loja.com.pt'));
+  assert.ok(domainsAligned('fatura.edp.pt', 'mail.edp.pt'));
+  assert.ok(!domainsAligned('burlao.com.pt', 'banco.com.pt'));
+  assert.ok(!domainsAligned('evil.co.uk', 'bank.co.uk'));
+  assert.ok(!domainsAligned('fake.gov.pt', 'portaldasfinancas.gov.pt'));
+});
+
+test('parseReceived: IPv6 the way Gmail and Exchange write it, and TLS noted in a comment', () => {
+  const gmail = parseReceived('from mail.example.com (mail.example.com. [2001:db8:4864:20::433]) by mx.google.com with ESMTPS id x; Tue, 1 Jul 2025 10:01:00 -0700 (PDT)');
+  assert.deepEqual(gmail.fromIps, ['2001:db8:4864:20::433']);
+  assert.equal(gmail.date.toISOString(), '2025-07-01T17:01:00.000Z');
+  const ms = parseReceived('from A.example (2001:db8::16) by B.example with Microsoft SMTP Server (version=TLS1_2, cipher=X) id 15; Tue, 1 Jul 2025 10:01:00 +0000');
+  assert.deepEqual(ms.fromIps, ['2001:db8::16']);
+  assert.equal(ms.proto, 'SMTP');
+  assert.equal(ms.tls, true);
+  // a time in a comment is not an address
+  assert.deepEqual(parseReceived('from a.example (10:20) by b.example with ESMTP').fromIps, []);
+});
+
+test('analyze: with two DKIM signatures, the aligned one that passes is the one that counts', () => {
+  const r = analyze([
+    'From: a@shop.example',
+    'Authentication-Results: mx.example.net; dkim=pass header.i=@esp.example; dkim=pass header.i=@shop.example; spf=pass',
+  ].join('\n'));
+  assert.equal(r.auth.dkim.domain, 'shop.example');
+  assert.ok(!r.flags.some((f) => f.id === 'dkimMisaligned'));
+});
+
+test('analyze: an address in the display name that is not the sender is a serious flag', () => {
+  const flags = (from) => analyze(`From: ${from}`).flags.filter((f) => f.id === 'displayNameAddress');
+  assert.deepEqual(flags('"apoio@banco.example" <x@evil.test>')[0].params, { shown: 'apoio@banco.example', from: 'x@evil.test' });
+  assert.equal(flags('=?UTF-8?B?YXBvaW9AYmFuY28uZXhhbXBsZQ==?= <x@evil.test>').length, 1);
+  assert.equal(flags('"a@shop.example" <news@mail.shop.example>').length, 0);
+  assert.equal(flags('Loja <x@evil.test>').length, 0);
+});
+
+test('analyze: «none» is said out loud, not passed over as a clean result', () => {
+  const r = analyze('From: a@b.example\nAuthentication-Results: mx.example.net; spf=pass; dkim=none; dmarc=none');
+  assert.deepEqual(r.flags.filter((f) => f.id === 'authNone').map((f) => f.params.method), ['DKIM', 'DMARC']);
+});
+
+test('analyze: the sender is confirmed only by DMARC or an aligned DKIM, never by SPF alone', () => {
+  const state = (results) => analyze(`From: a@b.example\nAuthentication-Results: mx.example.net; ${results}`).sender.state;
+  assert.equal(state('dmarc=pass'), 'confirmed');
+  assert.equal(state('dkim=pass header.d=b.example'), 'confirmed');
+  assert.equal(state('dkim=pass header.d=b.example; dmarc=fail'), 'failed');
+  assert.equal(state('spf=pass; dkim=pass header.d=other.example'), 'unknown');
+  assert.equal(analyze('To: a@b.example').sender.state, 'unknown');
 });

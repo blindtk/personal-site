@@ -7,6 +7,8 @@
 // MITRE ATT&CK Enterprise IDs and names (v20.2: Defense Evasion was split
 // into Stealth and Defense Impairment).
 
+import { techniqueName } from './attack-names.js';
+
 export const TACTICS = [
   { id: 'TA0002', name: 'Execution' },
   { id: 'TA0003', name: 'Persistence' },
@@ -19,15 +21,15 @@ export const TACTICS = [
 ];
 
 const RULES = [
-  { id: 'T1082', name: 'System Information Discovery', tactic: 'TA0007', re: /\buname\s+-\w*a|\/proc\/cpuinfo\b|\blscpu\b|\bnproc\b/ },
-  { id: 'T1105', name: 'Ingress Tool Transfer', tactic: 'TA0011', re: /\b(?:wget|curl|tftp)\b[^|;]*\b(?:https?|ftp|tftp):\/\// },
-  { id: 'T1059.004', name: 'Unix Shell', tactic: 'TA0002', re: /\|\s*(?:ba|da|z)?sh\b(?!\S)|\b(?:ba)?sh\s+-c\b/ },
-  { id: 'T1222.002', name: 'Linux and Mac Permissions', tactic: 'TA0112', re: /\bchmod\s+(?:[ugoa]*\+[rwx]+|[0-7]{3,4})\s/ },
-  { id: 'T1098.004', name: 'SSH Authorized Keys', tactic: 'TA0003', re: /authorized_keys2?\b/ },
-  { id: 'T1053.003', name: 'Cron', tactic: 'TA0003', re: /\bcrontab\b|\/etc\/cron/ },
-  { id: 'T1552.004', name: 'Private Keys', tactic: 'TA0006', re: /\.ssh\/id_(?:rsa|dsa|ecdsa|ed25519)\b(?!\.pub)/ },
-  { id: 'T1496', name: 'Resource Hijacking', tactic: 'TA0040', re: /\b(?:xmrig|minerd|cpuminer)\b|stratum\+tcp:\/\// },
-  { id: 'T1070.003', name: 'Clear Command History', tactic: 'TA0005', re: /\bhistory\s+-c\b|\.bash_history\b|\bunset\s+HISTFILE\b/ },
+  { id: 'T1082', tactic: 'TA0007', re: /\buname\s+-\w*a|\/proc\/cpuinfo\b|\blscpu\b|\bnproc\b/ },
+  { id: 'T1105', tactic: 'TA0011', re: /\b(?:wget|curl|tftp)\b[^|;]*\b(?:https?|ftp|tftp):\/\// },
+  { id: 'T1059.004', tactic: 'TA0002', re: /\|\s*(?:ba|da|z)?sh\b(?!\S)|\b(?:ba)?sh\s+-c\b/ },
+  { id: 'T1222.002', tactic: 'TA0112', re: /\bchmod\s+(?:[ugoa]*\+[rwx]+|[0-7]{3,4})\s/ },
+  { id: 'T1098.004', tactic: 'TA0003', re: /authorized_keys2?\b/ },
+  { id: 'T1053.003', tactic: 'TA0003', re: /\bcrontab\b|\/etc\/cron/ },
+  { id: 'T1552.004', tactic: 'TA0006', re: /\.ssh\/id_(?:rsa|dsa|ecdsa|ed25519)\b(?!\.pub)/ },
+  { id: 'T1496', tactic: 'TA0040', re: /\b(?:xmrig|minerd|cpuminer)\b|stratum\+tcp:\/\// },
+  { id: 'T1070.003', tactic: 'TA0005', re: /\bhistory\s+-c\b|\.bash_history\b|\bunset\s+HISTFILE\b/ },
 ];
 
 /**
@@ -37,7 +39,7 @@ const RULES = [
  */
 export function techniquesFor(command) {
   const cmd = String(command ?? '');
-  return RULES.filter((r) => r.re.test(cmd)).map(({ id, name, tactic }) => ({ id, name, tactic }));
+  return RULES.filter((r) => r.re.test(cmd)).map(({ id, tactic }) => ({ id, name: techniqueName(id), tactic }));
 }
 
 /**

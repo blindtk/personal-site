@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { parseVtt, clock } from '../../scripts/vtt.js';
+import { mp4Seconds } from '../../scripts/mp4.js';
 
 interface Props { lang: Lang; name: string; label: string; caption: string; loop?: boolean }
 const { lang, name, label, caption, loop = false } = Astro.props;
@@ -27,7 +28,7 @@ const file = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.u
 const cues = parseVtt(readFileSync(file(`../content/video/${lang}/${name}.vtt`), 'utf8'));
 const kb = Math.round(statSync(file(`public/video/${name}.mp4`)).size / 1024);
 statSync(file(`public/video/${name}.webp`));
-const seconds = Math.round(Math.max(...cues.map((c) => c.end)));
+const seconds = mp4Seconds(readFileSync(file(`public/video/${name}.mp4`)));
 const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(seconds));
 ---
 
@@ -107,13 +108,12 @@ const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(second
     display: inline-block;
     font-size: 0.76rem;
     color: var(--muted);
-    margin-left: 0.3rem;
   }
   .vx-tr {
-    margin-top: 0.5rem;
     font-size: 0.88rem;
   }
   .vx-tr summary {
+    padding: 0.75rem 0;
     cursor: pointer;
     color: var(--accent);
     font-size: 0.8rem;
@@ -121,7 +121,7 @@ const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(second
   .vx-tr ol {
     list-style: none;
     padding: 0;
-    margin: 0.5rem 0 0;
+    margin: 0;
     display: grid;
     gap: 0.35rem;
   }

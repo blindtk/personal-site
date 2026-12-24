@@ -51,8 +51,13 @@ flowchart TB
 The honeypot is not in this diagram on purpose: since
 [ADR 0022](adr/0022-retire-internal-honeypot.md) it is a separate system
 (`honeypot-vps-infra` — its own VPS, domain `intel.danielmala.co` and
-privacy policy) with no code, data or credential shared with this one. The
-site only links to it.
+privacy policy) with no code or credential shared with this one. The site
+links to it, and the Worker reads one public file of it, the daily archive of
+counts (`history.json`, no indicators — [`intel-sync.md`](intel-sync.md)).
+
+Also left out to keep the diagram readable: the RSS/Atom and CISA KEV feeds and
+Cloudflare Radar, which the Worker's crons read, and the Durable Object that
+counts Web Vitals (`dynamic/worker/README.md`).
 
 ## Trust boundaries
 

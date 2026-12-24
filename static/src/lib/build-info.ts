@@ -66,7 +66,8 @@ function buildDate(): Date {
 export const BUILD_INFO: BuildInfo = {
   version: latestTag() || (pkg as { version?: string }).version || '0.0.0',
   commit: git('rev-parse --short HEAD'),
-  branch: git('rev-parse --abbrev-ref HEAD'),
+  // Cloudflare Pages may build a detached HEAD, where git only says "HEAD".
+  branch: process.env.CF_PAGES_BRANCH || git('rev-parse --abbrev-ref HEAD'),
   commitDate: git('log -1 --format=%cI', ''),
   builtAt: buildDate().toISOString(),
 };

@@ -1,0 +1,10 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// A guide step with its addresses and phone numbers as links.
+import { linkify } from '../../scripts/guide.js';
+
+interface Props { text: string }
+const parts = linkify(Astro.props.text);
+---
+{parts.map((p) => (p.href ? <a href={p.href} rel="noopener">{p.text}</a> : p.text))}

@@ -22,7 +22,7 @@
     { "name": "Applied Skills: Administer AD DS", "full": "Administer Active Directory Domain Services", "issuer": "Microsoft", "group": "vendor", "issued": "2024-12-01", "verified": false },
     { "name": "Firewall Essentials (EDU-110)", "full": "Firewall 9.0 Essentials: Configuration and Management", "issuer": "Palo Alto Networks", "group": "training", "issued": "2020-06-01", "verified": false, "cv": true },
 
-    { "name": "SEC504 · Incident Handling", "full": "Hacker Tools, Techniques and Incident Handling", "issuer": "SANS Institute", "group": "sans", "issued": "2022-11-01", "verified": false, "cv": true },
+    { "name": "SEC504 · Incident Handling", "full": "Hacker Tools, Techniques, and Incident Handling", "issuer": "SANS Institute", "group": "sans", "issued": "2022-11-01", "verified": false, "cv": true },
     { "name": "Ransomware Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-06-01", "verified": false },
     { "name": "CloudSecNext Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-05-01", "verified": false },
     { "name": "Blockchain Security Summit", "issuer": "SANS Institute", "group": "sans", "issued": "2022-09-01", "verified": false },

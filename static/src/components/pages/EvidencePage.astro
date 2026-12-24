@@ -9,7 +9,6 @@ import CtWatch from '../CtWatch.astro';
 import HeaderProof from '../site/HeaderProof.astro';
 import BreakIt from '../site/BreakIt.astro';
 import VideoExplainer from '../site/VideoExplainer.astro';
-import SiteLayers from '../SiteLayers.astro';
 import { SITE, SITE_URL, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes } from '../../i18n/routes';
@@ -79,7 +78,6 @@ const scanners = [
 ---
 
 <BaseLayout lang={lang} title={ev.metaTitle} altUrl={routes.evidence[other]} active="evidence">
-  <SiteLayers lang={lang} current="evidence" />
   <div class="page-head">
     <h1>{ev.title}</h1>
     <p class="intro">{ev.intro}</p>
@@ -220,6 +218,11 @@ const scanners = [
     gap: 0.35rem 1.1rem;
     font-size: 0.82rem;
   }
+  /* A finger needs 44px per link; a mouse keeps the compact list. */
+  @media (pointer: coarse) {
+    .ev-links-inline { row-gap: 0; }
+    .ev-links-inline a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
   /* On phones, name on top and value below: two narrow columns made each
      row grow in height. */
   @media (max-width: 639px) {
@@ -230,7 +233,7 @@ const scanners = [
       border: 0;
       padding: 0.1rem 0;
     }
-    .ev-contract .badge { font-size: 0.7rem; padding: 0.05rem 0.4rem; }
+    .ev-contract .badge { font-size: 0.75rem; padding: 0.05rem 0.4rem; }
   }
   /* Target of the live curl -sI links (HeaderProof): the row doesn't end up
      under the fixed nav and stands out on arrival. */

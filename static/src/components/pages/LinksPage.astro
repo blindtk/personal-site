@@ -8,7 +8,7 @@ import { routes, projectUrl } from '../../i18n/routes';
 import { getCatalog, type CatalogRepo } from '../../lib/catalog';
 import linksData from '../../../../content/links.json';
 import { assertHttpsUrls } from '../../scripts/safe-url.js';
-import { catSlug, viewCatalog } from '../../scripts/catalog-view.js';
+import { catSlug, QUERY_MAX, viewCatalog } from '../../scripts/catalog-view.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -25,6 +25,8 @@ const numFmt = new Intl.NumberFormat(lang === 'pt' ? 'pt-PT' : 'en-GB');
 // galaxy, a search, a filter, "see all"). They used to be in the page,
 // hidden, and made it 718 KB of HTML with 6,600 elements.
 const view = viewCatalog(catalog.categories);
+// The largest categories come open.
+const OPEN = 4;
 const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[i], shown: view.sections[i].shown as CatalogRepo[] }));
 ---
 
@@ -32,6 +34,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
   <div class="page-head">
     <h1>{dict.links.title}</h1>
     <p class="intro">{dict.links.intro}</p>
+    <a class="jump" href="#external">{dict.links.jump}</a>
   </div>
 
   <div class="section-title">
@@ -57,14 +60,15 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
           placeholder={dict.links.searchPlaceholder}
           autocomplete="off"
           spellcheck="false"
+          maxlength={QUERY_MAX}
         />
       </div>
       <div class="sort-group mono" role="group" aria-label={dict.links.sortLabel}>
         <span class="sort-label">{dict.links.sortLabel}</span>
-        <button class="filter-chip sort-chip active" data-sort="stars">{dict.links.sortStars}</button>
-        <button class="filter-chip sort-chip" data-sort="alpha">{dict.links.sortAlpha}</button>
+        <button type="button" class="filter-chip sort-chip active" data-sort="stars" aria-pressed="true">{dict.links.sortStars}</button>
+        <button type="button" class="filter-chip sort-chip" data-sort="alpha" aria-pressed="false">{dict.links.sortAlpha}</button>
       </div>
-      <div class="catalog-meta mono">
+      <div class="catalog-meta mono" role="status">
         <span id="catalog-count">{catalog.totalRepos}</span> {dict.links.reposWord}
         {' '}
         <span class="cat-updated">· {dict.links.updatedWord} {dateFmt.format(new Date(catalog.generatedAt))}</span>
@@ -73,34 +77,36 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
 
     {/* Galaxy: the same repositories, from the same JSON as
        the search (links-galaxy.ts). Clicking a cluster uses these filters. */}
-    <figure class="gx" id="galaxy" data-xray="galaxy" data-xray-chunk="links-galaxy" data-legend={dict.links.galaxySize}
+    <figure class="gx" id="galaxy" data-xray="galaxy" data-xray-chunk="links-galaxy" data-legend={dict.links.galaxySize} data-repos={dict.links.reposWord}
       data-label={dict.links.galaxyLabel.replace('{n}', String(catalog.totalRepos)).replace('{c}', String(catalog.categories.length))} hidden>
       <canvas class="gx-canvas" role="img"></canvas>
-      <div class="gx-tip mono" hidden></div>
+      <div class="gx-tip mono" role="status" hidden></div>
       <button type="button" class="btn ghost small gx-reset" hidden>{dict.links.galaxyReset}</button>
       <figcaption class="gx-cap mono">
         <span><i class="gx-sw sec" aria-hidden="true"></i>{dict.links.galaxySec}</span>
         <span><i class="gx-sw ai" aria-hidden="true"></i>{dict.links.galaxyAi}</span>
         <span><i class="gx-sw other" aria-hidden="true"></i>{dict.links.galaxyOther}</span>
-        <span>{dict.links.galaxyHint}</span>
+        <span class="gx-hover">{dict.links.galaxyHint}</span>
+        <span class="gx-touch">{dict.links.galaxyTouch}</span>
+        <span class="gx-hover">{dict.links.galaxyKeys}</span>
       </figcaption>
     </figure>
 
-    <div class="catalog-filters" role="group" aria-label={dict.links.title}>
-      <button class="filter-chip active" data-cat="*">{dict.links.allCategories}</button>
+    <div class="catalog-filters" role="group" aria-label={dict.links.filterLabel}>
+      <button type="button" class="filter-chip active" data-cat="*" aria-pressed="true">{dict.links.allCategories}</button>
       {catalog.categories.map((cat) => (
-        <button class="filter-chip" data-cat={catSlug(cat.name)}>
+        <button type="button" class="filter-chip" data-cat={catSlug(cat.name)} aria-pressed="false">
           {cat.name} <span class="count">{cat.count}</span>
         </button>
       ))}
     </div>
 
     {sections.map((cat, i) => (
-      <details class="catalog-section" data-cat={cat.slug} open={i < 4}>
+      <details class="catalog-section" data-cat={cat.slug} open={i < OPEN}>
         <summary>
           <div class="section-title">
             <h2>{cat.name}</h2>
-            <span class="more">{cat.count} {dict.links.reposWord}</span>
+            <span class="more"><span data-count>{cat.count}</span> {dict.links.reposWord}</span>
           </div>
         </summary>
         {/* Same markup as card() in the <script> below. */}
@@ -125,11 +131,14 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       </details>
     ))}
 
-    <p class="note" id="catalog-empty" hidden>{dict.links.emptyResults}</p>
+    <div id="catalog-empty" hidden>
+      <p class="note">{dict.links.emptyResults}</p>
+      <button type="button" class="btn ghost small" id="catalog-clear">{dict.links.clear}</button>
+    </div>
     <p class="note" id="catalog-error" role="status" hidden>{dict.links.loadError}</p>
   </div>
 
-  <section>
+  <section class="external" id="external">
     <div class="section-title">
       <h2>{dict.links.otherTitle}</h2>
     </div>
@@ -152,7 +161,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
 </BaseLayout>
 
 <script>
-  import { catSlug, viewCatalog, CAP } from '../../scripts/catalog-view.js';
+  import { catSlug, parseView, viewCatalog, viewQuery, CAP } from '../../scripts/catalog-view.js';
   import type { CatalogCategory, CatalogRepo } from '../../lib/catalog';
 
   const numFmt = new Intl.NumberFormat(document.documentElement.lang === 'pt' ? 'pt-PT' : 'en-GB');
@@ -202,6 +211,8 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     let activeCat = '*';
     let sortMode: 'stars' | 'alpha' = 'stars';
     const expanded = new Set<string>();
+    const startOpen = sections.map((s) => s.open);
+    let narrowed = false;
 
     const el = (tag: string, cls: string, text: string) => {
       const n = document.createElement(tag);
@@ -234,15 +245,22 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       }
       // Read after the wait: typing goes on while the catalogue loads.
       const query = search.value;
+      // The view goes in the address: it can be shared, and coming back from a
+      // repository finds it again. Browsers cap how often this may be called.
+      try { history.replaceState(null, '', `${location.pathname}${viewQuery({ query, cat: activeCat, sort: sortMode })}${location.hash}`); } catch { /* the page works without it */ }
       const view = viewCatalog(cats, { query, cat: activeCat, sort: sortMode, expanded });
+      // The results come first: the galaxy ignores the text and is a screen tall.
+      root!.toggleAttribute('data-searching', query.trim() !== '');
+      const wasNarrowed = narrowed;
+      narrowed = query.trim() !== '' || activeCat !== '*';
       view.sections.forEach((v, i) => {
         const section = sections[i];
+        section.querySelector('[data-count]')!.textContent = String(v.matched);
         section.querySelector('.grid')!.replaceChildren(...(v.shown as CatalogRepo[]).map(card));
         section.hidden = v.matched === 0;
-        // Categories start collapsed (only the 4 largest open) so as not to
-        // force scrolling through ~100 cards by default — but a category with
-        // search results, or picked in the filter, opens by itself.
-        if (v.matched > 0 && (query.trim() || activeCat !== '*')) section.open = true;
+        // A category with search results, or picked in the filter, opens by
+        // itself; without a filter they go back to how the page came.
+        if (narrowed || wasNarrowed) section.open = narrowed ? v.matched > 0 : startOpen[i];
         const viewAll = section.querySelector<HTMLButtonElement>('.view-all');
         if (viewAll) {
           viewAll.hidden = v.remaining === 0;
@@ -254,20 +272,45 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     }
 
     search.addEventListener('focus', () => { loadCatalog().catch(() => {}); }, { once: true });
-    search.addEventListener('input', apply);
-    for (const chip of catChips) {
-      chip.addEventListener('click', () => {
-        activeCat = chip.dataset.cat!;
-        catChips.forEach((other) => other.classList.toggle('active', other === chip));
-        apply();
-      });
+    search.addEventListener('input', async () => {
+      const first = !root!.hasAttribute('data-searching');
+      await apply();
+      // On a phone the results start below the fold, under the keyboard.
+      if (first && search.value.trim() !== '' && matchMedia('(max-width: 47.99rem)').matches) search.closest('.field')!.scrollIntoView();
+    });
+    const press = (chips: HTMLButtonElement[], on: (chip: HTMLButtonElement) => boolean) => chips.forEach((chip) => {
+      chip.classList.toggle('active', on(chip));
+      chip.setAttribute('aria-pressed', String(on(chip)));
+    });
+    function setCat(cat: string) {
+      activeCat = cat;
+      press(catChips, (chip) => chip.dataset.cat === cat);
+      // On a phone the chips are one row that scrolls: keep the chosen one in it.
+      const chip = catChips.find((c) => c.dataset.cat === cat)!;
+      const row = chip.parentElement!;
+      row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2 });
+      // The galaxy shows the same category as the list.
+      document.getElementById('galaxy')?.dispatchEvent(new CustomEvent('category', { detail: cat }));
     }
-    for (const chip of sortChips) {
-      chip.addEventListener('click', () => {
-        sortMode = chip.dataset.sort as 'stars' | 'alpha';
-        sortChips.forEach((other) => other.classList.toggle('active', other === chip));
-        apply();
-      });
+    function setSort(sort: typeof sortMode) {
+      sortMode = sort;
+      press(sortChips, (chip) => chip.dataset.sort === sort);
+    }
+    for (const chip of catChips) chip.addEventListener('click', () => { setCat(chip.dataset.cat!); apply(); });
+    for (const chip of sortChips) chip.addEventListener('click', () => { setSort(chip.dataset.sort as typeof sortMode); apply(); });
+    document.getElementById('catalog-clear')!.addEventListener('click', () => {
+      search.value = '';
+      setCat('*');
+      apply();
+      catChips[0].focus({ preventScroll: true });
+    });
+    // A shared link, or coming back to one.
+    const asked = parseView(location.search, catChips.map((chip) => chip.dataset.cat!));
+    if (viewQuery(asked) !== '') {
+      search.value = asked.query;
+      setCat(asked.cat);
+      setSort(asked.sort as typeof sortMode);
+      apply();
     }
     for (const section of sections) {
       section.querySelector<HTMLButtonElement>('.view-all')?.addEventListener('click', async () => {
@@ -281,21 +324,49 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
 </script>
 
 <style>
-  .search-field { margin-bottom: 0; flex: 1; min-width: 14rem; }
+  .search-field { scroll-margin-top: 5rem; margin-bottom: 0; flex: 1; min-width: 14rem; }
+  /* The cards the script builds don't carry Astro's scope attribute. */
+  #catalog :global(.badge), .sort-label { font-size: 0.75rem; }
   .link-group { margin-bottom: 1.4rem; }
+  .jump { display: inline-flex; align-items: center; min-height: 44px; }
+  .external { scroll-margin-top: 5rem; }
+  /* On a phone each card is short: the host goes beside the name instead of
+     on its own line. */
+  @media (max-width: 47.99rem) {
+    .external .grid { gap: 0.5rem; }
+    .external .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.15rem 0.8rem;
+      padding: 0.7rem 0.9rem;
+    }
+    .external .card h3, .external .card p, .external .card .meta { margin: 0; }
+    .external .card p { grid-area: 2 / 1 / 3 / 3; }
+    .external .card .meta { grid-area: 1 / 2; }
+  }
   .link-group-label { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.6rem; }
 
-  /* Categories as <details>: only the 4 largest come open (see JS) — the
-     rest sits behind a click, otherwise the page has ~100 cards visible at
-     once. The native <summary> marker is swapped for the same ▸/▾ used in
+  /* Categories as <details>, the largest open and the rest one tap away:
+     all open, the first cards alone are ~100. The native <summary> marker is swapped for the same ▸/▾ used in
      the Path accordion (About), for visual consistency. */
   .gx {
     position: relative;
     margin: 0.4rem 0 1rem;
   }
-  .gx[hidden] {
+  .gx-touch { display: none; }
+  @media (hover: none) {
+    .gx-touch { display: inline; }
+    .gx-hover { display: none; }
+  }
+  .gx[hidden], #catalog[data-searching] .gx {
     display: none;
   }
+  .gx-canvas:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  #catalog-empty { margin: 1.2rem 0; }
   .gx-canvas {
     display: block;
     width: 100%;
@@ -311,7 +382,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     background: var(--bg-raise);
     border: 1px solid var(--border-strong);
     border-radius: 6px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--text);
     pointer-events: none;
   }
@@ -328,7 +399,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     flex-wrap: wrap;
     gap: 0.3rem 1rem;
     margin-top: 0.4rem;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     color: var(--muted);
   }
   .gx-sw {
@@ -363,7 +434,8 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
   /* Closed categories: compact list, without the 1rem breathing room that
      only makes sense when there are cards under the title. */
   .catalog-section:not([open]) > summary .section-title {
-    margin: 1.3rem 0 0;
+    margin: 0.7rem 0 0;
+    min-height: 44px;
   }
   .catalog-section > summary:hover .section-title h2 {
     color: var(--accent);

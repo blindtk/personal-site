@@ -29,10 +29,5 @@ o que quero testar antes de chegar perto de produção. O próprio site faz part
 disso: é estático, bilingue, não tem trackers e a forma como está protegido
 está explicada em [Este site](/este-site/).
 
-## Certificações
-
-Tenho certificações da CyberDefenders, da Fortinet e da Microsoft, e formação
-da SANS e de outras entidades. A lista completa, com o estado de cada uma e
-verificação independente no Credly quando existe, está em **[Certificações](/certificacoes/)**.
-
-Para imprimir ou guardar em PDF, há o **[CV](/cv/)**.
+As certificações, com o estado de cada uma, estão em [Certificações](/certificacoes/).
+Para guardar em PDF, há o [CV](/cv/).

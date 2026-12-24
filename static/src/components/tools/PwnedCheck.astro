@@ -23,7 +23,10 @@ const jsStrings = {
   received: p.received,
   pwned: p.pwned,
   occurrences: p.occurrences,
+  occurrencesOne: p.occurrencesOne,
   safe: p.safe,
+  safeNext: p.safeNext,
+  pwnedNext: p.pwnedNext,
   rateLimited: p.rateLimited,
   unavailable: p.unavailable,
   error: p.error,
@@ -48,6 +51,7 @@ const jsStrings = {
   </div>
   <div class="btn-row">
     <button type="button" class="btn" id="pwned-check">{p.check}</button>
+    <button type="button" class="btn ghost small" id="pwned-clear">{p.clear}</button>
   </div>
 
   <div class="pwned-log mono" id="pwned-log" hidden aria-live="polite"></div>
@@ -92,11 +96,16 @@ const jsStrings = {
     return row;
   }
 
-  function verdict(text: string, tone: 'bad' | 'good') {
+  function verdict(text: string, tone: 'bad' | 'good', next = '') {
     const row = document.createElement('div');
     row.className = `log-verdict ${tone}`;
     row.textContent = text;
     log.append(row);
+    if (!next) return;
+    const p = document.createElement('p');
+    p.className = 'log-next';
+    p.textContent = next;
+    log.append(p);
   }
 
   async function run() {
@@ -124,6 +133,8 @@ const jsStrings = {
     try {
       const res = await fetch(`${base}/api/pwned-range?prefix=${prefix}`, {
         headers: { accept: 'application/json' },
+        // The Worker gives up on HIBP after 5 s; past this nothing will come.
+        signal: AbortSignal.timeout(12_000),
       });
       if (res.status === 429) { verdict(S.rateLimited, 'bad'); return; }
       const ctype = res.headers.get('content-type') ?? '';
@@ -143,9 +154,9 @@ const jsStrings = {
     line({ text: `  ${S.bucketsNote}`, cls: 'dim' });
 
     if (v.kind === 'pwned') {
-      verdict(`${S.pwned}: ${fmt(v.count)} ${S.occurrences}`, 'bad');
+      verdict(`${S.pwned}: ${fmt(v.count)} ${v.count === 1 ? S.occurrencesOne : S.occurrences}`, 'bad', S.pwnedNext);
     } else {
-      verdict(S.safe, 'good');
+      verdict(S.safe, 'good', S.safeNext);
     }
   }
 
@@ -168,8 +179,17 @@ const jsStrings = {
     }
   });
 
+  document.getElementById('pwned-clear')!.addEventListener('click', () => {
+    input.value = '';
+    log.replaceChildren();
+    log.hidden = true;
+    input.focus();
+  });
+  // The verdict belongs to the password on screen, not to the previous one.
+  input.addEventListener('input', () => { log.hidden = true; });
+
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') checkBtn.click();
+    if (e.key === 'Enter') checkBtn.click(); // no-op while disabled
   });
 </script>
 
@@ -192,19 +212,21 @@ const jsStrings = {
     line-height: 1.7;
     overflow-x: auto;
   }
-  .log-line { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .log-prompt { color: var(--accent); }
-  .log-line .hl { color: var(--accent); font-weight: 600; }
-  .log-line .dim { color: var(--muted); }
+  /* The script creates these lines, so they carry no scope attribute. */
+  .pwned-log :global(.log-line) { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pwned-log :global(.log-prompt) { color: var(--accent); }
+  .pwned-log :global(.log-line .hl) { color: var(--accent); font-weight: 600; }
+  .pwned-log :global(.log-line .dim) { color: var(--muted); }
 
-  .log-verdict {
+  .pwned-log :global(.log-verdict) {
     margin-top: 0.7rem;
     padding-top: 0.7rem;
     border-top: 1px solid var(--border);
     font-weight: 600;
   }
-  .log-verdict.bad { color: var(--danger); }
-  .log-verdict.good { color: var(--accent); }
+  .pwned-log :global(.log-verdict.bad) { color: var(--danger); }
+  .pwned-log :global(.log-verdict.good) { color: var(--accent); }
+  .pwned-log :global(.log-next) { margin: 0.4rem 0 0; color: var(--text); }
 
   .note + .note { margin-top: 0.4rem; }
 </style>

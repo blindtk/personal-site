@@ -11,13 +11,19 @@ const s = t(lang).tools.subnets;
 
 // Strings the JS needs at runtime (address types + messages)
 const jsStrings = {
+  locale: lang === 'pt' ? 'pt-PT' : 'en-US',
   invalid: s.invalid,
+  noBroadcast: s.noBroadcast,
   private: s.private,
   public: s.public,
   loopback: s.loopback,
   linkLocal: s.linkLocal,
   cgnat: s.cgnat,
   multicast: s.multicast,
+  thisNetwork: s.thisNetwork,
+  documentation: s.documentation,
+  benchmark: s.benchmark,
+  reserved: s.reserved,
   p2p: s.p2p,
   single: s.single,
 };
@@ -46,13 +52,17 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
         autocomplete="off"
         spellcheck="false"
         value={defaultInput}
+        inputmode="text"
+        aria-describedby="subnet-howto"
       />
     </div>
+    <p class="note subnet-howto" id="subnet-howto">{s.howTo}</p>
     <div class="btn-row">
       <button type="submit" class="btn">{s.calc}</button>
+      {['10.0.0.0/8', '172.16.5.20/30', '203.0.113.0/31'].map((ex) => <button type="button" class="btn ghost small" data-example={ex}>{ex}</button>)}
     </div>
   </form>
-  <p class="error-msg" id="subnet-error" hidden></p>
+  <p class="error-msg" id="subnet-error" role="alert" hidden></p>
 
   <div class="table-scroll">
     <table class="result-table" id="subnet-result">
@@ -63,7 +73,7 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
         <tr><th>{s.wildcard}</th><td id="r-wildcard">{intToIp(initial.wildcard)}</td></tr>
         <tr><th>{s.firstHost}</th><td id="r-first">{intToIp(initial.firstHost)}</td></tr>
         <tr><th>{s.lastHost}</th><td id="r-last">{intToIp(initial.lastHost)}</td></tr>
-        <tr><th>{s.hosts}</th><td id="r-hosts">{initial.hosts.toLocaleString()}</td></tr>
+        <tr><th>{s.hosts}</th><td id="r-hosts">{initial.hosts.toLocaleString(jsStrings.locale)}</td></tr>
         <tr><th>{s.type}</th><td id="r-type">{initialType}</td></tr>
         <tr><th>{s.binary}</th><td id="r-binary"><span class="hl">{octets(initial.binary.network).map((p) => <>{p}{p.endsWith('.') && <wbr />}</>)}</span>{octets(initial.binary.hosts).map((p) => <>{p}{p.endsWith('.') && <wbr />}</>)}</td></tr>
       </tbody>
@@ -92,12 +102,13 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
     }
     errorEl.hidden = true;
     cell('r-network').textContent = `${intToIp(result.network)}/${result.prefix}`;
-    cell('r-broadcast').textContent = intToIp(result.broadcast);
+    // /31 and /32 have no broadcast address (RFC 3021): every address is a host.
+    cell('r-broadcast').textContent = result.special ? strings.noBroadcast : intToIp(result.broadcast);
     cell('r-mask').textContent = intToIp(result.mask);
     cell('r-wildcard').textContent = intToIp(result.wildcard);
     cell('r-first').textContent = intToIp(result.firstHost);
     cell('r-last').textContent = intToIp(result.lastHost);
-    cell('r-hosts').textContent = result.hosts.toLocaleString();
+    cell('r-hosts').textContent = result.hosts.toLocaleString(strings.locale);
     cell('r-type').textContent =
       strings[result.kind] + (result.special ? ` · ${strings[result.special]}` : '');
     // Same rule as the build: wraps only between octets (see `octets` above).
@@ -118,6 +129,12 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    run();
+  });
+  form.addEventListener('click', (e) => {
+    const ex = (e.target as HTMLElement).closest<HTMLElement>('[data-example]')?.dataset.example;
+    if (!ex) return;
+    input.value = ex;
     run();
   });
 </script>

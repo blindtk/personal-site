@@ -10,7 +10,7 @@ catches.</mark>
 
 I came to security through networks. Between 2017 and 2020 I designed,
 installed and commissioned IP networks on metro and rail projects: the Doha
-Metro, the Santos VLT, and the Odense and Bergen light metros. In a transport
+Metro, the Santos VLT, and the Odense and Bergen light rail lines. In a transport
 system a network failure is not just an inconvenience: <mark>the trains stop and
 thousands of people are left waiting.</mark> That is where I learned to design for
 redundancy, to document for whoever comes next, and to test everything in the
@@ -29,10 +29,5 @@ out before they get anywhere near production. The site itself is part of that:
 it is static, bilingual, has no trackers, and how it is protected is explained
 in [This site](/en/this-site/).
 
-## Certifications
-
-I hold certifications from CyberDefenders, Fortinet and Microsoft, and training
-from SANS and others. The full list, with the status of each one and
-independent verification on Credly where there is one, is on **[Certifications](/en/certifications/)**.
-
-To print or save as PDF, there is the **[CV](/en/cv/)**.
+My certifications, with the status of each one, are on [Certifications](/en/certifications/).
+To save as PDF, there is the [CV](/en/cv/).

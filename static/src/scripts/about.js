@@ -92,6 +92,9 @@ export function yearsWorking(stations, now) {
   return Math.max(0, Math.floor(months / 12));
 }
 
+/** Anchor of an award's card, from its image: "/awards/flag-the-hack.jpg" → "ctf-flag-the-hack". */
+export const awardId = (award) => `ctf-${award.image.replace(/^.*\/|\.\w+$/g, '')}`;
+
 /** Distinct countries of the working stations (school excluded). */
 export function countriesWorked(stations) {
   return new Set(stations.filter((s) => s.line !== 'school').map((s) => s.country)).size;

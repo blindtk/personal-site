@@ -9,24 +9,46 @@ const toggle = document.querySelector('.nav-toggle');
 const links = document.getElementById('nav-links');
 const label = toggle?.querySelector('.nav-toggle-label');
 const icon = toggle?.querySelector('.nav-toggle-icon');
-toggle?.addEventListener('click', () => {
-  const open = links?.classList.toggle('open');
-  toggle.setAttribute('aria-expanded', String(Boolean(open)));
+function setMenu(open) {
+  links?.classList.toggle('open', open);
+  toggle.setAttribute('aria-expanded', String(open));
   if (label) label.textContent = open ? toggle.dataset.labelClose : toggle.dataset.labelOpen;
   if (icon) icon.textContent = open ? '×' : '≡';
+}
+toggle?.addEventListener('click', () => {
+  const open = !links?.classList.contains('open');
+  setMenu(open);
+  // On a phone the menu opens showing the pages of the current section.
+  const here = links?.querySelector('.nav-group summary[aria-current]')?.parentElement;
+  if (open && here) here.open = true;
+});
+// Escape closes the phone menu; inside an open section it closes the section
+// first (the handler below marks the event as used).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented || !links?.classList.contains('open')) return;
+  setMenu(false);
+  toggle.focus();
 });
 
-// Closes the "Security" dropdown on an outside click (the native <details>
+// The language switch keeps the place on the page: a link to one incident or
+// one guide entry opens the same entry in the other language. An id that the
+// other page does not have is harmless (it opens at the top).
+document.querySelector('.lang-switch')?.addEventListener('click', (e) => {
+  if (location.hash) e.currentTarget.hash = location.hash;
+});
+
+// Closes a section's menu on an outside click (the native <details>
 // only closes on another click on the <summary>) or with Escape from inside
 // it — the native <details> doesn't handle Escape on its own either, and
 // without this a keyboard user can only close it by tabbing back to the
 // summary.
-document.querySelectorAll('.nav-security details').forEach((d) => {
+document.querySelectorAll('.nav-group details').forEach((d) => {
   document.addEventListener('click', (e) => {
-    if (d.open && !d.contains(e.target)) d.open = false;
+    if (d.open && !d.contains(e.target) && !toggle?.contains(e.target)) d.open = false;
   });
   d.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && d.open) {
+      e.preventDefault();
       d.open = false;
       d.querySelector('summary')?.focus();
     }

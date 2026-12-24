@@ -161,7 +161,10 @@ pull request only, never push directly.
 Free-plan quota exhaustion as a denial-of-service vector against
 protections (A1). KV's eventual consistency undermining security logic
 (partially mitigated by fail-closed). No Logpush — incident reconstruction
-depends on the Observability retention window.
+depends on the Observability retention window, which holds the Worker's own
+error lines and exceptions only: invocation logs are off on purpose
+(`wrangler.toml`), because they would store each visitor's IP and headers and
+break the site's privacy claim. The cost is no per-request trail in the Worker.
 
 ## Explicitly accepted residual risks
 

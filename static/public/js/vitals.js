@@ -39,7 +39,10 @@
 
   // LCP: keep the largest (the observer emits growing candidates).
   observe('largest-contentful-paint', function (e) { lcp = e.startTime; });
-  // CLS: sum the shifts without recent input.
+  // CLS: sum the shifts without recent input. A visit with none is a real 0 and
+  // is sent; leaving those out made the published p75 look worse than it is.
+  // Browsers that don't measure it (Safari, Firefox) send nothing.
+  var clsMeasured = (PerformanceObserver.supportedEntryTypes || []).indexOf('layout-shift') !== -1;
   observe('layout-shift', function (e) { if (!e.hadRecentInput) cls += e.value; });
   // INP (approximation): the longest interaction duration observed.
   observe('event', function (e) { if (e.duration > inp) inp = e.duration; }, { durationThreshold: 40 });
@@ -53,7 +56,7 @@
     if (sent) return;
     sent = true;
     if (lcp > 0) data.lcp = Math.round(lcp);
-    if (cls > 0) data.cls = Math.round(cls * 1000) / 1000;
+    if (clsMeasured) data.cls = Math.round(cls * 1000) / 1000;
     if (inp > 0) data.inp = Math.round(inp);
     if (Object.keys(data).length === 0) return;
     var body = JSON.stringify(data);

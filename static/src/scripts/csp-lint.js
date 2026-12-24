@@ -78,6 +78,34 @@ export function parseCsp(text) {
   return { order, map, count: order.length };
 }
 
+/**
+ * What people really paste → the policies in it. Accepts the bare value, the
+ * whole header line («Content-Security-Policy: …», one or several, as copied
+ * from DevTools or curl) and a <meta http-equiv> tag. A comma separates
+ * policies in the header (RFC 9110 lists): it can't appear inside a value.
+ * @returns {{ policies: string[], reportOnly: boolean }} reportOnly: the
+ *   first policy came from a …-Report-Only header.
+ */
+export function splitPolicies(text) {
+  if (typeof text !== 'string') return { policies: [], reportOnly: false };
+  const meta = /<meta\b/i.test(text) ? text.match(/\bcontent\s*=\s*("([^"]*)"|'([^']*)')/i) : null;
+  const src = meta ? (meta[2] ?? meta[3]).replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"') : text;
+  const parts = src.split(/(?:^|\n)[ \t]*content-security-policy(-report-only)?[ \t]*:/i);
+  // split() with a group: [before, group1, value1, group2, value2, …]
+  const found = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    // After a header line, other headers can follow: keep the value only up to
+    // the next line that looks like «Name: value».
+    const value = i === 0 ? parts[0] : parts[i].split(/\n(?=[A-Za-z][A-Za-z0-9-]*:(?!\/\/)\s)/)[0];
+    for (const p of value.split(',')) {
+      if (p.replace(/[;\s]/g, '')) found.push({ text: p.trim(), reportOnly: i > 0 && !!parts[i - 1], header: i > 0 });
+    }
+  }
+  // Text before the first header line («HTTP/2 200», other headers) isn't a policy.
+  const list = found.some((f) => f.header) ? found.filter((f) => f.header) : found;
+  return { policies: list.map((f) => f.text), reportOnly: list[0]?.reportOnly ?? false };
+}
+
 /** Effective value of a fetch directive, with the fallback to default-src. */
 function effective(map, name) {
   if (map.has(name)) return map.get(name);
@@ -88,25 +116,32 @@ function effective(map, name) {
 }
 
 const hasToken = (dir, tok) => !!dir && dir.tokens.some((t) => t.toLowerCase() === tok);
-const isNone = (dir) => !!dir && dir.tokens.length === 1 && dir.tokens[0].toLowerCase() === "'none'";
+// An empty source list («object-src;») matches nothing: the same as 'none'.
+const isNone = (dir) => !!dir && (dir.tokens.length === 0 || (dir.tokens.length === 1 && dir.tokens[0].toLowerCase() === "'none'"));
+// These schemes let anyone's script in: any host, or the script in the URL itself.
+const isOpenScheme = (t) => /^(https?|data):$/i.test(t);
 
 /**
  * Classifies each token of a script directive as dangerous ('bad'),
  * doubtful ('warn') or neutral (null). Used for highlighting in the table.
  */
-function flagScriptToken(tok) {
+function flagScriptToken(tok, dir) {
   const low = tok.toLowerCase();
-  if (low === "'unsafe-inline'") return 'bad';
-  if (low === '*') return 'bad';
+  const strict = hasToken(dir, "'strict-dynamic'");
+  // Nonce, hash and 'strict-dynamic' make the browser ignore 'unsafe-inline';
+  // 'strict-dynamic' also makes it ignore hosts, schemes and wildcards.
+  if (low === "'unsafe-inline'") return strict || dir.tokens.some((t) => isNonce(t) || isHash(t)) ? null : 'bad';
+  if (strict && !low.startsWith("'")) return null;
+  if (low === '*' || isOpenScheme(tok)) return 'bad';
   if (low === "'unsafe-eval'") return 'warn';
   if (low.startsWith('*.')) return 'warn';
   if (isSchemeSource(tok)) return 'warn';
   return null;
 }
 
-function flagGenericToken(tok) {
+function flagGenericToken(tok, dir) {
   if (tok === '*') return 'warn';
-  if (tok.toLowerCase() === "'unsafe-inline'") return 'warn';
+  if (tok.toLowerCase() === "'unsafe-inline'") return dir.tokens.some((t) => isNonce(t) || isHash(t)) ? null : 'warn';
   return null;
 }
 
@@ -129,10 +164,12 @@ function flagGenericToken(tok) {
  *     recommend?: string,
  *   }[],
  *   empty: boolean,
+ *   unrecognised?: boolean,
  * }}
  */
 export function analyzeCsp(text) {
-  const { map, count } = parseCsp(text);
+  const { policies, reportOnly } = splitPolicies(text);
+  const { map, count } = parseCsp(policies[0]);
   const findings = [];
   const add = (level, id, extra = {}) => findings.push({ level, id, ...extra });
 
@@ -140,30 +177,41 @@ export function analyzeCsp(text) {
     return { grade: '—', counts: { bad: 0, warn: 0, ok: 0, info: 0, directives: 0 }, findings: [], rows: [], empty: true };
   }
 
+  // Not one known directive: it isn't a CSP, and a grade would be made up.
+  if (![...map.keys()].some((name) => KNOWN_DIRECTIVES.has(name))) {
+    return { grade: '—', counts: { bad: 0, warn: 0, ok: 0, info: 0, directives: count }, findings: [], rows: [], empty: true, unrecognised: true };
+  }
+
+  if (reportOnly) add('warn', 'report-only');
+  if (policies.length > 1) add('info', 'multiple-policies', { token: String(policies.length) });
+
   const defaultSrc = map.get('default-src') ?? null;
   const defaultIsNone = isNone(defaultSrc);
 
-  // ---- script-src (with fallback to default-src) ----
+  // ---- script-src (with fallback to default-src), and its two sub-directives ----
   const script = effective(map, 'script-src');
-  if (script) {
-    const nonce = script.tokens.some(isNonce);
-    const hash = script.tokens.some(isHash);
-    const strictDynamic = hasToken(script, "'strict-dynamic'");
-    if (hasToken(script, "'unsafe-inline'")) {
-      if (nonce || hash || strictDynamic) add('info', 'script-unsafe-inline-nonce');
-      else add('bad', 'script-unsafe-inline');
+  if (!script) add('bad', 'script-missing');
+  for (const src of [script, map.get('script-src-elem'), map.get('script-src-attr')]) {
+    if (!src) continue;
+    const dir = src.name;
+    const nonceOrHash = src.tokens.some((t) => isNonce(t) || isHash(t));
+    const strictDynamic = hasToken(src, "'strict-dynamic'");
+    if (hasToken(src, "'unsafe-inline'")) {
+      if (nonceOrHash || strictDynamic) add('info', 'script-unsafe-inline-nonce', { dir });
+      else add('bad', 'script-unsafe-inline', { dir });
     }
-    if (hasToken(script, "'unsafe-eval'")) add('warn', 'script-unsafe-eval');
-    if (hasToken(script, '*')) add('bad', 'script-wildcard');
-    for (const t of script.tokens) {
-      if (t.toLowerCase().startsWith('*.')) add('warn', 'script-wildcard-host', { token: t });
-      else if (isSchemeSource(t)) add('warn', 'script-scheme', { token: t });
+    if (hasToken(src, "'unsafe-eval'")) add('warn', 'script-unsafe-eval', { dir });
+    if (!strictDynamic) {
+      if (hasToken(src, '*')) add('bad', 'script-wildcard', { dir });
+      for (const t of src.tokens) {
+        if (t.toLowerCase().startsWith('*.')) add('warn', 'script-wildcard-host', { dir, token: t });
+        else if (isSchemeSource(t)) add(isOpenScheme(t) ? 'bad' : 'warn', 'script-scheme', { dir, token: t });
+      }
     }
-    if (strictDynamic) add('ok', 'script-strict-dynamic');
-    else if (nonce) add('ok', 'script-nonce');
-    else if (hash) add('ok', 'script-hash');
-  } else {
-    add('warn', 'script-missing');
+    if (strictDynamic && nonceOrHash) add('ok', 'script-strict-dynamic', { dir });
+    else if (strictDynamic) add('warn', 'script-strict-dynamic-alone', { dir });
+    else if (src.tokens.some(isNonce)) add('ok', 'script-nonce', { dir });
+    else if (nonceOrHash) add('ok', 'script-hash', { dir });
   }
 
   // ---- default-src ----
@@ -174,13 +222,17 @@ export function analyzeCsp(text) {
   const object = map.get('object-src') ?? null;
   if (object) {
     if (!isNone(object)) add('warn', 'object-src-open');
+  } else if (!defaultSrc) {
+    add('warn', 'object-src-no-policy');
   } else if (!defaultIsNone) {
     add('warn', 'object-src-missing');
   }
 
   // ---- base-uri ----
-  if (!map.has('base-uri')) add('warn', 'base-uri-missing');
-  else add('ok', 'base-uri-ok');
+  const baseUri = map.get('base-uri');
+  if (!baseUri) add('warn', 'base-uri-missing');
+  else if (isNone(baseUri) || (baseUri.tokens.length === 1 && hasToken(baseUri, "'self'"))) add('ok', 'base-uri-ok');
+  else if (baseUri.tokens.some((t) => t === '*' || isSchemeSource(t))) add('warn', 'base-uri-open');
 
   // ---- form-action ----
   if (!map.has('form-action')) add('info', 'form-action-missing');
@@ -193,7 +245,10 @@ export function analyzeCsp(text) {
 
   // ---- style-src ----
   const style = effective(map, 'style-src');
-  if (style && hasToken(style, "'unsafe-inline'")) add('warn', 'style-unsafe-inline');
+  if (style && hasToken(style, "'unsafe-inline'")) {
+    const ignored = style.tokens.some((t) => isNonce(t) || isHash(t));
+    if (!ignored) add('warn', 'style-unsafe-inline', { dir: style.name });
+  }
 
   // ---- generic wildcards in other fetch directives ----
   for (const name of ['img-src', 'connect-src', 'font-src', 'media-src', 'frame-src']) {
@@ -223,7 +278,10 @@ export function analyzeCsp(text) {
   // ---- counts and grade ----
   const counts = { bad: 0, warn: 0, ok: 0, info: 0, directives: count };
   for (const f of findings) counts[f.level] += 1;
-  const grade = gradeFor(counts);
+  // A serious finding means injected script runs: whatever else is right, the
+  // policy doesn't do its main job, so it can't get better than a D.
+  const base = gradeFor(counts);
+  const grade = counts.bad > 0 && base < 'D' ? 'D' : base;
 
   return { grade, counts, findings, rows, empty: false };
 }
@@ -242,12 +300,12 @@ const RECOMMENDED = [
 /** Verdict per present directive, for the table's right-hand column. */
 function verdictFor(name, dir) {
   const flagTok = name.startsWith('script-src') ? flagScriptToken : flagGenericToken;
-  const flags = dir.tokens.map((t) => flagTok(t));
+  const flags = dir.tokens.map((t) => flagTok(t, dir));
   if (flags.includes('bad')) return 'bad';
   if (isNone(dir)) return 'ok';
   if (name === 'frame-ancestors' && (isNone(dir) || dir.tokens.some((t) => t.toLowerCase() === "'self'"))) return 'ok';
   if (flags.includes('warn')) return 'warn';
-  if (name === 'object-src' && !isNone(dir)) return 'warn';
+  if (name === 'object-src') return 'warn';
   return 'ok';
 }
 
@@ -260,8 +318,8 @@ function buildRows(map) {
         ? flagGenericToken
         : () => null;
     const tokens = dir.tokens.length
-      ? dir.tokens.map((t) => ({ t, flag: flagTok(t) }))
-      : [{ t: '(sem valor)', flag: null }];
+      ? dir.tokens.map((t) => ({ t, flag: flagTok(t, dir) }))
+      : []; // the UI says «no value», in its language
     rows.push({ name, verdict: verdictFor(name, dir), tokens, missing: false });
     seen.add(name);
   }

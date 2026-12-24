@@ -23,6 +23,12 @@ export function onHashLink(open: () => void): void {
   });
 }
 
+/** Opens a <details> and every one around it, and brings it into view. */
+export function reveal(target: HTMLDetailsElement): void {
+  for (let d: HTMLDetailsElement | null = target; d; d = d.parentElement!.closest('details')) d.open = true;
+  target.scrollIntoView();
+}
+
 /** On paper every <details> is open; afterwards each goes back to how it was. */
 export function openForPrint(): void {
   let closed: HTMLDetailsElement[] = [];

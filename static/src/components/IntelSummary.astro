@@ -5,8 +5,8 @@
  * "What the sensor saw": aggregated summary of the external honeypot on the
  * Threat Intel project page. Reads /api/intel (Worker), which in turn
  * collects the sensor's history.json every 6 hours — see dynamic/PLAN.md.
- * Without the Worker or without a summary the build-time text stays, with
- * the link to the full panel.
+ * While it loads the panel says so; without the Worker or without a summary
+ * a line of text takes its place, with the link to the full panel.
  *
  * The bars are <svg><rect width=…> (presentation attributes, not inline
  * styles) and all text goes in through textContent: the CSP isn't touched.
@@ -51,7 +51,11 @@ const jsStrings = {
     data-matrix={JSON.stringify(matrix)}
     data-strings={JSON.stringify(jsStrings)}
   >
-    <p class="hp-fallback" id="intel-fallback">
+    <p class="hp-loading" id="intel-loading" role="status">{s.loading}</p>
+    <noscript>
+      <p class="hp-fallback">{s.noJs} <a href={SITE.honeypotIntel} rel="noopener">{s.more} →</a></p>
+    </noscript>
+    <p class="hp-fallback" id="intel-fallback" hidden>
       {s.unavailable}{' '}
       <a href={SITE.honeypotIntel} rel="noopener">{s.more} →</a>
     </p>
@@ -70,6 +74,7 @@ const jsStrings = {
         <div>
           <h3 class="intel-sub mono">{s.techniques}</h3>
           <ol class="intel-rows" id="intel-techniques"></ol>
+          <p class="note" id="intel-no-techniques" hidden>{s.noTechniques}</p>
         </div>
         <div id="intel-campaigns-box" hidden>
           <h3 class="intel-sub mono">{s.campaigns}</h3>
@@ -87,6 +92,7 @@ const jsStrings = {
 
 <script>
   import { normalizeIntel, techniqueUrl } from '../scripts/intel-summary.js';
+  import { techniqueName } from '../scripts/attack-names.js';
 
   const root = document.getElementById('intel-root')!;
   const base = root.dataset.api ?? '';
@@ -122,10 +128,11 @@ const jsStrings = {
     count.className = 'intel-count mono';
     count.textContent = `${num.format(tech.count)} ${S.techniqueUnit}`;
     li.append(key, count);
-    if (matrix[baseId]) {
+    const label = techniqueName(tech.id, matrix);
+    if (label) {
       const name = document.createElement('span');
       name.className = 'intel-name';
-      name.textContent = matrix[baseId];
+      name.textContent = label;
       li.append(name);
     }
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -141,16 +148,20 @@ const jsStrings = {
     return li;
   }
 
-  async function load() {
+  /** Fills the panel; false when there is no summary to show. */
+  async function load(): Promise<boolean> {
     let data: ReturnType<typeof normalizeIntel> = null;
     try {
-      const res = await fetch(`${base}/api/intel`, { headers: { accept: 'application/json' } });
-      if (!res.ok || !(res.headers.get('content-type') ?? '').includes('application/json')) return;
+      const res = await fetch(`${base}/api/intel`, {
+        headers: { accept: 'application/json' },
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!res.ok || !(res.headers.get('content-type') ?? '').includes('application/json')) return false;
       data = normalizeIntel(await res.json());
     } catch {
-      return; // no Worker: the build-time text stays
+      return false; // no Worker, or too slow
     }
-    if (!data) return;
+    if (!data) return false;
 
     const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${data.day}T00:00:00Z`));
     setText('intel-window', `${S.snapshot} ${day}`);
@@ -166,6 +177,8 @@ const jsStrings = {
     const max = data.techniques[0]?.count ?? 1;
     document.getElementById('intel-techniques')!.replaceChildren(...data.techniques.map((tech: { id: string; count: number }) => techniqueRow(tech, max)));
 
+    document.getElementById('intel-no-techniques')!.hidden = data.techniques.length > 0;
+
     if (data.campaigns.length > 0) {
       document.getElementById('intel-campaigns')!.replaceChildren(
         ...data.campaigns.map((name: string) => {
@@ -178,11 +191,14 @@ const jsStrings = {
       document.getElementById('intel-campaigns-box')!.hidden = false;
     }
 
-    document.getElementById('intel-fallback')!.hidden = true;
     document.getElementById('intel-body')!.hidden = false;
+    return true;
   }
 
-  load();
+  load().then((shown) => {
+    document.getElementById('intel-loading')!.hidden = true;
+    document.getElementById('intel-fallback')!.hidden = shown;
+  });
 </script>
 
 <style>
@@ -205,7 +221,7 @@ const jsStrings = {
   }
   .intel-sub {
     margin: 0 0 0.6rem;
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);

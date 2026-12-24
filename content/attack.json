@@ -7,8 +7,8 @@
       "name": "Reconnaissance",
       "techniques": [
         { "id": "T1595", "name": "Active Scanning", "level": "prod", "by": { "pt": "IPS e deteção de scanning na borda da rede", "en": "IPS and scan detection at the network edge" } },
-        { "id": "T1592", "name": "Gather Victim Host Info", "level": "exp", "by": { "pt": "Enumeração em testes de intrusão internos", "en": "Enumeration during internal penetration tests" } },
-        { "id": "T1589", "name": "Gather Victim Identity Info", "level": "exp", "by": { "pt": "OSINT em exercícios de red team · CTFs", "en": "OSINT in red-team exercises · CTFs" } }
+        { "id": "T1592", "name": "Gather Victim Host Information", "level": "exp", "by": { "pt": "Enumeração em testes de intrusão internos", "en": "Enumeration during internal penetration tests" } },
+        { "id": "T1589", "name": "Gather Victim Identity Information", "level": "exp", "by": { "pt": "OSINT em exercícios de red team · CTFs", "en": "OSINT in red-team exercises · CTFs" } }
       ]
     },
     {
@@ -23,7 +23,7 @@
       "id": "TA0001",
       "name": "Initial Access",
       "techniques": [
-        { "id": "T1190", "name": "Exploit Public-Facing App", "level": "prod", "by": { "pt": "WAF e gestão de vulnerabilidades", "en": "WAF and vulnerability management" } },
+        { "id": "T1190", "name": "Exploit Public-Facing Application", "level": "prod", "by": { "pt": "WAF e gestão de vulnerabilidades", "en": "WAF and vulnerability management" } },
         { "id": "T1566", "name": "Phishing", "level": "prod", "by": { "pt": "Gateway de email com sandboxing de anexos", "en": "Email gateway with attachment sandboxing" } },
         { "id": "T1133", "name": "External Remote Services", "level": "prod", "by": { "pt": "Acesso remoto seguro · VPN e ZTNA", "en": "Secure remote access · VPN and ZTNA" } },
         { "id": "T1078", "name": "Valid Accounts", "level": "prod", "by": { "pt": "IAM e Active Directory · MFA e revisão de acessos", "en": "IAM and Active Directory · MFA and access reviews" } }
@@ -33,7 +33,7 @@
       "id": "TA0002",
       "name": "Execution",
       "techniques": [
-        { "id": "T1059", "name": "Command & Scripting Interpreter", "level": "prod", "by": { "pt": "EDR · deteção comportamental de scripts", "en": "EDR · behavioural script detection" } },
+        { "id": "T1059", "name": "Command and Scripting Interpreter", "level": "prod", "by": { "pt": "EDR · deteção comportamental de scripts", "en": "EDR · behavioural script detection" } },
         { "id": "T1204", "name": "User Execution", "level": "prod", "by": { "pt": "Gateway de email, EDR e sensibilização", "en": "Email gateway, EDR and awareness" } },
         { "id": "T1053", "name": "Scheduled Task/Job", "level": "exp", "by": { "pt": "Regras de baseline no SIEM", "en": "Baseline rules in the SIEM" } }
       ]
@@ -43,7 +43,7 @@
       "name": "Persistence",
       "techniques": [
         { "id": "T1098", "name": "Account Manipulation", "level": "prod", "by": { "pt": "Alertas de alteração de privilégios no SIEM", "en": "Privilege-change alerts in the SIEM" } },
-        { "id": "T1547", "name": "Boot/Logon Autostart", "level": "exp", "by": { "pt": "Investigação com telemetria de EDR", "en": "Investigation with EDR telemetry" } },
+        { "id": "T1547", "name": "Boot or Logon Autostart Execution", "level": "exp", "by": { "pt": "Investigação com telemetria de EDR", "en": "Investigation with EDR telemetry" } },
         { "id": "T1136", "name": "Create Account", "level": "prod", "by": { "pt": "Monitorização da criação de contas", "en": "Account-creation monitoring" } }
       ]
     },
@@ -51,8 +51,8 @@
       "id": "TA0004",
       "name": "Privilege Escalation",
       "techniques": [
-        { "id": "T1068", "name": "Exploit for Privilege Escalation", "level": "prod", "by": { "pt": "Gestão de patches e de vulnerabilidades", "en": "Patch and vulnerability management" } },
-        { "id": "T1548", "name": "Abuse Elevation Control", "level": "exp", "by": { "pt": "Windows Privilege Escalation (formação) · lab", "en": "Windows Privilege Escalation (training) · lab" } },
+        { "id": "T1068", "name": "Exploitation for Privilege Escalation", "level": "prod", "by": { "pt": "Gestão de patches e de vulnerabilidades", "en": "Patch and vulnerability management" } },
+        { "id": "T1548", "name": "Abuse Elevation Control Mechanism", "level": "exp", "by": { "pt": "Windows Privilege Escalation (formação) · lab", "en": "Windows Privilege Escalation (training) · lab" } },
         { "id": "T1078", "name": "Valid Accounts", "level": "prod", "by": { "pt": "Privilégio mínimo em Active Directory", "en": "Least privilege in Active Directory" } }
       ]
     },
@@ -61,7 +61,7 @@
       "name": "Stealth",
       "techniques": [
         { "id": "T1070", "name": "Indicator Removal", "level": "prod", "by": { "pt": "Envio de logs para fora do host, para o SIEM", "en": "Log forwarding off the host, to the SIEM" } },
-        { "id": "T1027", "name": "Obfuscated Files/Info", "level": "exp", "by": { "pt": "Deteção de ofuscação em sandbox", "en": "Obfuscation detection in a sandbox" } },
+        { "id": "T1027", "name": "Obfuscated Files or Information", "level": "exp", "by": { "pt": "Deteção de ofuscação em sandbox", "en": "Obfuscation detection in a sandbox" } },
         { "id": "T1036", "name": "Masquerading", "level": "exp", "by": { "pt": "Regras de correlação no SIEM", "en": "SIEM correlation rules" } }
       ]
     },
@@ -78,7 +78,7 @@
       "techniques": [
         { "id": "T1110", "name": "Brute Force", "level": "prod", "by": { "pt": "Bloqueio de contas e deteção no SIEM", "en": "Account lockout and SIEM detection" } },
         { "id": "T1003", "name": "OS Credential Dumping", "level": "prod", "by": { "pt": "EDR · deteção de acesso ao LSASS", "en": "EDR · LSASS-access detection" } },
-        { "id": "T1555", "name": "Credentials from Stores", "level": "exp", "by": { "pt": "Ethical hacking (formação) · lab", "en": "Ethical hacking (training) · lab" } }
+        { "id": "T1555", "name": "Credentials from Password Stores", "level": "exp", "by": { "pt": "Ethical hacking (formação) · lab", "en": "Ethical hacking (training) · lab" } }
       ]
     },
     {
@@ -108,7 +108,7 @@
     },
     {
       "id": "TA0011",
-      "name": "Command & Control",
+      "name": "Command and Control",
       "techniques": [
         { "id": "T1071", "name": "Application Layer Protocol", "level": "prod", "by": { "pt": "NGFW, inspeção TLS e filtragem DNS", "en": "NGFW, TLS inspection and DNS filtering" } },
         { "id": "T1573", "name": "Encrypted Channel", "level": "prod", "by": { "pt": "Inspeção TLS na borda da rede", "en": "TLS inspection at the network edge" } },
@@ -120,7 +120,7 @@
       "name": "Exfiltration",
       "techniques": [
         { "id": "T1041", "name": "Exfiltration Over C2 Channel", "level": "prod", "by": { "pt": "Análise do tráfego de saída · NGFW e SIEM", "en": "Egress-traffic analysis · NGFW and SIEM" } },
-        { "id": "T1048", "name": "Exfil Over Alternative Protocol", "level": "exp", "by": { "pt": "Regras de anomalia em DNS e ICMP", "en": "DNS and ICMP anomaly rules" } }
+        { "id": "T1048", "name": "Exfiltration Over Alternative Protocol", "level": "exp", "by": { "pt": "Regras de anomalia em DNS e ICMP", "en": "DNS and ICMP anomaly rules" } }
       ]
     },
     {

@@ -41,7 +41,9 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
       <path id={`cx-e${e.i}`} class={`cx-edge e${e.i}`} d={e.d} pathLength="1" />
     ))}
     {edges.map((e) => (
-      <circle class="cx-packet" r="3.5">
+      <circle class="cx-packet" r="3.5" visibility="hidden">
+        {/* Until its motion begins it would sit at the SVG's origin. */}
+        <set attributeName="visibility" to="visible" begin={`${e.i * 0.7}s`} />
         <animateMotion dur={`${3 + e.i * 0.4}s`} repeatCount="indefinite" begin={`${e.i * 0.7}s`}>
           <mpath href={`#cx-e${e.i}`} />
         </animateMotion>
@@ -55,13 +57,15 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
       const label = nameOf(n);
       return project ? (
         <a class="cx-node project" href={projectUrl(lang, project)}>
+          <circle class="cx-hit" cx={n.x} cy={n.y} r="48" />
           <circle cx={n.x} cy={n.y} r="16" />
           <text x={n.x} y={n.y + 34} text-anchor="middle">{label}</text>
         </a>
       ) : (
         <g class="cx-node external">
           <circle cx={n.x} cy={n.y} r="9" />
-          <text x={n.x} y={n.y + 26} text-anchor="middle">{label}</text>
+          <text class="cx-long" x={n.x} y={n.y + 26} text-anchor="middle">{label}</text>
+          {'short' in n && <text class="cx-short" x={n.x} y={n.y + 34} text-anchor="middle" aria-hidden="true">{n.short}</text>}
         </g>
       );
     })}
@@ -88,7 +92,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
 
 <style>
   .cx {
-    margin: 0 0 1.6rem;
+    margin: 1.6rem 0 0;
     padding: 0.6rem 0.4rem 0.8rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -109,7 +113,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
   .cx-edge.e3 {
     stroke: color-mix(in srgb, var(--accent) 60%, var(--bg));
   }
-  /* homelab → projetos: infraestrutura (CI/CD), não dados — âmbar */
+  /* homelab → projects: infrastructure (CI/CD), not data — amber */
   .cx-edge.e4,
   .cx-edge.e5 {
     stroke: color-mix(in srgb, var(--accent-2) 50%, var(--bg));
@@ -137,11 +141,23 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     font-family: var(--mono);
     font-size: 13px;
     fill: var(--text);
+    /* The halo keeps the lines from crossing the names. */
+    paint-order: stroke;
+    stroke: var(--bg-raise);
+    stroke-width: 5px;
   }
   .cx-node.project circle {
     stroke: var(--accent);
     fill: color-mix(in srgb, var(--accent) 14%, var(--bg));
   }
+  /* A touch target around the node: 44px at phone width. */
+  .cx-node.project .cx-hit,
+  .cx-node.project:hover .cx-hit,
+  .cx-node.project:focus-visible .cx-hit {
+    fill: transparent;
+    stroke: none;
+  }
+  .cx-short { display: none; }
   .cx-node.project:hover circle,
   .cx-node.project:focus-visible circle {
     fill: color-mix(in srgb, var(--accent) 35%, var(--bg));
@@ -153,6 +169,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     text-decoration: underline;
   }
   .cx-node.external circle {
+    stroke: var(--muted);
     stroke-dasharray: 3 3;
   }
   .cx-node.external text {
@@ -188,11 +205,21 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     .cx-elabel {
       display: none;
     }
-    .cx-node text {
-      font-size: 22px;
+    /* 27 units are 12px here; a little lower, so they clear the node. */
+    .cx-svg {
+      margin-bottom: 0.9rem;
     }
+    .cx-node text,
     .cx-node.external text {
+      font-size: 27px;
+      stroke-width: 8px;
+      transform: translateY(8px);
+    }
+    .cx-long {
       display: none;
+    }
+    .cx-short {
+      display: inline;
     }
   }
   /* The links draw themselves on entering the screen, at the scroll's pace. */
@@ -200,7 +227,10 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     @supports (animation-timeline: view()) {
       .cx-edge {
         stroke-dasharray: 1;
-        animation: cx-draw linear both;
+        /* Longhands: see .diagram-scroll in global.css. */
+        animation-name: cx-draw;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: entry 20% cover 45%;
       }

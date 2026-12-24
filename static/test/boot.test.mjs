@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bootLines } from '../src/scripts/boot.js';
+import { bootLines, bootVerdict } from '../src/scripts/boot.js';
 
 const S = {
   dnsLabel: 'dns', tlsLabel: 'tls', headersLabel: 'headers', firewallLabel: 'firewall', deployLabel: 'deploy',
@@ -54,4 +54,12 @@ test('bootLines: an invalid rate or an empty total count never become numbers', 
     assert.equal(bootLines({ ...full, stoppedPerHour: r }, S)[3].status, 'na', String(r));
   }
   assert.equal(bootLines({ ...full, headers: { present: 0, total: 0 } }, S)[2].status, 'na');
+});
+
+test('bootVerdict: "verified" only when every line was', () => {
+  const line = (status) => ({ status });
+  assert.equal(bootVerdict([line('ok'), line('ok')]), 'ok');
+  assert.equal(bootVerdict([line('ok'), line('warn'), line('na')]), 'warn');
+  assert.equal(bootVerdict([line('ok'), line('na')]), 'partial');
+  assert.equal(bootVerdict([]), 'partial');
 });

@@ -45,6 +45,8 @@ const panels = demo.repos.map((repo) => {
   };
 });
 const strings = { kinds: s.kinds };
+const generated = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+  .format(new Date(`${demo.generated}T00:00:00Z`));
 const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
 ---
 
@@ -94,7 +96,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
       </p>
     </div>
   ))}
-  <p class="note">{s.note}</p>
+  <p class="note">{s.note.replace('{date}', generated)}</p>
 </section>
 
 <script>
@@ -228,9 +230,9 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
   .sc-owner { color: var(--muted); font-weight: normal; }
   .sc-desc { margin: 0 0 0.7rem; color: var(--text); }
   .sc-meta { margin: 0.35rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
-  .sc-label { font-size: 0.72rem; color: var(--muted); margin-right: 0.2rem; }
+  .sc-label { font-size: 0.75rem; color: var(--muted); margin-right: 0.2rem; }
   .sc-chip {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     padding: 0.05rem 0.45rem;
     border: 1px solid var(--border-strong);
     border-radius: 999px;
@@ -258,7 +260,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
   .sc-row {
     display: grid;
     /* Fixed-width right column: the bars all end at the same spot. */
-    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
     grid-template-areas: 'cat score' 'bar state';
     gap: 0.15rem 0.6rem;
     align-items: center;
@@ -266,7 +268,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
   .sc-cat { grid-area: cat; font-size: 0.85rem; }
   .sc-bar { grid-area: bar; width: 100%; height: 0.8rem; overflow: visible; }
   .sc-score { grid-area: score; justify-self: end; display: inline-block; }
-  .sc-state { grid-area: state; justify-self: end; font-size: 0.65rem; color: var(--muted); white-space: nowrap; }
+  .sc-state { grid-area: state; justify-self: end; font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
   .sc-track { fill: var(--border); }
   .sc-fill {
     fill: var(--muted);
@@ -274,14 +276,14 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
     transform-origin: left center;
     transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1), fill 0.3s;
   }
-  .sc-thr { stroke: var(--accent-2); stroke-width: 0.8; stroke-dasharray: 1.5 1; vector-effect: non-scaling-stroke; }
+  .sc-thr { stroke: var(--accent-2); stroke-width: 2; vector-effect: non-scaling-stroke; }
   .sc-row[data-state='primary']:not([data-live]) .sc-fill { fill: var(--accent); }
   .sc-row[data-state='primary']:not([data-live]) .sc-state { color: var(--accent); }
   .sc-row[data-state='tag']:not([data-live]) .sc-fill { fill: var(--accent-3); }
   .sc-row[data-state='tag']:not([data-live]) .sc-state { color: var(--accent-3); }
-  .sc-row[data-state='below']:not([data-live]) { opacity: 0.6; }
+  .sc-row[data-state='below']:not([data-live]) :is(.sc-cat, .sc-score) { color: var(--muted); }
   .sc-row[data-live] .sc-state { visibility: hidden; }
-  .sc-legend { margin: 0; font-size: 0.7rem; color: var(--muted); }
+  .sc-legend { margin: 0; font-size: 0.75rem; color: var(--muted); }
   .sc-thr-sw { display: inline-block; width: 0; height: 0.8em; border-left: 2px dashed var(--accent-2); margin-right: 0.45rem; vertical-align: -0.1em; }
   .sc-log { margin: 0; min-height: 1.4em; font-size: 0.8rem; color: var(--accent-2); }
   .sc-out { margin: 0; font-size: 0.85rem; }

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  countBy, filterQuery, foldText, isIsoDay, matches, newestFirst, parseFilter, perMonth, registerIssues,
+  countBy, facet, filterQuery, foldText, isIsoDay, matches, newestFirst, parseFilter, perMonth, registerIssues,
 } from '../src/scripts/incidents.js';
 
 const incident = (over = {}) => ({
@@ -89,11 +89,11 @@ test('newestFirst and countBy: stable order, so two builds are identical', () =>
 });
 
 test('parseFilter: a crafted link cannot put unknown values in the filter', () => {
-  const none = { q: '', type: '', sector: '', month: '', exposed: false };
+  const none = { q: '', type: '', sector: '', status: '', data: '', month: '' };
   assert.deepEqual(parseFilter(''), none);
-  assert.deepEqual(parseFilter('?type=constructor&sector=%3Cimg%3E&month=2026-13&data=all'), none);
+  assert.deepEqual(parseFilter('?type=constructor&sector=%3Cimg%3E&month=2026-13&data=all&status=toString'), none);
   assert.equal(parseFilter(`?q=${'a'.repeat(200)}`).q.length, 80);
-  const f = { q: 'évora x', type: 'ddos', sector: 'local-gov', month: '2026-12', exposed: true };
+  const f = { q: 'évora x', type: 'ddos', sector: 'local-gov', month: '2026-12', status: 'ongoing', data: 'exposed' };
   assert.deepEqual(parseFilter(filterQuery(f)), f, 'round trip');
   assert.equal(filterQuery(none), '');
 });
@@ -104,7 +104,18 @@ test('matches: filters add up, and the search ignores accents, case and word ord
   assert.ok(matches(item, none));
   assert.ok(matches(item, { ...none, q: '  EVORA camara ' }));
   assert.ok(matches(item, { ...none, month: '2026-11', type: 'defacement' }));
-  for (const miss of [{ q: 'evora porto' }, { month: '2026-12' }, { type: 'ddos' }, { sector: 'health' }, { exposed: true }]) {
+  for (const miss of [{ q: 'evora porto' }, { month: '2026-12' }, { type: 'ddos' }, { sector: 'health' }, { status: 'ongoing' }, { data: 'exposed' }]) {
     assert.equal(matches(item, { ...none, type: 'defacement', ...miss }), false, JSON.stringify(miss));
   }
+});
+
+test('facet: a chart counts under the other filters, not under its own', () => {
+  const items = [
+    { date: '2026-11-02', type: 'ddos', sector: 'health', status: 'resolved', data: 'exposed', text: 'a' },
+    { date: '2026-12-01', type: 'ddos', sector: 'health', status: 'resolved', data: 'none', text: 'b' },
+    { date: '2026-12-09', type: 'intrusion', sector: 'health', status: 'resolved', data: 'exposed', text: 'c' },
+  ];
+  const f = { ...parseFilter(''), month: '2026-12', data: 'exposed' };
+  assert.deepEqual(facet(items, f, 'month', ['2026-10', '2026-11', '2026-12']), [0, 1, 1]);
+  assert.deepEqual(facet(items, f, 'type', ['ddos', 'intrusion']), [0, 1]);
 });

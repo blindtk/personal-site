@@ -20,8 +20,8 @@ repositório, cada categoria ganha pontos: 3 por *topic* que corresponda, 2
 por palavra-chave no nome, descrição ou *topics* e 1 pela linguagem. Só
 reclama o repositório a partir de 2 pontos, para que a linguagem sozinha
 nunca chegue (senão todo o Python acabava no mesmo sítio). A categoria com
-mais pontos fica como principal; as outras que passem o limiar viram
-*tags* secundárias.
+mais pontos fica como principal; as outras que passem o limiar ficam
+como *tags* secundárias.
 
 À volta disto, três mecanismos fecham os casos difíceis:
 

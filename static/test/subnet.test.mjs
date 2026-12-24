@@ -31,7 +31,7 @@ test('classify: known RFC 1918/3927/6598/5771 ranges and public', () => {
   assert.equal(classify(parseCidr('100.127.255.254/32').ip), 'cgnat');
   assert.equal(classify(parseCidr('224.0.0.1/32').ip), 'multicast');
   assert.equal(classify(parseCidr('239.255.255.255/32').ip), 'multicast'); // top of 224.0.0.0/4
-  assert.equal(classify(parseCidr('240.0.0.1/32').ip), 'public'); // logo acima do multicast
+  assert.equal(classify(parseCidr('240.0.0.1/32').ip), 'reserved'); // just above multicast
   assert.equal(classify(parseCidr('169.1.1.1/32').ip), 'public'); // link-local is only 169.254/16
   assert.equal(classify(parseCidr('8.8.8.8/32').ip), 'public');
 });
@@ -74,4 +74,35 @@ test('calcSubnet: /0 — the whole IPv4 range', () => {
 test('calcSubnet: invalid input returns null', () => {
   assert.equal(calcSubnet('999.999.999.999/24'), null);
   assert.equal(calcSubnet(''), null);
+});
+
+test('classify: special-purpose ranges are not «public» (RFC 6890), at their exact edges', () => {
+  const kind = (ip) => classify(parseCidr(`${ip}/32`).ip);
+  assert.equal(kind('0.0.0.0'), 'thisNetwork');
+  assert.equal(kind('0.255.255.255'), 'thisNetwork');
+  assert.equal(kind('1.0.0.0'), 'public');
+  assert.equal(kind('255.255.255.255'), 'reserved');
+  assert.equal(kind('192.0.2.255'), 'documentation');
+  assert.equal(kind('192.0.3.0'), 'public');
+  assert.equal(kind('198.51.100.0'), 'documentation');
+  assert.equal(kind('203.0.113.7'), 'documentation');
+  assert.equal(kind('198.19.255.255'), 'benchmark');
+  assert.equal(kind('198.20.0.0'), 'public');
+});
+
+test('parseCidr: leading zeros are refused (octal in some parsers, decimal in others)', () => {
+  assert.equal(parseCidr('010.0.0.1/8'), null);
+  assert.equal(parseCidr('10.0.0.01/8'), null);
+  assert.equal(parseCidr('10.0.0.1/08'), null);
+  assert.deepEqual(parseCidr('10.0.0.0/0'), { ip: 0x0a000000, prefix: 0 });
+});
+
+test('parseCidr: a netmask gives its prefix, a non-contiguous one is refused', () => {
+  assert.equal(parseCidr('10.0.0.1/255.255.255.0').prefix, 24);
+  assert.equal(parseCidr('10.0.0.1 255.255.255.252').prefix, 30);
+  assert.equal(parseCidr('10.0.0.1 0.0.0.0').prefix, 0);
+  assert.equal(parseCidr('10.0.0.1 255.255.255.255').prefix, 32);
+  assert.equal(parseCidr('10.0.0.1 255.0.255.0'), null);
+  assert.equal(parseCidr('10.0.0.1 0.0.0.255'), null); // a wildcard, not a mask
+  assert.equal(parseCidr('10.0.0.1 24'), null);
 });
