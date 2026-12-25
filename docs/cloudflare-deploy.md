@@ -168,7 +168,7 @@ is the limit that holds across isolates and data centers; the Worker's own
 per-route limiter (ADR 0003) stays as the finer, per-route layer.
 
 The external honeypot's `history.json` is fetched by the Worker from
-`intel-danielmalaco.pages.dev` first (outside the zone): the zone's WAF
+`honeypot-feed.daniel-malaco.workers.dev` first (outside the zone): the zone's WAF
 blocked the subrequest to `intel.danielmala.co` on every cron tick.
 
 ## 6. GitHub repository

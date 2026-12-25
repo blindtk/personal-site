@@ -27,7 +27,7 @@ intel.danielmala.co/history.json → */30 cron, fetch when 6 h old → GET /api/
    (`feed/lib/history.py`). It is about 6 KB and grows by one row a day.
 2. **The Worker's `*/30` cron** reads the stored summary and fetches the
    file only when that summary is 6 hours old: 4 KV writes a day, one KV
-   read on the other ticks. It tries the Pages project's `*.pages.dev` address
+   read on the other ticks. It tries the feed Worker's `*.workers.dev` address
    first (outside the zone, so the WAF never sees the request) and
    `https://intel.danielmala.co/history.json` second.
 3. **`GET /api/intel`** only reads KV, behind the data-center Cache API
@@ -74,7 +74,7 @@ text line within about 3 days, instead of showing an old day as current.
 
 | What breaks | What happens |
 | --- | --- |
-| The `*.pages.dev` address fails | The custom domain is tried; the zone's WAF may refuse that request. |
+| The `*.workers.dev` address fails | The custom domain is tried; the zone's WAF may refuse that request. |
 | Both sources fail, or return something that is not the archive | `intel_fetch_failed` in the Worker logs; the last good summary stays until it expires. |
 | The archive's shape changes | Fields that no longer validate come back as `null` (shown as "—") or are dropped; without a valid address count for the last day there is no summary. |
 | The Worker is down | The page keeps its build-time text and link. |

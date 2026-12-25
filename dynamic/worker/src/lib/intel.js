@@ -17,15 +17,16 @@
  */
 import { readCapped } from './radar-feed.js';
 
-// Fixed URLs, in order. Both serve the same file from the same Pages
-// project. The *.pages.dev address comes first: it is outside the zone, so
+// Fixed URLs, in order. Both serve the same file: the sensor publishes to a
+// Worker of its own (2026-12-25; it was a Pages project). Its *.workers.dev
+// address comes first: it is outside the zone, so
 // the zone's WAF never sees the Worker's subrequest. With the custom domain
 // first, the WAF blocked every cron's fetch of /history.json (seen in the
 // firewall events, 2026-12-04) and each tick paid a wasted request before
 // the fallback — and the blocked hits showed up in the public firewall
 // panel. The custom domain stays as the fallback.
 export const INTEL_SOURCES = [
-  'https://intel-danielmalaco.pages.dev/history.json',
+  'https://honeypot-feed.daniel-malaco.workers.dev/history.json',
   'https://intel.danielmala.co/history.json',
 ];
 
