@@ -27,9 +27,10 @@ intel.danielmala.co/history.json → */30 cron, fetch when 6 h old → GET /api/
    (`feed/lib/history.py`). It is about 6 KB and grows by one row a day.
 2. **The Worker's `*/30` cron** reads the stored summary and fetches the
    file only when that summary is 6 hours old: 4 KV writes a day, one KV
-   read on the other ticks. It tries the feed Worker's `*.workers.dev` address
-   first (outside the zone, so the WAF never sees the request) and
-   `https://intel.danielmala.co/history.json` second.
+   read on the other ticks. It reads it through a service binding
+   (`INTEL_FEED`) to the Worker that serves the feed. That Worker's only
+   public address is `intel.danielmala.co`, where the zone's WAF blocks this
+   Worker's subrequests.
 3. **`GET /api/intel`** only reads KV, behind the data-center Cache API
    (30 minutes). It takes no visitor input and never calls the sensor.
 4. **The page** fetches `/api/intel` (same origin, so `connect-src 'self'`
@@ -74,9 +75,9 @@ text line within about 3 days, instead of showing an old day as current.
 
 | What breaks | What happens |
 | --- | --- |
-| The `*.workers.dev` address fails | The custom domain is tried; the zone's WAF may refuse that request. |
-| Both sources fail, or return something that is not the archive | `intel_fetch_failed` in the Worker logs; the last good summary stays until it expires. |
+| The binding fails, or returns something that is not the archive | `intel_fetch_failed` in the Worker logs; the last good summary stays until it expires. |
 | The archive's shape changes | Fields that no longer validate come back as `null` (shown as "—") or are dropped; without a valid address count for the last day there is no summary. |
+| The `honeypot-feed` Worker is deleted or renamed | This Worker may stop deploying: a binding's target must exist. |
 | The Worker is down | The page keeps its build-time text and link. |
 
 ## What the honeypot repository must keep

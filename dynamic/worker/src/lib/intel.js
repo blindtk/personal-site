@@ -17,18 +17,12 @@
  */
 import { readCapped } from './radar-feed.js';
 
-// Fixed URLs, in order. Both serve the same file: the sensor publishes to a
-// Worker of its own (2026-12-25; it was a Pages project). Its *.workers.dev
-// address comes first: it is outside the zone, so
-// the zone's WAF never sees the Worker's subrequest. With the custom domain
-// first, the WAF blocked every cron's fetch of /history.json (seen in the
-// firewall events, 2026-12-04) and each tick paid a wasted request before
-// the fallback — and the blocked hits showed up in the public firewall
-// panel. The custom domain stays as the fallback.
-export const INTEL_SOURCES = [
-  'https://honeypot-feed.daniel-malaco.workers.dev/history.json',
-  'https://intel.danielmala.co/history.json',
-];
+// Read through the INTEL_FEED service binding (wrangler.toml), straight from
+// the Worker that serves the feed. Its only public address is the custom
+// domain, where the zone's WAF blocks this Worker's own subrequests (seen in
+// the firewall events, 2026-12-04). The host here never leaves Cloudflare:
+// the binding picks the Worker, the URL only the file.
+export const INTEL_URL = 'https://intel.danielmala.co/history.json';
 
 // history.json grows one row (~0.7 KB) per day and never shrinks: 1 MiB is
 // enough for about four years. Beyond that the JSON arrives cut off and
@@ -117,30 +111,22 @@ export function summarizeHistory(doc, now = Date.now()) {
 }
 
 /**
- * Fetches `history.json` from the fixed sources, in order, and returns the
- * first valid summary (with `fetched`). Redirects are refused (as in Radar):
- * a file that moved shows up as a failure instead of being followed outside
- * the list. `{ ok: false, error }` if no source yields a summary.
+ * Fetches `history.json` through the binding and returns its summary (with
+ * `fetched`). Redirects are refused (as in Radar): a file that moved shows up
+ * as a failure instead of being followed. Never throws: `{ ok: false, error }`.
  */
-export async function fetchIntelSummary({ now = Date.now(), timeoutMs = 8000, sources = INTEL_SOURCES } = {}) {
-  const errors = [];
-  for (const url of sources) {
-    try {
-      const res = await fetch(url, {
-        headers: { accept: 'application/json', 'user-agent': 'danielmala.co-intel/1.0 (+https://danielmala.co/)' },
-        redirect: 'manual',
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      if (res.status !== 200) {
-        errors.push(`http_${res.status}`);
-        continue;
-      }
-      const summary = summarizeHistory(JSON.parse(await readCapped(res, INTEL_MAX_BYTES)), now);
-      if (summary.ok) return { ...summary, fetched: new Date(now).toISOString() };
-      errors.push(summary.error);
-    } catch (err) {
-      errors.push(err?.name === 'SyntaxError' ? 'bad_json' : 'fetch_failed');
-    }
+export async function fetchIntelSummary(feed, { now = Date.now(), timeoutMs = 8000 } = {}) {
+  if (!feed) return { ok: false, error: 'no_binding' };
+  try {
+    const res = await feed.fetch(INTEL_URL, {
+      headers: { accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (res.status !== 200) return { ok: false, error: `http_${res.status}` };
+    const summary = summarizeHistory(JSON.parse(await readCapped(res, INTEL_MAX_BYTES)), now);
+    return summary.ok ? { ...summary, fetched: new Date(now).toISOString() } : summary;
+  } catch (err) {
+    return { ok: false, error: err?.name === 'SyntaxError' ? 'bad_json' : 'fetch_failed' };
   }
-  return { ok: false, error: errors.join(',') };
 }

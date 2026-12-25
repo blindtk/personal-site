@@ -167,9 +167,9 @@ credential check" rule that could never fire (the site has no login). It
 is the limit that holds across isolates and data centers; the Worker's own
 per-route limiter (ADR 0003) stays as the finer, per-route layer.
 
-The external honeypot's `history.json` is fetched by the Worker from
-`honeypot-feed.daniel-malaco.workers.dev` first (outside the zone): the zone's WAF
-blocked the subrequest to `intel.danielmala.co` on every cron tick.
+The external honeypot's `history.json` is read by the Worker through a
+service binding to the `honeypot-feed` Worker: the zone's WAF blocked the
+subrequest to `intel.danielmala.co` on every cron tick.
 
 ## 6. GitHub repository
 

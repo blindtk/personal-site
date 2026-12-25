@@ -110,8 +110,8 @@ each, with the full original entries kept in this file's git history.
        instead of 6 h.
     4. `/api/vitals` is warmed by the */30 cron with a 30 min KV TTL, so it
        no longer spends the day's `CACHE_WRITE_CAP` alone and freezes.
-    5. The honeypot summary is fetched from outside the zone first (`*.pages.dev`, and since
-       2026-12-25 the feed Worker's `*.workers.dev`): the zone's
+    5. The honeypot summary is fetched from `*.pages.dev` first (since 2026-12-25,
+       through a service binding to the feed's Worker): the zone's
        WAF blocked the Worker's subrequest to the custom domain every tick.
     6. `sanitizeText` also removes zero-width/invisible characters.
     7. CI: `release.yml` only runs from a `v*` tag; `gh attestation verify`
