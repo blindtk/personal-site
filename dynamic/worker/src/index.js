@@ -167,7 +167,7 @@ async function refreshIntel(env, now = Date.now()) {
   const prev = await getJSON(env, INTEL_KEY);
   const fetched = Date.parse(prev?.fetched ?? '');
   if (prev?.ok === true && Number.isFinite(fetched) && now - fetched < INTEL_REFRESH_MS) return;
-  const result = await fetchIntelSummary({ now });
+  const result = await fetchIntelSummary(env.INTEL_FEED, { now });
   if (!result.ok) {
     // The last good summary stays until it expires; the reason only goes to the logs.
     console.error('intel_fetch_failed', result.error);

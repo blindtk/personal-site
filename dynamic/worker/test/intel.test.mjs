@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  summarizeHistory, fetchIntelSummary, INTEL_SOURCES, INTEL_MAX_AGE_MS, INTEL_MAX_TECHNIQUES,
+  summarizeHistory, fetchIntelSummary, INTEL_URL, INTEL_MAX_AGE_MS, INTEL_MAX_TECHNIQUES,
 } from '../src/lib/intel.js';
 import worker from '../src/index.js';
 
@@ -145,33 +145,31 @@ test('invalid optional counts become null instead of 0', () => {
 
 // ---------- fetchIntelSummary ----------
 
-test('fetch: uses the first source; on a 403 there it falls back to the second', async () => {
+const feedOf = (handler) => ({ fetch: async (url, init) => handler(String(url), init) });
+
+test('fetch: reads history.json through the binding', async () => {
   const seen = [];
-  const s = await withFetch(async (url) => {
-    seen.push(url);
-    return url === INTEL_SOURCES[0] ? jsonRes('blocked', 403) : jsonRes(HISTORY);
-  }, () => fetchIntelSummary({ now: NOW }));
-  assert.deepEqual(seen, INTEL_SOURCES);
+  const s = await fetchIntelSummary(feedOf((url) => { seen.push(url); return jsonRes(HISTORY); }), { now: NOW });
+  assert.deepEqual(seen, [INTEL_URL]);
   assert.equal(s.ok, true);
   assert.equal(s.fetched, '2026-11-14T13:00:00.000Z');
 });
 
 test('fetch: a redirect is not followed and counts as a failure', async () => {
   let redirectMode;
-  const s = await withFetch(async (_url, init) => {
+  const s = await fetchIntelSummary(feedOf((_url, init) => {
     redirectMode = init.redirect;
     return new Response(null, { status: 302, headers: { location: 'https://example.com/history.json' } });
-  }, () => fetchIntelSummary({ now: NOW }));
+  }), { now: NOW });
   assert.equal(redirectMode, 'manual');
-  assert.deepEqual(s, { ok: false, error: 'http_302,http_302' });
+  assert.deepEqual(s, { ok: false, error: 'http_302' });
 });
 
-test('fetch: invalid JSON and a network outage give { ok: false }, they do not throw', async () => {
-  const s = await withFetch(async (url) => {
-    if (url === INTEL_SOURCES[0]) return jsonRes('<html>challenge</html>');
-    throw new TypeError('network');
-  }, () => fetchIntelSummary({ now: NOW }));
-  assert.deepEqual(s, { ok: false, error: 'bad_json,fetch_failed' });
+test('fetch: invalid JSON, an outage and a missing binding give { ok: false }, they do not throw', async () => {
+  const outage = () => { throw new TypeError('network'); };
+  assert.deepEqual(await fetchIntelSummary(feedOf(() => jsonRes('<html>'))), { ok: false, error: 'bad_json' });
+  assert.deepEqual(await fetchIntelSummary(feedOf(outage)), { ok: false, error: 'fetch_failed' });
+  assert.deepEqual(await fetchIntelSummary(undefined), { ok: false, error: 'no_binding' });
 });
 
 // ---------- route and cron ----------
@@ -190,11 +188,9 @@ test('/api/intel: serves the summary from KV without fetching anything; without 
 });
 
 const TICK = { cron: '*/30 * * * *' };
-const intelOnly = (calls) => async (url) => {
-  if (!INTEL_SOURCES.includes(String(url))) throw new Error('offline');
-  calls.push(String(url));
-  return jsonRes(HISTORY);
-};
+// Everything else the cron fetches is offline: only the binding answers.
+const offline = async () => { throw new Error('offline'); };
+const intelFeed = (calls) => feedOf((url) => { calls.push(url); return jsonRes(HISTORY); });
 
 // The cron uses the real clock and the sample is from 2026-11-14: without a
 // fixed clock, from 2026-11-17 on the summary turns 'stale' and these tests
@@ -204,10 +200,10 @@ const atSampleDay = (t) => t.mock.timers.enable({ apis: ['Date'], now: NOW });
 
 test('cron: with no stored summary, it collects and stores with a 3-day TTL', async (t) => {
   atSampleDay(t);
-  const env = { KV: fakeKV() };
   const calls = [];
-  await withFetch(intelOnly(calls), () => run((ctx) => worker.scheduled(TICK, env, ctx)));
-  assert.deepEqual(calls, [INTEL_SOURCES[0]]);
+  const env = { KV: fakeKV(), INTEL_FEED: intelFeed(calls) };
+  await withFetch(offline, () => run((ctx) => worker.scheduled(TICK, env, ctx)));
+  assert.deepEqual(calls, [INTEL_URL]);
   assert.equal(JSON.parse(env.KV.store.get('intel:summary')).ok, true);
   assert.deepEqual(env.KV.opts.get('intel:summary'), { expirationTtl: 3 * 86400 });
 });
@@ -215,19 +211,19 @@ test('cron: with no stored summary, it collects and stores with a 3-day TTL', as
 test('cron: a summary under 6 h old is not fetched again; at exactly 6 h it is', async (t) => {
   atSampleDay(t);
   for (const [ageMs, expected] of [[6 * 3600_000 - 1000, 0], [6 * 3600_000, 1]]) {
-    const env = { KV: fakeKV() };
+    const calls = [];
+    const env = { KV: fakeKV(), INTEL_FEED: intelFeed(calls) };
     const fetched = new Date(Date.now() - ageMs).toISOString();
     env.KV.store.set('intel:summary', JSON.stringify({ ok: true, day: '2026-11-14', addresses: 1, fetched }));
-    const calls = [];
-    await withFetch(intelOnly(calls), () => run((ctx) => worker.scheduled(TICK, env, ctx)));
+    await withFetch(offline, () => run((ctx) => worker.scheduled(TICK, env, ctx)));
     assert.equal(calls.length, expected, `idade ${ageMs} ms`);
   }
 });
 
 test('cron: a sensor outage keeps the last good summary', async () => {
-  const env = { KV: fakeKV() };
+  const env = { KV: fakeKV(), INTEL_FEED: feedOf(() => jsonRes('down', 503)) };
   const prev = JSON.stringify({ ok: true, day: '2026-11-13', addresses: 9, fetched: '2026-11-13T00:00:00.000Z' });
   env.KV.store.set('intel:summary', prev);
-  await withFetch(async () => jsonRes('down', 503), () => run((ctx) => worker.scheduled(TICK, env, ctx)));
+  await withFetch(offline, () => run((ctx) => worker.scheduled(TICK, env, ctx)));
   assert.equal(env.KV.store.get('intel:summary'), prev);
 });

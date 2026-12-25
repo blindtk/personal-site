@@ -51,6 +51,13 @@ class_name = "VitalsCounter"
 tag = "v1"
 new_sqlite_classes = ["VitalsCounter"]
 
+# The honeypot feed's Worker (repo honeypot-vps-infra), read by the cron
+# (src/lib/intel.js). It must exist when this Worker deploys. Before [vars],
+# for the same reason as above.
+[[services]]
+binding = "INTEL_FEED"
+service = "honeypot-feed"
+
 [vars]
 # Origins allowed to call the API through CORS (only needed when the
 # frontend is on another origin, e.g. *.pages.dev calling *.workers.dev). On
