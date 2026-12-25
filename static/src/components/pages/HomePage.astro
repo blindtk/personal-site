@@ -28,13 +28,15 @@ const posts = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`) &&
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 
-// Three tools on the Home, one of each kind (a game, one that runs only in
-// the browser, one that needs the server); the full list lives in Tools.
-const featured = ['phishing', 'email-headers', 'mirror'] as const;
-const tools = featured.map((slug) => {
-  const tool = TOOLS.find((x) => x.slug === slug)!;
-  return { ...tool, group: toolGroup(tool), ...dict.tools[slug] };
-});
+// Every tool, straight from TOOLS, so a new one shows up here by itself. Same
+// order as the Tools index: the browser-only ones first (rows of 3), then the
+// ones that need the server and the games (one row of 4).
+const allTools = TOOLS.map((tool) => ({ ...tool, group: toolGroup(tool), ...dict.tools[tool.slug] }));
+const inGroup = (g: ToolGroup) => allTools.filter((tool) => tool.group === g);
+const toolRows = [
+  { cls: 'rows-3', tools: inGroup('client') },
+  { cls: 'rows-4', tools: [...inGroup('server'), ...inGroup('game')] },
+];
 const toolBadge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
 const toolCsp = siteCsp();
 
@@ -220,9 +222,13 @@ import BootSequence from '../site/BootSequence.astro';
       <h2 id="h-tools">{dict.nav.tools}</h2>
       <a class="more" href={routes.tools[lang]}>{dict.home.allTools} →</a>
     </div>
-    <div class="tool-tiles tool-tiles-index" id="home-tool-demos" data-csp={toolCsp} data-words={JSON.stringify(dict.tools.demoWords)}>
-      {tools.map((tool) => (
-        <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
+    <div class="home-tools" id="home-tool-demos" data-csp={toolCsp} data-words={JSON.stringify(dict.tools.demoWords)}>
+      {toolRows.map((row) => (
+        <div class={`tool-tiles tool-tiles-index ${row.cls}`}>
+          {row.tools.map((tool) => (
+            <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
+          ))}
+        </div>
       ))}
     </div>
     <AlsoLinks items={[also.lab]} />
@@ -350,6 +356,16 @@ import BootSequence from '../site/BootSequence.astro';
 </script>
 
 <style>
+  .home-tools { display: grid; gap: 0.8rem; }
+  @media (min-width: 960px) {
+    .home-tools .rows-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  /* Phone: all the tools in one column, so the micro-demos stay on the Tools
+     index and each tile keeps its name, description and badge. */
+  @media (max-width: 639px) {
+    .home-tools { gap: 0.5rem; }
+    .home-tools :global(.demo) { display: none; }
+  }
   .pt-cards .card { display: flex; flex-direction: column; }
   .pt-cards h3 a { display: block; margin-block: -0.75rem; padding-block: 0.75rem; color: var(--text); }
   .pt-cards ul { list-style: none; margin: 0.7rem 0 0; padding: 0; }

@@ -697,7 +697,7 @@ a.card:hover {
 @media (min-width: 640px) {
   .tool-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* 3 columns (not auto-fill): 6 tools = 3×2, no orphan row. */
+/* 3 columns (not auto-fill): the 6 browser-only tools = 3×2, no orphan row. */
 @media (min-width: 960px) {
   .tool-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -736,7 +736,7 @@ a.card:hover {
   font-size: 0.85rem;
   line-height: 1.5;
 }
-/* Phone: a compact row, glyph on the left — 6 stacked tiles took up whole
+/* Phone: a compact row, glyph on the left — stacked tiles took up whole
    screens. */
 @media (max-width: 639px) {
   .tool-tiles { gap: 0.5rem; }
@@ -758,7 +758,7 @@ a.card:hover {
 }
 
 /* Tool tiles with a micro-demo and a group badge: used on the Tools index and
-   in the Home's featured tools (ToolTile.astro). */
+   on the Home (ToolTile.astro). */
 .tool-tiles-index .name {
   margin: 0;
   line-height: 1.3;
