@@ -9,6 +9,7 @@ import { t } from '../../i18n/ui';
 import { routes, blogPostUrl, toolUrl, projectUrl } from '../../i18n/routes';
 import { TOOLS, toolGroup, type ToolGroup } from '../../lib/tools';
 import ToolTile from '../tools/ToolTile.astro';
+import AlsoLinks from '../site/AlsoLinks.astro';
 import ProjectMark from '../ProjectMark.astro';
 import { siteCsp } from '../../lib/tool-csp';
 import { BUILD_INFO } from '../../lib/build-info';
@@ -27,13 +28,15 @@ const posts = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`) &&
 const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang}/`)))
   .sort((a, b) => a.data.order - b.data.order);
 
-// Three tools on the Home, one of each kind (a game, one that runs only in
-// the browser, one that needs the server); the full list lives in Tools.
-const featured = ['phishing', 'email-headers', 'mirror'] as const;
-const tools = featured.map((slug) => {
-  const tool = TOOLS.find((x) => x.slug === slug)!;
-  return { ...tool, group: toolGroup(tool), ...dict.tools[slug] };
-});
+// Every tool, straight from TOOLS, so a new one shows up here by itself. Same
+// order as the Tools index: the browser-only ones first (rows of 3), then the
+// ones that need the server and the games (one row of 4).
+const allTools = TOOLS.map((tool) => ({ ...tool, group: toolGroup(tool), ...dict.tools[tool.slug] }));
+const inGroup = (g: ToolGroup) => allTools.filter((tool) => tool.group === g);
+const toolRows = [
+  { cls: 'rows-3', tools: inGroup('client') },
+  { cls: 'rows-4', tools: [...inGroup('server'), ...inGroup('game')] },
+];
 const toolBadge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
 const toolCsp = siteCsp();
 
@@ -64,12 +67,15 @@ const latest = REGISTER.incidents.slice(0, 3);
 const playbooks = GUIDES[lang].playbooks.slice(0, 3);
 const dayMonth = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
-const explore = [
-  { href: routes.attack[lang], glyph: '▦', ...dict.home.explore.attack },
-  { href: routes.certifications[lang], glyph: '✓', ...dict.home.explore.certs },
-  { href: routes.links[lang], glyph: '★', ...dict.home.explore.links },
-  { href: routes.lab[lang], glyph: '⚡', ...dict.home.explore.lab },
-];
+// Pages that hang from a section without being its content: each one goes
+// under the section its menu entry belongs to.
+const also = {
+  certs: { href: routes.certifications[lang], glyph: '✓', ...dict.home.also.certs },
+  attack: { href: routes.attack[lang], glyph: '▦', ...dict.home.also.attack },
+  // U+FE0E: without it iOS draws the bolt as a colour emoji.
+  lab: { href: routes.lab[lang], glyph: '⚡\uFE0E', ...dict.home.also.lab },
+  links: { href: routes.links[lang], glyph: '★', ...dict.home.also.links },
+};
 
 const dateFmt = new Intl.DateTimeFormat(lang === 'pt' ? 'pt-PT' : 'en-GB', { dateStyle: 'medium' });
 import BootSequence from '../site/BootSequence.astro';
@@ -134,6 +140,8 @@ import BootSequence from '../site/BootSequence.astro';
     <p class="proof-pulse" id="proof-pulse" hidden></p>
   </aside>
 
+  {/* The sections follow the nav menu's order (navEntries in BaseLayout):
+     About, Blog, Projects, Tools, Resources. "This site" is the strip above. */}
   <section aria-labelledby="h-journey">
     <div class="section-title">
       <h2 id="h-journey">{dict.home.journey.title}</h2>
@@ -161,40 +169,7 @@ import BootSequence from '../site/BootSequence.astro';
         </li>
       ))}
     </ol>
-  </section>
-
-  <section aria-labelledby="h-portugal">
-    <div class="section-title">
-      <h2 id="h-portugal">{pt.title}</h2>
-    </div>
-    <div class="grid grid-3 pt-cards">
-      <article class="card">
-        <h3><a href={routes.incidents[lang]}>{pt.incidentsName.replace('{year}', String(REGISTER.year))}</a></h3>
-        <p>{pt.incidentsCount.replace('{n}', String(REGISTER.incidents.length)).replace('{x}', String(exposed))}</p>
-        <ul>
-          {latest.map((it) => (
-            <li><a href={`${routes.incidents[lang]}#${it.id}`}><time class="mono" datetime={it.date}>{dayMonth.format(new Date(`${it.date}T00:00:00Z`))}</time>{it.entity[lang]}</a></li>
-          ))}
-        </ul>
-        <a class="more" href={routes.incidents[lang]}>{pt.incidentsMore} →</a>
-      </article>
-      <article class="card">
-        <h3><a href={routes.guide[lang]}>{pt.guideName}</a></h3>
-        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length))}</p>
-        <ul>
-          {playbooks.map((p) => <li><a href={`${routes.guide[lang]}#${p.id}`}><span class="mono bang" aria-hidden="true">!</span>{p.title}</a></li>)}
-        </ul>
-        <a class="more" href={routes.guide[lang]}>{pt.guideMore} →</a>
-      </article>
-      <article class="card">
-        <h3><a href={routes.radar[lang]}>{pt.radarName}</a></h3>
-        <p>{pt.radarDesc}</p>
-        <ul class="sources">
-          {pt.radarSources.map((src) => <li><span class="mono">{src.name}</span>{src.desc}</li>)}
-        </ul>
-        <a class="more" href={routes.radar[lang]}>{pt.radarMore} →</a>
-      </article>
-    </div>
+    <AlsoLinks items={[also.certs, also.attack]} />
   </section>
 
   {posts.length > 0 && (
@@ -244,29 +219,54 @@ import BootSequence from '../site/BootSequence.astro';
 
   <section aria-labelledby="h-tools">
     <div class="section-title">
-      <h2 id="h-tools">{dict.home.featuredTools}</h2>
+      <h2 id="h-tools">{dict.nav.tools}</h2>
       <a class="more" href={routes.tools[lang]}>{dict.home.allTools} →</a>
     </div>
-    <div class="tool-tiles tool-tiles-index" id="home-tool-demos" data-csp={toolCsp} data-words={JSON.stringify(dict.tools.demoWords)}>
-      {tools.map((tool) => (
-        <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
+    <div class="home-tools" id="home-tool-demos" data-csp={toolCsp} data-words={JSON.stringify(dict.tools.demoWords)}>
+      {toolRows.map((row) => (
+        <div class={`tool-tiles tool-tiles-index ${row.cls}`}>
+          {row.tools.map((tool) => (
+            <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
+          ))}
+        </div>
       ))}
     </div>
+    <AlsoLinks items={[also.lab]} />
   </section>
 
-  <section aria-labelledby="h-explore">
+  <section aria-labelledby="h-resources">
     <div class="section-title">
-      <h2 id="h-explore">{dict.home.explore.title}</h2>
+      <h2 id="h-resources">{dict.sections.resources}</h2>
     </div>
-    <div class="tool-tiles explore-tiles">
-      {explore.map((item) => (
-        <a href={item.href}>
-          <span class="glyph" aria-hidden="true">{item.glyph}</span>
-          <span class="name">{item.name}</span>
-          <span class="desc">{item.desc}</span>
-        </a>
-      ))}
+    <div class="grid grid-3 pt-cards">
+      <article class="card">
+        <h3><a href={routes.incidents[lang]}>{pt.incidentsName.replace('{year}', String(REGISTER.year))}</a></h3>
+        <p>{pt.incidentsCount.replace('{n}', String(REGISTER.incidents.length)).replace('{x}', String(exposed))}</p>
+        <ul>
+          {latest.map((it) => (
+            <li><a href={`${routes.incidents[lang]}#${it.id}`}><time class="mono" datetime={it.date}>{dayMonth.format(new Date(`${it.date}T00:00:00Z`))}</time>{it.entity[lang]}</a></li>
+          ))}
+        </ul>
+        <a class="more" href={routes.incidents[lang]}>{pt.incidentsMore} →</a>
+      </article>
+      <article class="card">
+        <h3><a href={routes.guide[lang]}>{pt.guideName}</a></h3>
+        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length))}</p>
+        <ul>
+          {playbooks.map((p) => <li><a href={`${routes.guide[lang]}#${p.id}`}><span class="mono bang" aria-hidden="true">!</span>{p.title}</a></li>)}
+        </ul>
+        <a class="more" href={routes.guide[lang]}>{pt.guideMore} →</a>
+      </article>
+      <article class="card">
+        <h3><a href={routes.radar[lang]}>{pt.radarName}</a></h3>
+        <p>{pt.radarDesc}</p>
+        <ul class="sources">
+          {pt.radarSources.map((src) => <li><span class="mono">{src.name}</span>{src.desc}</li>)}
+        </ul>
+        <a class="more" href={routes.radar[lang]}>{pt.radarMore} →</a>
+      </article>
     </div>
+    <AlsoLinks items={[also.links]} />
   </section>
 </BaseLayout>
 
@@ -356,6 +356,16 @@ import BootSequence from '../site/BootSequence.astro';
 </script>
 
 <style>
+  .home-tools { display: grid; gap: 0.8rem; }
+  @media (min-width: 960px) {
+    .home-tools .rows-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  /* Phone: all the tools in one column, so the micro-demos stay on the Tools
+     index and each tile keeps its name, description and badge. */
+  @media (max-width: 639px) {
+    .home-tools { gap: 0.5rem; }
+    .home-tools :global(.demo) { display: none; }
+  }
   .pt-cards .card { display: flex; flex-direction: column; }
   .pt-cards h3 a { display: block; margin-block: -0.75rem; padding-block: 0.75rem; color: var(--text); }
   .pt-cards ul { list-style: none; margin: 0.7rem 0 0; padding: 0; }

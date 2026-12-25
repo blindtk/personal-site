@@ -15,8 +15,8 @@
  *     intel.danielmala.co logo (honeypot-vps-infra,
  *     feed/lib/report_builder.py, _LOGO_PATHS).
  * Projects without a logo (star-organizer and homelab are plain repos)
- * get a glyph instead, none of them repeating a tool's or the Home
- * "explore" tiles'.
+ * get a glyph instead, none of them repeating a tool's or the ones in the
+ * Home's AlsoLinks rows.
  */
 export type ProjectMark =
   | { kind: 'logo'; viewBox: string; paths: string }

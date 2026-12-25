@@ -13,7 +13,8 @@ export function wireToolDemos(root: HTMLElement | null) {
   async function run(tile: HTMLElement) {
     const out = tile.querySelector<HTMLElement>('[data-demo]');
     const slug = out?.dataset.demo;
-    if (!out || !slug || done.has(slug)) return;
+    // No offsetParent: the demo is hidden (Home on a phone), so nothing to download.
+    if (!out?.offsetParent || !slug || done.has(slug)) return;
     done.add(slug);
     try {
       const { demoLines } = await import('../../scripts/tool-demos.js');
