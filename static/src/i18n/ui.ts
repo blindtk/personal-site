@@ -780,10 +780,8 @@ export const ui = {
       },
       latestPosts: 'Últimos posts',
       allPosts: 'todos os posts',
-      featuredTools: 'Ferramentas em destaque',
       allTools: 'todas as ferramentas',
       portugal: {
-        title: 'Cibersegurança em Portugal',
         incidentsName: 'Ciberataques em {year}',
         incidentsCount: '{n} casos confirmados, {x} com dados pessoais expostos',
         incidentsMore: 'ver o registo',
@@ -799,8 +797,7 @@ export const ui = {
         ],
         radarMore: 'ver o que há de novo',
       },
-      explore: {
-        title: 'Mais para explorar',
+      also: {
         attack: { name: 'Matriz ATT&CK', desc: 'As técnicas que cubro do lado defensivo, tática a tática.' },
         certs: { name: 'Certificações', desc: 'O estado de cada uma, com verificação independente no Credly.' },
         links: { name: 'Links e GitHub stars', desc: 'Os repositórios que sigo, por categoria, e as ferramentas externas que uso.' },
@@ -2429,10 +2426,8 @@ export const ui = {
       },
       latestPosts: 'Latest posts',
       allPosts: 'all posts',
-      featuredTools: 'Featured tools',
       allTools: 'all tools',
       portugal: {
-        title: 'Cybersecurity in Portugal',
         incidentsName: 'Cyberattacks in {year}',
         incidentsCount: '{n} confirmed cases, {x} with personal data exposed',
         incidentsMore: 'see the register',
@@ -2448,8 +2443,7 @@ export const ui = {
         ],
         radarMore: 'see what is new',
       },
-      explore: {
-        title: 'More to explore',
+      also: {
         attack: { name: 'ATT&CK matrix', desc: 'The techniques I cover on the defensive side, tactic by tactic.' },
         certs: { name: 'Certifications', desc: 'The status of each one, independently verifiable on Credly.' },
         links: { name: 'Links and GitHub stars', desc: 'The repositories I follow, by category, and the external tools I use.' },

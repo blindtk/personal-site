@@ -11,12 +11,12 @@ import type { Lang } from '../config';
 export const SECTIONS = {
   // Who I am: the credentials next to the story they belong to.
   about: ['about', 'cv', 'certifications', 'attack'],
-  // For the visitor: what happened, what to do about it, what is coming, and
-  // the repositories and tools I follow.
-  resources: ['incidents', 'guide', 'radar', 'links'],
   // This site as a system. What is happening live (Cloudflare, the attack
   // map) comes before the evidence: first what, then "verify it yourself".
   site: ['siteOverview', 'cloudflare', 'attackMap', 'evidence'],
+  // For the visitor: what happened, what to do about it, what is coming, and
+  // the repositories and tools I follow.
+  resources: ['incidents', 'guide', 'radar', 'links'],
 } as const satisfies Record<string, readonly RouteKey[]>;
 
 export type SectionKey = keyof typeof SECTIONS;

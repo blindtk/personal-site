@@ -1153,11 +1153,6 @@ a.card:hover {
   .proof-cell { transition: none; }
 }
 
-/* "More to explore": 4 shortcuts, 2×2 on tablet and 4 in a row on desktop. */
-@media (min-width: 960px) {
-  .tool-tiles.explore-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
