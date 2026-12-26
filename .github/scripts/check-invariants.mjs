@@ -211,7 +211,7 @@ if (softFailures >= 2) {
 }
 
 const radar = results.find((r) => r.path === '/api/radar' && r.status === 200);
-const deadSources = radar ? radarSourcesDownTooLong(radar.body).map(sanitizeForLog) : [];
+const deadSources = radar ? radarSourcesDownTooLong(radar.body).map((s) => sanitizeForLog(s)) : [];
 if (deadSources.length > 0) {
   console.error(`::error::Radar source(s) down for more than 3 days: ${deadSources.join(', ')} — check Workers Logs (radar_source_failed) and the source list in dynamic/worker/src/lib/radar-feed.js.`);
   hardFailures += 1;

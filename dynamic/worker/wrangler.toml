@@ -5,11 +5,10 @@ main = "src/index.js"
 # adopted, caught in a security review). The Worker only uses
 # fetch/Response/crypto/URL/Cache API/KV — nothing exotic — but a change in
 # default behaviour can't be tested by `node --test` (that is pure logic,
-# without the Cloudflare runtime). Before merging a bump: validate with the
-# flow already documented in CLAUDE.md (`git checkout <branch> && cd
-# dynamic/worker && npx wrangler deploy`, testing from the branch without
-# merging) — run `npm test` again and visit /api/health and /api/mirror
-# from the branch's deploy.
+# without the Cloudflare runtime). Before merging a bump: run `npm test` and
+# `npx wrangler deploy --dry-run`, and after the merge visit /api/health and
+# /api/mirror. A real `wrangler deploy` is only for the owner, by hand
+# (CLAUDE.md): it publishes to the production routes.
 compatibility_date = "2026-01-01"
 
 # No *.workers.dev subdomain or preview URLs: the final deploy lives only on

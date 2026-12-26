@@ -2006,6 +2006,30 @@ test('edgeCached: a Cache API failure (match/put) does not become a 502 — it c
   }
 });
 
+test('/api/pwned-range: a Cache API failure never logs the prefix of the hash', async () => {
+  const fail = async () => { throw new Error('cache down'); };
+  const had = Object.prototype.hasOwnProperty.call(globalThis, 'caches');
+  const prev = globalThis.caches;
+  const origFetch = globalThis.fetch;
+  const origError = console.error;
+  const logs = [];
+  globalThis.caches = { default: { match: fail, put: fail } };
+  globalThis.fetch = async () => new Response('0018A45C4D1DEF81644B54AB7F969B88D65:1');
+  console.error = (...a) => logs.push(a.map(String).join(' '));
+  try {
+    const env = { KV: fakeKV(), RATE_SALT: 'test' };
+    const res = await runFetch(fakeRequest('/api/pwned-range?prefix=21BD1'), env);
+    assert.equal(res.status, 200);
+    assert.ok(logs.some((l) => l.startsWith('edge_cache_write_failed pwned')));
+    assert.ok(logs.every((l) => !l.includes('21BD1')), logs.join('\n'));
+  } finally {
+    console.error = origError;
+    globalThis.fetch = origFetch;
+    if (had) globalThis.caches = prev;
+    else delete globalThis.caches;
+  }
+});
+
 test('rate limit: a Cache API failure falls back to the KV path (still limits, no 502)', async () => {
   const broken = {
     async match() { throw new Error('cache down'); },
@@ -2545,6 +2569,29 @@ test('radar: a token without permission (403) → { ok: false }, logs, stores on
   const res = await runFetch(fakeRequest('/api/radar-attacks'), env);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: false });
+});
+
+test('a request that carries the API token never follows a redirect', async () => {
+  const seen = [];
+  const orig = globalThis.fetch;
+  const origError = console.error;
+  console.error = () => {};
+  globalThis.fetch = async (url, init) => {
+    if (init?.headers?.authorization) seen.push([new URL(url).pathname, init.redirect]);
+    return { ok: true, status: 200, json: async () => graphqlFixture({}) };
+  };
+  try {
+    const env = { KV: fakeKV(), CF_API_TOKEN: 'tok', CF_ZONE_TAG: 'z', CF_ACCOUNT_ID: 'a', CF_WORKER_SCRIPT: 'w' };
+    await runScheduled(env);
+    await runFetch(fakeRequest('/api/cf-stats'), env);
+  } finally {
+    globalThis.fetch = orig;
+    console.error = origError;
+  }
+  // Both callers have to have been exercised, or the check proves nothing.
+  assert.ok(seen.some(([p]) => p.endsWith('/graphql')));
+  assert.ok(seen.some(([p]) => p.includes('/radar/')));
+  assert.deepEqual(seen.filter(([, mode]) => mode !== 'manual'), []);
 });
 
 test('radar: a transient error (500) keeps the last good value', async () => {

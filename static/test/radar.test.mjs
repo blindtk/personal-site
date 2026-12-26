@@ -39,7 +39,7 @@ const source = (extra) => normalizeRadar({
 }).sources[0];
 
 test('normalizeRadar: a source that is down keeps why (every code the Worker sends) and since when', () => {
-  for (const err of ['http_403', 'http_513', 'timeout', 'fetch_failed', 'no_items']) {
+  for (const err of ['http_403', 'http_513', 'timeout', 'fetch_failed', 'no_items', 'stale']) {
     const s = source({ err, since: '2026-12-03T06:13:00.000Z' });
     assert.equal(s.err, err);
     assert.equal(s.since.toISOString(), '2026-12-03T06:13:00.000Z');
