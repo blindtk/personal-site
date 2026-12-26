@@ -69,6 +69,11 @@ Tools considered (the analysis is kept outside this public repository):
      tab visible and no `prefers-reduced-motion`. A manual pause is
      respected.
 
+**Later note (ADR 0027):** `porto-bridge` is the exception to points 1 and 2
+about tools: it renders the home hero's own scene from `static/`, with
+`scripts/render-bridge.mjs` instead of HyperFrames. `static/` still never
+imports from `media-src/`.
+
 ## Consequences
 
 - **No CSP change.** `<video>`, `<track>` and the poster are same-origin and

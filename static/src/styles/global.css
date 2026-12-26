@@ -259,7 +259,7 @@ img {
   .brand .live-dot { animation: none; }
   html { scroll-behavior: auto; }
 }
-/* NOTE: the reduced-motion overrides for .net-bg and .map-svg live at the
+/* NOTE: the reduced-motion overrides for the hero and .map-svg live at the
    end of the file (see "reduced-motion — late overrides"), after the base
    rules they cancel — with equal specificity, the last one in the cascade
    wins. */
@@ -870,105 +870,154 @@ a.card:hover {
   color: var(--accent);
 }
 
-/* The hero's network topology background (NetworkTopology.astro component).
-   The identity panel is the only place with this motif — subtle by design:
-   thin strokes from the border palette, content always on top (z-index). */
+/* Hero scene (hero/HeroScene.astro): the bridge fills the first screen from
+   edge to edge. The text sits on the sky; a veil on its side keeps it
+   readable over the town, and the bottom melts into the page. */
 .panel.identity {
   position: relative;
-  overflow: hidden;
-  margin-top: 0.4rem;
-  /* A hero without a "card": the name is the protagonist, not a box. Only a
-     discreet gradient and a bottom rule set it apart from the rest. */
+  display: flex;
+  flex-direction: column;
+  /* The full width of the window, out of the container. */
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+  min-height: clamp(36rem, calc(100svh - 3.45rem), 62rem);
   border: 0;
-  border-bottom: 1px solid var(--border);
   border-radius: 0;
-  padding: clamp(2rem, 6vw, 4.2rem) 0 clamp(1.8rem, 5vw, 3rem);
+  padding: 0;
   background: transparent;
+  isolation: isolate;
 }
-.panel.identity > :not(.net-bg) {
-  position: relative;
-  z-index: 1;
+/* The window's width includes the scrollbar; without this it would scroll sideways. */
+main:has(> .identity) { overflow-x: clip; max-width: none; padding: 0; }
+main:has(> .identity) > :not(.identity, .boot) {
+  width: min(100% - 2.2rem, var(--container) - 2.2rem);
+  margin-inline: auto;
 }
-.net-bg {
+.scene {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.55;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, #000 82%, transparent);
 }
-/* In the hero, the topology lives on the right and fades to the left: the
-   lines never cross the text (legibility), but the motif stays visible. On a
-   narrow screen the text takes everything, so it fades bottom to top. */
-.identity .net-bg {
-  /* 58% + bio at 54ch: the text column ends before the graphic starts (at
-     40% the bio, at 58ch, ran over nodes and edges). */
-  left: 58%;
-  opacity: 0.85;
-  background: var(--accent-dim);
-  /* Ellipse: fades on every side — no hard edges at the top/right. */
-  -webkit-mask-image: radial-gradient(ellipse 60% 65% at 62% 45%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(ellipse 60% 65% at 62% 45%, #000 20%, transparent 100%);
-}
-@media (max-width: 48rem) {
-  .identity .net-bg {
-    left: 0;
-    opacity: 0.45;
-    background: none;
-    -webkit-mask-image: linear-gradient(180deg, #000, transparent 30%);
-    mask-image: linear-gradient(180deg, #000, transparent 30%);
-  }
-}
-.net-bg svg {
+.scene :is(.scene-still, .scene-live) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
+  max-width: none;
+  object-fit: cover;
+  object-position: 100% 100%;
 }
-.net-bg .edge {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1;
+.scene-live { opacity: 0; transition: opacity 0.9s ease; }
+.scene.is-live .scene-live { opacity: 1; }
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 12%, color-mix(in srgb, var(--bg) 46%, transparent) 40%, transparent 60%);
+  -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 48%, transparent 78%);
 }
-.net-bg .edge.accent {
-  stroke: var(--accent);
-  opacity: 0.28;
+/* The two ends of the isolated segment, named at its piers. */
+.scene-gate {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  font-size: 0.875rem;
+  color: var(--accent-2);
 }
-.net-bg .edge.amber {
-  stroke: var(--accent-2);
-  opacity: 0.18;
+.scene-gate::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1.2rem;
+  bottom: 0;
+  border-left: 1px solid currentColor;
 }
-.net-bg .node {
-  fill: var(--bg-raise);
-  stroke: var(--faint);
-  stroke-width: 1;
+.scene-gate { padding: 0.1rem 0.6rem; background: color-mix(in srgb, var(--bg) 78%, transparent); }
+/* The far one reads inwards, or it would leave a narrow window. */
+.scene-gate + .scene-gate { margin-left: -5.6rem; width: 5.6rem; text-align: right; }
+.scene-gate + .scene-gate::before { left: auto; right: 0; }
+.scene-gate.on { opacity: 1; }
+
+.hero-text { width: 100%; padding-top: clamp(1.4rem, 5.5svh, 4rem); }
+.identity .phead { justify-content: flex-start; }
+.net-edge { color: var(--accent); }
+
+/* What the simulation says, over the river. */
+.scene-hud {
+  width: 100%;
+  max-width: var(--container);
+  margin: auto auto 0;
+  padding: 2rem 1.1rem 1.6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.6rem 1.6rem;
 }
-.net-bg .node.live {
-  stroke: var(--accent);
-  fill: var(--accent);
-  fill-opacity: 0.2;
-  animation: net-blink 5s ease-in-out infinite;
+.scene-hud p { margin: 0; }
+.scene-log { font-size: 0.85rem; line-height: 1.5; min-height: 3em; display: flex; flex-direction: column; justify-content: flex-end; color: var(--text); text-shadow: 0 0 6px var(--bg), 0 1px 2px var(--bg); }
+.scene-clock { font-size: 0.75rem; color: var(--muted); }
+.scene-hud:not([data-state='still'], [data-state='normal']) .scene-line { font-size: 1rem; }
+.scene-hud:is([data-state='breach'], [data-state='spread']) .scene-clock { color: var(--danger); }
+.scene-hud:is([data-state='detect'], [data-state='isolate']) .scene-clock { color: var(--accent-2); }
+.scene-hud:is([data-state='restore'], [data-state='recover']) .scene-clock { color: var(--accent); }
+.scene-wait { opacity: 0; transition: opacity 0.4s ease; font-size: 0.8rem; color: var(--text); text-align: right; white-space: nowrap; text-shadow: 0 0 6px var(--bg); }
+.scene-wait .n { display: block; font-size: clamp(1.8rem, 4vw, 2.8rem); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-2); }
+.scene-hud:is([data-state='spread'], [data-state='detect'], [data-state='isolate'], [data-state='restore'], [data-state='recover']) .scene-wait { opacity: 1; }
+.scene-ctl { display: flex; gap: 0.5rem; }
+.scene-ctl[hidden] { display: none; }
+.scene-ctl .btn { min-height: 44px; }
+.scene-ctl .scene-attack {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border-color: var(--accent-2);
+  color: var(--accent-2);
 }
-.net-bg .node.live.b2 { animation-delay: -1.7s; }
-.net-bg .node.live.b3 { animation-delay: -3.4s; }
-.net-bg .pulse {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.5;
-  stroke-dasharray: 12 408;
-  animation: net-pulse 11s linear infinite;
+.scene-ctl .scene-attack:hover { background: var(--accent-2); color: #14100a; }
+.scene-ctl .scene-attack:disabled { opacity: 1; cursor: default; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--muted); border-color: var(--border-strong); }
+/* While it runs, the button's edge is its clock. */
+.scene-attack::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent-2); scale: 0 1; transform-origin: 0 50%; }
+.scene-attack:disabled::after { animation: scene-clock var(--incident, 16s) linear both; }
+@keyframes scene-clock { to { scale: 1 1; } }
+.scene-ctl .scene-attack { min-height: 48px; min-width: 13rem; font-size: 0.95rem; justify-content: center; text-align: center; }
+.scene-ctl .scene-pause { display: grid; place-content: center; min-width: 48px; padding-inline: 0.8rem; background: color-mix(in srgb, var(--bg) 72%, transparent); border-color: var(--border-strong); color: var(--muted); }
+.scene-pause .ico { display: block; width: 0.7rem; height: 0.8rem; border: solid currentColor; border-width: 0 0.22rem; }
+.scene-pause[aria-pressed='true'] .ico { width: 0; border-width: 0.4rem 0 0.4rem 0.7rem; border-color: transparent transparent transparent currentColor; }
+
+.hero-specs { display: grid; gap: 1.2rem 3rem; padding: 0.4rem 0 2rem; border-bottom: 1px solid var(--border); }
+.hero-specs .thesis { margin: 0; max-width: 40ch; font-family: var(--mono); font-size: clamp(0.95rem, 1.6vw, 1.1rem); line-height: 1.6; color: var(--accent); text-wrap: pretty; }
+.hero-specs .chip-row { margin-top: 0; }
+@media (min-width: 60rem) { .hero-specs { grid-template-columns: 1fr 1.35fr; align-items: center; } }
+
+/* A short window: the text stays above the deck. */
+@media (min-width: 48rem) and (max-height: 50rem) {
+  .hero-text { padding-top: 1rem; }
+  .panel.identity h1 { font-size: 3.4rem; }
+  .panel.identity .sum { font-size: 1rem; margin-top: 0.9rem; }
 }
-.net-bg .pulse.p2 { animation-delay: -4s; opacity: 0.3; }
-.net-bg .pulse.p3 { animation-delay: -7s; opacity: 0.25; stroke: var(--accent-2); }
-/* With firewall data (HomePage → tunePulse), the amber stroke has a meaning
-   and a legend: it becomes readable. A week with no events stops it. */
-.net-bg .pulse.p3.live { opacity: 0.65; animation-delay: 0s; }
-.net-bg .pulse.p3.stopped { animation: none; opacity: 0; }
-@keyframes net-pulse {
-  to { stroke-dashoffset: -420; }
-}
-@keyframes net-blink {
-  50% { fill-opacity: 0.8; }
+
+/* A phone: the scene is a square at the top and the text starts on its water. */
+@media (max-width: 47.99rem) {
+  .panel.identity { min-height: 0; }
+  .scene { inset: 0 0 auto; height: min(100vw, 26rem); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 97%); mask-image: linear-gradient(180deg, #000 60%, transparent 97%); }
+  .scene :is(.scene-still, .scene-live) { object-position: 50% 50%; }
+  .scene::after { display: none; }
+  .hero-text { order: 2; padding-top: 0.6rem; }
+  .scene-hud { order: 1; margin: 0; min-height: min(100vw, 26rem); padding-top: 0; padding-bottom: 0.6rem; grid-template-columns: minmax(0, 1fr) auto; align-content: end; }
+  .scene-log { grid-column: 1 / -1; font-size: 0.8rem; }
+  .scene-hud:not([data-state='still'], [data-state='normal']) .scene-line { font-size: 0.9rem; }
+  .scene-hud { column-gap: 0.6rem; }
+  .scene-gate { font-size: 0.75rem; margin-top: -1.6rem; }
+  .scene-wait { order: 3; white-space: normal; max-width: 7rem; font-size: 0.75rem; line-height: 1.3; }
+  .scene-ctl .scene-attack { min-width: 0; padding-inline: 0.75rem; font-size: 0.8rem; }
 }
 
 .identity h1 {
@@ -1006,16 +1055,6 @@ a.card:hover {
   margin: 1.4rem 0 0;
   text-wrap: pretty;
 }
-.identity .meta-row {
-  display: flex;
-  gap: 1.2rem;
-  flex-wrap: wrap;
-  margin-top: 1.1rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -1044,17 +1083,7 @@ a.card:hover {
   line-height: 1.6;
 }
 
-/* Hero thesis + CTAs: the sentence that says why it's worth going on, and
-   the two ways out (the live proof, the career path). */
-.identity .thesis {
-  margin: 1.5rem 0 0;
-  max-width: 54ch;
-  font-family: var(--mono);
-  font-size: clamp(0.9rem, 1.5vw, 1rem);
-  line-height: 1.6;
-  color: var(--accent);
-  text-wrap: pretty;
-}
+/* The hero's ways out: the live proof, the career path, the CV. */
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
@@ -1102,12 +1131,6 @@ a.card:hover {
 }
 .proof-map:hover {
   text-decoration: underline;
-}
-/* Label of the hero map's "edge" node (written by the verified boot). */
-.net-bg .net-label {
-  fill: var(--accent);
-  font-family: var(--mono);
-  font-size: 13px;
 }
 .proof-grid {
   display: grid;
@@ -1832,6 +1855,7 @@ main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-
    always horizontal with scrolling: on a phone you saw 1.5 stops with the
    text cut off, and the scroll region wasn't keyboard-reachable. */
 .journey {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0.8rem 0 0 0.4rem;
@@ -2947,14 +2971,11 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 
 /* ---------- reduced-motion — late overrides ----------
-   At the end on purpose: .net-bg's base rules are declared after the
+   At the end on purpose: the hero's base rules are declared after the
    reduced-motion block at the top, so the override has to come after them
    to win the cascade (equal specificity). */
 @media (prefers-reduced-motion: reduce) {
-  /* hero topology: pulses vanish, "live" nodes stay lit and still */
-  .net-bg .pulse { animation: none; opacity: 0; }
-  .net-bg .pulse.p3.live { opacity: 0; }
-  .net-bg .node.live { animation: none; fill-opacity: 0.6; }
+  .scene-live, .scene-wait, .scene-gate { transition: none; }
   .identity .role::after { animation: none; }
   .bar-fill, .daily-seg { animation: none; }
   .contact-list tr:first-child th::before { animation: none; }
@@ -3114,9 +3135,55 @@ main > section > p:not([class]), main > p:not([class]) {
      1. Page transitions (cross-document View Transitions): a short
         cross-fade; the nav has a name of its own, so it stays still.
      2. The ATT&CK matrix lights up tactic by tactic, in kill-chain order.
-     3. On the home, the career path, the projects and the tiles come in with
-        the scroll (scroll-driven animations). Uses `translate` and not
-        `transform` so it doesn't clash with the tiles' hover. */
+     3. Blocks rise as the scroll reaches them, a light runs along each
+        section's rule, cards light up under the pointer (public/js/motion.js).
+     4. On the home, a tram runs the career line, stop by stop. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv { opacity: 0; }
+  .section-title.sweep { position: relative; overflow-x: clip; }
+  .section-title.sweep::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 9rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent) 85%, #fff);
+    pointer-events: none;
+    animation: sweep 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  .card, .tool-tiles > a, .proof-cell {
+    background-image: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+    background-size: 0 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.card, .tool-tiles > a, .proof-cell):hover { background-size: auto; }
+  }
+}
+@keyframes sweep {
+  from { translate: -100% 0; opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  to { translate: min(60rem, 100vw) 0; opacity: 0; }
+}
+/* The tram of the career line (HomePage.astro places it). */
+.journey-tram {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 38px;
+  height: 10px;
+  margin: -5px 0 0 -38px;
+  border-radius: 3px 6px 6px 3px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, var(--bg) 3px 4px) 3px 2px / 28px 4px no-repeat,
+    linear-gradient(#ffeecb, #ffeecb) 3px 2px / 28px 4px no-repeat,
+    linear-gradient(var(--accent-2) 60%, #8a621c);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-2) 55%, transparent), 12px 0 18px -4px #ffe9bd;
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -3129,7 +3196,7 @@ main > section > p:not([class]), main > p:not([class]) {
     view-transition-name: site-nav;
   }
   /* Continuity between pages: a project's or tool's title in the list
-     turns into its page title, and the hero map into This site's live map.
+     turns into its page title, and the hero scene into This site's live map.
      Each element carries data-vt="<name>" (the CSP doesn't allow
      style="view-transition-name: …"); the list of names here must cover
      every project and tool — test/view-transitions.test.mjs checks it.

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
-// Each tile runs its demo once: on hover or focus (with a mouse), or when it
-// scrolls into view (touch). The module with the tools' logic is only
+// Each tile runs its demo once: when it scrolls into view, one after the
+// other, or straight away on hover or focus. The module with the tools' logic is only
 // downloaded on the first demo.
 export function wireToolDemos(root: HTMLElement | null) {
   if (!root) return;
@@ -47,14 +47,16 @@ export function wireToolDemos(root: HTMLElement | null) {
       tile.addEventListener('mouseleave', stop);
       tile.addEventListener('focusin', () => run(tile));
     }
-  } else {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        io.unobserve(e.target);
-        run(e.target as HTMLElement);
-      }
-    }, { threshold: 0.6 });
-    for (const tile of tiles) io.observe(tile);
   }
+  let turn = 0;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const tile = e.target as HTMLElement;
+      const wait = still.matches ? 0 : 350 + 220 * (turn++ % tiles.length);
+      window.setTimeout(() => run(tile), wait);
+    }
+  }, { threshold: 0.6 });
+  for (const tile of tiles) io.observe(tile);
 }

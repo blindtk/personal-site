@@ -6,7 +6,7 @@
  * checks itself in the visitor's browser — DNS and TLS time and data centre,
  * headers against the contract, the firewall's rhythm, the latest deploy —
  * and each value then flies to its place on the home page (the proof strip,
- * the hero map's node). Nothing disappears: it transforms.
+ * the hero's edge label). Nothing disappears: it transforms.
  *
  * It isn't a gate:
  * - it's a layer over the already-drawn home page (the H1 is there
@@ -147,7 +147,7 @@ const rows = ['dns', 'tls', 'headers', 'firewall', 'deploy'] as const;
           v.textContent = line.value;
           v.dataset.status = line.status;
         }
-        // The data centre goes to the hero map's "edge" node.
+        // The data centre goes to the hero's "edge" label.
         const colo = lines.find((l) => l.key === 'tls' && l.status === 'ok')?.value.split(' · ').pop();
         const edge = document.getElementById('net-edge-label');
         if (edge && colo && /^[A-Z]{3}$/.test(colo)) edge.textContent = colo;

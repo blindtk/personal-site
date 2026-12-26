@@ -336,7 +336,7 @@ export const ui = {
       notLoaded: 'ainda não carregado: só quando é preciso',
       noJs: 'sem JavaScript',
       notes: {
-        topology: 'mapa do hero: SVG + CSS, 0 KB de JS',
+        heroScene: 'ponte do hero: geometria e shaders próprios com three.js, carregados com a página parada; sem modelos nem texturas',
         proof: 'prova ao vivo: 2 pedidos ao Worker, números validados antes de mostrar',
         requestPath: 'diagrama do pedido: animação SVG, carregada só em desktop',
         siteMap: 'mapa 3D: three.js, carregado quando a secção se aproxima',
@@ -680,6 +680,27 @@ export const ui = {
       // The thesis: what sets this site apart from a CV. Sits right under
       // the bio, before the CTAs.
       thesis: 'Este site é a minha prova de trabalho: a segurança dele está à vista e podes verificá-la.',
+      // The hero's scene and its simulated attack (HeroScene.astro). It has to
+      // say it is an illustration: nothing in it is a real system or number.
+      scene: {
+        caption: 'Porto, Ponte Luís I: o metro em cima, a estrada em baixo.',
+        attack: 'Simular um ataque',
+        again: 'Repetir o ataque',
+        running: 'Ataque em curso',
+        pause: 'Parar a animação',
+        play: 'Continuar a animação',
+        waiting: 'pessoas à espera',
+        gate: 'isolado',
+        after: 'Simulação: nem o ataque nem os números são reais. A ideia é.',
+        log: {
+          breach: 'Alguém entra na rede de controlo com uma conta roubada.',
+          spread: 'Avança de equipamento em equipamento. O metro trava, a estrada fecha.',
+          detect: 'O SIEM junta os alertas: é um ataque, não uma avaria.',
+          isolate: 'Segmento isolado. O atacante fica sem caminho.',
+          restore: 'Contas revogadas, configuração reposta. A energia volta.',
+          recover: 'O serviço recomeça e a fila escoa.',
+        },
+      },
       ctaLive: 'Vê a segurança ao vivo',
       ctaAbout: 'Sobre mim',
       ctaCv: 'CV',
@@ -715,11 +736,11 @@ export const ui = {
         firewallLiveOne: 'pedido travado pela firewall · 7 dias',
         deployLabel: 'último deploy · commit',
         open: 'abrir',
-        // Caption for the hero's amber trace (pulseCadence in home-proof.js):
+        // Caption for the hero's amber light (pulseCadence in home-proof.js):
         // what the motion encodes and at what scale.
-        pulseRealtime: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em tempo real: cada passagem vale {n} pedidos travados ({rate} por hora, média de 7 dias).',
-        pulseRealtimeOne: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em tempo real: cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
-        pulseTimelapse: 'O traço âmbar no diagrama de rede do topo da página segue a firewall em câmara rápida (×{f}): cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
+        pulseRealtime: 'A luz âmbar que atravessa a ponte no topo da página segue a firewall em tempo real: cada passagem vale {n} pedidos travados ({rate} por hora, média de 7 dias).',
+        pulseRealtimeOne: 'A luz âmbar que atravessa a ponte no topo da página segue a firewall em tempo real: cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
+        pulseTimelapse: 'A luz âmbar que atravessa a ponte no topo da página segue a firewall em câmara rápida (×{f}): cada passagem é um pedido travado ({rate} por hora, média de 7 dias).',
         pulseStill: 'Ritmo da firewall: {rate} pedidos travados por hora, média de 7 dias.',
         pulseNone: 'Nenhum pedido travado pela firewall nos últimos 7 dias.',
       },
@@ -826,6 +847,9 @@ export const ui = {
       honeypotTitle: 'O pipeline num minuto',
       honeypotLabel: 'Vídeo: do sensor ao feed público e ao resumo nesta página',
       honeypotCaption: 'Do ataque ao feed público: o percurso de um evento no sensor, até ao resumo agregado neste site. Legendas em português e inglês.',
+      bridgeTitle: 'Porque faço isto',
+      bridgeLabel: 'Vídeo: um ataque simulado à rede da Ponte Luís I, e a recuperação',
+      bridgeCaption: 'Metro em cima, estrada em baixo: os dois lados do meu percurso na mesma ponte. O ataque é simulado e a cena é modelada em código, a mesma da página inicial. Legendas em português e inglês.',
       ciLabel: 'Vídeo em ciclo: do commit à produção',
       ciCaption: 'Do commit à produção: os workflows de cada PR, o deploy e as verificações depois dele, com os nomes lidos de .github/workflows. Em ciclo enquanto está no ecrã.',
     },
@@ -1995,7 +2019,7 @@ export const ui = {
       notLoaded: 'not loaded yet: only when needed',
       noJs: 'no JavaScript',
       notes: {
-        topology: 'hero map: SVG + CSS, 0 KB of JS',
+        heroScene: 'hero bridge: own geometry and shaders with three.js, loaded when the page is idle; no models or textures',
         proof: 'live evidence: 2 Worker requests, numbers validated before showing',
         requestPath: 'request diagram: SVG animation, loaded on desktop only',
         siteMap: '3D map: three.js, loaded as the section approaches',
@@ -2326,6 +2350,27 @@ export const ui = {
       // The thesis: what sets this site apart from a CV. Sits right under
       // the bio, before the CTAs.
       thesis: 'This site is my proof of work: its security is on display, and you can verify it yourself.',
+      // The hero's scene and its simulated attack (HeroScene.astro). It has to
+      // say it is an illustration: nothing in it is a real system or number.
+      scene: {
+        caption: 'Porto, Luís I bridge: the metro above, the road below.',
+        attack: 'Simulate an attack',
+        again: 'Run it again',
+        running: 'Attack under way',
+        pause: 'Pause the animation',
+        play: 'Resume the animation',
+        waiting: 'people waiting',
+        gate: 'isolated',
+        after: 'A simulation: neither the attack nor the numbers are real. The point is.',
+        log: {
+          breach: 'Someone enters the control network with a stolen account.',
+          spread: 'They move from device to device. The metro brakes, the road closes.',
+          detect: 'The SIEM connects the alerts: an attack, not a fault.',
+          isolate: 'Segment isolated. The attacker has nowhere to go.',
+          restore: 'Accounts revoked, configuration restored. Power returns.',
+          recover: 'Service resumes and the queue clears.',
+        },
+      },
       ctaLive: 'See the security live',
       ctaAbout: 'About me',
       ctaCv: 'CV',
@@ -2361,11 +2406,11 @@ export const ui = {
         firewallLiveOne: 'request stopped by the firewall · 7 days',
         deployLabel: 'last deploy · commit',
         open: 'open',
-        // Caption for the hero's amber trace (pulseCadence in home-proof.js):
+        // Caption for the hero's amber light (pulseCadence in home-proof.js):
         // what the motion encodes and at what scale.
-        pulseRealtime: 'The amber trace in the network diagram at the top of the page follows the firewall in real time: each pass stands for {n} stopped requests ({rate} per hour, 7-day average).',
-        pulseRealtimeOne: 'The amber trace in the network diagram at the top of the page follows the firewall in real time: each pass is one stopped request ({rate} per hour, 7-day average).',
-        pulseTimelapse: 'The amber trace in the network diagram at the top of the page follows the firewall in time-lapse (×{f}): each pass is one stopped request ({rate} per hour, 7-day average).',
+        pulseRealtime: 'The amber light that crosses the bridge at the top of the page follows the firewall in real time: each pass stands for {n} stopped requests ({rate} per hour, 7-day average).',
+        pulseRealtimeOne: 'The amber light that crosses the bridge at the top of the page follows the firewall in real time: each pass is one stopped request ({rate} per hour, 7-day average).',
+        pulseTimelapse: 'The amber light that crosses the bridge at the top of the page follows the firewall in time-lapse (×{f}): each pass is one stopped request ({rate} per hour, 7-day average).',
         pulseStill: 'Firewall rate: {rate} stopped requests per hour, 7-day average.',
         pulseNone: 'No requests stopped by the firewall in the last 7 days.',
       },
@@ -2472,6 +2517,9 @@ export const ui = {
       honeypotTitle: 'The pipeline in a minute',
       honeypotLabel: 'Video: from the sensor to the public feed and the summary on this page',
       honeypotCaption: 'From attack to public feed: the path of an event on the sensor, down to the aggregate summary on this site. Captions in Portuguese and English.',
+      bridgeTitle: 'Why I do this',
+      bridgeLabel: 'Video: a simulated attack on the network of the Luís I bridge, and the recovery',
+      bridgeCaption: 'Metro on top, road below: both sides of my career on one bridge. The attack is simulated and the scene is modelled in code, the same one as on the home page. Captions in Portuguese and English.',
       ciLabel: 'Looping video: from commit to production',
       ciCaption: 'From commit to production: the workflows on every PR, the deploy and the checks after it, with the names read from .github/workflows. Loops while on screen.',
     },

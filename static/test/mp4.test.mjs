@@ -12,6 +12,7 @@ const video = (name) => readFileSync(new URL(`../public/video/${name}.mp4`, impo
 test('mp4Seconds: the real videos', () => {
   assert.equal(mp4Seconds(video('ci-pipeline')), 18);
   assert.equal(mp4Seconds(video('honeypot-pipeline')), 48);
+  assert.equal(mp4Seconds(video('porto-bridge')), 28);
 });
 
 test('mp4Seconds: a version 1 header has 64-bit dates and duration', () => {

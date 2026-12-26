@@ -9,6 +9,11 @@ in CI or is imported by `static/`; the output files are committed to
 | --- | --- | --- |
 | `films/honeypot-pipeline/` | `/projetos/threat-intel/` (+EN) | 48 s |
 | `films/ci-pipeline/` | `/este-site/provas/#h-workflows` (+EN), muted loop | 18 s |
+| `films/porto-bridge/` | `/sobre/` (+EN) | 28 s |
+
+`porto-bridge` is not a HyperFrames film: it is the home hero's WebGL scene
+(`static/src/components/hero/`) with a moving camera (ADR 0027). See
+[Render the bridge](#render-the-bridge).
 
 Captions (PT/EN) are content: `content/video/{pt,en}/<film>.vtt`. Keep the
 cue timings identical in both languages (`static/test/vtt.test.mjs` checks)
@@ -35,6 +40,19 @@ CI film's workflow lanes from `.github/workflows`. Commit the regenerated
 **Telemetry:** the HyperFrames CLI sends usage counters by default.
 `scripts/env.mjs` sets `HYPERFRAMES_NO_TELEMETRY=1` and `DO_NOT_TRACK=1` for
 every call; if you run `npx hyperframes` by hand, set them yourself.
+
+## Render the bridge
+
+```bash
+(cd ../static && npm ci --ignore-scripts)     # its Three.js and Vite are used
+node scripts/render-bridge.mjs --stills 3,9   # PNGs in out/, to look at
+node scripts/render-bridge.mjs                # → static/public/video/porto-bridge.*
+node scripts/render-bridge.mjs --posters      # → static/public/img/bridge-*.webp
+```
+
+Without a GPU, add `HF_SOFTWARE_GL=1`; the film then takes about half an hour (its tram shot averages six sub-frames for motion blur).
+**After any change to the look of the scene, render the posters again**: the
+home shows them until the scene is ready, and they are its first frame.
 
 ## Rules for a film
 
