@@ -1,5 +1,15 @@
 # Review instructions
 
+Before merging a change to one of the areas below, run `/code-review high`
+once, on the final diff. In the PR, write the commit it reviewed and what
+happened to each finding: fixed, or why not. Any other change needs only the
+tests and CI.
+
+- The CSP or another security header.
+- A Worker endpoint, its input validation, a rate limit, or what it stores.
+- A secret, or who receives one.
+- A workflow's permissions, or how code reaches the production route.
+
 Failure in this repo means a visitor's data is stored or leaked, the CSP or
 another security header gets looser, or a branch's code reaches the
 production route. That's always Important.
