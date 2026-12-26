@@ -54,7 +54,7 @@ export function wireToolDemos(root: HTMLElement | null) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
       const tile = e.target as HTMLElement;
-      const wait = still.matches ? 0 : 350 + 220 * (turn++ % tiles.length);
+      const wait = still.matches ? 0 : 250 + 130 * (turn++ % tiles.length);
       window.setTimeout(() => run(tile), wait);
     }
   }, { threshold: 0.6 });

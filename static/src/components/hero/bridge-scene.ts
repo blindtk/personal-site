@@ -104,7 +104,7 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
 
   scene.add(buildBridge());
   await breathe();
-  const city = buildCity();
+  const city = await buildCity(breathe);
   scene.add(city.group);
   await breathe();
   const vehicles = buildVehicles(sim);

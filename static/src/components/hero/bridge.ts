@@ -82,6 +82,8 @@ export function buildBridge(): Group {
     bar([from * P, 62.6, z], [to * P, 62.6, z], 0.07);
     for (let i = from * 2; i <= to * 2; i++) bar([(i * P) / 2, 62, z], [(i * P) / 2, 63.3, z], 0.09);
   }
+  // Lamp posts on the pavements.
+  for (let x = -208; x <= 208; x += 8.6) for (const z of [5.5, -5.5]) bar([x, 62, z], [x, 65.9, z], 0.11);
   // Overhead line: a mast with an arm every seven panels, and the wires.
   for (let i = from + 3; i <= to; i += 7) {
     const x = i * P;
@@ -107,8 +109,6 @@ export function buildBridge(): Group {
   };
   for (const s of [1, -1]) {
     trestle(s * 97, 20, 55, 6.5, 3, 11, 7.8, 6);
-    trestle(s * 140, 34, 55, 5, 3, 10, 7.8, 4);
-    trestle(s * 178, 46, 55, 4, 3, 9, 7.8, 2);
     // On the haunches of the arch, and hanging from it down to the road.
     trestle(s * 54, outerY(54), 55.2, 2.6, 2.6, 8.2, 7.8, 2, 0.4);
   }
@@ -179,6 +179,11 @@ export function buildBridge(): Group {
   box(0, 10.95, 0, 2 * SPAN + 22, 0.7, 9.6);
   const stone = stoneMaterial();
   for (const s of [1, -1]) {
+    // Where the upper deck meets the rock: a granite abutment with its
+    // cornice, and wing walls that go into the hill.
+    box(s * 149, 47, 0, 24, 29, 14.5, stone);
+    box(s * 149, 60.6, 0, 25, 0.9, 15.5, stone);
+    box(s * 136.4, 57.5, 0, 2.4, 1, 12, stone);
     // The abutment the arch springs from, with its cornice.
     box(s * 95, 4.5, 0, 17, 10, 22, stone);
     box(s * 95, 9.7, 0, 18, 0.9, 23, stone);
@@ -202,7 +207,7 @@ export function buildBridge(): Group {
   const lamps: Lamp[] = [];
   const amber: V3 = [30, 15.5, 5.2];
   for (let x = -208; x <= 208; x += 8.6) {
-    for (const z of [5.5, -5.5]) lamps.push({ p: [x, 63.7, z], c: amber, r: 0.24, fed: 1 });
+    for (const z of [5.5, -5.5]) lamps.push({ p: [x, 66.1, z], c: amber.map((v) => v * (0.8 + 0.4 * ((x * 0.731 + z) % 1 + 1) % 1)) as V3, r: 0.21, fed: 1 });
   }
   for (let i = -5; i <= 5; i++) {
     for (const z of [5.1, -5.1]) lamps.push({ p: [i * 15.6, 15.6, z], c: [58, 32, 12], r: 0.26, fed: 1 });
@@ -266,33 +271,51 @@ function ironMaterial(instanced = true) {
           float rust = smoothstep(.50, .78, fbm(vec2(vB.x * .8 + vS * 50., across * 2.6)));
           paint = mix(paint, vec3(.26, .135, .07), rust * .55 * close);
         }
+        // The large members are not solid: angle irons at the edges and flat
+        // bars laced between them, as Seyrig built it.
+        float thin_ = min(vSize.y, vSize.z);
+        if (thin_ > .38 && abs(vF.x) < .5) {
+          float open2 = half_ - .11;
+          float pitch = max(open2 * 2., .5);
+          float u = vB.x / pitch, v2 = across / pitch;
+          float d1 = abs(fract(u + v2) - .5), d2 = abs(fract(u - v2) - .5);
+          float lace = min(d1, d2) * pitch;
+          float hole = smoothstep(.055, .055 + px, lace) * smoothstep(open2 + px * .5, open2 - px * .5, abs(across));
+          float near2 = clamp(1.6 - px * 13., 0., 1.);
+          if (hole * near2 > .5) discard;
+          paint *= mix(.86, 1., near2);
+        }
         // The middle of the lattice gets less light than its faces.
         float open_ = mix(.55, 1., smoothstep(.5, 4.2, abs(vP.z)));
         vec3 l = vec3(0.);
         float ax = abs(vP.x), sx = vP.x < 0. ? -1. : 1.;
         // At the springings, looking up the arch, on each face.
-        l += flood(vec3(sx * 82., 6., 13.), n, 20., 2.3);
+        l += flood(vec3(sx * 82., 6., 13.), n, 20., 2.15);
         l += flood(vec3(sx * 82., 6., -13.), n, 20., 2.0);
         // On the road, looking up at the soffit.
         l += flood(vec3(clamp(vP.x, -70., 70.), 12., 0.), n, 13., .60);
+        // From inside: what faces the axis of the bridge is the bright side.
+        l += ${AMBER} * .42 * clamp(-n.z * sign(vP.z), 0., 1.) * smoothstep(1., 4., abs(vP.z)) * smoothstep(64., 40., vP.y);
         // Below the upper deck.
         l += flood(vec3(sx * 54., 50., 0.), n, 11., .9);
         l += flood(vec3(vP.x, 53., 12.), n, 6., .20);
         // The lamp chain on the upper deck, only felt close by.
-        l += flood(vec3(vP.x, 64.2, 5.4 * sign(vP.z + .001)), n, 2.6, .5);
+        l += flood(vec3(vP.x, 65.8, 5.4 * sign(vP.z + .001)), n, 3.4, .5);
         // Land trestles have their own floodlight.
         l += flood(vec3(sx * max(ax, 97.), 22., 14.), n, 17., .5) * smoothstep(90., 96., ax);
         float on = bridgePower(vP.x, floor(vP.x / 9.));
         l *= on * open_ * 1.38;
         // With the floodlights off, the moon draws the iron: the bridge goes
         // dark, it does not go away.
-        l += vec3(.038, .054, .082) * (.22 + .78 * clamp(dot(n, vec3(-.35, .70, .62)), 0., 1.)) * (1. - on);
+        float sky_ = 1. - .85 * step(vP.y, 20.) * smoothstep(86., 88., ax);
+        vec3 v_ = normalize(uEye - vP);
+        l += vec3(.024, .036, .060) * (.10 + .55 * pow(clamp(dot(n, vec3(-.35, .70, .62)), 0., 1.), 2.) + 1.2 * pow(1. - abs(dot(n, v_)), 3.)) * (1. - on) * sky_;
         // Night sky and the city: enough for a silhouette in the blackout.
         l += vec3(.020, .023, .030) * (.6 + .4 * n.y) + vec3(.034, .019, .008) * (.5 - .5 * n.y);
         // During the simulation the intruder's light touches the iron.
         float taken = smoothstep(-4., 4., vP.x - (210. - uOff * 462.)) * step(.001, uOff);
         float near_ = exp(-min(abs(vP.y - 61.), abs(vP.y - 11.)) / 3.2);
-        l += vec3(1., .055, .04) * uThreat * taken * (.035 + .24 * near_ * (.55 + .45 * sin(uTime * 6. + vP.x * .13)));
+        l += vec3(1., .055, .04) * uThreat * taken * sky_ * (.010 + .26 * near_ * (.55 + .45 * sin(uTime * 6. + vP.x * .13)));
         outColor = vec4(haze(paint * l * grime, uEye, vP), 1.);
       }`,
   });
@@ -325,7 +348,12 @@ export function stoneMaterial() {
         float sx = vP.x < 0. ? -1. : 1.;
         vec3 d = vec3(sx * 82., 8., sign(vP.z) * 15.) - vP; float r = length(d);
         vec3 l = ${AMBER} * 1.3 * clamp(dot(n, d / r) * .7 + .3, 0., 1.) / (1. + r * r / 200.);
+        // The upper abutments have theirs, on the ledge below the deck.
+        vec3 d2 = vec3(sx * 131., 40., sign(vP.z) * 13.) - vP; float r2 = dot(d2, d2);
+        l += ${AMBER} * .85 * clamp(dot(n, d2 / sqrt(r2)) * .7 + .3, 0., 1.) / (1. + r2 / 150.);
         l *= bridgePower(vP.x, 3.);
+        // The conduit's colour on the stone around it.
+        l += vec3(1., .46, .07) * uShield * .5 * exp(-abs(abs(vP.x) - 97.) / 2.6) + vec3(1., .055, .045) * uThreat * smoothstep(.0, .3, uOff) * .10 * exp(-abs(vP.y - 10.6) / 3.);
         l += ${AMBER} * .07 * exp(-abs(vP.y - 9.) / 9.) + vec3(.018, .021, .028);
         outColor = vec4(haze(c * l, uEye, vP), 1.);
       }`,
@@ -354,7 +382,13 @@ function networkMesh(): Mesh {
     [[-212, 61.7, 5.75], [212, 61.7, 5.75]],
     [[-86, 11.2, 5.15], [86, 11.2, 5.15]],
   ];
-  for (const x of [-97, 97]) segs.push([[x, 61.7, 5.75], [x, 55.2, 4.3]], [[x, 55.2, 4.3], [x * 0.99, 21, 6]], [[x * 0.99, 21, 6], [x * 0.89, 11.2, 5.15]]);
+  for (const x of [-97, 97]) {
+    // A conduit: down a leg of the trestle, over the cornice, down the front of
+    // the masonry and along it to the road. Square bends, like a fitter's.
+    const s = Math.sign(x);
+    const path: V3[] = [[x, 61.7, 5.75], [x, 55.2, 4.4], [s * 98, 20.9, 5.9], [s * 98, 20.9, 12.2], [s * 98, 10.4, 12.2], [s * 86.2, 10.4, 12.2], [s * 86.2, 11.2, 5.15]];
+    for (let i = 1; i < path.length; i++) segs.push([path[i - 1], path[i]]);
+  }
   const pos: number[] = [];
   const other: number[] = [];
   const side: number[] = [];
