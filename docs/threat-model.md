@@ -105,9 +105,10 @@ its own site, on the page.
 the owner's home runner fetches its feed and pushes a trimmed copy to the
 `radar-relay` branch with a deploy key that can write to this repository
 (`docs/secrets.md`). The ruleset keeps that key off `main`. Whoever held it
-could change what the CNCS source shows, still within A6's limits, or push
-other branches; no workflow gives a branch its secrets (`production-checks`,
-`docs/cloudflare-deploy.md` §6). In the other direction, that runner executes
+could change what the CNCS source shows, still within A6's limits. It is a
+write credential for the repository, so it is handled as one: stored only as
+a secret of a private repository, rotated yearly, and revoked at the first
+doubt. In the other direction, that runner executes
 `.github/scripts/radar-relay.mjs` from this repository's `main`: **a merge
 here runs code on the owner's home network**, which is part of why `main`
 needs a review. A relay that stops shows CNCS as down after 48 hours.
@@ -159,8 +160,8 @@ path.
   results are cached for 24h. The prefix is never logged.
 - The Worker's `CF_API_TOKEN` is read-only (analytics, firewall events,
   Radar) and is never sent along a redirect.
-- `/api/intel` serves counts only: the honeypot summary is reduced by an
-  allowlist before it is stored (`docs/intel-sync.md`).
+- `/api/intel` serves counts, ATT&CK technique ids and campaign slugs that
+  match a fixed pattern: an allowlist reduces the summary before it is stored (`docs/intel-sync.md`).
 
 ## Supply-chain risks
 
