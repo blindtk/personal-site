@@ -11,7 +11,7 @@ import { isHttpsUrl } from './safe-url.js';
 
 // Why a source is down: the Worker's fixed vocabulary (failureCode and
 // buildRadar, dynamic/worker/src/lib/radar-feed.js). Anything else is dropped.
-const ERR = /^(?:http_\d{3}|timeout|fetch_failed|no_items)$/;
+const ERR = /^(?:http_\d{3}|timeout|fetch_failed|no_items|stale)$/;
 
 const toDate = (v) => {
   const ms = typeof v === 'string' ? Date.parse(v) : NaN;

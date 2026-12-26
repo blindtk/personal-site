@@ -30,6 +30,9 @@ Developer laptop → GitHub (pull request + required checks; the only
 human reviewer is the author — see `GOVERNANCE.md`) → Cloudflare Workers
 Builds / Pages (automatic deploy, no verifiable provenance between CI and
 production — *real gap, see H3*) → production (see `docs/architecture.md`).
+Third-party news and alert feeds, Cloudflare Radar's API → the Worker's crons →
+KV → browser DOM. The honeypot's feed Worker → service binding (`INTEL_FEED`)
+→ this Worker's cron. The owner's home runner → `radar-relay` branch → Worker.
 Tagged releases are a separate path: built and signed in GitHub Actions
 (Sigstore provenance, reproducible, `docs/releases.md`), never deployed. npm registry → lockfile → build →
 deployed artifact. Upstream APIs (crt.sh, HIBP, Cloudflare GraphQL) →
@@ -88,6 +91,27 @@ without the secret takes the Mirror, the password check, the manual refresh
 and the Web Vitals beacon down until it is set; the rest of the API and the
 site keep working.
 
+### A6 — Hostile content in a Radar feed
+**Status: mitigated.** The nine sources in `radar-feed.js` are fetched by a
+cron, never on a visitor's request, without following redirects and with a
+byte ceiling. Titles become plain text, links must be `https:` on the
+source's own domain, and the page renders with `textContent`. The attack-map
+data from Cloudflare Radar is reduced to country codes and percentages.
+Residual risk: a compromised publisher can put a misleading title, linking to
+its own site, on the page.
+
+### A7 — The Radar relay
+**Status: accepted, narrow.** CNCS blocks datacenter networks, so a job on
+the owner's home runner fetches its feed and pushes a trimmed copy to the
+`radar-relay` branch with a deploy key that can write to this repository
+(`docs/secrets.md`). The ruleset keeps that key off `main`. Whoever held it
+could change what the CNCS source shows, still within A6's limits, or push
+other branches; no workflow gives a branch its secrets (`production-checks`,
+`docs/cloudflare-deploy.md` §6). In the other direction, that runner executes
+`.github/scripts/radar-relay.mjs` from this repository's `main`: **a merge
+here runs code on the owner's home network**, which is part of why `main`
+needs a review. A relay that stops shows CNCS as down after 48 hours.
+
 ## Highest-impact attacks
 
 ### B1 — Cloudflare account compromise
@@ -120,8 +144,8 @@ moved production deployment into GitHub Actions instead.
 The normal path to Worker production is automatic (Workers Builds, on
 push to `main` — see `docs/architecture.md`), not the laptop. But a
 secondary manual path still exists (`npx wrangler deploy` from the laptop,
-used to test a branch before merging, `CLAUDE.md`) that points at the same
-production Worker — a compromised laptop can still publish directly,
+for the owner only and on purpose; agents only use `--dry-run`, `CLAUDE.md`)
+that points at the same production Worker — a compromised laptop can still publish directly,
 without going through GitHub. See finding H3 in
 the 2026-07-29 security review (not published): the real gap isn't "manual deploy",
 it's the absence of verifiable provenance and a reviewer gate on either
@@ -132,9 +156,17 @@ path.
 - **Quota exhaustion** (A1) is the dominant one.
 - `/api/pwned-range` as an HIBP proxy: contained — `normalizePrefix`
   restricts input to exactly 5 hex characters, rate limiting applies,
-  results are cached for 24h.
+  results are cached for 24h. The prefix is never logged.
+- The Worker's `CF_API_TOKEN` is read-only (analytics, firewall events,
+  Radar) and is never sent along a redirect.
+- `/api/intel` serves counts only: the honeypot summary is reduced by an
+  allowlist before it is stored (`docs/intel-sync.md`).
 
 ## Supply-chain risks
+
+`content/catalog.json` arrives as a pull request from a GitHub App
+(`stars-catalog-sync[bot]`, `docs/catalog-sync.md`). It is data, checked by a
+schema at build time, and goes through the same ruleset as any change.
 
 Semgrep's `p/*` packages aren't pinnable (documented, mitigated by local
 rules + retry). npm lifecycle scripts (mitigated: `--ignore-scripts` in
@@ -190,3 +222,4 @@ Next scheduled review: **2027-03-02** (quarterly).
 | 2026-10-06 | GitHub risks: branch protection recorded (ruleset on `main`); remaining settings checks tracked in `docs/cloudflare-deploy.md` §7. |
 | 2026-12-02 | Quarterly review (late; due 2026-10-29). Endpoint count corrected (10 GET + 1 POST). Secret scanning and push protection confirmed on. New A5 (`RATE_SALT` fallback, issue #279). B1: the continuity escrow vault added to the attack surface. B2/trust boundaries: single human reviewer recorded, ruleset bypass limited to pull requests, Codecov job isolation, Actions allowlist. Supply chain: license allowlist, signed and reproducible releases (which do not close H3: releases are not what is deployed). |
 | 2026-12-24 | A5 closed: the rate-limited routes fail closed (503) without `RATE_SALT` (issue #279). |
+| 2026-12-26 | Checked against the code: added the Radar feeds (A6), the relay and its deploy key (A7), the honeypot service binding, the Worker's API token and the catalog PRs. B3: manual deploy described as it is now. |

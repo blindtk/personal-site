@@ -15,6 +15,14 @@ each, with the full original entries kept in this file's git history.
 
 ## Recorded decisions
 
+- **2026-12-26 — Radar: a relayed copy has an age.** `trimFeed` stamps the
+  copy with the UTC day it was fetched, and the Worker shows the source as
+  down (`stale`) once that is more than 48 h ago. Until then a relay that
+  stopped left its last copy on the branch and CNCS looked alive. The homelab
+  workflow needs no change: the new day is a change, so it pushes once a day
+  even when CNCS published nothing. `MAX_ITEMS` now follows the number of
+  sources.
+
 - **2026-12-24 — Register of cyberattacks in Portugal and a protection
   guide** (requested by the repo owner). Two static pages, no Worker route
   and no CSP change:

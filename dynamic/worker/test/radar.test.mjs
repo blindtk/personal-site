@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 
 import {
   parseFeed, parseKev, buildRadar, collectRadar, fetchSource, readCapped, safeHttpsUrl,
-  decodeEntities, parseRfc822, parseFeedDate, RADAR_SOURCES, RELAY_BASE, trimFeed,
+  decodeEntities, parseRfc822, parseFeedDate, RADAR_SOURCES, RELAY_BASE, RELAY_MAX_AGE_MS, trimFeed,
   MAX_ITEMS, MAX_ITEMS_PER_SOURCE, MAX_TITLE_LEN, FUTURE_SKEW_MS,
 } from '../src/lib/radar-feed.js';
 import worker from '../src/index.js';
@@ -220,7 +220,7 @@ test('links outside the source domain are dropped (a compromised feed pointing a
 
 test('fetchSource: CNCS (feed on www., links on dyn.) passes; a link on another domain is dropped', async () => {
   const cncs = RADAR_SOURCES.find((s) => s.id === 'cncs');
-  const items = await withFetch(async () => new Response(fixture('cncs.xml')), () => fetchSource(cncs, { now: NOW }));
+  const items = await withFetch(async () => new Response(trimFeed(fixture('cncs.xml'), NOW)), () => fetchSource(cncs, { now: NOW }));
   assert.ok(items.length > 0 && items.every((it) => new URL(it.u).hostname === 'dyn.cncs.gov.pt'));
   const xml = rss([{ title: 'ok', link: 'https://www.ncsc.gov.uk/news/x' }, { title: 'bad', link: 'https://ncsc-gov.example/x' }]);
   const ncsc = RADAR_SOURCES.find((s) => s.id === 'ncsc-uk');
@@ -311,8 +311,17 @@ test('decodeEntities: CNCS accents, numeric ones, and invalid code points → U+
 
 // ---------- aggregation ----------
 
+test('buildRadar: the source that publishes least keeps its items when every source is full', () => {
+  const results = RADAR_SOURCES.map((src, i) => Array.from({ length: MAX_ITEMS_PER_SOURCE }, (_, j) => ({
+    t: 'x', u: `https://a.example/${src.id}/${j}`, d: NOW - i * 86400_000 - j,
+  })));
+  const doc = buildRadar(RADAR_SOURCES, results, NOW);
+  const last = RADAR_SOURCES.at(-1).id;
+  assert.equal(doc.items.filter((it) => it.s === last).length, MAX_ITEMS_PER_SOURCE);
+});
+
 test('buildRadar: sorts, deduplicates by URL across sources and cuts per source and overall', () => {
-  const sources = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, name: `S${i}`, type: i < 5 ? 'alert' : 'news', lang: 'en' }));
+  const sources = Array.from({ length: 12 }, (_, i) => ({ id: `s${i}`, name: `S${i}`, type: i < 5 ? 'alert' : 'news', lang: 'en' }));
   const results = sources.map((src, i) => Array.from({ length: 15 }, (_, j) => ({
     t: `${src.id}-${j}`, u: `https://a.example/${src.id}/${j}`, d: NOW - (j * 10 + i) * 60_000,
   })));
@@ -462,6 +471,18 @@ test('trimFeed: drops items without a valid date, title or link; null when none 
 test('trimFeed: a link hidden in a CDATA title stays text, it does not become the item link', () => {
   const xml = rss([{ title: '<![CDATA[x</title><link>https://evil.example/</link><title>]]>', link: 'https://a.example/1' }]);
   assert.deepEqual(parseFeed(trimFeed(xml, NOW), NOW).map((it) => it.u), ['https://a.example/1']);
+});
+
+// A stopped relay leaves its last copy on the branch: it has to show as down.
+test('fetchSource: a relayed copy is down past RELAY_MAX_AGE_MS, or without a stamp', async () => {
+  const cncs = RADAR_SOURCES.find((s) => s.relay);
+  const read = (body, now) => withFetch(async () => new Response(body), () => fetchSource(cncs, { now }));
+  const copy = trimFeed(fixture('cncs.xml'), NOW, 3); // NOW is midnight UTC: the stamp is NOW itself
+  assert.equal((await read(copy, NOW + RELAY_MAX_AGE_MS)).length, 3);
+  await assert.rejects(read(copy, NOW + RELAY_MAX_AGE_MS + 1), /radar_relay_stale/);
+  await assert.rejects(read(copy.replace(/<lastBuildDate>.*\n/, ''), NOW), /radar_relay_stale/);
+  const doc = await withFetch(async () => new Response(copy), () => collectRadar([cncs], { now: NOW + 3 * RELAY_MAX_AGE_MS }));
+  assert.deepEqual([doc.sources[0].ok, doc.sources[0].err], [false, 'stale']);
 });
 
 // ---------- route and cron ----------

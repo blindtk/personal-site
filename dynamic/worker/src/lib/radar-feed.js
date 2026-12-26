@@ -22,10 +22,9 @@ export const MAX_TITLE_LEN = 160;
 export const MAX_URL_LEN = 2048;
 // Items kept per source and in total. 10 per source: one very prolific
 // source (Dark Reading publishes 50 at a time) doesn't push the alerts, which
-// come out less often, off the list. With 9 sources the total cut (the
-// oldest go first) only bites when nearly all of them are full.
+// come out less often, off the list. MAX_ITEMS (below RADAR_SOURCES) is the
+// ceiling on the whole document.
 export const MAX_ITEMS_PER_SOURCE = 10;
-export const MAX_ITEMS = 80;
 // Ceiling on items read from a document before sorting: CNCS's feed comes
 // oldest first (~350 items), so we can't stop at the first N — but a hostile
 // feed with millions of items can't be read in full either.
@@ -77,6 +76,15 @@ export const RADAR_SOURCES = [
   { id: 'securityweek', name: 'SecurityWeek', type: 'news', lang: 'en', format: 'xml', url: 'https://www.securityweek.com/feed/' },
   { id: 'darkreading', name: 'Dark Reading', type: 'news', lang: 'en', format: 'xml', url: 'https://www.darkreading.com/rss.xml' },
 ];
+
+// Room for every source at its own limit: a lower total would drop the oldest
+// items, which are the alerts of the sources that publish least.
+export const MAX_ITEMS = MAX_ITEMS_PER_SOURCE * RADAR_SOURCES.length;
+
+// A relayed copy older than this counts as a source that is down. The relay
+// runs every 6 h and stamps the UTC day, so a healthy copy is at most ~30 h
+// old.
+export const RELAY_MAX_AGE_MS = 48 * 3600_000;
 
 // ---------- entities and text ----------
 
@@ -441,6 +449,11 @@ export const RELAY_KEEP_ITEMS = 20;
  * parseFeed would. Returns null when no item is left, so the workflow never
  * publishes an empty or junk document over a good one. The output still
  * goes through parseFeed (and its link check) in the Worker.
+ *
+ * <lastBuildDate> is the UTC day of this fetch: a relay that stops leaves the
+ * last copy on the branch, and without the stamp it looks alive for ever
+ * (relayIsFresh). The day, not the instant, so an unchanged feed is pushed at
+ * most once a day.
  */
 export function trimFeed(xml, now = Date.now(), keep = RELAY_KEEP_ITEMS) {
   if (typeof xml !== 'string') return null;
@@ -456,7 +469,14 @@ export function trimFeed(xml, now = Date.now(), keep = RELAY_KEEP_ITEMS) {
   if (dated.length === 0) return null;
   dated.sort((a, b) => b.d - a.d);
   const items = dated.slice(0, keep).map((it) => it.xml).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n${items}\n</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n<lastBuildDate>${new Date(now).toISOString().slice(0, 10)}</lastBuildDate>\n${items}\n</channel></rss>\n`;
+}
+
+/** Was this relayed copy (trimFeed's output) fetched within RELAY_MAX_AGE_MS? No stamp is not fresh. */
+export function relayIsFresh(xml, now = Date.now()) {
+  const stamp = first(xml, 'lastBuildDate');
+  const at = stamp ? parseFeedDate(xmlValue(stamp.inner), now) : null;
+  return at !== null && now - at <= RELAY_MAX_AGE_MS;
 }
 
 const CVE_RE = /^CVE-\d{4}-\d{4,7}$/;
@@ -497,12 +517,14 @@ export function parseKev(text, now = Date.now()) {
 
 /**
  * A short, public-safe code for why a fetch failed: `http_<status>` for a
- * non-2xx answer (3xx included: redirects are refused), `timeout`, or
+ * non-2xx answer (3xx included: redirects are refused), `timeout`, `stale`
+ * (a relayed copy nobody has refreshed), or
  * `fetch_failed` for anything else (DNS, TLS, reset, junk).
  */
 export function failureCode(err) {
   const m = /^radar_status_(\d{3})$/.exec(err?.message ?? '');
   if (m) return `http_${m[1]}`;
+  if (err?.message === 'radar_relay_stale') return 'stale';
   if (err?.name === 'TimeoutError' || err?.name === 'AbortError') return 'timeout';
   return 'fetch_failed';
 }
@@ -601,7 +623,7 @@ export async function readCapped(res, maxBytes) {
   return out + decoder.decode();
 }
 
-/** Fetches and parses one source. Throws on a network error, timeout or status ≠ 2xx. */
+/** Fetches and parses one source. Throws on a network error, timeout, status ≠ 2xx or a stale relayed copy. */
 export async function fetchSource(src, { now = Date.now(), timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const res = await fetch(src.url, {
     headers: {
@@ -625,6 +647,7 @@ export async function fetchSource(src, { now = Date.now(), timeoutMs = DEFAULT_T
   });
   if (!res.ok) throw new Error(`radar_status_${res.status}`);
   const text = await readCapped(res, src.maxBytes ?? DEFAULT_MAX_BYTES);
+  if (src.relay && !relayIsFresh(text, now)) throw new Error('radar_relay_stale');
   // KEV doesn't need it: the link is built here (NVD), it doesn't come from the feed.
   return src.format === 'kev'
     ? parseKev(text, now)

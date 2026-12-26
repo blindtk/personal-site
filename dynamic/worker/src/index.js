@@ -495,19 +495,22 @@ async function edgeCached(request, key, ttlSec, compute) {
   if (!cache) return compute();
   const url = edgeKey(request.url, key);
   // The Cache API is best-effort: a read failure is a miss, and a write
-  // failure must not turn an already-computed response into a 502.
+  // failure must not turn an already-computed response into a 502. Only the
+  // key's namespace is logged: `pwned:<prefix>` holds part of the hash of a
+  // password someone typed.
+  const [namespace] = key.split(':');
   let hit = null;
   try {
     hit = await edgeGetJSON(cache, url);
   } catch (err) {
-    console.error('edge_cache_read_failed', key, err?.message ?? String(err));
+    console.error('edge_cache_read_failed', namespace, err?.message ?? String(err));
   }
   if (hit !== null) return hit;
   const data = await compute();
   try {
     await edgePutJSON(cache, url, data, ttlSec);
   } catch (err) {
-    console.error('edge_cache_write_failed', key, err?.message ?? String(err));
+    console.error('edge_cache_write_failed', namespace, err?.message ?? String(err));
   }
   return data;
 }
