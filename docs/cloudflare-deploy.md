@@ -225,10 +225,13 @@ decisions confirmed as deliberate, not forgotten (section 5);
   through the repository API (section 6).
 - [ ] Confirm in GitHub's settings, and record the date here: approval
   required for fork-PR workflows (section 6).
-- [ ] Move `CI_WAF_TOKEN`, `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET`
-  into the `production-checks` Environment, restricted to `main` — the
-  workflows already reference it (section 6). Pages no longer builds
-  previews (done 2026-12-04).
+- [x] `CI_WAF_TOKEN`, `ACCESS_CLIENT_ID` and `ACCESS_CLIENT_SECRET` live only
+  in the `production-checks` Environment, restricted to `main`; the
+  repository has no Actions secrets of its own — seen by the owner in
+  GitHub's settings, 2026-12-26 (section 6). Pages no longer builds previews
+  (done 2026-12-04).
+- [x] `v*` tags: a ruleset lets only a repository admin create, move or
+  delete them — confirmed 2026-12-26 through the repository API.
 - [ ] HSTS preload — CAA and DNSSEC are done (see
   [`docs/dns-tls.md`](dns-tls.md)); preload is the one item still pending
   there.

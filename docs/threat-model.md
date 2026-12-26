@@ -180,14 +180,16 @@ largest gap (finding H3).
 The repository is public (since 2026-07-31, see `docs/cloudflare-deploy.md`
 §6). Secret scanning and push protection are **on** (confirmed through
 the repository API on 2026-12-02), in addition to gitleaks; private
-vulnerability reporting is on too. Still open in
-`docs/cloudflare-deploy.md` §7: moving the CI secrets into a `main`-only
-Environment. Actions quota pressure — a real constraint while the repo was
+vulnerability reporting is on too. The CI secrets live only in the
+`production-checks` Environment, which only `main` can use (2026-12-26,
+`docs/cloudflare-deploy.md` §7). Actions quota pressure — a real constraint while the repo was
 private — no longer applies (public repos get unlimited Actions minutes).
 Branch protection: `main` is behind a ruleset (PR, squash only, Code
 Owners review, signed commits, no deletion or force-push, required checks
 incl. `dco` — see `docs/ci-cd.md`); the admin can bypass the approval on a
-pull request only, never push directly.
+pull request only, never push directly. `v*` tags, which start the signed
+release, have their own ruleset: only a repository admin can create, move or
+delete them (2026-12-26).
 
 ## Cloudflare risks
 
