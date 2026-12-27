@@ -68,14 +68,20 @@ const s = t(lang).home.scene;
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const fmt = new Intl.NumberFormat(hud.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB');
 
-  if (!calm.matches && !saving) {
+  let asked = false;
+  function arm() {
+    if (asked || calm.matches || saving) return;
     const near = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting || calm.matches) return;
+      if (!e.isIntersecting) return;
       near.disconnect();
+      if (asked || calm.matches) return;
+      asked = true;
       void live();
     }, { rootMargin: '700px 0px' });
     near.observe(root);
   }
+  arm();
+  calm.addEventListener('change', arm);
 
   async function live() {
     let scene: BridgeScene | null = null;
@@ -88,8 +94,6 @@ const s = t(lang).home.scene;
       // No download or no WebGL: the picture stays, and nothing offers a simulation.
     }
     if (!scene) return;
-    // Asked for while the scene was loading.
-    if (calm.matches) { scene.dispose(); return; }
     const it = scene;
     const governor = createGovernor();
     let scale = 1;
@@ -121,23 +125,29 @@ const s = t(lang).home.scene;
       else if (verdict?.scale) { scale = verdict.scale; fit(); }
     }
     const sync = () => {
-      const run = visible && !document.hidden && !paused && !dead;
+      const run = visible && !document.hidden && !paused && !dead && !calm.matches;
       if (run && !raf) { last = 0; governor.reset(); raf = requestAnimationFrame(loop); }
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
     };
     const sizer = new ResizeObserver(fit);
+    /** The picture while motion is off; the simulation, where it was, when it is back. */
+    function dress() {
+      const on = !dead && !calm.matches;
+      sync();
+      root.classList.toggle('is-live', on);
+      ctl.hidden = !on;
+      if (on) { said = ''; tell(); return; }
+      for (const g of gates) g.classList.remove('on');
+      hud.dataset.state = 'still';
+      line.textContent = S.caption;
+      clock.textContent = '';
+    }
     /** Back to the picture, for good. */
     function stop() {
       if (dead) return;
       dead = true;
-      sync();
+      dress();
       sizer.disconnect();
-      for (const g of gates) g.classList.remove('on');
-      root.classList.remove('is-live');
-      hud.dataset.state = 'still';
-      ctl.hidden = true;
-      line.textContent = S.caption;
-      clock.textContent = '';
       setTimeout(() => it.dispose(), 1200);
     }
 
@@ -200,7 +210,7 @@ const s = t(lang).home.scene;
       window.clearInterval(wait);
       if (it.sim.incident !== null || waiting > -1 || dead) alone.disconnect();
       else if (e.isIntersecting) wait = window.setInterval(() => {
-        if (paused || document.hidden) return;
+        if (paused || document.hidden || calm.matches) return;
         window.clearInterval(wait);
         if (it.sim.incident === null) it.sim.attack();
         alone.disconnect();
@@ -208,14 +218,11 @@ const s = t(lang).home.scene;
     }, { threshold: 0.75 });
     alone.observe(root);
     document.addEventListener('visibilitychange', sync);
-    calm.addEventListener('change', () => { if (calm.matches) stop(); });
+    calm.addEventListener('change', dress);
     canvas.addEventListener('webglcontextlost', stop);
 
     fit();
     it.frame(0);
-    root.classList.add('is-live');
-    ctl.hidden = false;
-    hud.dataset.state = 'normal';
-    sync();
+    dress();
   }
 </script>

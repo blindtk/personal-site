@@ -184,7 +184,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   // A text is hashed as it is typed; a very long one, and a file, on request.
   const LIVE_MAX = 100_000;
 
-  generateBtn.addEventListener('click', () => run());
+  generateBtn.addEventListener('click', () => { if (generateBtn.getAttribute('aria-disabled') !== 'true') run(); });
   verifyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   verifyInput.addEventListener('input', stale);
   document.getElementById('hash-clear')!.addEventListener('click', () => {

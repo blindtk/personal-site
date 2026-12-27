@@ -142,6 +142,7 @@ const strings = {
     }
 
     let loading = false;
+    let wanted = false; // the last view asked for, also while the scene loads
     async function mount() {
       if (loading) return;
       loading = true;
@@ -158,10 +159,11 @@ const strings = {
         for (const b of stage.querySelectorAll<HTMLButtonElement>('[data-rot]')) {
           b.addEventListener('click', () => scene?.rotate(Number(b.dataset.rot) as 1 | -1));
         }
-        show(true);
+        show(wanted);
         msg.textContent = '';
       } catch {
         show(false);
+        if (document.activeElement === as3d) asList.focus();
         as3d.hidden = true;
         msg.textContent = S.no3d;
       } finally {
@@ -172,6 +174,7 @@ const strings = {
     // The switch stays above the map, so it never moves; the list and the
     // scene have different heights, so what was picked comes into view.
     const pick = async (three: boolean) => {
+      wanted = three;
       if (three && !scene) await mount(); else show(three);
       if (views.getBoundingClientRect().top < 0) views.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
     };
@@ -186,6 +189,7 @@ const strings = {
         const io = new IntersectionObserver(([e]) => {
           if (!e.isIntersecting) return;
           io.disconnect();
+          wanted = true;
           mount();
         }, { rootMargin: '300px 0px' });
         io.observe(stage);

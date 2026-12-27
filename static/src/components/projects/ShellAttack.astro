@@ -103,6 +103,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
         }
         line.classList.remove('sh-cursor');
         await sleep(180);
+        if (mine !== run) return;
         tags.classList.remove('sh-wait');
         for (const tag of tags.children) (tag as HTMLElement).animate(pop, { duration: 260, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
         for (const tag of tags.querySelectorAll('.sh-tech')) {
@@ -117,11 +118,23 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
       replay.hidden = false;
     }
 
-    if (!still.matches) {
-      let started = false;
+    // Motion off: the whole session at once, and no way to replay it.
+    let started = false;
+    still.addEventListener('change', () => {
+      run++;
+      root!.classList.remove('sh-playing');
+      for (const [i, l] of lines.entries()) {
+        l.classList.remove('sh-wait', 'sh-cursor');
+        l.querySelector('.sh-cmd')!.textContent = cmds[i];
+        l.querySelector('.sh-tags')!.classList.remove('sh-wait');
+      }
+      replay.hidden = still.matches || !started;
+    });
+
+    {
       new IntersectionObserver((entries) => {
         onScreen = entries[0].isIntersecting;
-        if (onScreen && !started) { started = true; play(); }
+        if (onScreen && !started && !still.matches) { started = true; play(); }
         poke();
       }, { threshold: 0.3 }).observe(root);
       replay.addEventListener('click', () => {

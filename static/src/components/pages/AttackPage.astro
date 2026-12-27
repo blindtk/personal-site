@@ -109,5 +109,10 @@ const anchorFor = (id: string): string | undefined => {
   });
   open((linked() ?? cols.reduce((a, b) => (b.querySelectorAll('.atk-cell').length > a.querySelectorAll('.atk-cell').length ? b : a))).dataset.tactic!);
   if (linked()) document.getElementById(location.hash.slice(1))!.scrollIntoView();
-  window.addEventListener('hashchange', () => { const c = linked(); if (c) open(c.dataset.tactic!); });
+  window.addEventListener('hashchange', () => { 
+    const c = linked();
+    if (!c) return;
+    open(c.dataset.tactic!);
+    document.getElementById(location.hash.slice(1))!.scrollIntoView();
+  });
 </script>

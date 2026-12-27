@@ -86,6 +86,7 @@ const LABEL_GAP = 6;
       const t0 = performance.now();
       const dur = 700 + (START - stop) * 4;
       const step = (now: number) => {
+        if (reducedMotion.matches) { dot.remove(); return; }
         const p = Math.min(1, (now - t0) / dur);
         const r = START - (START - stop) * p;
         dot.setAttribute('cx', String(cx * r));

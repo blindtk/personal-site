@@ -248,7 +248,7 @@ const jsStrings = { ...s, scenarios };
     box.append(list);
     const next = el('button', 'btn', r.over ? S.finish : S.next) as HTMLButtonElement;
     next.type = 'button';
-    next.addEventListener('click', () => { ignoreDoubleClick(); nextQuestion(); });
+    next.addEventListener('click', (e) => { ignoreDoubleClick(e); nextQuestion(); });
     const nextRow = el('div', 'btn-row');
     nextRow.append(next);
     box.append(nextRow);

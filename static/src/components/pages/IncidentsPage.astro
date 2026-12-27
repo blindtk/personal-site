@@ -372,10 +372,10 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     reading.classList.toggle('on', !!sq);
   });
   wallEl.addEventListener('pointerleave', () => { reading.textContent = reading.dataset.hint!; reading.classList.remove('on'); });
-  if (!reducedMotion.matches) {
+  {
     const order = [...squares.values()];
     new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting || reducedMotion.matches) return;
       io.disconnect();
       // The drawn part only: the opacity of the square itself says what the filter hides.
       order.forEach((sq, i) => sq.animate(

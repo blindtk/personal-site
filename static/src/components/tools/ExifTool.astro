@@ -159,12 +159,12 @@ const jsStrings = {
     const land = css.getPropertyValue('--faint');
     const pin = css.getPropertyValue('--accent-2');
     const dots = landDots(geo);
-    const still = reducedMotion.matches;
     const t0 = performance.now();
     // Inhabited latitudes only: the poles would take a quarter of the picture.
     // A photo from further out stretches it to fit.
     const [N, SOUTH] = [Math.max(84, lat + 6), Math.min(-58, lat - 6)];
     const frame = (now: number) => {
+      const still = reducedMotion.matches;
       if (turn !== mapped || !map.isConnected) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = map.clientWidth;
@@ -271,20 +271,27 @@ const jsStrings = {
     resultEl.hidden = false;
   }
 
+  // Two photos in a row: only the last one may write its result.
+  let loads = 0;
   async function loadBlob(blob: Blob, name: string) {
+    const mine = ++loads;
+    let url = '';
     try {
       const bytes = new Uint8Array(await blob.arrayBuffer());
+      if (mine !== loads) return;
       if (!isJpeg(bytes)) { fail(S.notJpeg); return; }
-      const url = URL.createObjectURL(blob);
+      url = URL.createObjectURL(blob);
       // No metadata in a file that does not even open is not «normal».
       if (!parseExif(bytes)) {
         const probe = new Image();
         probe.src = url;
         await probe.decode();
+        if (mine !== loads) { URL.revokeObjectURL(url); return; }
       }
       render(name, bytes, url);
     } catch {
-      fail(S.invalidFile);
+      if (url && url !== currentObjectUrl) URL.revokeObjectURL(url);
+      if (mine === loads) fail(S.invalidFile);
     }
   }
 

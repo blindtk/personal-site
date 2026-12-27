@@ -10,19 +10,18 @@ const calm = reducedMotion;
 
 /**
  * The screen just changed under the pointer: the second half of a double
- * click must not press whatever took the button's place. Keyboard clicks
- * (detail 0) are deliberate and go through.
+ * click must not press whatever took the button's place. Only the same spot is
+ * covered: a click elsewhere, or from the keyboard (detail 0), is deliberate.
  */
-export function ignoreDoubleClick(ms = 400) {
+export function ignoreDoubleClick(first: MouseEvent, ms = 400) {
   const stop = (e: MouseEvent) => {
-    if (e.detail === 0) return;
+    if (e.detail === 0 || Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) > 24) return;
     e.preventDefault();
     e.stopPropagation();
   };
   document.addEventListener('click', stop, true);
   setTimeout(() => document.removeEventListener('click', stop, true), ms);
 }
-
 
 export const still = () => calm.matches;
 

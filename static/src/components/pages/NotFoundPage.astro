@@ -72,7 +72,7 @@ bash: cd: /404: No such file or directory</pre>
     shell.replaceChildren(live, rest);
     let n = 3;
     const step = () => {
-      n = n < typed ? n + 1 : full.length;
+      n = n < typed && !reducedMotion.matches ? n + 1 : full.length;
       live.textContent = full.slice(0, n);
       rest.textContent = full.slice(n);
       if (n < full.length) setTimeout(step, n === typed ? 420 : 34);

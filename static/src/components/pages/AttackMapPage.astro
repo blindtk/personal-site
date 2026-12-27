@@ -229,6 +229,12 @@ const jsStrings = {
       globe?.setPlaying(playing);
       label();
     });
+    motion.addEventListener('change', () => {
+      if (!motion.matches || !playing) return;
+      playing = false;
+      globe?.setPlaying(false);
+      label();
+    });
 
     const io = new IntersectionObserver(async ([entry]) => {
       if (!entry.isIntersecting) return;
@@ -240,13 +246,6 @@ const jsStrings = {
         toggle.hidden = true;
         return;
       }
-      motion.addEventListener('change', () => {
-        if (motion.matches && playing) {
-          playing = false;
-          globe?.setPlaying(false);
-          label();
-        }
-      });
     }, { rootMargin: '200px' });
     io.observe(canvas);
   }

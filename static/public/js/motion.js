@@ -34,7 +34,7 @@
     if (!on) document.dispatchEvent(new Event('visibilitychange'));
   });
 
-  if (stopped() || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
   const BLOCKS = [
     'main > section > .section-title', 'main .prose-section', 'main .scene-lead', 'main .scene-box',
@@ -89,13 +89,23 @@
       enter.observe(el);
     }
   };
-  requestAnimationFrame(start);
+  if (!stopped()) requestAnimationFrame(start);
 
   const all_ = () => document.querySelectorAll('.rv').forEach((el) => el.classList.remove('rv'));
   window.addEventListener('beforeprint', () => { near.disconnect(); enter.disconnect(); all_(); });
   const end = () => { near.disconnect(); enter.disconnect(); all_(); };
-  still.addEventListener('change', end);
-  document.addEventListener('stillchange', end);
+  const change = () => {
+    end();
+    if (!stopped()) { start(); return; }
+    // What a script is animating right now jumps to its end, on any page
+    // (the CSS animations do it by the rule in global.css).
+    for (const a of document.getAnimations()) {
+      if (a.constructor !== Animation) continue;
+      try { a.finish(); } catch { a.cancel(); /* it had no end */ }
+    }
+  };
+  still.addEventListener('change', change);
+  document.addEventListener('stillchange', change);
   // Keyboard focus never lands on something that cannot be seen.
   document.addEventListener('focusin', (e) => {
     const el = blocks.find((b) => b.contains(e.target));

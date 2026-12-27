@@ -94,10 +94,15 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
   // The packets (SMIL) only move with the constellation on screen and the tab visible.
   const svg = document.querySelector<SVGSVGElement>('#constellation .cx-svg');
 
+  let relight = () => {};
+
   // Pointing at a project, here or on its card, keeps only what it touches lit.
   if (svg) {
     const parts = [...svg.querySelectorAll<SVGElement>('[data-ends], [data-node]')];
+    let last: string | undefined;
+    relight = () => light(last);
     const light = (id: string | undefined) => {
+      last = id;
       const near = new Set([id]);
       for (const p of parts) {
         const ends = p.dataset.ends?.split(' ') ?? [];
@@ -134,13 +139,16 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     const tell = () => {
       const on = phone.matches && !reducedMotion.matches;
       list.classList.toggle('one', on);
-      if (on && (!onScreen || document.hidden)) return;
+      if (!on && at < 0) return; // a wide screen: the lines belong to the pointer
+      if (on && at >= 0 && (!onScreen || document.hidden)) return;
       at = on ? (at + 1) % lines.length : -1;
       [...list.children].forEach((li, i) => li.classList.toggle('now', i === at));
       lines.forEach((l, i) => { l.classList.toggle('lit', i === at); l.classList.toggle('off', on && i !== at); });
+      if (!on) relight();
     };
     tell();
     setInterval(tell, 3200);
+    reducedMotion.addEventListener('change', tell);
   }
 </script>
 

@@ -377,7 +377,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   $('lg-start').addEventListener('click', () => start());
   $('lg-again').addEventListener('click', () => start());
   $('lg-practise').addEventListener('click', () => start(missed.map((m) => m.id)));
-  nextBtn.addEventListener('click', () => { ignoreDoubleClick(); next(); });
+  nextBtn.addEventListener('click', (e) => { ignoreDoubleClick(e); next(); });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
