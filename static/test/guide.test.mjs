@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { guideIssues, linkify, loadDone, parseDone, progress, saveDone } from '../src/scripts/guide.js';
+import { detectDevices, guideIssues, linkify, loadDone, parseDevices, parseDone, progress, saveDone, showsStep } from '../src/scripts/guide.js';
 
 const text = { title: 'T', why: 'W', check: 'C' };
 const guide = () => ({
@@ -49,6 +49,32 @@ test('guideIssues: a text left empty in one language is reported for that langua
     assert.equal(issues.length, 1, `${edit}`);
     assert.match(issues[0], /^en /);
   }
+});
+
+test('guideIssues: steps for one device match across languages, and nobody is left without steps', () => {
+  const withSteps = (steps) => { const g = guide(); g.measures[0].steps = steps; return g; };
+  const phone = [{ on: 'iphone', text: 'a' }, 'b'];
+  assert.deepEqual(guideIssues(withSteps(phone), withSteps(phone), ['pwned']), []);
+  assert.deepEqual(guideIssues(withSteps(phone), withSteps([{ on: 'android', text: 'a' }, 'b']), ['pwned']), ['measures: PT and EN differ']);
+  for (const bad of [[{ on: 'nokia', text: 'a' }, 'b'], [{ on: 'iphone', text: 'a' }], [{ on: 'iphone', text: ' ' }, 'b'], [{ on: 'iphone' }, 'b']]) {
+    assert.equal(guideIssues(withSteps(bad), withSteps(bad), ['pwned']).length, 2, JSON.stringify(bad));
+  }
+});
+
+test('devices: junk shows everything, and a choice hides only the other device of its kind', () => {
+  for (const bad of [null, '', 'nokia', 7]) assert.deepEqual(parseDevices(bad), { phone: null, computer: null }, String(bad));
+  assert.deepEqual(parseDevices('mac,iphone'), { phone: 'iphone', computer: 'mac' });
+  const mine = parseDevices('iphone');
+  assert.deepEqual(['iphone', 'android', 'windows', 'mac', undefined].map((on) => showsStep(on, mine)), [true, false, true, true, true]);
+});
+
+test('detectDevices: real user agents, and an unknown one guesses nothing', () => {
+  const of = (ua) => { const d = detectDevices(ua); return d.phone ?? d.computer; };
+  assert.equal(of('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15'), 'iphone');
+  assert.equal(of('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36'), 'android');
+  assert.equal(of('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'), 'windows');
+  assert.equal(of('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15'), 'mac');
+  assert.equal(of('Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0'), null);
 });
 
 test('parseDone: junk and measures that left the guide are dropped', () => {

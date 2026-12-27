@@ -10,7 +10,9 @@ import { t } from '../../i18n/ui';
 import { routes, toolUrl } from '../../i18n/routes';
 import { GUIDES, type Measure } from '../../lib/guide';
 import { REGISTER } from '../../lib/incidents';
-import { LEVELS } from '../../scripts/guide.js';
+import GuideWalk from '../guide/GuideWalk.astro';
+import GuideSteps from '../guide/GuideSteps.astro';
+import { DEVICES, LEVELS } from '../../scripts/guide.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -40,7 +42,7 @@ const areas = guide.areas.map((a) => ({
 const plan = areas.flatMap((a) => a.measures.map(({ id, level, minutes, title }) => ({ id, level, minutes, title })));
 const jsStrings = {
   progress: s.progressText, timeLeft: s.timeLeft, allDone: s.allDone, levelDesc: s.levelDesc,
-  ofMany: s.ofMany, minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed, resetConfirm: s.resetConfirm,
+  ofMany: s.ofMany, minutes: s.minutes, hours: s.hours, hoursMinutes: s.hoursMinutes, storageFailed: s.storageFailed, resetConfirm: s.resetConfirm, stepsCount: s.stepsCount,
 };
 ---
 
@@ -57,9 +59,10 @@ const jsStrings = {
     <div class="playbooks">
       {guide.playbooks.map((p) => (
         <details class="fold" id={p.id}>
-          <summary><div class="fold-head"><h3>{p.title}</h3><p class="when">{p.when}</p></div></summary>
+          <summary><div class="fold-head"><h3 data-title>{p.title}</h3><p class="when">{p.when}</p></div></summary>
           <div class="fold-body">
-            <ol>{p.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
+            <GuideSteps lang={lang} steps={p.steps} />
+            <p class="walk-row" hidden><button type="button" class="btn small" data-walk={p.id}>{s.walkOne}</button></p>
             {p.sources.length > 0 && (
               <p class="foot">{s.sources}: {p.sources.map((x, i) => <>{i > 0 && ' · '}<a href={x.url} rel="noopener">{x.name}</a></>)}</p>
             )}
@@ -80,6 +83,16 @@ const jsStrings = {
         ))}
       </fieldset>
       <p class="level-desc" id="plan-desc">{s.levelDesc[1]}</p>
+      <div class="devices">
+        {(['phone', 'computer'] as const).map((kind) => (
+          <fieldset class="levels device">
+            <legend>{s.deviceLabels[kind]}</legend>
+            {[...DEVICES[kind], ''].map((d) => (
+              <label class="filter-chip"><input type="radio" name={kind} value={d} checked={d === ''} /> {s.devices[(d || 'any') as keyof typeof s.devices]}</label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
       {/* The whole guide as tiles, one per measure: what is done lights up. */}
       <div class="gmap" id="plan-map" aria-hidden="true">
         {areas.map((a) => (
@@ -91,6 +104,7 @@ const jsStrings = {
       </div>
       <p class="mono" id="plan-status" role="status"></p>
       <p id="plan-next" hidden>{s.next}: <a href="#"></a></p>
+      <p class="walk-start"><button type="button" class="btn" id="walk-start" data-walk="">{s.walkStart}</button></p>
     </div>
 
     {/* One fold per area: the list of areas is also the index of the guide,
@@ -110,13 +124,14 @@ const jsStrings = {
                 </label>
                 <details class="fold" id={m.id}>
                   <summary>
-                    <span class="fold-head">{m.title}<span class="fold-meta"><span class={`l${m.level}`}>{levelName(m.level)}</span> · {duration(m)}</span></span>
+                    <span class="fold-head"><span data-title>{m.title}</span><span class="fold-meta"><span class={`l${m.level}`}>{levelName(m.level)}</span> · {duration(m)} · <span data-steps>{s.stepsCount.replace('{n}', String(m.steps.length))}</span></span></span>
                   </summary>
                   <div class="fold-body">
                     <p><strong>{s.why}.</strong> {m.why}</p>
                     <p class="how"><strong>{s.steps}.</strong></p>
-                    <ol>{m.steps.map((step) => <li><Linked text={step} /></li>)}</ol>
-                    <p class="check"><strong>{s.check}.</strong> <Linked text={m.check} /></p>
+                    <GuideSteps lang={lang} steps={m.steps} />
+                    <p class="walk-row" hidden><button type="button" class="btn small" data-walk={m.id}>{s.walkOne}</button></p>
+                    <p class="check"><strong>{s.check}.</strong> <span class="check-text"><Linked text={m.check} /></span></p>
                     {m.tool && <p class="foot">{s.toolLink}: <a href={toolUrl(lang, m.tool)}>{(dict.tools[m.tool] as { name: string }).name}</a></p>}
                     {casesOf(m).map((c) => <p class="foot">{c.name}: <a href={c.href}>{c.text}</a></p>)}
                     {m.sources.length > 0 && (
@@ -138,10 +153,12 @@ const jsStrings = {
     <p class="note" id="plan-storage" hidden>{s.storageNote}</p>
     <p>{s.disclaimer}</p>
   </section>
+  <GuideWalk lang={lang} />
 </BaseLayout>
 
 <script>
-  import { loadDone, progress, saveDone } from '../../scripts/guide.js';
+  import { detectDevices, loadDone, parseDevices, progress, saveDone, showsStep } from '../../scripts/guide.js';
+  import { setupWalk } from '../guide/walk';
   import { hashDetails, onHashLink, openForPrint, reveal } from './disclosure';
 
   const KEY = 'guide-done';
@@ -162,6 +179,29 @@ const jsStrings = {
   // Everything visible until the visitor picks a level would bury the
   // essentials; whoever already ticked something from a higher level gets it back.
   let level = Math.max(1, ...plan.filter((m) => done.includes(m.id)).map((m) => m.level));
+
+  // The device in use is known from the browser; the other one, once chosen.
+  const DEVICE_KEY = 'guide-devices';
+  const deviceInputs = [...root.querySelectorAll<HTMLInputElement>('.device input')];
+  const detected = detectDevices(navigator.userAgent);
+  let devices: Record<string, string | null> = detected;
+  try { if (storage?.getItem(DEVICE_KEY) != null) devices = parseDevices(storage.getItem(DEVICE_KEY)); } catch { /* the guess stays */ }
+
+  function renderDevices() {
+    for (const input of deviceInputs) {
+      input.checked = (devices[input.name] ?? '') === input.value;
+      input.parentElement!.classList.toggle('active', input.checked);
+    }
+    document.querySelectorAll<HTMLElement>('.steps li').forEach((li) => { li.hidden = !showsStep(li.dataset.on, devices); });
+    document.querySelectorAll<HTMLElement>('.measure').forEach((m) => {
+      m.querySelector('[data-steps]')!.textContent = S.stepsCount.replace('{n}', m.querySelectorAll('.steps li:not([hidden])').length);
+    });
+  }
+  for (const input of deviceInputs) input.addEventListener('change', () => {
+    devices = { ...devices, [input.name]: input.value || null };
+    try { storage?.setItem(DEVICE_KEY, Object.values(devices).filter(Boolean).join(',')); } catch { /* lasts as long as the page */ }
+    renderDevices();
+  });
 
   function time(min: number): string {
     const h = Math.floor(min / 60);
@@ -199,6 +239,8 @@ const jsStrings = {
       : p.minutesLeft > 0 ? `${status}, ${S.timeLeft.replace('{time}', time(p.minutesLeft))}` : status;
     const next = plan.find((m) => m.id === p.next);
     $('plan-next').hidden = !next;
+    $('walk-start').hidden = !next;
+    if (next) $('walk-start').dataset.walk = next.id;
     if (next) {
       const a = $('plan-next').querySelector('a')!;
       a.href = `#${next.id}`;
@@ -228,19 +270,28 @@ const jsStrings = {
     reveal(target);
   }
 
+  function mark(measure: string, checked: boolean) {
+    reload();
+    done = ids.filter((id) => (id === measure ? checked : done.includes(id)));
+    store();
+    const tile = tiles.find((x) => x.dataset.id === measure);
+    if (checked && tile && !calm.matches) {
+      tile.animate([{ transform: 'scale(0.3)' }, { transform: 'scale(1.7)', offset: 0.5 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
+    }
+  }
   for (const tick of ticks) {
     tick.parentElement!.hidden = false;
-    tick.addEventListener('change', () => {
-      const checked = tick.checked;
-      reload();
-      done = ids.filter((id) => (id === tick.value ? checked : done.includes(id)));
-      store();
-      const tile = tiles.find((x) => x.dataset.id === tick.value);
-      if (checked && tile && !calm.matches) {
-        tile.animate([{ transform: 'scale(0.3)' }, { transform: 'scale(1.7)', offset: 0.5 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
-      }
-    });
+    tick.addEventListener('change', () => mark(tick.value, tick.checked));
   }
+  setupWalk({
+    calm: () => calm.matches,
+    mark: (id) => mark(id, true),
+    summary: () => {
+      const p = progress(plan, done, level);
+      return { done: p.done, total: p.total, text: S.progress.replace('{done}', p.done).replace('{total}', p.total), next: plan.find((m) => m.id === p.next) ?? null };
+    },
+  });
+  document.querySelectorAll<HTMLElement>('.walk-row').forEach((p) => { p.hidden = false; });
   for (const l of levels) l.addEventListener('change', () => { level = Number(l.value); render(); });
   $('plan-reset').addEventListener('click', () => {
     // One tap would otherwise throw away weeks of ticks, with no way back.
@@ -256,6 +307,7 @@ const jsStrings = {
   openForPrint();
 
   for (const id of ['plan', 'plan-actions', 'plan-storage']) $(id).hidden = false;
+  renderDevices();
   render();
   // Coming back: the open area is the one of the next measure, not the first.
   const next = $('plan-next').querySelector('a')!.hash.slice(1);
@@ -281,6 +333,11 @@ const jsStrings = {
   /* The chip itself is the control; the radio stays for keyboard and screen readers. */
   .levels input { position: absolute; opacity: 0; pointer-events: none; }
   .filter-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .devices { display: grid; gap: 0 1.6rem; }
+  @media (min-width: 720px) { .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .walk-start { margin: 0.9rem 0 0; }
+  .walk-start .btn { min-height: 48px; }
+  .walk-row[hidden], .walk-start:has([hidden]) { display: none; }
   .level-desc { color: var(--muted); margin: 0 0 0.8rem; font-size: 0.92rem; }
   .gmap { display: grid; gap: 0.7rem 1.6rem; margin: 1rem 0; }
   @media (min-width: 640px) { .gmap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -327,13 +384,11 @@ const jsStrings = {
   .l3 { color: var(--accent-2); }
 
   .fold-body .how { margin-bottom: 0.2rem; }
-  .fold-body ol { margin: 0 0 0.8rem; padding-left: 1.4rem; }
-  .fold-body li { padding: 0.15rem 0; }
   .check { border-left: 2px solid var(--accent); padding-left: 0.8rem; }
   .foot { font-size: 0.8rem; color: var(--muted); }
 
   @media print {
-    .plan, #plan-actions, #plan-storage { display: none; }
+    .walk-row, .plan, #plan-actions, #plan-storage { display: none; }
     /* An area is longer than a page: only the measures stay whole. */
     .area, .playbooks .fold { break-inside: auto; }
     .area > summary, .playbooks summary { break-after: avoid; }

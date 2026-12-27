@@ -15,7 +15,12 @@ const jsStrings = { ...s, scenarios };
 ---
 
 <div class="tool-panel game" id="ph-tool" data-strings={JSON.stringify(jsStrings)}>
-  <section id="ph-intro">
+  <section id="ph-intro" class="game-intro">
+    {/* The game in one picture: a message thrown to one side, then the other. */}
+    <div class="demo ph-demo" aria-hidden="true">
+      <div class="ph-demo-card a"><span class="badge">SMS</span><i></i><i></i><b class="demo-stamp good">{s.legit}</b></div>
+      <div class="ph-demo-card b"><span class="badge">Email</span><i></i><i></i><i class="link"></i><b class="demo-stamp">{s.phish}</b></div>
+    </div>
     <p>{s.intro}</p>
     <p class="note">{s.keysHint}</p>
     <label class="check-row"><input type="checkbox" id="ph-untimed" /> {s.untimed}</label>

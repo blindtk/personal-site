@@ -28,7 +28,12 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   data-scenarios={JSON.stringify(scenarios)}
   data-strings={JSON.stringify(s)}
 >
-  <section id="lg-idle">
+  <section id="lg-idle" class="game-intro">
+    {/* The game in one picture: the address read from its end, where the truth is. */}
+    <div class="demo lg-demo mono" aria-hidden="true">
+      <p class="bad"><span>ctt.pt-</span><b>entregas.top</b><span>/pagar</span></p>
+      <p class="good"><span>www.</span><b>ctt.pt</b><span>/encomendas</span></p>
+    </div>
     <p>{s.intro}</p>
     <p class="note">{s.keysHint}</p>
     <div class="btn-row">

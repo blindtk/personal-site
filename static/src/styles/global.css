@@ -3197,6 +3197,49 @@ main > section > p:not([class]), main > p:not([class]) {
 .lg-feedback p { margin: 0.5rem 0; }
 .lg-note { color: var(--muted); }
 
+/* ---------- The picture on the first screen of each game ----------
+   It plays three times and stops on its last frame, which says the same. */
+.demo { overflow: hidden; margin: 0.2rem 0 1.2rem; border-bottom: 1px solid var(--border); }
+.ph-demo { position: relative; height: 13rem; }
+.ph-demo-card {
+  position: absolute;
+  left: 50%;
+  top: 1.4rem;
+  width: min(15rem, 46%);
+  margin-left: calc(min(15rem, 46%) / -2);
+  padding: 0.9rem 1rem 1.1rem;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+.ph-demo-card i { display: block; height: 0.6rem; margin-top: 0.7rem; border-radius: 3px; background: var(--border-strong); }
+.ph-demo-card i + i { width: 70%; }
+.ph-demo-card i.link { width: 45%; background: var(--danger); }
+.demo-stamp { position: absolute; top: 40%; left: 12%; padding: 0.1rem 0.6rem; border: 3px solid var(--danger); border-radius: 6px; color: var(--danger); background: var(--bg); font: 700 1.25rem var(--mono); text-transform: uppercase; rotate: -10deg; }
+.demo-stamp.good { color: var(--accent); border-color: var(--accent); }
+.ph-demo-card.a { transform: translateX(46%) rotate(8deg); }
+.ph-demo-card.b { transform: translateX(-46%) rotate(-8deg); }
+.lg-demo { display: grid; align-content: center; gap: 1rem; padding: 1.6rem 0; }
+.lg-demo p { position: relative; justify-self: center; margin: 0; font-size: clamp(1rem, 0.6rem + 2.2vw, 1.7rem); color: var(--muted); white-space: nowrap; }
+.lg-demo b { color: var(--danger); border-bottom: 3px solid currentColor; }
+.lg-demo .good b { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .ph-demo-card.b { animation: demo-left 4s ease-in-out 3 both; }
+  .ph-demo-card.a { animation: demo-right 4s ease-in-out 3 both; }
+  .ph-demo-card.b .demo-stamp { animation: demo-stamp-b 4s 3 both; }
+  .ph-demo-card.a .demo-stamp { animation: demo-stamp-a 4s 3 both; }
+  .lg-demo b { animation: demo-domain 4s 3 both; }
+  .lg-demo p::after { content: ''; position: absolute; top: -0.3rem; bottom: -0.3rem; width: 3px; background: var(--danger); box-shadow: 0 0 12px 2px var(--danger); opacity: 0; animation: demo-beam 4s ease-in-out 3; }
+  .lg-demo .good::after { background: var(--accent); box-shadow: 0 0 12px 2px var(--accent); }
+}
+@keyframes demo-left { 0%, 12% { transform: none; } 34%, 100% { transform: translateX(-46%) rotate(-8deg); } }
+@keyframes demo-right { 0%, 45% { transform: scale(0.96); } 68%, 100% { transform: translateX(46%) rotate(8deg); } }
+@keyframes demo-stamp-b { 0%, 30% { opacity: 0; scale: 1.8; } 38%, 100% { opacity: 1; scale: 1; } }
+@keyframes demo-stamp-a { 0%, 64% { opacity: 0; scale: 1.8; } 72%, 100% { opacity: 1; scale: 1; } }
+@keyframes demo-beam { 0%, 8% { left: 100%; opacity: 0; } 14% { left: 100%; opacity: 1; } 50% { left: 0; opacity: 1; } 56%, 100% { left: 0; opacity: 0; } }
+@keyframes demo-domain { 0%, 30% { color: var(--muted); border-color: transparent; } 45%, 100% { border-color: currentColor; } }
+
 /* ---------- "Phishing or legit?" game ---------- */
 .ph-timer { display: flex; align-items: center; gap: 0.8rem; margin: 0.5rem 0 1rem; }
 .ph-timer .meter { flex: 1; margin-top: 0; }

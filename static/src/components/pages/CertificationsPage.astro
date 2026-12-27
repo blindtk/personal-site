@@ -45,6 +45,16 @@ const sections: { key: string; title: string; note?: string; items: Cert[]; stat
   { key: 'others', title: c.othersTitle, note: c.othersNote, items: others, status: badge },
   { key: 'training', title: c.trainingTitle, note: c.trainingNote, items: training, status: attended },
 ].filter((s) => s.items.length > 0);
+
+// The path, year by year: one tile per certification or course that has a
+// date of issue. The rest (only an expiry date, or none) is counted, not guessed.
+const kindOf = (it: Cert) => (certs.training.includes(it.group) ? 'course' : it.url ? 'linked' : 'plain');
+const rowId = new Map(sections.flatMap((s) => s.items).map((it, i) => [it, `cert-${i}`]));
+const dated = [...rowId.keys()].filter((it) => it.issued).sort((a, b) => a.issued!.localeCompare(b.issued!));
+const undated = rowId.size - dated.length;
+const yearOf = (it: Cert) => Number(it.issued!.slice(0, 4));
+const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 }, (_, i) => yearOf(dated[0]) + i)
+  .map((year) => ({ year, items: dated.filter((it) => yearOf(it) === year) }));
 ---
 
 <BaseLayout lang={lang} title={c.title} altUrl={routes.certifications[other]}>
@@ -62,6 +72,27 @@ const sections: { key: string; title: string; note?: string; items: Cert[]; stat
     </Fragment>
   )}
 
+  <section aria-label={c.pathTitle} class="path">
+    <div class="section-title"><h2>{c.pathTitle}</h2></div>
+    <div class="path-years">
+      {years.map((y) => (
+        <div class="path-year">
+          <div class="path-tiles">
+            {y.items.map((it) => <a href={`#${rowId.get(it)}`} class={`tile ${kindOf(it)}`} data-read={`${fmt(it.issued!)} · ${it.name} · ${it.issuer}`} aria-label={`${it.name}, ${fmt(it.issued!)}`}></a>)}
+          </div>
+          <span class="mono">{y.year}</span>
+        </div>
+      ))}
+    </div>
+    <p class="path-read mono" id="path-read" data-hint={c.pathHint} aria-hidden="true">{c.pathHint}</p>
+    <p class="path-key note">
+      <span><i class="tile linked" aria-hidden="true"></i>{c.pathLinked}</span>
+      <span><i class="tile plain" aria-hidden="true"></i>{c.pathPlain}</span>
+      <span><i class="tile course" aria-hidden="true"></i>{c.pathCourse}</span>
+      {undated > 0 && <span>{c.pathUndated.replace('{n}', String(undated))}</span>}
+    </p>
+  </section>
+
   {sections.map((g) => (
     <section aria-label={g.title} class={`certs-${g.key}`}>
       <div class="section-title"><h2>{g.title}</h2></div>
@@ -78,7 +109,7 @@ const sections: { key: string; title: string; note?: string; items: Cert[]; stat
               // The long name, unless it only repeats what the row already says.
               const full = item.full && item.full !== item.name && item.full !== `${item.issuer} ${item.name}` ? item.full : null;
               return (
-                <tr>
+                <tr id={rowId.get(item)}>
                   <td>
                     {item.url ? (
                       <a class="cert-name" href={item.url} rel="noopener">{item.name}{full && <span class="cert-full">{full}</span>}</a>
@@ -99,7 +130,41 @@ const sections: { key: string; title: string; note?: string; items: Cert[]; stat
   ))}
 </BaseLayout>
 
+<script>
+  const read = document.getElementById('path-read')!;
+  const say = (e: Event) => {
+    const tile = (e.target as Element).closest<HTMLElement>('.path-tiles .tile');
+    read.textContent = tile?.dataset.read ?? read.dataset.hint!;
+    read.classList.toggle('on', !!tile);
+  };
+  const path = document.querySelector('.path-years')!;
+  for (const type of ['pointerover', 'focusin']) path.addEventListener(type, say);
+  path.addEventListener('pointerleave', () => { read.textContent = read.dataset.hint!; read.classList.remove('on'); });
+  // The tiles land in order, the way they were earned.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    path.querySelectorAll('.tile').forEach((tile, i) => tile.animate(
+      [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 480, delay: 150 + i * 55, easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)', fill: 'backwards' },
+    ));
+  }
+</script>
+
 <style>
+  .path-years { display: flex; gap: 0.4rem; align-items: flex-end; }
+  .path-year { flex: 1; min-width: 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
+  .path-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 2.9rem)); justify-content: center; gap: 4px; margin-bottom: 0.5rem; transform: scaleY(-1); }
+  .tile { display: block; aspect-ratio: 1; box-sizing: border-box; border-radius: 5px; border: 2px solid transparent; }
+  .tile.linked { background: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .tile.plain { background: var(--accent-dim); border-color: var(--accent); }
+  .tile.course { background: color-mix(in srgb, var(--accent-3) 22%, transparent); border-color: var(--accent-3); }
+  a.tile:hover, a.tile:focus-visible { background: var(--text); border-color: var(--text); outline: none; }
+  @media (forced-colors: active) { .tile { forced-color-adjust: none; } }
+  .path-read { margin: 0.8rem 0 0.4rem; min-height: 1.6em; font-size: 0.85rem; color: var(--muted); }
+  .path-read.on { color: var(--text); }
+  .path-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
+  .path-key .tile { display: inline-block; width: 0.85rem; margin-right: 0.45rem; border-radius: 3px; vertical-align: -2px; box-shadow: none; }
+  .certs-table tr { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+  .certs-table tr:target td { background: var(--accent-dim); }
   .cert-links {
     list-style: none;
     padding: 0;
