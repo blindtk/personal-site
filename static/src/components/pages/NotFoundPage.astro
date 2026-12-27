@@ -71,13 +71,21 @@ bash: cd: /404: No such file or directory</pre>
     rest.textContent = full.slice(3);
     shell.replaceChildren(live, rest);
     let n = 3;
+    let timer = 0;
     const step = () => {
-      n = n < typed && !reducedMotion.matches ? n + 1 : full.length;
+      n = n < typed ? n + 1 : full.length;
       live.textContent = full.slice(0, n);
       rest.textContent = full.slice(n);
-      if (n < full.length) setTimeout(step, n === typed ? 420 : 34);
+      if (n < full.length) timer = window.setTimeout(step, n === typed ? 420 : 34);
     };
-    setTimeout(step, 500);
+    timer = window.setTimeout(step, 500);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      clearTimeout(timer);
+      n = full.length;
+      live.textContent = full;
+      rest.textContent = '';
+    });
   }
 
   const maybe = document.getElementById('nf-maybe')!;

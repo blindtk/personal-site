@@ -321,7 +321,7 @@ import BootSequence from '../site/BootSequence.astro';
       ping(dots[0]);
       for (let i = 1; i < p.length && !reducedMotion.matches; i++) {
         await tram.animate([{ transform: pose(p[i - 1]) }, { transform: pose(p[i]) }], { duration: 1050, delay: 260, easing: 'cubic-bezier(0.6, 0, 0.25, 1)', fill: 'both' }).finished;
-        ping(dots[i]);
+        if (!reducedMotion.matches) ping(dots[i]);
       }
       // Where the layout goes, the tram goes.
       new ResizeObserver(() => {

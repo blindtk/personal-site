@@ -93,22 +93,24 @@ const stats = [
     let r = 0;
     let s = 0;
     let c = 0;
+    let timer = 0;
     const tick = () => {
-      if (reducedMotion.matches) {
-        for (const line of segs) for (const { sp, text } of line) sp.textContent = text;
-        for (const line of rows) line.classList.add('shown');
-        return;
-      }
       const row = segs[r];
       if (!row) return;
       rows[r].classList.add('shown');
       const seg = row[s];
-      if (!seg) { r++; s = 0; c = 0; setTimeout(tick, 160); return; }
+      if (!seg) { r++; s = 0; c = 0; timer = window.setTimeout(tick, 160); return; }
       seg.sp.textContent = seg.text.slice(0, ++c);
       if (c >= seg.text.length) { s++; c = 0; }
-      setTimeout(tick, 16);
+      timer = window.setTimeout(tick, 16);
     };
-    setTimeout(tick, 350);
+    timer = window.setTimeout(tick, 350);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      clearTimeout(timer);
+      for (const line of segs) for (const { sp, text } of line) sp.textContent = text;
+      for (const line of rows) line.classList.add('shown');
+    });
   }
 
   // Counters climb from 0 to their value (ease-out, ~1.2 s).
@@ -117,12 +119,18 @@ const stats = [
       const n = Number(dd.dataset.count);
       if (!Number.isFinite(n)) continue;
       const t0 = performance.now();
+      let raf = 0;
       const step = (now: number) => {
-        const p = reducedMotion.matches ? 1 : Math.min(1, (now - t0) / 1200);
+        const p = Math.min(1, (now - t0) / 1200);
         dd.textContent = String(Math.round(n * (1 - (1 - p) ** 3)));
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) raf = requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
+      reducedMotion.addEventListener('change', () => {
+        if (!reducedMotion.matches) return;
+        cancelAnimationFrame(raf);
+        dd.textContent = String(n);
+      });
     }
   }
 

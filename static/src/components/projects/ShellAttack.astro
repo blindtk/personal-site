@@ -113,6 +113,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
           }
         }
         await sleep(520);
+        if (mine !== run) return;
       }
       root!.classList.remove('sh-playing');
       replay.hidden = false;
@@ -138,6 +139,7 @@ const names = Object.fromEntries(lines.flatMap((l) => l.techs.map((x) => [x.id, 
         poke();
       }, { threshold: 0.3 }).observe(root);
       replay.addEventListener('click', () => {
+        if (still.matches) return;
         for (const [i, l] of lines.entries()) l.querySelector('.sh-cmd')!.textContent = cmds[i];
         play();
       });

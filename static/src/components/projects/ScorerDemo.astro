@@ -163,6 +163,7 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
       await whenVisible();
       if (mine !== run) return;
       await sleep(300);
+      if (mine !== run) return;
       for (const r of rows.values()) delete r.dataset.live;
       log.textContent = '';
       out.classList.remove('sc-hide');
