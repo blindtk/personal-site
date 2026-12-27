@@ -11,9 +11,11 @@ import type { ToolGroup } from '../../lib/tools';
 interface Props {
   lang: Lang;
   tool: { slug: string; glyph: string; group: ToolGroup; name: string; desc: string };
-  badgeText: string;
+  badgeText?: string;
+  /** Drawn on the tile; otherwise the text is for screen readers only. */
+  showBadge?: boolean;
 }
-const { lang, tool, badgeText } = Astro.props;
+const { lang, tool, badgeText, showBadge = tool.group === 'server' } = Astro.props;
 ---
 
 <a href={toolUrl(lang, tool.slug)} class={`g-${tool.group}`}>
@@ -21,5 +23,5 @@ const { lang, tool, badgeText } = Astro.props;
   <h3 class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</h3>
   <span class="desc">{tool.desc}</span>
   <span class="demo mono" data-demo={tool.slug} aria-hidden="true"></span>
-  <span class={tool.group === 'server' ? 'kind badge g-server' : 'visually-hidden'}>{badgeText}</span>
+  {badgeText && <span class={showBadge ? `kind badge g-${tool.group}` : 'visually-hidden'}>{badgeText}</span>}
 </a>
