@@ -78,18 +78,6 @@ const pins = [14, 26, 38, 50, 62, 74, 86];
 ---
 
 <BaseLayout lang={lang} title={c.metaTitle} altUrl={routes.cv[other]}>
-  <div class="cv-bar">
-    {pdf ? (
-      <>
-        <a class="btn" href={`${pdf}.pdf`} download>{c.download} ↓</a>
-        <a class="btn ghost" href={`${pdf}-light.pdf`} download>{c.downloadLight}</a>
-      </>
-    ) : (
-      <button type="button" class="btn" id="cv-print" hidden>{c.save}</button>
-    )}
-    <a class="cv-other" href={routes.cv[other]} hreflang={other} lang={other}>{c.switchLang}</a>
-  </div>
-
   <article class="cv" data-stamp={stamp}>
     <header>
       <svg class="traces" viewBox="0 0 400 60" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
@@ -204,6 +192,18 @@ const pins = [14, 26, 38, 50, 62, 74, 86];
       </ul>
     </section>
   </article>
+
+  {/* After the CV, not before it: the page is the CV, the file is an extra. */}
+  <p class="cv-file">
+    {pdf ? (
+      <>
+        <a href={`${pdf}.pdf`} download>{dict.cvFile.pdf}</a>
+        <a href={`${pdf}-light.pdf`} download>{dict.cvFile.light}</a>
+      </>
+    ) : (
+      <button type="button" class="btn ghost small" id="cv-print" hidden>{dict.cvFile.save}</button>
+    )}
+  </p>
 </BaseLayout>
 
 <script>
@@ -222,9 +222,9 @@ const pins = [14, 26, 38, 50, 62, 74, 86];
 </script>
 
 <style>
-  .cv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 1.2rem 0; }
-  .cv-bar .btn[hidden] { display: none; }
-  .cv-other { margin-left: auto; display: inline-flex; align-items: center; min-height: 44px; font-size: 0.85rem; }
+  .cv-file { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 1.6rem; margin: 0.6rem 0 0; font-family: var(--mono); font-size: 0.8rem; }
+  .cv-file a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+  .cv-file a:hover { color: var(--accent); }
 
   /* Sizes in em, from .cv's font size: on paper only that one changes. */
   .cv {
@@ -300,14 +300,13 @@ const pins = [14, 26, 38, 50, 62, 74, 86];
     .contact { flex-direction: column; gap: 0; }
     .contact a { display: inline-flex; align-items: center; min-height: 44px; }
     .dated a { display: inline-flex; align-items: center; min-height: 44px; }
-    .cv-other { margin-left: 0; }
   }
   @media screen and (min-width: 860px) { .cols { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
 
   @page { size: A4; margin: 0; }
   @media print {
     :global(main.container) { max-width: none; padding: 0; }
-    .cv-bar { display: none; }
+    .cv-file { display: none; }
     .cv { display: flex; flex-direction: column; min-height: 296.5mm; padding: 9mm 11mm 8mm; border: 0; border-radius: 0; font-size: 8.4pt; line-height: 1.4; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     .cols { flex: 1; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-content: start; }
     .cols section { margin-top: 1.2em; }
