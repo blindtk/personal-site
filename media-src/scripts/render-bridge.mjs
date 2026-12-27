@@ -10,10 +10,10 @@
 // Needs `npm ci` here and in static/ (its Vite bundles the scene), FFmpeg and
 // Chrome (HF_BROWSER). Without a GPU: HF_SOFTWARE_GL=1.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
@@ -29,13 +29,17 @@ await build({
   resolve: { alias: { three: need.resolve('three').replace(/three\.cjs$/, 'three.module.js') } },
   build: { outDir: dist, emptyOutDir: true, chunkSizeWarningLimit: 2000 },
 });
+// Only the files just built, looked up by name: a request never becomes a path.
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript' };
+const files = new Map(readdirSync(dist, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => {
+  const file = join(e.parentPath, e.name);
+  return [`/${relative(dist, file).replaceAll('\\', '/')}`, { type: TYPES[extname(file)] ?? 'application/octet-stream', body: readFileSync(file) }];
+}));
 const server = createServer((q, s) => {
-  const f = q.url === '/' ? '/index.html' : q.url;
-  try {
-    const body = readFileSync(dist + f);
-    s.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript' }[extname(f)] ?? 'application/octet-stream' });
-    s.end(body);
-  } catch { s.writeHead(404); s.end(); }
+  const file = files.get(q.url === '/' ? '/index.html' : q.url);
+  if (!file) { s.writeHead(404); s.end(); return; }
+  s.writeHead(200, { 'content-type': file.type });
+  s.end(file.body);
 });
 await new Promise((r) => { server.listen(0, '127.0.0.1', r); });
 const browser = await puppeteer.launch({
