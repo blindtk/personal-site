@@ -61,7 +61,7 @@ const jsStrings = s;
 
 <script>
   import { crossCheck } from '../../scripts/cross-check.js';
-  import { bitsOf, changedBits } from '../../scripts/hash-bits.js';
+  import { bitsOf, changedBits, portraitDigests } from '../../scripts/hash-bits.js';
 
   const root = document.getElementById('mirror')!;
   const base = root.dataset.api ?? '';
@@ -151,13 +151,8 @@ const jsStrings = s;
     const text = document.getElementById('mirror-portrait-text')!;
     const btn = document.getElementById('mirror-portrait-try')!;
     const values = [...localEl.querySelectorAll('.v')].map((v) => v.textContent ?? '');
-    const digest = async (list: string[]) => {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(list.join('\n')));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    };
-    const mine = await digest(values);
     // Row 1 is the time zone.
-    const other = await digest(values.map((v, i) => (i === 1 ? `Pacific/Auckland${v}` : v)));
+    const { mine, other } = await portraitDigests(values, 1);
     const cells = Array.from({ length: 256 }, (_, i) => {
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
       for (const [k, v] of [['x', (i % 16) * 10 + 1], ['y', Math.floor(i / 16) * 10 + 1], ['width', 8], ['height', 8], ['rx', 1.5]]) c.setAttribute(String(k), String(v));

@@ -93,10 +93,11 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
   }
 
   // Awards: the card tilts towards the pointer and a light follows it. Mouse
-  // and pen only (a finger would fight the scroll) and only with motion allowed.
-  if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  // and pen only (a finger would fight the scroll) and only while motion is allowed.
+  if (matchMedia('(hover: hover)').matches) {
     for (const card of document.querySelectorAll<HTMLElement>('.award-card')) {
       card.addEventListener('pointermove', (e) => {
+        if (reducedMotion.matches) return;
         const r = card.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width;
         const y = (e.clientY - r.top) / r.height;
@@ -107,6 +108,7 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
         card.classList.add('tilt');
       });
       card.addEventListener('pointerleave', () => card.classList.remove('tilt'));
+      reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) card.classList.remove('tilt'); });
     }
   }
 </script>
