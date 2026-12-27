@@ -69,6 +69,8 @@ const jsStrings = {
     <p class="intro">{s.overviewIntro}</p>
   </div>
 
+  <SiteMap lang={lang} />
+
   <div class="overview-status">
     <div id="ss-data" data-api={API_BASE} data-strings={JSON.stringify(jsStrings)} hidden></div>
     <Widget title={s.statusTitle} level={2} tone="ok" id="site-status">
@@ -87,8 +89,6 @@ const jsStrings = {
       </dl>
     </Widget>
   </div>
-
-  <SiteMap lang={lang} />
 
   <section aria-labelledby="h-arch">
     <div class="section-title"><h2 id="h-arch">{s.archTitle}</h2></div>

@@ -1,0 +1,220 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+/**
+ * Porto's Luís I bridge at night, metro above and road below, with a button
+ * that simulates an attack on the network that controls it. It shows what the
+ * bio says: "a failure isn't just an alert: it's a stopped system".
+ *
+ * - The picture (public/img/bridge-*.webp) is the scene's first frame, so
+ *   the canvas can fade in over it without a jump. Whoever asks for reduced
+ *   motion or less data, has no JavaScript or has no real GPU keeps it.
+ * - The scene (three.js, ~150 KB) is only downloaded when the box gets near
+ *   the screen, stops when off screen or in a hidden tab, and lowers its own
+ *   resolution on a slow machine (scripts/frame-governor.js).
+ * - The attack runs once by itself after a few seconds in view: a visitor
+ *   who does not know there is a story should still see it.
+ * - The simulation is scripts/bridge-sim.js; its words are here, in HTML.
+ * Styles in global.css ("The bridge").
+ */
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = t(lang).home.scene;
+---
+
+<div class="scene-box" id="bridge" data-xray="bridge" data-xray-chunk="bridge-scene,three.module">
+<div class="scene" id="bridge-scene" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 47.99rem)" srcset="/img/bridge-tall.webp" width="900" height="900" />
+    <img class="scene-still" src="/img/bridge-wide.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async" />
+  </picture>
+  <canvas class="scene-live"></canvas>
+  <span class="scene-gate mono" data-gate="-97">{s.gate}</span>
+  <span class="scene-gate mono" data-gate="97">{s.gate}</span>
+</div>
+
+<div class="scene-hud" id="bridge-hud" data-lang={lang} data-strings={JSON.stringify(s)} data-state="still">
+  <p class="scene-log mono" aria-live="off"><span class="scene-clock" aria-hidden="true"></span><span class="scene-line">{s.caption}</span></p>
+  <p class="scene-wait mono" aria-hidden="true"><span class="n">0</span> {s.waiting}</p>
+  <div class="scene-ctl" hidden>
+    <button type="button" class="btn scene-attack" id="bridge-attack">{s.attack}</button>
+    <button type="button" class="btn ghost small scene-pause" id="bridge-pause" aria-pressed="false" aria-label={s.pause}><span class="ico" aria-hidden="true"></span></button>
+  </div>
+</div>
+</div>
+
+<script>
+  import type { BridgeScene } from './bridge-scene';
+  import { INCIDENT } from '../../scripts/bridge-sim.js';
+  import { createGovernor } from '../../scripts/frame-governor.js';
+
+  const root = document.getElementById('bridge-scene')!;
+  const canvas = root.querySelector('canvas')!;
+  const hud = document.getElementById('bridge-hud')!;
+  const S = JSON.parse(hud.dataset.strings ?? '{}');
+  const ctl = hud.querySelector<HTMLElement>('.scene-ctl')!;
+  const line = hud.querySelector<HTMLElement>('.scene-line')!;
+  const clock = hud.querySelector<HTMLElement>('.scene-clock')!;
+  const count = hud.querySelector<HTMLElement>('.scene-wait .n')!;
+  const attack = document.getElementById('bridge-attack') as HTMLButtonElement;
+  const pause = document.getElementById('bridge-pause') as HTMLButtonElement;
+  const gates = [...root.querySelectorAll<HTMLElement>('.scene-gate')];
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 47.99rem)');
+  const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  const fmt = new Intl.NumberFormat(hud.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB');
+
+  if (!calm.matches && !saving) {
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || calm.matches) return;
+      near.disconnect();
+      void live();
+    }, { rootMargin: '700px 0px' });
+    near.observe(root);
+  }
+
+  async function live() {
+    let scene: BridgeScene | null = null;
+    let SHOTS: typeof import('./bridge-scene').SHOTS;
+    try {
+      const mod = await import('./bridge-scene');
+      SHOTS = mod.SHOTS;
+      scene = await mod.createBridgeScene(canvas);
+    } catch {
+      // No download or no WebGL: the picture stays, and nothing offers a simulation.
+    }
+    if (!scene) return;
+    // Asked for while the scene was loading.
+    if (calm.matches) { scene.dispose(); return; }
+    const it = scene;
+    const governor = createGovernor();
+    let scale = 1;
+    let raf = 0;
+    let last = 0;
+    let visible = true;
+    let paused = false;
+    let dead = false;
+
+    const fit = () => {
+      if (dead) return;
+      const r = root.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      // Up to 1.75 pixels per point and 3 million pixels: past that nobody sees it.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(3e6 / (r.width * r.height)));
+      it.shot(narrow.matches ? SHOTS.tall : SHOTS.wide);
+      it.resize(r.width, r.height, dpr * scale);
+      if (!raf) it.frame(0);
+    };
+
+    function loop(now: number) {
+      raf = requestAnimationFrame(loop);
+      const ms = last ? now - last : 0;
+      last = now;
+      it.frame(ms / 1000);
+      tell();
+      const verdict = governor.tick(ms);
+      if (verdict?.stop) stop();
+      else if (verdict?.scale) { scale = verdict.scale; fit(); }
+    }
+    const sync = () => {
+      const run = visible && !document.hidden && !paused && !dead;
+      if (run && !raf) { last = 0; governor.reset(); raf = requestAnimationFrame(loop); }
+      if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+    };
+    const sizer = new ResizeObserver(fit);
+    /** Back to the picture, for good. */
+    function stop() {
+      if (dead) return;
+      dead = true;
+      sync();
+      sizer.disconnect();
+      for (const g of gates) g.classList.remove('on');
+      root.classList.remove('is-live');
+      hud.dataset.state = 'still';
+      ctl.hidden = true;
+      line.textContent = S.caption;
+      clock.textContent = '';
+      setTimeout(() => it.dispose(), 1200);
+    }
+
+    // ---- The words of the simulation.
+    let said = '';
+    let waiting = -1;
+    function tell() {
+      const { state } = it.sim;
+      const t = it.sim.incident;
+      if (state.phase !== said) {
+        said = state.phase;
+        hud.dataset.state = said;
+        line.textContent = said === 'normal' ? (waiting > -1 ? S.after : S.caption) : S.log[said];
+        // Not `disabled`: that would drop the keyboard's focus on the page.
+        attack.setAttribute('aria-disabled', String(said !== 'normal'));
+        attack.textContent = said === 'normal' && waiting > -1 ? S.again : said === 'normal' ? S.attack : S.running;
+        if (said === 'normal') clock.textContent = '';
+        for (const g of gates) g.classList.toggle('on', said === 'isolate' || said === 'restore');
+      }
+      attack.style.setProperty('--ran', String(said === 'normal' || t === null ? 0 : Math.min(1, t / INCIDENT.end)));
+      if (t !== null) {
+        const c = `T+${t.toFixed(1).padStart(4, '0')}s`;
+        if (clock.textContent !== c) clock.textContent = c;
+        if (state.waiting !== waiting) { waiting = state.waiting; count.textContent = fmt.format(waiting); }
+      }
+      if (said === 'isolate' || said === 'restore') {
+        for (const g of gates) {
+          const p = it.project(Number(g.dataset.gate), 21, 6);
+          g.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+        }
+      }
+    }
+    attack.addEventListener('click', () => {
+      if (attack.getAttribute('aria-disabled') === 'true') return;
+      if (paused) toggle();
+      // Who asked for it hears it told; the first, unasked run is silent.
+      line.parentElement!.setAttribute('aria-live', 'polite');
+      it.sim.attack();
+    });
+    const toggle = () => {
+      paused = !paused;
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.setAttribute('aria-label', paused ? S.play : S.pause);
+      sync();
+    };
+    pause.addEventListener('click', toggle);
+
+    // ---- The pointer moves the camera a little (a mouse, not a finger).
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      window.addEventListener('pointermove', (e) => {
+        if (visible) it.lean((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+      }, { passive: true });
+      document.documentElement.addEventListener('pointerleave', () => it.lean(0, 0));
+    }
+
+    sizer.observe(root);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(root);
+    let wait = 0;
+    const alone = new IntersectionObserver(([e]) => {
+      window.clearInterval(wait);
+      if (it.sim.incident !== null || waiting > -1 || dead) alone.disconnect();
+      else if (e.isIntersecting) wait = window.setInterval(() => {
+        if (paused || document.hidden) return;
+        window.clearInterval(wait);
+        if (it.sim.incident === null) it.sim.attack();
+        alone.disconnect();
+      }, 3200);
+    }, { threshold: 0.75 });
+    alone.observe(root);
+    document.addEventListener('visibilitychange', sync);
+    calm.addEventListener('change', () => { if (calm.matches) stop(); });
+    canvas.addEventListener('webglcontextlost', stop);
+
+    fit();
+    it.frame(0);
+    root.classList.add('is-live');
+    ctl.hidden = false;
+    hud.dataset.state = 'normal';
+    sync();
+  }
+</script>

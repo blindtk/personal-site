@@ -83,6 +83,8 @@ const scanners = [
     <p class="intro">{ev.intro}</p>
   </div>
 
+  <BreakIt lang={lang} />
+
   <section aria-labelledby="h-commit">
     <div class="section-title">
       <h2 id="h-commit">{ev.commitTitle}</h2>
@@ -141,8 +143,6 @@ const scanners = [
       </table>
     </div>
   </section>
-
-  <BreakIt lang={lang} />
 
   <section aria-labelledby="h-ct">
     <div class="section-title">
@@ -277,6 +277,8 @@ const scanners = [
     word-break: normal;
     overflow-wrap: anywhere;
   }
+  .ev-pipeline { table-layout: fixed; }
+  .ev-pipeline thead th:first-child { width: 13rem; }
   .ev-pipeline thead th {
     color: var(--muted);
   }

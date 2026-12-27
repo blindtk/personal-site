@@ -28,7 +28,12 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   data-scenarios={JSON.stringify(scenarios)}
   data-strings={JSON.stringify(s)}
 >
-  <section id="lg-idle">
+  <section id="lg-idle" class="game-intro">
+    {/* The game in one picture: the address read from its end, where the truth is. */}
+    <div class="demo lg-demo mono" aria-hidden="true">
+      <p class="bad"><span>{s.demo.fake[0]}</span><b>{s.demo.fake[1]}</b><span>{s.demo.fake[2]}</span></p>
+      <p class="good"><span>{s.demo.real[0]}</span><b>{s.demo.real[1]}</b><span>{s.demo.real[2]}</span></p>
+    </div>
     <p>{s.intro}</p>
     <p class="note">{s.keysHint}</p>
     <div class="btn-row">
@@ -39,11 +44,13 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   <section id="lg-round" hidden>
     <div class="game-meta">
       <span id="lg-count"></span>
+      <span class="game-streak" id="lg-streak"></span>
       <span id="lg-score"></span>
     </div>
+    <p class="game-track" id="lg-track" aria-hidden="true"></p>
     <h2 class="lg-prompt" id="lg-prompt" tabindex="-1"></h2>
     <div class="lg-options" id="lg-options" role="group" aria-label={s.optionsLabel}></div>
-    <p class="note">{s.keysHint}</p>
+    <p class="note keys-hint">{s.keysHint}</p>
     <div id="lg-after">
       <div class="lg-feedback" id="lg-feedback" aria-live="polite"></div>
       <div class="btn-row">
@@ -55,14 +62,20 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   <section id="lg-done" hidden>
     <h2 class="lg-prompt" id="lg-done-title" tabindex="-1">{s.doneTitle}</h2>
     <p class="game-final" id="lg-final"></p>
+    <p class="game-track" id="lg-run" aria-hidden="true"></p>
     <p id="lg-rating"></p>
     <p class="note" id="lg-best" hidden></p>
+    <div id="lg-fooled" hidden>
+      <h2>{s.fooledTitle}</h2>
+      <ul class="game-rules" id="lg-fooled-list"></ul>
+    </div>
     <h2>{s.rulesTitle}</h2>
     <ol class="game-rules">
       {s.rules.map((rule) => <li>{rule}</li>)}
     </ol>
     <div class="btn-row">
       <button type="button" class="btn" id="lg-again">{s.playAgain}</button>
+      <button type="button" class="btn ghost" id="lg-practise" hidden></button>
     </div>
   </section>
 
@@ -73,12 +86,14 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   import {
     ROUNDS,
     pickRounds,
+    byDifficulty,
     rate,
     parseUrl,
     toUnicodeHost,
     nonAsciiChars,
   } from '../../scripts/link-game.js';
-  import { loadBest, saveBest } from '../../scripts/game-kit.js';
+  import { loadBest, saveBest, streaks } from '../../scripts/game-kit.js';
+  import { fx, shake, pop, countUp, still } from './game-fx';
 
   const root = document.getElementById('lg')!;
   const S = JSON.parse(root.dataset.strings!);
@@ -111,14 +126,27 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     return node;
   }
 
+  // An address may only break where it says nothing new: before a dot, a slash
+  // or an @. In half («.to|p») it can't be read, which is the whole game.
+  function breakable(text: string) {
+    return text.split(/(?<=:\/\/)|(?=[./@?])/).flatMap((part, i) => (i ? [el('wbr'), part] : [part]));
+  }
+
   type Phase = 'idle' | 'asking' | 'answered' | 'done';
   let phase: Phase = 'idle';
   let rounds: any[] = [];
   let idx = 0;
   let score = 0;
+  let results: boolean[] = [];
+  let missed: { id: string; trick: string }[] = [];
+  let practice = false;
 
-  function start() {
-    rounds = pickRounds(scenarios, ROUNDS);
+  function start(only?: string[]) {
+    practice = !!only;
+    const pool = only ? scenarios.filter((sc: any) => only.includes(sc.id)) : scenarios;
+    rounds = byDifficulty(pickRounds(pool, only ? pool.length : ROUNDS));
+    results = [];
+    missed = [];
     idx = 0;
     score = 0;
     idleEl.hidden = true;
@@ -127,10 +155,28 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     showRound();
   }
 
+  // One cell per round: how it went, and where the player is.
+  function drawTrack(into: HTMLElement) {
+    into.replaceChildren(
+      ...rounds.map((_, i) => {
+        const cell = el('span', i in results ? (results[i] ? 'ok' : 'ko') : i === idx ? 'now' : '');
+        if (i in results) cell.textContent = results[i] ? '✓' : '✗';
+        return cell;
+      }),
+    );
+  }
+
+  function drawStreak(news = false) {
+    const { now } = streaks(results);
+    $('lg-streak').textContent = now > 1 ? fmt(S.streak, { n: now }) : '';
+    if (news && now > 1) pop($('lg-streak'));
+  }
+
   function showRound() {
     const round = rounds[idx];
     phase = 'asking';
     $('lg-count').textContent = fmt(S.round, { n: idx + 1, total: rounds.length });
+    drawStreak();
     $('lg-score').textContent = fmt(S.score, { n: score });
     promptEl.textContent = round.prompt;
     feedbackEl.replaceChildren();
@@ -142,14 +188,71 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
         btn.type = 'button';
         btn.dataset.i = String(i);
         const body = el('span', 'lg-body');
-        body.append(el('code', 'lg-url', opt.url));
+        const code = el('code', 'lg-url');
+        code.append(...breakable(opt.url));
+        body.append(code);
         btn.append(el('kbd', 'lg-key', String(i + 1)), body);
         btn.addEventListener('click', () => choose(i));
         return btn;
       }),
     );
+    drawTrack($('lg-track'));
+    Array.from(optionsEl.children).forEach((b, i) =>
+      fx(b, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 70 }),
+    );
     promptEl.focus({ preventScroll: true });
     if (roundEl.getBoundingClientRect().top < 0) roundEl.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  // The lesson is «read the domain»: once answered, the address itself says
+  // which part that is. Not found as written (punycode, odd escapes): left alone.
+  function markDomain(code: Element, url: string, domain: string | undefined, good: boolean) {
+    if (!domain) return;
+    const from = url.indexOf('://') + 3;
+    const rest = url.slice(from).search(/[/?#]/);
+    const end = rest < 0 ? url.length : from + rest;
+    const at = url.slice(0, end).toLowerCase().lastIndexOf(domain.toLowerCase());
+    if (at < from) return;
+    const mark = el('mark', good ? 'lg-domain good' : 'lg-domain', '');
+    mark.append(...breakable(url.slice(at, at + domain.length)));
+    code.replaceChildren(...breakable(url.slice(0, at)), mark, ...breakable(url.slice(at + domain.length)));
+    code.classList.add('read');
+  }
+
+  // The lesson as a movement: a beam reads the address from the first slash
+  // back to the name that owns it, and only then the verdict lights up.
+  function reveal(btn: HTMLElement, delay: number, ok: boolean, chosen: boolean) {
+    if (still()) return;
+    const read = 420;
+    const code = btn.querySelector('.lg-url')!;
+    const mark = code.querySelector('.lg-domain');
+    const area = btn.getBoundingClientRect();
+    if (mark && code.getClientRects().length === 1 && mark.getClientRects().length === 1) {
+      const m = mark.getBoundingClientRect();
+      const c = code.getBoundingClientRect();
+      const beam = el('span', ok ? 'lg-beam good' : 'lg-beam');
+      beam.setAttribute('aria-hidden', 'true');
+      beam.style.top = `${m.top - area.top}px`;
+      beam.style.height = `${m.height}px`;
+      btn.append(beam);
+      const from = Math.min(c.left + (code as HTMLElement).scrollWidth, area.right - 12) - area.left;
+      const move = fx(
+        beam,
+        [
+          { transform: `translateX(${from}px)`, opacity: 1 },
+          { transform: `translateX(${m.left - area.left}px)`, opacity: 1, offset: 0.9 },
+          { transform: `translateX(${m.left - area.left}px)`, opacity: 0 },
+        ],
+        { duration: read, delay, easing: 'ease-in-out' },
+      );
+      if (move) move.onfinish = () => beam.remove();
+      fx(mark, [{ color: 'var(--text)', borderColor: 'transparent' }, {}], { duration: 200, delay: delay + read * 0.8 });
+    }
+    fx(btn, [{ borderColor: 'var(--border)', backgroundColor: 'var(--bg)' }, {}], { duration: 220, delay: delay + read });
+    btn.querySelectorAll('.lg-tag, .lg-dest').forEach((n, k) =>
+      fx(n, [{ opacity: 0, transform: 'translateX(-8px)' }, {}], { duration: 260, delay: delay + read + k * 70 }),
+    );
+    if (chosen && !ok) shake(btn, delay + read);
   }
 
   function annotate(btn: Element, opt: any) {
@@ -159,6 +262,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
 
     const parsed = parseUrl(opt.url);
     if (!parsed) return;
+    markDomain(btn.querySelector('.lg-url')!, opt.url, parsed.registrable, opt.trick === 'legit');
     body.append(el('span', 'lg-dest', `${S.destination} ${toUnicodeHost(parsed.hostname)}`));
     if (opt.trick === 'homograph') {
       const unicode = toUnicodeHost(parsed.hostname);
@@ -177,6 +281,11 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     const round = rounds[idx];
     const ok = i === round.answer;
     if (ok) score++;
+    else missed.push({ id: round.id, trick: round.options[i].trick });
+    results.push(ok);
+    drawTrack($('lg-track'));
+    pop($('lg-track').children[idx]);
+    drawStreak(true);
     $('lg-score').textContent = fmt(S.score, { n: score });
 
     Array.from(optionsEl.children).forEach((btn, j) => {
@@ -185,6 +294,11 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
       b.setAttribute('aria-disabled', 'true');
       annotate(b, round.options[j]);
     });
+    // The answer given first, then the real one, then the rest.
+    const order = [...new Set([i, round.answer, ...round.options.keys()])] as number[];
+    order.forEach((j, k) =>
+      reveal(optionsEl.children[j] as HTMLElement, k * 170, j === round.answer, j === i),
+    );
 
     const verdict = el('p', 'game-verdict', ok ? S.right : S.wrong);
     verdict.dataset.ok = String(ok);
@@ -202,8 +316,13 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     nextBtn.hidden = false;
     nextBtn.focus({ preventScroll: true });
     // On a phone the verdict lands below the screen: bring it just into view,
-    // with the annotated links still above it.
-    $('lg-after').scrollIntoView({ block: 'nearest' });
+    // once the beams have read the four links.
+    const at = idx;
+    const follow = () => {
+      if (phase === 'answered' && idx === at) $('lg-after').scrollIntoView({ block: 'nearest', behavior: still() ? 'instant' : 'smooth' });
+    };
+    if (still()) follow();
+    else window.setTimeout(follow, 1250);
   }
 
   function next() {
@@ -218,24 +337,46 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
 
   function finish() {
     phase = 'done';
-    const { previous, record, best } = saveBest(storage, BEST_KEY, score, ROUNDS);
+    const { previous, record, best } = practice
+      ? { previous: null, record: false, best: null }
+      : saveBest(storage, BEST_KEY, score, ROUNDS);
 
-    $('lg-final').textContent = fmt(S.scoreLine, { score, total: rounds.length });
+    countUp(score, (n) => {
+      $('lg-final').textContent = fmt(S.scoreLine, { score: n, total: rounds.length });
+    });
+    drawTrack($('lg-run'));
+    Array.from($('lg-run').children).forEach((c, i) => pop(c, 150 + i * 60));
     $('lg-rating').textContent = S.rating[rate(score, rounds.length)];
     const bestEl = $('lg-best');
-    bestEl.hidden = best === null;
+    const longest = fmt(S.bestStreak, { n: streaks(results).best });
+    bestEl.hidden = false;
+    bestEl.textContent = practice ? S.practiseDone : longest;
     if (best !== null) {
       const isRecord = previous !== null && record;
-      bestEl.textContent = `${fmt(S.best, { n: `${best}/${rounds.length}` })}${isRecord ? ` · ${S.newBest}` : ''}`;
+      bestEl.textContent = `${fmt(S.best, { n: `${best}/${rounds.length}` })}${isRecord ? ` · ${S.newBest}` : ''} · ${longest}`;
     }
+
+    // What to learn from this game, not from phishing in general.
+    const tricks = [...new Set(missed.map((m) => m.trick))].map((k) => S.tricks[k] ?? S.tricks.other);
+    $('lg-fooled').hidden = tricks.length === 0;
+    $('lg-fooled-list').replaceChildren(
+      ...tricks.map((info) => {
+        const li = el('li');
+        li.append(el('strong', undefined, `${info.name}. `), document.createTextNode(info.text));
+        return li;
+      }),
+    );
+    $('lg-practise').hidden = missed.length === 0;
+    $('lg-practise').textContent = fmt(S.practise, { n: missed.length });
     roundEl.hidden = true;
     doneEl.hidden = false;
     $('lg-done-title').focus({ preventScroll: true });
     doneEl.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
 
-  $('lg-start').addEventListener('click', start);
-  $('lg-again').addEventListener('click', start);
+  $('lg-start').addEventListener('click', () => start());
+  $('lg-again').addEventListener('click', () => start());
+  $('lg-practise').addEventListener('click', () => start(missed.map((m) => m.id)));
   nextBtn.addEventListener('click', next);
 
   document.addEventListener('keydown', (e) => {
@@ -256,7 +397,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     if (e.key !== 'Enter') return;
     // Enter held down must not skip rounds without reading them.
     if (e.repeat) {
-      if (phase === 'idle' || phase === 'answered') e.preventDefault();
+      if (phase !== 'asking') e.preventDefault();
       return;
     }
     if (phase === 'idle') start();

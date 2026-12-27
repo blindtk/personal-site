@@ -159,7 +159,7 @@ export function createTerminal(ctx) {
         return {
           lines: [
             `${(pt ? 'rede' : 'network').padEnd(12)}${intToIp(r.network)}/${r.prefix}`,
-            `broadcast   ${intToIp(r.broadcast)}`,
+            `broadcast   ${r.special ? labels.noBroadcast ?? '—' : intToIp(r.broadcast)}`,
             `${(pt ? 'máscara' : 'netmask').padEnd(12)}${intToIp(r.mask)}`,
             `wildcard    ${intToIp(r.wildcard)}`,
             // The page's locale, not the browser's.

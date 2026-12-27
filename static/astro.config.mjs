@@ -80,12 +80,13 @@ export default defineConfig({
       // MIT ask for the copyright notice to travel with the code. See
       // docs/adr/0025-motion-without-widening-the-csp.md.
       rolldownOptions: { output: { comments: { legal: true } } },
-      // The only chunk above the default 500 kB is three.js for the Homelab
-      // 3D scene (~534 kB min, ~131 kB gz), downloaded only when the visitor
-      // clicks "View in 3D". The limit sits just above it, so any other chunk
+      // The only chunk above the default 500 kB is three.js (~564 kB min,
+      // ~140 kB gz), shared by the home's bridge and the two other
+      // 3D scenes, which load on a click or near the viewport.
+      // The limit sits just above it, so any other chunk
       // that grows (or a bigger three.js, in a Renovate PR) still triggers a
       // build warning.
-      chunkSizeWarningLimit: 550,
+      chunkSizeWarningLimit: 580,
     },
   },
   i18n: {

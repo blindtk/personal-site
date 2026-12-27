@@ -62,6 +62,8 @@ test('createTerminal (pt): subnet delegates to calcSubnet/subnet.js and formats 
       'tipo        private',
     ],
   });
+  // RFC 3021: the last address of a /31 is a host, not a broadcast.
+  assert.equal((await exec('subnet 192.0.2.0/31')).lines[1], 'broadcast   —');
   assert.deepEqual(await exec('subnet nope'), { lines: ['CIDR inválido. Exemplo: subnet 192.168.1.10/24'] });
   assert.deepEqual(await exec('subnet'), { lines: ['uso: subnet <ip/cidr>'] });
 });

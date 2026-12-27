@@ -119,7 +119,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     renderer.render(scene, camera);
     const v = new Vector3();
     for (const [key, el] of labels) {
-      v.copy(key === '__fw' ? new Vector3(0, 0.3, 0) : centers.get(key)!).setY(key === '__fw' ? 0.3 : 1.1);
+      v.copy(key === '__fw' ? new Vector3(0, 0.3, 0) : centers.get(key)!).setY(key === '__fw' ? 1.45 : 1.75);
       v.project(camera);
       el.style.transform = `translate(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
     }

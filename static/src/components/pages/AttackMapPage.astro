@@ -46,7 +46,6 @@ const jsStrings = {
   <div id="am-root" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
     <Tabs tabs={tabs} label={m.tabsLabel}>
       <div slot="self">
-        <p class="note am-scope">{m.selfNote} <a href={routes.cloudflare[lang]}>{m.selfLink}</a>.</p>
         <p class="hp-loading" id="am-self-status" role="status">{m.loading}</p>
         <noscript><p class="hp-fallback">{dict.site.needsJs}</p></noscript>
         <div id="am-self-body" hidden>
@@ -65,6 +64,7 @@ const jsStrings = {
             </figcaption>
           </figure>
 
+          <p class="note am-scope">{m.selfNote} <a href={routes.cloudflare[lang]}>{m.selfLink}</a>.</p>
           <h2 class="am-h2">{m.selfTableTitle}</h2>
           <div class="table-scroll">
             <table class="result-table am-table am-self">
@@ -84,7 +84,6 @@ const jsStrings = {
 
       <div slot="world">
         <p class="note warn am-scope">{m.worldScope}</p>
-        <p class="note am-scope">{m.worldNote}</p>
         <p class="hp-loading" id="am-world-status" role="status">{m.loading}</p>
         <div id="am-world-body" hidden>
           <figure class="am-figure" data-xray="globe" data-xray-chunk="globe-canvas" data-globe="world">
@@ -103,6 +102,7 @@ const jsStrings = {
             </figcaption>
           </figure>
 
+          <p class="note am-scope">{m.worldNote}</p>
           <h2 class="am-h2">{m.tableTitle}</h2>
           <div class="table-scroll">
             <table class="result-table am-table">
@@ -189,6 +189,14 @@ const jsStrings = {
     status.textContent = text;
   }
 
+  // Nothing to count: the globe still turns, empty, and the message says why.
+  function empty(prefix: 'self' | 'world') {
+    const body = document.getElementById(`am-${prefix}-body`)!;
+    body.classList.add('is-empty');
+    body.hidden = false;
+    lazyGlobe(prefix, { countries: [] });
+  }
+
   function show(prefix: string) {
     document.getElementById(`${prefix}-status`)!.hidden = true;
     document.getElementById(`${prefix}-body`)!.hidden = false;
@@ -247,10 +255,12 @@ const jsStrings = {
       rows = Array.isArray(raw) ? raw : [];
     } catch {
       fail('am-self-status', S.selfUnavailable);
+      empty('self');
       return;
     }
     if (rows.length === 0) {
       fail('am-self-status', S.selfEmpty);
+      empty('self');
       return;
     }
     const events = (r: (typeof rows)[number]) => Number(r.total ?? r.count) || 0;
@@ -283,6 +293,7 @@ const jsStrings = {
     const pairs: Pair[] = Array.isArray(data?.pairs) ? data.pairs : [];
     if (data?.ok !== true || pairs.length === 0) {
       fail('am-world-status', S.unavailable);
+      empty('world');
       return;
     }
     document.getElementById('am-pairs')!.replaceChildren(
@@ -318,6 +329,9 @@ const jsStrings = {
     margin-left: 0.4rem;
   }
   .am-scope { margin-top: 0; }
+  .am-figure + .am-scope { margin-top: 1.2rem; }
+  .is-empty .am-globe { opacity: 0.6; }
+  .is-empty :is(.am-legend, .am-window, .am-h2, .table-scroll, .am-more) { display: none; }
   .am-figure {
     margin: 1.2rem 0 0;
     display: grid;
@@ -326,7 +340,7 @@ const jsStrings = {
   }
   .am-globe {
     width: 100%;
-    max-width: 34rem;
+    max-width: min(42rem, 78vh);
     aspect-ratio: 1;
     /* Sideways drags turn the globe; vertical ones still scroll the page. */
     touch-action: pan-y;

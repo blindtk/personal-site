@@ -4,6 +4,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NetworkTopology from '../NetworkTopology.astro';
+import BridgeBox from '../bridge/BridgeBox.astro';
 import { API_BASE, SITE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, blogPostUrl, toolUrl, projectUrl } from '../../i18n/routes';
@@ -146,7 +147,7 @@ import BootSequence from '../site/BootSequence.astro';
     <div class="section-title">
       <h2 id="h-journey">{dict.home.journey.title}</h2>
     </div>
-    <ol class="journey">
+    <ol class="journey" id="journey">
       {dict.home.journey.items.map((stop) => (
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
@@ -170,6 +171,15 @@ import BootSequence from '../site/BootSequence.astro';
       ))}
     </ol>
     <AlsoLinks items={[also.certs, also.attack]} />
+  </section>
+
+  {/* What the journey has in common, told by the bridge that carries both. */}
+  <section aria-labelledby="h-bridge">
+    <div class="section-title">
+      <h2 id="h-bridge">{dict.home.scene.title}</h2>
+    </div>
+    <p class="scene-lead">{dict.home.scene.lead}</p>
+    <BridgeBox lang={lang} />
   </section>
 
   {posts.length > 0 && (
@@ -271,6 +281,58 @@ import BootSequence from '../site/BootSequence.astro';
 </BaseLayout>
 
 <script>
+  // The career line's tram: it runs once, when the line comes into view, and
+  // stays at the last stop, the current one. Stops light up as it arrives.
+  const line = document.getElementById('journey');
+  if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const dots = [...line.querySelectorAll<HTMLElement>('.dot')];
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting || dots.length < 2) return;
+      io.disconnect();
+      const tram = document.createElement('li');
+      tram.className = 'journey-tram';
+      tram.setAttribute('aria-hidden', 'true');
+      // First, not last: the last stop is styled as the last child.
+      line.prepend(tram);
+      const at = () => {
+        // Layout positions: the stops may still be sliding in, which a
+        // client rect would count.
+        return dots.map((d) => {
+          let x = d.offsetWidth / 2;
+          let y = d.offsetHeight / 2;
+          for (let n: HTMLElement | null = d; n && n !== line; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
+          return { x, y };
+        });
+      };
+      const p = at();
+      // Along the line, past the stop, so the station stays visible. The line
+      // runs down on a narrow screen, and a resize can change which way it goes.
+      const pose = (q: { x: number; y: number }, stops = p) => {
+        const down = Math.abs(stops[1].x - stops[0].x) < 4;
+        return `translate(${q.x + (down ? 19 : 57)}px, ${q.y + (down ? 27 : 0)}px) rotate(${down ? 90 : 0}deg)`;
+      };
+      tram.style.transform = pose(p[0]);
+      tram.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+      const ping = (d: HTMLElement) => d.animate(
+        [{ boxShadow: '0 0 0 2px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent)' }, { boxShadow: '0 0 0 2px var(--accent), 0 0 0 16px transparent' }],
+        { duration: 800, easing: 'ease-out' },
+      );
+      ping(dots[0]);
+      for (let i = 1; i < p.length; i++) {
+        await tram.animate([{ transform: pose(p[i - 1]) }, { transform: pose(p[i]) }], { duration: 1050, delay: 260, easing: 'cubic-bezier(0.6, 0, 0.25, 1)', fill: 'both' }).finished;
+        ping(dots[i]);
+      }
+      // Where the layout goes, the tram goes.
+      new ResizeObserver(() => {
+        const stops = at();
+        const last = stops.at(-1);
+        tram.getAnimations().forEach((a) => a.cancel());
+        if (last) tram.style.transform = pose(last, stops);
+      }).observe(line);
+    }, { threshold: 0.35 });
+    io.observe(line);
+  }
+
   import { wireToolDemos } from '../tools/tool-demo-wiring';
   wireToolDemos(document.getElementById('home-tool-demos'));
   import { plural, relativeTime } from '../../scripts/observability.js';
@@ -324,31 +386,24 @@ import BootSequence from '../site/BootSequence.astro';
     }
   }
 
-  // The hero's amber trace (NetworkTopology) follows the firewall's real
-  // rhythm, with the scale stated in text. Without data, it stays decorative
-  // and uncaptioned — no meaning is given to a motion that has none.
+  // The amber packets stopped at the hero's gate (NetworkTopology) follow the
+  // firewall's real rhythm, with the scale stated in text. Without data there
+  // are none: no meaning is given to a motion that has none.
   function tunePulse(stopped: number | null) {
     const c = pulseCadence(stopped);
     const legend = document.getElementById('proof-pulse');
     if (!c || !legend) return;
-    const pulse = document.querySelector<SVGPathElement>('.net-bg .pulse.p3');
     const num = (v: number, digits = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
-    let text: string;
-    if (c.periodSec === null) {
-      pulse?.classList.add('stopped');
-      text = S.pulseNone;
-    } else {
-      pulse?.classList.add('live');
-      pulse?.style.setProperty('animation-duration', `${c.periodSec}s`);
-      text = still ? S.pulseStill
+    const text: string = c.periodSec === null ? S.pulseNone
+      : still ? S.pulseStill
         : c.speedup > 1 ? S.pulseTimelapse
-        : c.eventsPerPulse === 1 ? S.pulseRealtimeOne : S.pulseRealtime;
-    }
+          : c.eventsPerPulse === 1 ? S.pulseRealtimeOne : S.pulseRealtime;
     legend.textContent = text
       .replace('{rate}', num(c.perHour, c.perHour < 10 ? 1 : 0))
       .replace('{n}', num(c.eventsPerPulse ?? 0))
       .replace('{f}', num(c.speedup ?? 0));
     legend.hidden = false;
+    document.dispatchEvent(new CustomEvent('hero:firewall', { detail: c.periodSec }));
   }
 
   fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then(tunePulse);
@@ -360,11 +415,15 @@ import BootSequence from '../site/BootSequence.astro';
   @media (min-width: 960px) {
     .home-tools .rows-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  /* Phone: all the tools in one column, so the micro-demos stay on the Tools
-     index and each tile keeps its name, description and badge. */
+  /* Phone: all the tools in one column, so the micro-demos and the descriptions
+     stay on the Tools index and each tile keeps its name and badge. */
   @media (max-width: 639px) {
     .home-tools { gap: 0.5rem; }
-    .home-tools :global(.demo) { display: none; }
+    .home-tools :global(:is(.demo, .desc)) { display: none; }
+    .home-tools :global(a) { align-items: center; grid-template: auto / 1.6rem minmax(0, 1fr) auto; min-height: 56px; padding-block: 0.6rem; }
+    .home-tools :global(.glyph) { grid-area: 1 / 1; margin: 0; }
+    .home-tools :global(.name) { grid-area: 1 / 2; }
+    .home-tools :global(.kind) { grid-area: 1 / 3; align-self: center; margin: 0; font-size: 0.68rem; white-space: nowrap; }
   }
   .pt-cards .card { display: flex; flex-direction: column; }
   .pt-cards h3 a { display: block; margin-block: -0.75rem; padding-block: 0.75rem; color: var(--text); }

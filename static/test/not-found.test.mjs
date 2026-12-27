@@ -11,10 +11,13 @@ test('editDistance: known vectors', () => {
   assert.equal(editDistance('kitten', 'sitting'), 3);
   assert.equal(editDistance('', 'abc'), 3);
   assert.equal(editDistance('radar', 'radar'), 0);
+  assert.equal(editDistance('hahses', 'hashes'), 1, 'two letters swapped');
+  assert.equal(editDistance('ab', 'ba'), 1);
 });
 
 test('closestRoute: a typo, a missing section and an accent reach the page', () => {
   assert.equal(closestRoute('/feramentas/', ROUTES), '/ferramentas/');
+  assert.equal(closestRoute('/ferramentas/subntes/', ROUTES), '/ferramentas/subnets/');
   assert.equal(closestRoute('/subnets', ROUTES), '/ferramentas/subnets/');
   assert.equal(closestRoute('/certifica%C3%A7%C3%B5es/', ROUTES), '/certificacoes/');
   assert.equal(closestRoute('/guia.html', ROUTES), '/guia/');

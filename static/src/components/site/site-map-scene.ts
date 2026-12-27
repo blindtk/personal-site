@@ -47,8 +47,10 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
   const css = getComputedStyle(document.documentElement);
   const c = (name: string) => new Color(css.getPropertyValue(name).trim() || '#888');
   const color = {
-    box: c('--bg-raise-2'),
-    edge: c('--border-strong'),
+    // A step lighter than the page's own surfaces: unlit boxes on a dark
+    // background otherwise leave only their labels to see.
+    box: c('--bg-raise-2').lerp(c('--text'), 0.12),
+    edge: c('--border-strong').lerp(c('--text'), 0.3),
     zone: c('--bg-raise'),
     zoneEdge: c('--border'),
     accent: c('--accent'),

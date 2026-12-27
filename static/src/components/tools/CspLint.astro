@@ -38,6 +38,8 @@ const jsStrings = {
   sumOk: s.sumOk,
   sumDirs: s.sumDirs,
   sumDirsOne: s.sumDirsOne,
+  fixRemove: s.fixRemove,
+  fixAdd: s.fixAdd,
   emptyHint: s.emptyHint,
   notCsp: s.notCsp,
   exampleWeak: s.exampleWeak,
@@ -85,6 +87,7 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
 
   <div id="csp-table">
   <div class="section-title"><h2>{s.tableTitle}</h2></div>
+  <p class="note" id="csp-fix" hidden>{s.fixHint}</p>
   <div class="table-scroll" tabindex="0" role="region" aria-label={s.scrollLabel}>
     <table class="result-table csp-rows-table">
       <thead>
@@ -118,7 +121,8 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
 </div>
 
 <script>
-  import { analyzeCsp, fillMessage } from '../../scripts/csp-lint.js';
+  import { analyzeCsp, fillMessage, withoutToken, withDirective } from '../../scripts/csp-lint.js';
+  import { pop } from './game-fx';
 
   const root = document.getElementById('csp-tool')!;
   const S = JSON.parse(root.dataset.strings!);
@@ -143,7 +147,28 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
     return span;
   }
 
+  // A flagged value is a button that takes it out; the policy is rewritten in
+  // the box, so what the visitor copies is what was graded.
+  function fixer(text: string, label: string, cls: string, change: () => string) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `csp-fixer ${cls}`;
+    btn.textContent = text;
+    btn.setAttribute('aria-label', label);
+    btn.title = label;
+    btn.addEventListener('click', () => {
+      const at = [...rowsEl.querySelectorAll('.csp-fixer')].indexOf(btn);
+      input.value = change();
+      run();
+      // The button is gone: the next one takes the focus, so it can go on.
+      const rest = rowsEl.querySelectorAll<HTMLElement>('.csp-fixer');
+      (rest[Math.min(at, rest.length - 1)] ?? input).focus({ preventScroll: true });
+    });
+    return btn;
+  }
+
   function render(result: any) {
+    if (gradeEl.textContent !== result.grade) pop(gradeEl);
     gradeEl.textContent = result.grade;
     tableBlock.hidden = result.empty;
     gradeEl.dataset.grade = tone(result.grade);
@@ -186,7 +211,10 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
         } else {
           row.tokens.forEach((tok: any, i: number) => {
             if (i > 0) val.append(document.createTextNode(' '));
-            val.append(makeSpan(tok.t, tokClass(tok.flag)));
+            const cls = tokClass(tok.flag);
+            val.append(cls
+              ? fixer(tok.t, S.fixRemove.replace('{token}', tok.t).replace('{dir}', row.name), cls, () => withoutToken(input.value, row.name, tok.t))
+              : makeSpan(tok.t, ''));
           });
         }
 
@@ -196,6 +224,10 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
         verdict.textContent = row.missing
           ? `∅ ${S.recommendPrefix} ${row.recommend}`
           : S.verdict[row.verdict];
+        if (row.missing) {
+          const label = `${S.fixAdd} ${row.name} ${row.recommend}`;
+          verdict.append(' ', fixer(`+ ${S.fixAdd}`, label, 'tok-add', () => withDirective(input.value, row.name, row.recommend)));
+        }
 
         tr.append(dir, val, verdict);
         return tr;
@@ -204,6 +236,9 @@ const tokClass = (flag: string | null) => (flag === 'bad' ? 'tok-bad' : flag ===
   }
 
   const run = () => render(analyzeCsp(input.value));
+  input.addEventListener('input', run);
+  document.getElementById('csp-fix')!.hidden = false;
+  run();
   document.getElementById('csp-run')!.addEventListener('click', run);
   document.getElementById('csp-weak')!.addEventListener('click', () => {
     input.value = S.exampleWeak;

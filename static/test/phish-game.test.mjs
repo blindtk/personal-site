@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  missedKinds,
   LIVES, PER_LEVEL, BASE_TIME_MS, MIN_TIME_MS,
   levelFor, timeLimitMs, createGame, fromText, locate, segments,
 } from '../src/scripts/phish-game.js';
@@ -38,6 +39,37 @@ test('createGame: the 5th answer raises the level and shortens the time; the 4th
   g.next();
   assert.equal(g.level(), 2);
   assert.ok(g.limitMs() < BASE_TIME_MS);
+});
+
+test('createGame: a paused clock does not run, and expires at the same millisecond of reading', () => {
+  const c = clock();
+  const g = createGame({ scenarios: mk(3), now: c.now, rng: () => 0 });
+  g.next();
+  c.advance(5000);
+  g.pause();
+  c.advance(60_000);
+  g.pause(); // hidden twice: the first one counts
+  assert.equal(g.tick(), null);
+  assert.equal(g.remainingMs(), BASE_TIME_MS - 5000);
+  g.resume();
+  g.resume();
+  c.advance(BASE_TIME_MS - 5001);
+  assert.equal(g.tick(), null);
+  c.advance(1);
+  assert.equal(g.tick()?.timedOut, true);
+});
+
+test('createGame: `count` ends the game on that message', () => {
+  const g = createGame({ scenarios: mk(10), rng: () => 0, count: 2 });
+  assert.equal(g.answer(g.next().verdict).over, null);
+  assert.equal(g.answer(g.next().verdict).over, 'deck');
+  assert.equal(g.next(), null);
+});
+
+test('missedKinds: one count per message, most frequent first', () => {
+  const s = (...kinds) => ({ signals: kinds.map((kind) => ({ kind })) });
+  assert.deepEqual(missedKinds([s('link', 'link', 'sender'), s('link')]), [{ kind: 'link', count: 2 }, { kind: 'sender', count: 1 }]);
+  assert.deepEqual(missedKinds([]), []);
 });
 
 test('timeLimitMs: shortens with the level and never goes below the minimum', () => {

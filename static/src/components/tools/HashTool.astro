@@ -8,7 +8,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = t(lang).tools.hashes;
 
-const jsStrings = { copy: s.copy, copied: s.copied, noMatch: s.noMatch, noFileChosen: s.noFileChosen, match: s.match, computing: s.computing, generate: s.generate, copyFailed: s.copyFailed };
+const jsStrings = { copy: s.copy, copied: s.copied, noMatch: s.noMatch, noFileChosen: s.noFileChosen, match: s.match, computing: s.computing, generate: s.generate, copyFailed: s.copyFailed, bitsHint: s.bitsHint, bitsChanged: s.bitsChanged, bitsSame: s.bitsSame };
 const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 ---
 
@@ -35,6 +35,14 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   </div>
 
   <div id="hash-results" hidden>
+    <figure class="hash-bits" id="hash-bits" hidden>
+      <svg viewBox="0 0 160 160" id="hash-bits-svg" aria-hidden="true"></svg>
+      <figcaption>
+        <strong class="mono">{s.bitsTitle}</strong>
+        <span class="hash-bits-n mono" id="hash-bits-n" aria-hidden="true"></span>
+        <span id="hash-bits-text">{s.bitsHint}</span>
+      </figcaption>
+    </figure>
     {ALGS.map((alg) => (
       <div class="hash-row" data-alg={alg}>
         <span class="alg">{alg}</span>
@@ -54,6 +62,8 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 <script>
   import { md5 } from '../../scripts/md5.js';
   import { parseExpectedHash } from '../../scripts/hash-verify.js';
+  import { bitsOf, changedBits } from '../../scripts/hash-bits.js';
+  import { fx } from './game-fx';
 
   const root = document.getElementById('hash-tool')!;
   const strings = JSON.parse(root.dataset.strings!);
@@ -80,7 +90,41 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     return new TextEncoder().encode(input.value);
   }
 
-  async function run() {
+  // ---- SHA-256 as a 16 × 16 picture: a letter changes half of it.
+  const NS = 'http://www.w3.org/2000/svg';
+  const bitsEl = document.getElementById('hash-bits')!;
+  const cells = Array.from({ length: 256 }, (_, i) => {
+    const r = document.createElementNS(NS, 'rect');
+    for (const [k, v] of Object.entries({ x: (i % 16) * 10 + 1, y: Math.floor(i / 16) * 10 + 1, width: 8, height: 8, rx: 1.5 })) r.setAttribute(k, String(v));
+    return r;
+  });
+  document.getElementById('hash-bits-svg')!.append(...cells);
+  let shown = '';
+  function drawBits(hash: string, edited: boolean) {
+    const bits = bitsOf(hash);
+    const moved = new Set(edited ? changedBits(shown, hash) : []);
+    cells.forEach((c, i) => {
+      c.setAttribute('class', `${bits[i] ? 'one' : 'zero'}${moved.has(i) ? ' moved' : ''}`);
+      if (moved.has(i)) fx(c, [{ opacity: 0.1 }, { opacity: 1 }], { duration: 260, delay: (i % 16) * 9 });
+    });
+    const compared = edited && shown !== '';
+    document.getElementById('hash-bits-n')!.textContent = compared && moved.size ? String(moved.size) : '';
+    document.getElementById('hash-bits-text')!.textContent = !compared
+      ? strings.bitsHint
+      : moved.size
+        ? strings.bitsChanged.replace('{n}', String(moved.size)).replace('{pct}', String(Math.round((moved.size / 256) * 100)))
+        : strings.bitsSame;
+    shown = hash;
+    bitsEl.hidden = false;
+  }
+
+  // Typing overlaps the hashing: only the last run may write its result.
+  let turn = 0;
+  // The run that disabled the button is the one that gives it back.
+  let holder = 0;
+
+  async function run(live = false) {
+    const mine = ++turn;
     const rows = results.querySelectorAll<HTMLElement>('.hash-row');
     // Clear the previous result BEFORE computing: if the computation fails
     // (MD5 refuses inputs ≥ 2 GiB; WebCrypto can also reject), the previous
@@ -91,19 +135,26 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
       row.classList.remove('match');
     }
     for (const el of [noMatchEl, matchEl, emptyEl, errorEl]) el.hidden = true;
-    generateBtn.disabled = true;
-    generateBtn.textContent = strings.computing;
+    if (!live) {
+      holder = mine;
+      bitsEl.hidden = true;
+      generateBtn.disabled = true;
+      generateBtn.textContent = strings.computing;
+    }
     // Two frames, so «computing…» is painted before a big file blocks on MD5.
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (!live) await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     try {
       const bytes = await getInputBytes();
       const expected = parseExpectedHash(verifyInput.value);
       let matched = '';
+      if (mine !== turn) return;
       emptyEl.hidden = bytes.length > 0;
 
       for (const row of rows) {
         const alg = row.dataset.alg!;
         const hash = await digest(alg, bytes);
+        if (mine !== turn) return;
+        if (alg === 'SHA-256') drawBits(hash, live);
         row.querySelector('.val')!.textContent = hash;
         const match = expected !== '' && hash === expected;
         row.classList.toggle('match', match);
@@ -114,19 +165,26 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
       matchEl.hidden = matched === '';
       matchEl.textContent = `${strings.match} (${matched})`;
     } catch {
+      if (mine !== turn) return;
       for (const row of rows) row.querySelector('.val')!.textContent = '';
+      bitsEl.hidden = true;
       errorEl.hidden = false;
     } finally {
-      generateBtn.disabled = false;
-      generateBtn.textContent = strings.generate;
+      // Also when typing took over: the button must not stay stuck.
+      if (holder === mine) {
+        generateBtn.disabled = false;
+        generateBtn.textContent = strings.generate;
+      }
     }
     results.hidden = false;
   }
 
   // Hashes on screen must belong to the input on screen.
-  const stale = () => { results.hidden = true; };
+  const stale = () => { turn += 1; results.hidden = true; };
+  // A text is hashed as it is typed; a very long one, and a file, on request.
+  const LIVE_MAX = 100_000;
 
-  generateBtn.addEventListener('click', run);
+  generateBtn.addEventListener('click', () => run());
   verifyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   verifyInput.addEventListener('input', stale);
   document.getElementById('hash-clear')!.addEventListener('click', () => {
@@ -148,8 +206,11 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
       fileInput.value = '';
       fileNameEl.textContent = strings.noFileChosen;
     }
-    stale();
+    if (fileInput.files?.length || input.value.length > LIVE_MAX) stale();
+    else run(true);
   });
+  if (!input.value) input.value = input.placeholder;
+  run(true);
 
   results.addEventListener('click', async (e) => {
     const btn = (e.target as HTMLElement).closest('.copy-btn') as HTMLButtonElement | null;
@@ -183,6 +244,17 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+  .hash-bits { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin: 1.4rem 0; }
+  .hash-bits[hidden] { display: none; }
+  .hash-bits svg { flex: 0 1 15rem; width: 15rem; height: auto; }
+  .hash-bits :global(rect) { fill: var(--bg-raise-2); }
+  .hash-bits :global(rect.one) { fill: var(--accent); }
+  .hash-bits :global(rect.moved) { stroke: var(--accent-2); stroke-width: 1.5; }
+  .hash-bits :global(rect.one.moved) { fill: var(--accent-2); }
+  .hash-bits figcaption { flex: 1 1 14rem; display: grid; gap: 0.3rem; color: var(--muted); }
+  .hash-bits strong { color: var(--text); }
+  .hash-bits-n { font-size: clamp(2.6rem, 7vw, 4rem); font-weight: 700; line-height: 1.05; color: var(--accent-2); }
+  .hash-bits-n:empty { display: none; }
   .hash-ok { color: var(--accent); }
   .file-picker {
     display: flex;

@@ -1,35 +1,35 @@
 {
-  "version": "1.1.0",
-  "reviewed": "2026-12-24",
+  "version": "2.0.0",
+  "reviewed": "2026-12-27",
   "areas": [
     {
       "id": "scams",
       "title": "Scams",
-      "lead": "Most start with a call or a message; these habits take away the hurry that makes them work."
+      "lead": "Almost all start with a call or a message, and with hurry."
     },
     {
       "id": "accounts",
       "title": "Accounts",
-      "lead": "Your email opens all your other accounts, so that is where you start."
+      "lead": "Start with your email: it opens all the others."
     },
     {
       "id": "money",
       "title": "Money",
-      "lead": "Low limits, alerts switched on, and the payee’s name read before you confirm."
+      "lead": "Low limits, alerts on, and an eye on who gets paid."
     },
     {
       "id": "phone",
       "title": "Phone",
-      "lead": "Your bank, your email and your documents in one object that lives in a pocket and gets left in taxis."
+      "lead": "Your bank, email and documents are on it. It is worth protecting well."
     },
     {
       "id": "devices",
       "title": "Computer and home",
-      "lead": "Updates, an encrypted disk, and a router that is not still as it came out of the box."
+      "lead": "Your computer, the Wi-Fi and the family’s devices."
     },
     {
       "id": "recovery",
-      "title": "Recovery",
+      "title": "If something goes wrong",
       "lead": "What you do today so that a bad day does not cost you your photos or your accounts."
     }
   ],
@@ -39,14 +39,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 10,
-      "title": "Make bookmarks your front door",
+      "title": "Do not open links in texts",
       "why": "Texts in the name of CTT, the tax authority (AT) or EDP lead to copied pages or fake payments. AT says it never sends links to confirm data or to pay.",
       "steps": [
-        "Create a bookmarks folder with every site where you pay bills or sign in with your tax number.",
-        "Faced with a fee, a debt or a cut-off notice, ignore the link and check your account from the bookmark.",
-        "Play ten rounds of the link game, to learn to recognise the real domain."
+        "Got a text about a fee, a debt or a parcel on hold? Do not tap the link.",
+        "Type the site’s address into the browser yourself, or open the official app.",
+        "Sign in and see whether anything is owed. If nothing is there, the message was fake.",
+        "Delete the message and block the number.",
+        "Bookmark the sites where you pay bills: tax office, bank, electricity, water.",
+        "Practise with the link game on this site. It takes ten rounds."
       ],
-      "check": "You open the Portal das Finanças and your bank from bookmarks, without a message or a search.",
+      "check": "You open the Portal das Finanças and your bank from bookmarks, with no message involved.",
       "tool": "link-game",
       "sources": [
         {
@@ -64,14 +67,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "End the call and restart it yourself",
+      "title": "Hang up and call your bank yourself",
       "why": "Banco de Portugal has warned about calls that imitated its own number. The name on your screen identifies no one.",
       "steps": [
-        "If a call is about money, codes or an account at risk, hang up, even halfway through a sentence.",
-        "Get the number from your card or your bank’s app, and dial it yourself.",
-        "Do not use the number or link you were given in the call or message."
+        "Someone called about money, codes or an account at risk? Hang up. You do not owe an explanation.",
+        "Wait a minute and breathe. Hurry is their weapon.",
+        "Find your bank’s number on the back of your card or in its app.",
+        "Call that number yourself and ask whether anything is wrong.",
+        "Never use the number or the link you were given on the call.",
+        "Save the bank’s number in your contacts now, so you never look for it in a hurry."
       ],
-      "check": "Your bank’s number is saved in your contacts, copied from the back of the card and not from a message.",
+      "check": "Your bank’s number is in your contacts, copied from your card.",
       "tool": "phishing",
       "sources": [
         {
@@ -89,12 +95,15 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Do not follow a buyer’s MB WAY instructions",
-      "why": "Joining MB WAY at a Multibanco cash machine ties a number to a card. If the number is the “buyer’s”, they are the one paying with yours.",
+      "title": "Sell safely with MB WAY",
+      "why": "The fake buyer gets you to link their number to your card. From then on, they are the one spending your money.",
       "steps": [
-        "Link only your own number to MB WAY, and never with a stranger dictating the steps.",
-        "Give your number and nothing else. If the deal only moves forward with a Multibanco machine or a code, there is no deal.",
-        "Read the screen before accepting: “Pedir dinheiro” takes money from you, “Enviar dinheiro” is what pays you."
+        "Give the buyer your phone number and nothing else.",
+        "Were you asked to go to a cash machine to get paid? It is a scam. You never need one to receive money.",
+        "Never link a number that is not yours to MB WAY.",
+        "Do not tell anyone your MB WAY PIN or a withdrawal code.",
+        "Read the screen before you accept. If it is a request for money, you are the one paying.",
+        "Open your bank’s app and check the money arrived. Only then hand over the item."
       ],
       "check": "Your bank confirms that only your own number is linked to your cards in MB WAY.",
       "sources": [
@@ -113,14 +122,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Never read a code out loud",
+      "title": "Never tell anyone a code",
       "why": "A code sent by SMS works as a signature. Say it out loud and whoever heard it signs for you.",
       "steps": [
-        "For a payment, compare the amount and the merchant in the SMS with what you are buying. If they do not match, stop.",
-        "Type the code only into the page or app where you started the operation yourself.",
-        "Anyone asking you for a code is scamming you, whatever the story. If you did not request one, change your password or tell your bank."
+        "Got a code by text? Read the whole message, not just the digits.",
+        "Check that you started that purchase or sign-in yourself.",
+        "For a purchase, compare the amount and the shop with what you are paying.",
+        "Type the code only on the site or app where you started.",
+        "Is someone asking for the code? Stop. Your bank, MB WAY and your friends never need it.",
+        "If you did not request a code, change that account’s password. If it is your bank’s, call them."
       ],
-      "check": "For the last code you received, you can say which operation you started, and on which site.",
+      "check": "You remember the last code you got, and what it was for.",
       "tool": "phishing",
       "incidents": [
         "account-compromise"
@@ -141,12 +153,15 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Refuse to install apps during a call",
-      "why": "A support app serves a scammer as well as it serves a technician: it hands over your screen and, often, the controls.",
+      "title": "Do not install apps for a caller",
+      "why": "These apps show your screen to the caller and often let them control the device.",
       "steps": [
-        "If you are asked to install an app or share your screen on a call you did not request, hang up.",
-        "If you already installed it, take the device offline and call your bank from another phone.",
-        "Then remove the app and, on another device, change the passwords you used on that one."
+        "Did a caller ask you to install an app or share your screen? Hang up.",
+        "If you already installed it, turn off Wi-Fi and mobile data on that device.",
+        "Call your bank from another phone and tell them what happened.",
+        "Delete the app. Common names: AnyDesk, TeamViewer, RustDesk.",
+        "On another device, change your email and bank passwords.",
+        "Go through the installed apps and delete any you do not recognise."
       ],
       "check": "The app lists on your phone and computer show no remote-access program you do not recognise.",
       "incidents": [
@@ -165,14 +180,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 10,
-      "title": "Settle at home how a request for money gets confirmed",
-      "why": "The “olá pai, olá mãe” scam goes out to many people, waiting for one to reply. A rule already settled saves you thinking on the spot.",
+      "title": "Agree on a rule with your family",
+      "why": "The “olá pai, olá mãe” scam goes out to many people, waiting for one to reply. With a rule in place, no one has to think in a hurry.",
       "steps": [
-        "Decide how money is asked for in the family, for example only on a voice call. In writing, the answer is no.",
-        "Anyone writing from a contact you have not saved waits. First, speak to the person on the contact you already have.",
-        "Show parents and grandparents one of these messages that you or a friend received. A real case sticks."
+        "Show your parents and grandparents an “olá pai, olá mãe, I changed my number” message.",
+        "Agree that any request for money by message gets a no.",
+        "Whoever gets a request calls the person’s old number and talks to them.",
+        "Pick a word only the family knows. Artificial intelligence can already imitate voices.",
+        "On a panicked call, ask for that word before doing anything.",
+        "Share the word in person, never in writing."
       ],
-      "check": "You ask each of them how they would ask for money in a crisis, and they all give the same answer.",
+      "check": "You ask each person for the word, and they all know it.",
       "sources": [
         {
           "name": "PJ: \"Olá pai, olá mãe\" scams (PT)",
@@ -181,16 +199,43 @@
       ]
     },
     {
+      "id": "scams-online-shop",
+      "area": "scams",
+      "level": 1,
+      "minutes": 5,
+      "title": "Check that an online shop is real",
+      "why": "Some fake shops look just like real ones and advertise on social networks. You pay and nothing arrives.",
+      "steps": [
+        "Look at the site’s address. Extra letters or odd endings are a bad sign.",
+        "Look at the foot of the page for the company name, address and a contact. If there is none, leave.",
+        "Search for the shop’s name together with “scam” or “complaints”.",
+        "Be wary of a price far below everyone else’s, and of countdown timers.",
+        "Pay with a virtual card or another protected method. Do not pay a shop you do not know by bank transfer.",
+        "Keep the order confirmation. In the European Union you usually have 14 days to cancel an online purchase."
+      ],
+      "check": "You can name the company behind the last shop you bought from.",
+      "tool": "link-game",
+      "sources": [
+        {
+          "name": "Your Europe: returns",
+          "url": "https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_en.htm"
+        }
+      ]
+    },
+    {
       "id": "scams-check-the-firm",
       "area": "scams",
       "level": 2,
       "minutes": 5,
-      "title": "Check the firm before investing or borrowing",
-      "why": "Guaranteed profit and no-questions credit are common bait. Money handed to an unauthorised firm lacks the legal guarantees.",
+      "title": "Check the company before you invest",
+      "why": "Give money to an unauthorised company and you lose the protections the law gives you.",
       "steps": [
-        "Look the firm up with Banco de Portugal (credit and banks) and CMVM (investments).",
-        "Read the alerts too, but absence proves nothing: CMVM itself says its list is not complete.",
-        "Do not pay advance fees to receive a loan or to withdraw profits."
+        "Do they promise guaranteed profit or credit with no questions? Be suspicious at once.",
+        "Write down the company’s exact name and its website address.",
+        "For loans, look the company up at www.bportugal.pt. For investments, at www.cmvm.pt.",
+        "Check that the website and contact match the official list. Some scammers copy real names.",
+        "Read the alerts too. If the company is not in them, that does not prove it is honest.",
+        "Pay nothing in advance to receive a loan or withdraw profits."
       ],
       "check": "You found the firm’s exact name and website in the official list of authorised firms, not just in an advert.",
       "sources": [
@@ -209,12 +254,16 @@
       "area": "scams",
       "level": 3,
       "minutes": 30,
-      "title": "Shrink what is publicly known about you",
+      "title": "Show less about yourself online",
       "why": "Address, family, holidays and bosses, all public, give someone who wants to fool you a believable made-to-measure story.",
       "steps": [
-        "Search for your name, phone number and email, and note what comes up.",
-        "Close your friends list and old posts on social networks, and take your phone number off the profile.",
-        "Check whether the photos you publish on your own sites carry the location in their metadata, the data hidden inside the file."
+        "Open a private window and search for your name, phone number and email.",
+        "Note where your address, number or family photos appear.",
+        "On social networks, take your phone number and date of birth off your profile.",
+        "Limit old posts and your friends list to people you know.",
+        "Post your holiday photos only after you are back.",
+        "See whether your photos carry a hidden location. The tool on this site shows it and removes it.",
+        "Ask the sites that show your data to delete it. You can also ask Google to take it out of search."
       ],
       "check": "In a private window, signed out, a search for your name no longer shows your address or phone number.",
       "tool": "exif",
@@ -225,12 +274,19 @@
       "area": "accounts",
       "level": 1,
       "minutes": 15,
-      "title": "Lock your email with a second step",
-      "why": "Whoever gets into your email can reset every other account. The second step stops someone who only has the password.",
+      "title": "Protect your email",
+      "why": "Whoever gets into your email can change the password on every other account. A second step stops someone who only knows the password.",
       "steps": [
-        "Google: at myaccount.google.com, in the security section, turn on 2-Step Verification.",
-        "Apple: Settings, your name, Sign-In & Security. Confirm it is on.",
-        "Prefer an authenticator app or a passkey over SMS whenever the service allows it."
+        "Start with the email you use to recover your other accounts.",
+        "Gmail: open myaccount.google.com, go to Security and choose 2-Step Verification.",
+        {
+          "on": "iphone",
+          "text": "Apple Account: Settings, your name, Sign-In & Security. Check that two-factor authentication is on."
+        },
+        "Another email: search its security settings for “two-step” or “two-factor”.",
+        "Pick an authenticator app or a passkey, if offered. SMS will do, but it is the weakest.",
+        "Check that the recovery phone and email are still yours.",
+        "Do the same for your bank, social networks and the shops you use."
       ],
       "check": "In the account’s security settings the second step is on, and the number or device listed there is still yours.",
       "incidents": [
@@ -253,14 +309,24 @@
       "area": "accounts",
       "level": 1,
       "minutes": 10,
-      "title": "See whether your data is already in breaches",
+      "title": "See if your password was stolen",
       "why": "Lists of stolen emails and passwords are tried on other sites, years after the attack that exposed them.",
       "steps": [
-        "Search for your email at haveibeenpwned.com and read which data leaked from each service.",
-        "Test your oldest passwords with the tool on this site, which does not send the password.",
-        "Change the ones that show up, everywhere you used them."
+        "Open haveibeenpwned.com and type your email.",
+        "Read the list: it shows which sites were attacked and which of your data leaked.",
+        "Test your old passwords with the tool on this site. The password never leaves your device.",
+        {
+          "on": "iphone",
+          "text": "Open the Passwords app and go to Security: it shows the exposed and reused ones."
+        },
+        {
+          "on": "android",
+          "text": "Open passwords.google.com and run the check on your saved passwords."
+        },
+        "Change the ones that show up, on every site where you used them.",
+        "At haveibeenpwned.com, turn on the email notice for the next breach."
       ],
-      "check": "Your current email password returns zero matches in the tool.",
+      "check": "Your current email password returns zero results in this site’s tool.",
       "tool": "pwned",
       "incidents": [
         "data-breach"
@@ -275,10 +341,19 @@
       "title": "Use a password manager",
       "why": "A reused password opens every account you used it on, as soon as just one of those sites is breached.",
       "steps": [
-        "Pick a manager: the one built into iPhone or Android will do, as will Bitwarden or 1Password.",
-        "Create a long master password, made of several words, that you use nowhere else.",
-        "Write it on paper and keep it at home, apart from your contacts sheet. If you forget it, the service may have no way to recover it.",
-        "Today, change the ones for email, bank and your Apple or Google account. The rest, as you use them."
+        "Pick one. The one on your phone is enough; Bitwarden and 1Password work too.",
+        {
+          "on": "iphone",
+          "text": "Open the Passwords app. In Settings, General, AutoFill & Passwords, check that it is on."
+        },
+        {
+          "on": "android",
+          "text": "In Settings, search for “autofill” and choose Google or the manager you installed."
+        },
+        "If the manager asks for a master password, join four or five random words. Use it nowhere else.",
+        "Write it on paper and keep it at home. If you forget it, there may be no way to recover it.",
+        "Change three today: email, bank, and your Apple or Google account. Let the manager create them.",
+        "Replace the others little by little, whenever you sign in to a site."
       ],
       "check": "The manager fills in your email sign-in, and the password it holds is different from all the others.",
       "tool": "passwords",
@@ -298,12 +373,15 @@
       "area": "accounts",
       "level": 1,
       "minutes": 5,
-      "title": "Protect WhatsApp with a second code",
-      "why": "The account is tied to the number, not the device. Without a second code, six digits read out on a call are enough for it to change hands.",
+      "title": "Protect WhatsApp",
+      "why": "Without a PIN, reading six digits out on a call is enough to lose your account.",
       "steps": [
-        "In the account settings, turn on two-step verification and create the PIN or password it asks for.",
-        "Add an email address, so you can recover that code.",
-        "Open linked devices and log out any you do not recognise."
+        "Open WhatsApp, go to Settings and then Account.",
+        "Choose two-step verification and create a PIN.",
+        "Add your email, so you can recover the PIN if you forget it.",
+        "Back in Settings, open linked devices. Log out any you do not know.",
+        "Under Privacy, show your profile photo to your contacts only.",
+        "If a friend asks for a code you got by text, do not send it. Call them: their account may be stolen."
       ],
       "check": "You know the PIN by heart, and the email you gave to recover it is one you can still open.",
       "incidents": [
@@ -321,18 +399,48 @@
       ]
     },
     {
+      "id": "accounts-social",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 15,
+      "title": "Protect your social accounts",
+      "why": "Whoever steals your account talks to your friends as if they were you, and asks them for money.",
+      "steps": [
+        "Instagram and Facebook: in settings, open Accounts Center and then Password and security.",
+        "Turn on two-factor authentication for each account.",
+        "Open the list of where you are logged in and log out anything that is not yours.",
+        "Check that the account’s email and phone number are current.",
+        "On other networks, such as TikTok or LinkedIn, look for “security” in settings and do the same.",
+        "Messages about “copyright” or “account deletion” are almost always fake. Do not open the link."
+      ],
+      "check": "You sign in on a new device and the account asks for a second code.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Instagram: two-factor authentication",
+          "url": "https://help.instagram.com/566810106808145"
+        }
+      ]
+    },
+    {
       "id": "accounts-id-copies",
       "area": "accounts",
       "level": 2,
       "minutes": 5,
-      "title": "Ask why before handing over an ID copy",
+      "title": "Be careful with copies of your ID",
       "why": "The card brings together your name, photo, signature and tax number. Once you hand over a copy, you do not control who else gets it.",
       "steps": [
-        "Ask which law the request rests on. As a rule, a copy needs a law, a court order or your consent.",
-        "If no law requires it, you can refuse. Offer to identify yourself at the counter or, where accepted, with the Chave Móvel Digital.",
-        "If you decide to give one, cover what they did not ask for and write across it the name of whoever receives it."
+        "Asked for a copy? Ask what it is for and which law requires it.",
+        "Offer to show the card at the counter, without letting them copy it.",
+        "Ask whether they accept the Chave Móvel Digital instead of a copy.",
+        "If no law requires it, you can say no.",
+        "If you decide to give one, cover the details they did not ask for.",
+        "Write across the copy who it is for, what it is for and the date.",
+        "Afterwards, delete the photo of the card left on your phone or in your email."
       ],
-      "check": "The last time someone asked you for a copy, you knew which law justified it, or you did not give it.",
+      "check": "You know who you gave the last copy to, and why.",
       "incidents": [
         "data-breach"
       ],
@@ -348,14 +456,17 @@
       "area": "accounts",
       "level": 2,
       "minutes": 10,
-      "title": "Treat your Chave Móvel Digital like your wallet",
-      "why": "The Chave Móvel Digital signs you in to public and private portals, and can sign documents in your name.",
+      "title": "Protect your Chave Móvel Digital",
+      "why": "It opens the tax office and social security in your name, and signs documents.",
       "steps": [
-        "Sign in to the reserved area at autenticacao.gov.pt and check that the email shown there is yours.",
-        "Use a PIN that is neither your date of birth nor your phone’s passcode.",
-        "Enter the temporary code only when you started the sign-in yourself."
+        "Open autenticacao.gov.pt and sign in to the reserved area.",
+        "Check that the phone number and email shown are yours.",
+        "Change the PIN if it is your date of birth or the same as your phone’s passcode.",
+        "Keep the PIN in your password manager, not in your notes.",
+        "Type the temporary code only when you started the sign-in yourself.",
+        "If you change phone number, update it here before you lose the old one."
       ],
-      "check": "You can sign in to the reserved area, it shows your current email, and the PIN differs from your phone’s.",
+      "check": "You sign in at autenticacao.gov.pt and see your own number and email.",
       "incidents": [
         "account-compromise"
       ],
@@ -375,12 +486,19 @@
       "area": "accounts",
       "level": 2,
       "minutes": 15,
-      "title": "Review open sessions and forwarding rules",
-      "why": "A patient intruder changes nothing you would notice: they stay and read. A forgotten session or a hidden forwarding rule is all they need.",
+      "title": "See who is signed in to your account",
+      "why": "An intruder can read your email for months without changing a thing. These screens show whether anyone is there.",
       "steps": [
-        "Go to google.com/devices, or your account’s device list, and sign out what you do not recognise.",
-        "In Gmail, open the settings and read the forwarding tab and the filters.",
-        "Check the recovery phone and email, and remove connected apps you no longer use."
+        "Google: open google.com/devices and read the list of devices.",
+        {
+          "on": "iphone",
+          "text": "Apple Account: Settings, your name. Your devices are at the bottom of the screen."
+        },
+        "Sign out of anything you do not recognise or no longer use.",
+        "In Gmail, on a computer, open settings and the forwarding tab. Delete addresses that are not yours.",
+        "In the same place, open the filters and delete any you did not create.",
+        "Remove access for connected apps you no longer use.",
+        "Found something odd? Change your password now."
       ],
       "check": "Every device on the list is yours, and there is no forwarding you did not create.",
       "incidents": [
@@ -402,12 +520,15 @@
       "area": "accounts",
       "level": 2,
       "minutes": 15,
-      "title": "Create passkeys on your main accounts",
-      "why": "A passkey is tied to the address where you created it. On a fake page, there is nothing you could hand over by mistake.",
+      "title": "Sign in without a password",
+      "why": "You sign in with your face or finger. The key does not work on a fake site, so there is nothing to hand over by mistake.",
       "steps": [
-        "In your Google Account security settings, create a passkey on your phone.",
-        "Do the same on other important services that offer it.",
-        "Create a second one on another device of yours, so you do not depend on just one."
+        "Update your phone and check that it has a screen lock.",
+        "Open g.co/passkeys and sign in to your Google Account.",
+        "Create a passkey and confirm it with your face or finger.",
+        "Create another on a second device of yours, so you do not depend on just one.",
+        "Look for “passkey” in the security settings of your other main accounts and repeat.",
+        "Do not create passkeys on a work computer or on someone else’s."
       ],
       "check": "You sign in with your fingerprint, face or device PIN, without typing the password.",
       "incidents": [
@@ -426,12 +547,21 @@
       "area": "accounts",
       "level": 3,
       "minutes": 30,
-      "title": "Turn on Google’s or Apple’s stronger protection",
+      "title": "Turn on maximum account protection",
       "why": "Journalists, activists, politicians and executives face prepared attacks. These modes trade comfort for tighter rules.",
       "steps": [
-        "Sort out recovery first: at Apple, with this option on, only you or your recovery contact can get the data back.",
-        "Google: enrol in the Advanced Protection Program.",
-        "Apple: under iCloud, turn on Advanced Data Protection, after updating all your devices."
+        "Decide whether you need it. It is for likely targets: journalists, activists, politicians, executives.",
+        "Prepare recovery first: codes on paper and someone you trust.",
+        "Google: open landing.google.com/advancedprotection and enrol in Advanced Protection.",
+        {
+          "on": "iphone",
+          "text": "Update all your Apple devices before you go on."
+        },
+        {
+          "on": "iphone",
+          "text": "Settings, your name, iCloud: turn on Advanced Data Protection. If you lose your recovery method, Apple cannot help you."
+        },
+        "For a week, see which apps stopped working and look for an alternative."
       ],
       "check": "Your account page shows it as active, and your recovery method is on paper or with someone you trust.",
       "incidents": [
@@ -454,12 +584,17 @@
       "area": "accounts",
       "level": 3,
       "minutes": 60,
-      "title": "Use two physical security keys",
+      "title": "Use a physical security key",
       "why": "A code can be read out, copied or forwarded. A physical key’s answer is only good at the address where you registered it.",
       "steps": [
-        "Buy two FIDO2-compatible keys. With only one, losing it could lock you out of the account.",
-        "Register both with your email and your password manager.",
-        "Then remove SMS as a second step on the accounts that allow it."
+        "Buy two FIDO2 keys: one to use and one spare.",
+        "Check that they fit your device: USB-C, NFC or both.",
+        "Register both with your email, under Security, two-step verification.",
+        "Do the same with your password manager.",
+        "Give each key a name you will recognise.",
+        "Try signing in with each one before you change anything else.",
+        "Remove SMS as a second step, where the service allows it.",
+        "Keep the spare away from home or in a safe."
       ],
       "check": "The account lists two keys, with names you can tell apart, and SMS is gone from the options.",
       "incidents": [
@@ -482,12 +617,15 @@
       "area": "money",
       "level": 1,
       "minutes": 10,
-      "title": "Turn on alerts for every transaction",
+      "title": "Turn on your bank’s alerts",
       "why": "As a rule, once you alert the bank, further unauthorised payments are its responsibility. The sooner you know, the less you lose.",
       "steps": [
-        "In your bank’s app, turn on notifications for purchases, transfers and withdrawals, with no minimum.",
-        "Do the same in the MB WAY app and for any other cards you have.",
-        "When an alert surprises you, open the app to look at it. Do not follow links or numbers that arrive by SMS."
+        "Open your bank’s app and look for “notifications” or “alerts” in settings.",
+        "Turn on alerts for purchases, transfers and withdrawals.",
+        "If it asks for a minimum amount, set zero or the lowest allowed.",
+        "Do the same in the MB WAY app and for your other cards.",
+        "Check on your phone that those apps are allowed to send notifications.",
+        "Got an alert you do not recognise? Open the app and, if it was not you, call your bank at once."
       ],
       "check": "Pay for a coffee: the notification with the amount reaches your phone within moments.",
       "incidents": [
@@ -506,12 +644,15 @@
       "area": "money",
       "level": 1,
       "minutes": 0,
-      "title": "Read the account holder’s name before confirming",
+      "title": "Read the name before you transfer",
       "why": "An IBAN swapped on an invoice, or by a virus on your computer, sends the money to someone else, and recovery is uncertain.",
       "steps": [
-        "With a Portuguese IBAN, the bank shows the first account holder before you confirm. Compare it.",
-        "For other euro-area countries, type the payee’s name and read the verification result.",
-        "If the name does not match or the IBAN has changed, call the number you already had."
+        "Type or paste the IBAN and check the last four digits.",
+        "For a Portuguese IBAN, the bank shows the account holder’s name before you confirm. Read it.",
+        "For another euro-area country, type the payee’s name and read the verification result.",
+        "The name does not match? Do not confirm.",
+        "Did a supplier change IBAN by email? Call them on the number you already had.",
+        "For a large amount, send one euro first and confirm it arrived."
       ],
       "check": "On your next transfer, you can say which name the bank showed you before you confirmed.",
       "sources": [
@@ -530,13 +671,15 @@
       "area": "money",
       "level": 1,
       "minutes": 5,
-      "title": "Set MB WAY to what you spend in a day",
+      "title": "Lower your MB WAY limit",
       "why": "The daily purchase limit starts at €1,000 and can go up to €10,000. Transfers have separate limits: up to €2,000 each time.",
       "steps": [
-        "In the app, open Mais, Definições, Segurança, Limites para compras. Enter what you spend on an ordinary day.",
-        "Use an MB WAY PIN that differs from your phone’s passcode. Tell it to no one.",
-        "Under “Os meus dispositivos”, in Definições, remove old devices.",
-        "Transfers are not covered by this menu. Ask your bank what your maximum is and whether it can bring it down."
+        "Open the MB WAY app and go to Mais, Definições, Segurança.",
+        "Choose “Limites para compras” and enter what you spend on an ordinary day.",
+        "Check that your MB WAY PIN is not the same as your phone’s passcode.",
+        "Under “Os meus dispositivos”, remove old phones.",
+        "Ask your bank what your MB WAY transfer limit is and whether it can lower it. It is a separate limit.",
+        "Need to spend more? Raise the limit that day, then lower it again."
       ],
       "check": "A purchase above the new limit is refused, and the limits screen shows the amount you chose.",
       "sources": [
@@ -558,9 +701,12 @@
       "title": "Pay online with a virtual card",
       "why": "When a shop is breached, the saved cards leave with everything else. A virtual card does not expose your real number.",
       "steps": [
-        "In the MB WAY app, choose “Criar Cartão MB NET” and the type: single purchase, several or recurring.",
-        "For several purchases or recurring payments, set a maximum close to what you will spend.",
-        "Delete the real card from the shops where it was saved."
+        "Open the MB WAY app and choose “Criar Cartão MB NET”.",
+        "Choose the type: a single purchase, several, or a recurring payment.",
+        "Set a maximum close to what you are going to pay.",
+        "Use that number in the shop, instead of your card’s.",
+        "Sign in to the shops you use most and delete the real card saved there.",
+        "For subscriptions, create one card for each. To stop one, delete the card and cancel the contract too."
       ],
       "check": "In your account at the shop you use most, the saved card is no longer your physical one.",
       "incidents": [
@@ -579,12 +725,16 @@
       "area": "money",
       "level": 2,
       "minutes": 10,
-      "title": "Lower your transfer limits at the bank",
-      "why": "An instant transfer lands in seconds. A low limit is what stands between a mistake and an empty account.",
+      "title": "Lower your transfer limit",
+      "why": "An instant transfer lands in seconds. With a low limit, a mistake costs less.",
       "steps": [
-        "In online banking or with your bank, look up the daily limits for transfers, withdrawals and purchases.",
-        "Look up your largest transfer of the last three months and round it up. For a deposit or building work, raise the limit for that day only.",
-        "For instant transfers, the bank must let you set a maximum, per day or per transfer. Ask too how long it takes to raise the other limits."
+        "Sign in to your bank’s site or app and look for “limits”.",
+        "Note the daily limits for transfers, withdrawals and purchases.",
+        "Look up the largest transfer you made in the last three months.",
+        "Set the limit a little above that amount.",
+        "Set a maximum for instant transfers too. The bank has to let you.",
+        "Ask how long it takes to raise a limit. The longer it takes, the safer you are.",
+        "For a deposit or building work, raise the limit for that day only."
       ],
       "check": "Online banking shows the new limit, and you can recall the amount from memory.",
       "incidents": [
@@ -602,12 +752,16 @@
       "area": "money",
       "level": 2,
       "minutes": 10,
-      "title": "Check your credit map",
+      "title": "See if there are loans in your name",
       "why": "The map gathers what banks and lenders have reported in your name. That is where a loan you never asked for shows up.",
       "steps": [
-        "On the Banco de Portugal site, open Central de Responsabilidades de Crédito and choose “obter mapa”.",
-        "Sign in with your Portal das Finanças credentials. The map is free and comes as a PDF.",
-        "If you see credit that is not yours, contact the institution named on the map and file a complaint."
+        "Open www.bportugal.pt and search for “mapa de responsabilidades de crédito”.",
+        "Choose “obter mapa” and sign in with your Portal das Finanças details. It is free.",
+        "Save the PDF with the date in its name.",
+        "Read it line by line: home, car, cards, personal loans.",
+        "Do not recognise a loan? Contact the lender named on the map.",
+        "If you never asked for it, report it to the police.",
+        "Put a new check in your calendar for six months from now."
       ],
       "check": "You saved the PDF with the date in its name, and you know which contract each line belongs to.",
       "incidents": [
@@ -625,12 +779,15 @@
       "area": "money",
       "level": 2,
       "minutes": 15,
-      "title": "Review your authorised direct debits",
-      "why": "Leaving the gym or switching insurer does not, in itself, delete the mandate you gave them. It stays there, ready to be used.",
+      "title": "Cancel old direct debits",
+      "why": "Leaving the gym does not, in itself, delete its permission to charge you.",
       "steps": [
-        "Open the list of mandates in online banking and cancel those you no longer recognise.",
-        "Where the bank allows it, set a maximum amount and an end date for each mandate.",
-        "Ask for refunds in time: 8 weeks if you authorised the debit, 13 months if you did not."
+        "On your bank’s site or app, look for “débitos diretos”.",
+        "Read the list of companies allowed to charge your account.",
+        "Cancel the ones you no longer use: gym, old insurance, telecoms.",
+        "Check that the contract ended too. Cancelling the debit does not cancel the contract.",
+        "For the ones you keep, set a maximum amount if your bank allows it.",
+        "Charged wrongly? Ask your bank for the money back: you have 8 weeks, or 13 months if you never authorised it."
       ],
       "check": "Every company on the list matches a contract you still have.",
       "sources": [
@@ -645,14 +802,17 @@
       "area": "money",
       "level": 3,
       "minutes": 60,
-      "title": "Put some distance between you and your savings",
+      "title": "Keep your savings apart",
       "why": "Money that moves in two taps also moves by mistake, out of fear, or under pressure from someone on the phone.",
       "steps": [
-        "Decide how much you accept having within easy reach. That amount stays in the account linked to MB WAY and your cards.",
-        "Move the rest to an account or term deposit with no card, one that does not show in the app you carry in your pocket.",
-        "Ask the bank what can slow down a large withdrawal: a notice period, a visit to the branch or another signature."
+        "Decide how much you need at hand for a month.",
+        "Leave that amount in the account linked to MB WAY and your cards.",
+        "Ask your bank for an account or deposit without a card for the rest.",
+        "Ask whether it can be hidden from the phone app.",
+        "Ask what slows down a large withdrawal: notice, a branch visit or a second signature.",
+        "Tell someone you trust where that money is."
       ],
-      "check": "You open your bank’s app and the total you see is what you decided to risk.",
+      "check": "You open your bank’s app and see only the month’s money.",
       "sources": []
     },
     {
@@ -660,14 +820,31 @@
       "area": "phone",
       "level": 1,
       "minutes": 5,
-      "title": "Set a passcode of six digits or more",
+      "title": "Set a good passcode on your phone",
       "why": "Someone who watches you type four digits and takes the phone gets your email, your photos and your bank codes.",
       "steps": [
-        "Change the screen lock to six digits or more, with no dates or repeats.",
-        "Register your face or a finger. Out on the street, the code is for when the sensor fails.",
-        "In notifications, hide the content while the screen is locked."
+        {
+          "on": "iphone",
+          "text": "Settings, Face ID & Passcode, Change Passcode."
+        },
+        {
+          "on": "android",
+          "text": "Settings: search for “screen lock” and choose PIN."
+        },
+        "Use six digits or more. No dates, 123456 or repeated digits.",
+        "Register your face or a finger, so you type the code less often in public.",
+        {
+          "on": "iphone",
+          "text": "Settings, Notifications, Show Previews: choose “When Unlocked”."
+        },
+        {
+          "on": "android",
+          "text": "Settings, Notifications: hide sensitive content on the lock screen."
+        },
+        "Set the screen to lock by itself after 30 seconds or a minute.",
+        "Cover the screen with your hand when you type the code in public."
       ],
-      "check": "Someone who knows you well gets three guesses at the code and fails. With the screen locked, no message can be read.",
+      "check": "With the screen locked, ask someone to message you: the text cannot be read.",
       "incidents": [
         "account-compromise"
       ],
@@ -683,12 +860,28 @@
       "area": "phone",
       "level": 1,
       "minutes": 10,
-      "title": "Let your phone update itself",
+      "title": "Update your phone",
       "why": "Flaws fixed in an update become public. Those who do not update keep them open.",
       "steps": [
-        "iPhone: Settings, General, Software Update. Install what is there and turn on automatic updates.",
-        "Android: open Settings and look for the Android version and the security update.",
-        "If the device no longer gets security updates, plan to replace it and take your bank off it."
+        "Connect your phone to Wi-Fi and to the charger.",
+        {
+          "on": "iphone",
+          "text": "Settings, General, Software Update. Install what is there."
+        },
+        {
+          "on": "iphone",
+          "text": "On the same screen, open Automatic Updates and turn everything on."
+        },
+        {
+          "on": "android",
+          "text": "Settings: search for “system update” and install what is there."
+        },
+        {
+          "on": "android",
+          "text": "Look up the “security update” date as well. It should be a few months old at most."
+        },
+        "Open the app store and update everything.",
+        "No more updates for it? Take your bank’s app off it and start planning a replacement."
       ],
       "check": "The update screen says you are up to date, and the last fix is only a few months old.",
       "incidents": [
@@ -713,10 +906,37 @@
       "title": "Turn on theft protection",
       "why": "Whoever steals an unlocked phone goes straight for your account password, to lock you out.",
       "steps": [
-        "iPhone: Settings, Face ID & Passcode, Stolen Device Protection. It needs iOS 17.3 or later.",
-        "Android: Settings, Google, All services, Theft protection. The options vary with the version."
+        {
+          "on": "iphone",
+          "text": "Settings, Face ID & Passcode. Enter your passcode."
+        },
+        {
+          "on": "iphone",
+          "text": "Turn on Stolen Device Protection. You need iOS 17.3 or later."
+        },
+        {
+          "on": "iphone",
+          "text": "Under “Require Security Delay”, choose “Always”."
+        },
+        {
+          "on": "iphone",
+          "text": "In the same menu, take Control Center off the lock screen. That way a thief cannot switch on airplane mode without unlocking it."
+        },
+        {
+          "on": "android",
+          "text": "Settings, Google, All services, Theft protection."
+        },
+        {
+          "on": "android",
+          "text": "Turn on Theft Detection Lock and Offline Device Lock."
+        },
+        {
+          "on": "android",
+          "text": "Turn on Remote Lock and verify your number. If Identity Check is there, turn it on too."
+        },
+        "Lock your bank and email apps as well, if your phone allows it."
       ],
-      "check": "The protection screen shows it as on; on Android, with remote lock turned on too.",
+      "check": "The protection screen shows everything as on.",
       "incidents": [
         "account-compromise"
       ],
@@ -736,12 +956,32 @@
       "area": "phone",
       "level": 1,
       "minutes": 10,
-      "title": "Rehearse finding and locking your phone",
+      "title": "Learn to find your phone",
       "why": "Location has to be on before you lose the device. After a theft, you can no longer turn it on.",
       "steps": [
-        "iPhone: check that Find My is on, and open icloud.com/find on a computer.",
-        "Android: open google.com/android/find, check the device is listed, and get to know android.com/lock.",
-        "Memorise, or keep on paper, what you need to sign in without your phone in hand."
+        {
+          "on": "iphone",
+          "text": "Settings, your name, Find My. Check that Find My iPhone is on."
+        },
+        {
+          "on": "iphone",
+          "text": "On a computer, open icloud.com/find and sign in."
+        },
+        {
+          "on": "android",
+          "text": "Settings: search for “Find Hub” or “Find My Device” and check it is on."
+        },
+        {
+          "on": "android",
+          "text": "On a computer, open google.com/android/find and sign in."
+        },
+        "See whether the phone shows on the map and make it ring.",
+        "Find out where the button to lock it is. You do not need to press it now.",
+        {
+          "on": "android",
+          "text": "Remember android.com/lock too: it locks the phone with just the number."
+        },
+        "Write on paper what you need to sign in without the phone."
       ],
       "check": "Leave the phone on silent in another room, make it ring from the computer and find it by the sound.",
       "sources": [
@@ -756,16 +996,60 @@
       ]
     },
     {
+      "id": "phone-filter-calls",
+      "area": "phone",
+      "level": 2,
+      "minutes": 10,
+      "title": "Filter strange calls and texts",
+      "why": "A scam that never reaches you cannot fool you. Your phone can already stop many of them.",
+      "steps": [
+        {
+          "on": "iphone",
+          "text": "Settings, Apps, Phone: choose what happens to calls from unknown numbers."
+        },
+        {
+          "on": "iphone",
+          "text": "Settings, Apps, Messages: turn on the filter for unknown senders."
+        },
+        {
+          "on": "android",
+          "text": "In the Phone app, open settings and turn on caller ID and spam protection."
+        },
+        {
+          "on": "android",
+          "text": "In the Messages app, open settings and turn on spam protection."
+        },
+        "Save your doctor, school and work in your contacts, so they never get filtered out.",
+        "Look through the filtered calls now and then. A real one may be there.",
+        "When a scam arrives, block the number and report it as spam."
+      ],
+      "check": "A call from an unknown number shows up labelled, or does not ring.",
+      "sources": [
+        {
+          "name": "Apple: unknown callers",
+          "url": "https://support.apple.com/en-us/111106"
+        },
+        {
+          "name": "Google: caller ID and spam",
+          "url": "https://support.google.com/phoneapp/answer/3459196"
+        }
+      ]
+    },
+    {
       "id": "phone-operator-account",
       "area": "phone",
       "level": 2,
       "minutes": 10,
-      "title": "Do not let anyone take your number",
+      "title": "Protect your phone number",
       "why": "Whoever moves your number to another SIM card gets your calls and the SMS with your codes.",
       "steps": [
-        "Treat the customer area like your bank’s: a password of its own, made in your manager, and a second step if there is one.",
-        "Do not share the portability validation code (CVP), used to move your number between operators.",
-        "No signal, while the person next to you has it on the same operator? Restart. If it persists, call the operator at once from another phone."
+        "Sign in to your operator’s customer area and give it a password of its own.",
+        "Turn on the second step, if there is one.",
+        "Check that only your numbers are listed, and that the email and address are current.",
+        "Never give anyone the portability validation code (CVP). It is used to move your number to another operator.",
+        "Search Settings for “SIM PIN” and turn it on. Have the right PIN at hand: three mistakes block the card.",
+        "Lost signal while the person next to you has it? Restart your phone.",
+        "If there is still no signal, call your operator from another phone at once. Someone may have taken your number."
       ],
       "check": "The customer area lists only your own numbers, and the contact email and address are current.",
       "incidents": [
@@ -783,12 +1067,26 @@
       "area": "phone",
       "level": 2,
       "minutes": 15,
-      "title": "Keep only the apps you use",
+      "title": "Delete apps you do not use",
       "why": "An app installed outside the store, from a link, can read your messages and your bank’s notifications.",
       "steps": [
-        "Install only from the App Store or Google Play, and never from a link you were sent.",
-        "Delete apps you have not opened in months, and review what can use SMS, microphone and location.",
-        "On Android, open the Play Store, tap your profile and check that Play Protect is on."
+        "Go through the list of every app on your phone.",
+        "Delete any you have not opened in three months.",
+        "Do not recognise one? Search for its name and, if in doubt, delete it.",
+        {
+          "on": "iphone",
+          "text": "Settings, Privacy & Security: see what uses your location, microphone and camera."
+        },
+        {
+          "on": "android",
+          "text": "Settings: search for “permission manager” and see what uses SMS, microphone, camera and location."
+        },
+        "Remove access from anything that does not need it. A torch app does not need your contacts.",
+        {
+          "on": "android",
+          "text": "Open the Play Store, tap your profile and check that Play Protect is on."
+        },
+        "Install only from the official store, never from a link."
       ],
       "check": "You recognise every app on the list, and only those that need it can use SMS and the microphone.",
       "incidents": [
@@ -807,14 +1105,24 @@
       "area": "phone",
       "level": 3,
       "minutes": 15,
-      "title": "Know lockdown mode, and use it if targeted",
-      "why": "Expensive spy programs (spyware) exist and are used against few people. If your work puts you in that group, there is a mode built for it.",
+      "title": "Turn on lockdown mode if you are a target",
+      "why": "There are expensive spy programs, used against few people. This mode was made for them.",
       "steps": [
-        "iPhone: in Settings, Privacy & Security, turn on Lockdown Mode. Some features stop being available.",
-        "Android: in Settings, Security & privacy, turn on Advanced Protection, if your device has it.",
-        "Try it for a week before a trip or a sensitive job, and note what stops working."
+        "Decide whether it is for you. Most people do not need it.",
+        "Update your phone first.",
+        {
+          "on": "iphone",
+          "text": "Settings, Privacy & Security, Lockdown Mode. Turn it on and restart."
+        },
+        {
+          "on": "android",
+          "text": "Settings, Security & privacy, Advanced Protection. Only some phones have it."
+        },
+        "Use it for a week and note what stopped working.",
+        "Always turn it on before a trip or a sensitive job.",
+        "Did Apple or Google warn you that you are a target? Ask a specialist for help before you delete anything."
       ],
-      "check": "Settings show the mode as on, and you know which everyday features changed.",
+      "check": "Settings show the mode as on, and you know what changed day to day.",
       "incidents": [
         "intrusion"
       ],
@@ -834,12 +1142,32 @@
       "area": "devices",
       "level": 1,
       "minutes": 15,
-      "title": "Update your computer and check it is supported",
+      "title": "Update your computer",
       "why": "Windows 10 lost support on 14 October 2025. Without the extension programme, it stopped getting fixes.",
       "steps": [
-        "Windows 11: Settings, Windows Update. Windows 10: Settings, Update & Security, Windows Update. Mac: System Settings, General, Software Update.",
-        "On Windows 10, move to 11 or enrol in the ESU programme, which extends security fixes until 12 October 2027.",
-        "Let your browser update itself, and restart it when it asks."
+        "Save your open work and plug in the laptop.",
+        {
+          "on": "windows",
+          "text": "Settings, Windows Update. On Windows 10 it is under Update & Security."
+        },
+        {
+          "on": "windows",
+          "text": "Check for updates, install everything and restart."
+        },
+        {
+          "on": "windows",
+          "text": "Still on Windows 10? Move to 11, or enrol in the ESU programme: it gives fixes until 12 October 2027."
+        },
+        {
+          "on": "mac",
+          "text": "System Settings, General, Software Update. Install what is there."
+        },
+        {
+          "on": "mac",
+          "text": "Under automatic updates, turn on every option."
+        },
+        "Close and reopen your browser when it shows a new version is ready.",
+        "Remove programs you no longer use. What is not installed needs no fixes."
       ],
       "check": "The computer says it is up to date, and you know how long your version will get fixes.",
       "incidents": [
@@ -858,18 +1186,80 @@
       ]
     },
     {
+      "id": "devices-antivirus",
+      "area": "devices",
+      "level": 1,
+      "minutes": 10,
+      "title": "Check that your antivirus is on",
+      "why": "Windows and Mac come with protection built in, and it is enough for most people. It just has to be on.",
+      "steps": [
+        {
+          "on": "windows",
+          "text": "Open the Windows Security app and go to Virus & threat protection."
+        },
+        {
+          "on": "windows",
+          "text": "Under “Manage settings”, check that Real-time protection is on."
+        },
+        {
+          "on": "windows",
+          "text": "Run a quick scan and wait for the result."
+        },
+        {
+          "on": "windows",
+          "text": "On the same screen, open ransomware protection and look at Controlled folder access. It may block your own programs: try it out."
+        },
+        {
+          "on": "mac",
+          "text": "Your Mac has protection built in. In Privacy & Security, allow apps only from the App Store and known developers."
+        },
+        "Do not install a second antivirus because a web page told you to. That warning is the scam.",
+        "Never turn off your antivirus to install a program."
+      ],
+      "check": "The computer shows protection as on, and the last scan found no threats.",
+      "incidents": [
+        "ransomware",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Microsoft: virus protection",
+          "url": "https://support.microsoft.com/en-us/windows/virus-and-threat-protection-in-the-windows-security-app-1362f4cd-d71a-b52a-0b66-c2820032b65e"
+        }
+      ]
+    },
+    {
       "id": "devices-disk-encryption",
       "area": "devices",
       "level": 2,
       "minutes": 15,
-      "title": "Encrypt your laptop’s disk",
-      "why": "The sign-in password locks the door, not what is inside. Encryption is what makes the files unreadable to others.",
+      "title": "Protect the files on your laptop",
+      "why": "Without encryption, whoever steals the laptop can read your files even without your password.",
       "steps": [
-        "Windows: Settings, Privacy & security, Device encryption. If it is not there, that computer or that account does not support it.",
-        "Mac: System Settings, Privacy & Security, FileVault.",
-        "Write down the recovery key and keep it away from the laptop. Without it, you could lose everything."
+        {
+          "on": "windows",
+          "text": "Settings, Privacy & security, Device encryption. Turn it on."
+        },
+        {
+          "on": "windows",
+          "text": "Not there? Your Windows or your account may not support it. Search for “BitLocker” in the Start menu."
+        },
+        {
+          "on": "windows",
+          "text": "Open account.microsoft.com/devices/recoverykey and copy the recovery key."
+        },
+        {
+          "on": "mac",
+          "text": "System Settings, Privacy & Security, FileVault. Choose to turn it on."
+        },
+        {
+          "on": "mac",
+          "text": "Choose how you get back in: through your iCloud account or with a recovery key."
+        },
+        "Write the recovery key on paper and keep it away from the laptop.",
+        "Make the computer ask for the password every time it wakes."
       ],
-      "check": "Settings show encryption as on, and the recovery key is somewhere you can reach without the laptop.",
+      "check": "Settings show encryption as on, and you know where the recovery key is.",
       "incidents": [
         "data-breach"
       ],
@@ -889,12 +1279,17 @@
       "area": "devices",
       "level": 2,
       "minutes": 30,
-      "title": "Change your router’s passwords",
-      "why": "The password on the label is known to anyone who has seen it, and the admin one may be the same on many units.",
+      "title": "Change your Wi-Fi password",
+      "why": "Many people have seen the password on the label, and the router’s own may be the same on many units.",
       "steps": [
-        "Open the router’s page and change both the admin password and the Wi-Fi password.",
-        "Choose the strongest encryption it offers: WPA3 or, failing that, WPA2.",
-        "Create a guest network for visitors, cameras, TVs and smart plugs."
+        "Find the router’s page address and sign-in details on its label.",
+        "Type that address into your browser, at home, and sign in.",
+        "First change the router’s admin password.",
+        "Then change the Wi-Fi password and the network name. Do not use your name or address.",
+        "Under security, choose WPA3. If it is not there, WPA2.",
+        "Create a guest network for visitors, TVs, cameras and smart plugs.",
+        "Reconnect your devices and save the passwords in your manager.",
+        "Cannot get in? Call your operator and ask for help."
       ],
       "check": "The password on the label no longer opens the router, and visitors join the other network.",
       "incidents": [
@@ -909,16 +1304,158 @@
       ]
     },
     {
+      "id": "devices-browser",
+      "area": "devices",
+      "level": 2,
+      "minutes": 10,
+      "title": "Clean up your browser",
+      "why": "Forgotten extensions and notifications keep working: some read your pages, others show you scams.",
+      "steps": [
+        "Open the list of extensions. In Chrome: More, Extensions, Manage extensions.",
+        "Remove any you do not use or recognise. An extension can read everything you see.",
+        "In settings, search for “notifications” and remove permission from sites you do not know.",
+        "Check that the home page and search engine are the ones you chose.",
+        "Delete saved cards you no longer use.",
+        "A warning inside a web page saying you have a virus is fake. Close the tab."
+      ],
+      "check": "You know what every extension on the list is for.",
+      "incidents": [
+        "supply-chain"
+      ],
+      "sources": [
+        {
+          "name": "Google Chrome: extensions",
+          "url": "https://support.google.com/chrome/answer/187443"
+        },
+        {
+          "name": "Google Chrome: notifications",
+          "url": "https://support.google.com/chrome/answer/3220216"
+        }
+      ]
+    },
+    {
+      "id": "devices-children",
+      "area": "devices",
+      "level": 2,
+      "minutes": 30,
+      "title": "Protect your children’s devices",
+      "why": "A child taps on anything that shines. Controls help, but talking matters more.",
+      "steps": [
+        "Talk to the child first: what you are turning on and why.",
+        "Create an account of their own, with their real age.",
+        {
+          "on": "iphone",
+          "text": "Add the account to Family Sharing. Then open Settings, Family and the child’s name."
+        },
+        {
+          "on": "iphone",
+          "text": "Turn on Ask to Buy, limit adult websites and set a schedule."
+        },
+        {
+          "on": "android",
+          "text": "Install the Google Family Link app on your phone and add the child’s account."
+        },
+        {
+          "on": "android",
+          "text": "Set screen time and require your approval to install apps."
+        },
+        "Agree on two rules: no photos and no addresses to strangers.",
+        "Tell them that if something goes wrong, they can tell you without being punished."
+      ],
+      "check": "The child tries to install an app and the request reaches your phone.",
+      "sources": [
+        {
+          "name": "Apple: parental controls",
+          "url": "https://support.apple.com/en-gb/105121"
+        },
+        {
+          "name": "Google: Family Link",
+          "url": "https://support.google.com/families/answer/7101025"
+        }
+      ]
+    },
+    {
+      "id": "devices-sell",
+      "area": "devices",
+      "level": 2,
+      "minutes": 30,
+      "title": "Wipe it before you sell it",
+      "why": "Deleting your photos one by one is not enough. Whoever buys the device may find your accounts still open.",
+      "steps": [
+        "Make a backup and check that it opens.",
+        "Move your authenticator and bank apps to the new device before you wipe the old one.",
+        {
+          "on": "iphone",
+          "text": "Settings, General, Transfer or Reset iPhone, Erase All Content and Settings."
+        },
+        {
+          "on": "android",
+          "text": "Remove your Google Account, then search Settings for “factory reset”."
+        },
+        {
+          "on": "windows",
+          "text": "Settings, System, Recovery, Reset this PC. Choose to remove everything and clean the data."
+        },
+        {
+          "on": "mac",
+          "text": "System Settings, General, Transfer or Reset, Erase All Content and Settings. Older Macs do not have this option."
+        },
+        "Take out the SIM card and the memory card.",
+        "In your Apple, Google or Microsoft account, remove the device from the list."
+      ],
+      "check": "The device turns on and shows the welcome screen, as if it were new.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Apple: before you sell your iPhone",
+          "url": "https://support.apple.com/en-gb/109511"
+        },
+        {
+          "name": "Apple: erase your Mac",
+          "url": "https://support.apple.com/en-gb/102664"
+        },
+        {
+          "name": "Google: reset your Android",
+          "url": "https://support.google.com/android/answer/6088915"
+        }
+      ]
+    },
+    {
       "id": "recovery-automatic-backup",
       "area": "recovery",
       "level": 1,
       "minutes": 30,
-      "title": "Turn on automatic backup",
+      "title": "Turn on backups",
       "why": "A photo that exists only on your phone lasts as long as the phone does. An automatic backup does not depend on your memory.",
       "steps": [
-        "iPhone: Settings, your name, iCloud. Turn on iCloud Backup and Photos, and check there is enough space.",
-        "Android: Settings, Google services, and turn on backup, including the one for photos.",
-        "On the computer, keep documents in a synced folder that stores earlier versions."
+        {
+          "on": "iphone",
+          "text": "Settings, your name, iCloud. Turn on iCloud Backup."
+        },
+        {
+          "on": "iphone",
+          "text": "In the same menu, turn on iCloud Photos."
+        },
+        {
+          "on": "android",
+          "text": "Settings: search for “backup” and turn on Google’s."
+        },
+        {
+          "on": "android",
+          "text": "Open Google Photos, tap your profile and turn on backup."
+        },
+        {
+          "on": "windows",
+          "text": "Open OneDrive and turn on backup for Desktop, Documents and Pictures."
+        },
+        {
+          "on": "mac",
+          "text": "Plug in an external disk and turn on Time Machine, in System Settings, General."
+        },
+        "Check that there is enough space. Full storage stops backups almost without warning.",
+        "Come back tomorrow and check the date of the last backup."
       ],
       "check": "Take a photo now. Tomorrow, without doing anything, you can see it on a computer, at icloud.com or photos.google.com.",
       "incidents": [
@@ -940,12 +1477,19 @@
       "area": "recovery",
       "level": 1,
       "minutes": 10,
-      "title": "Keep recovery codes on paper",
+      "title": "Print your recovery codes",
       "why": "The second step also locks you out, if the phone it arrives on is the one you lost.",
       "steps": [
-        "Google: under 2-Step Verification, create backup codes and print them. Each one works once.",
-        "Apple: under Sign-In & Security, add someone you trust as a recovery contact.",
-        "Treat the sheet like cash: whoever finds it holds one of the two steps. Do not carry it in your wallet."
+        "Google: open myaccount.google.com, Security, 2-Step Verification, backup codes.",
+        "Create the codes and print them, or copy them by hand. Each one works once.",
+        {
+          "on": "iphone",
+          "text": "Settings, your name, Sign-In & Security: add someone you trust as a recovery contact."
+        },
+        "Do the same for your password manager and social networks, if they offer codes.",
+        "Write the date and the account they belong to on the sheet.",
+        "Keep it at home, locked away. Do not carry it in your wallet or photograph it.",
+        "Cross out each code as you use it."
       ],
       "check": "The codes on the sheet are the ones the account shows today. If you generated others since, the paper ones no longer work.",
       "incidents": [
@@ -967,12 +1511,17 @@
       "area": "recovery",
       "level": 1,
       "minutes": 15,
-      "title": "Put the numbers you will need on paper",
+      "title": "Make an emergency sheet",
       "why": "The numbers you need to block everything are usually on the phone you have just lost.",
       "steps": [
-        "Note your bank’s number and SIBS’s card-cancelling line: 808 201 251, or +351 217 918 780 from abroad.",
-        "Add your operator’s support line and your phone’s IMEI, shown when you dial *#06#. Finish with the date: an old sheet misleads.",
-        "Leave one at home and another at work or with a friend who picks up at night. PINs and passwords stay off it."
+        "Take a sheet of paper and write down your bank’s number.",
+        "Add SIBS, for cancelling cards: 808 201 251, or +351 217 918 780 from abroad.",
+        "Add your mobile operator’s number.",
+        "Dial *#06# on your phone and copy the number shown, the IMEI. It is used to block it.",
+        "Add the line for a lost Cartão de Cidadão: 210 990 111.",
+        "Write down the numbers of two people you trust.",
+        "Do not write any PIN or password. Add the date.",
+        "Leave one copy at home and another with a friend."
       ],
       "check": "Dial your bank’s number exactly as you wrote it: your bank really does answer.",
       "sources": [
@@ -991,12 +1540,16 @@
       "area": "recovery",
       "level": 2,
       "minutes": 60,
-      "title": "Make a copy that stays unplugged",
+      "title": "Make a copy on an external disk",
       "why": "Ransomware also encrypts disks connected to the computer and shared folders. An unplugged copy is out of its reach.",
       "steps": [
-        "Copy your photos, documents and anything you could not get again to an external disk.",
-        "Unplug the disk when done and store it elsewhere. Encrypt it if it holds sensitive data.",
-        "Repeat it when you add something you would hate to lose: a trip, a finished piece of work, the papers for a house."
+        "Get an external disk with room to spare.",
+        "Copy your photos, documents and anything you could not get again.",
+        "Open three files on the disk, to see that the copy is good.",
+        "If it holds sensitive data, protect the disk with a password.",
+        "Unplug the disk. One that is always plugged in gets attacked too.",
+        "Keep it somewhere else: at a relative’s home, for example.",
+        "Put the next copy in your calendar, three months from now."
       ],
       "check": "Look on the disk for the oldest photo you care about and the last document you signed. Both are there, and they open.",
       "incidents": [
@@ -1018,13 +1571,24 @@
       "area": "recovery",
       "level": 2,
       "minutes": 15,
-      "title": "Decide who looks after your accounts",
-      "why": "An account does not pass to your heirs the way house keys do. Each company has its own rules, and some let you choose now.",
+      "title": "Choose who gets your accounts",
+      "why": "If something happens to you, your family could lose the photos and accounts. You can choose now who receives them.",
       "steps": [
-        "Google: open the Inactive Account Manager and choose who is told and what they receive.",
-        "Make a paper list of the accounts that matter, without passwords, and tell someone where it is."
+        "Choose someone you trust and talk to them.",
+        "Google: open myaccount.google.com/inactive and choose who is told and what they receive.",
+        {
+          "on": "iphone",
+          "text": "Settings, your name, Sign-In & Security, Legacy Contact. Add the person."
+        },
+        {
+          "on": "iphone",
+          "text": "Print the access key and hand it over. They will need it."
+        },
+        "Write on paper which accounts matter: email, photos, bank, subscriptions. No passwords.",
+        "Tell that person where the paper is.",
+        "Go over it once a year."
       ],
-      "check": "The Inactive Account Manager shows a waiting period that makes sense and the right person, with their current contact.",
+      "check": "The person you chose knows it, and knows where the paper is.",
       "sources": [
         {
           "name": "Google: Inactive Account Manager",
@@ -1037,12 +1601,16 @@
       "area": "recovery",
       "level": 3,
       "minutes": 60,
-      "title": "Rehearse a day without your phone",
+      "title": "Test a day without your phone",
       "why": "A plan that was never tested fails at the step no one thought of. Better to find it on a quiet Saturday.",
       "steps": [
-        "Switch your phone off and, on another device, try to get into your email with just the sheet and codes.",
-        "Check that you know how to block your cards, SIM and phone without your own device.",
-        "Every point where you got stuck is a line to add to the sheet. Repeat it when you change phones."
+        "Pick a quiet day and switch your phone off.",
+        "Take your emergency sheet and your paper codes.",
+        "On another device, try to get into your email.",
+        "Then try to get into your password manager.",
+        "See whether you would know how to block your cards, SIM and phone. Do not actually block them.",
+        "Got stuck? Add whatever was missing to the sheet.",
+        "Do it again when you change phones."
       ],
       "check": "You got into your email and password manager in under an hour, without your phone.",
       "incidents": [
@@ -1054,7 +1622,7 @@
   "playbooks": [
     {
       "id": "data-leaked",
-      "title": "Your data leaked in a breach",
+      "title": "A company lost your data",
       "when": "You were notified, or read in the news, that a company you have an account with was attacked.",
       "steps": [
         "Confirm the breach on the company’s official site, typed by you. The notice itself may be a fake made to trick you (phishing).",
@@ -1153,8 +1721,23 @@
       ]
     },
     {
+      "id": "clicked-link",
+      "title": "You clicked a suspicious link",
+      "when": "You opened a page or a file and now you have doubts.",
+      "steps": [
+        "Close the page. Just opening a link is rarely enough to steal anything from you.",
+        "Did you type a password? Change it now on the real site, and everywhere you reused it.",
+        "Did you give card details or a code? Call your bank now, on the number on your card.",
+        "Did you open a file or install something? Take that device offline and delete what you installed.",
+        "On a computer, run a full antivirus scan.",
+        "Watch your bank transactions over the next few days.",
+        "If you lost money, follow the steps in “You fell for a scam”, on this page."
+      ],
+      "sources": []
+    },
+    {
       "id": "account-hijacked",
-      "title": "You lost control of an account",
+      "title": "Someone got into your account",
       "when": "Your password stopped working, or your contacts are getting messages you did not send.",
       "steps": [
         "Start with your email, if you lost that too. Your other accounts are recovered through it.",
@@ -1186,8 +1769,8 @@
     },
     {
       "id": "ransomware-home",
-      "title": "Your files were encrypted",
-      "when": "Your files stopped opening and there is a message asking for money to give them back.",
+      "title": "Your files stopped opening",
+      "when": "A message on screen asks for money to give them back.",
       "steps": [
         "Take the computer off the network: pull the cable, turn off the Wi-Fi and unplug external disks.",
         "Do not pay. Paying does not guarantee you get your files back.",

@@ -42,10 +42,17 @@ const jsStrings = s;
     </div>
   </div>
 
+  <div class="mirror-cross" id="mirror-cross" hidden>
+    <b class="mono">⇄ {s.crossLabel}</b>
+    <p id="mirror-cross-text"></p>
+  </div>
+
   <div class="mirror-note"><b>▲ {s.noteLabel}:</b> {s.note}</div>
 </section>
 
 <script>
+  import { crossCheck } from '../../scripts/cross-check.js';
+
   const root = document.getElementById('mirror')!;
   const base = root.dataset.api ?? '';
   const S = JSON.parse(root.dataset.strings!);
@@ -146,6 +153,21 @@ const jsStrings = s;
     row(serverEl, S.sChPlatform, d.secChUaPlatform || S.notSent, d.secChUaPlatform ? '' : 'dim');
     const dntV = d.dnt === 'dnt' ? S.dntOn : d.dnt === 'gpc' ? S.dntGpc : S.dntUnset;
     row(serverEl, S.sDnt, dntV, d.dnt === 'unset' ? 'dim' : '');
+
+    // Neither side alone says this: it takes both.
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''; } catch { /* noop */ }
+    const verdict = crossCheck(d.country, tz);
+    const cross = document.getElementById('mirror-cross')!;
+    cross.hidden = verdict === null;
+    if (verdict) {
+      let country: string = d.country;
+      try { country = new Intl.DisplayNames([document.documentElement.lang], { type: 'region' }).of(d.country) ?? country; } catch { /* the code */ }
+      cross.dataset.verdict = verdict;
+      document.getElementById('mirror-cross-text')!.textContent = (verdict === 'agree' ? S.crossAgree : S.crossDiffer)
+        .replace('{country}', country)
+        .replace('{tz}', tz);
+    }
 
     statusEl.hidden = true;
     document.getElementById('mirror-log-server')!.hidden = false;

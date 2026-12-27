@@ -82,6 +82,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       <canvas class="gx-canvas" role="img"></canvas>
       <div class="gx-tip mono" role="status" hidden></div>
       <button type="button" class="btn ghost small gx-reset" hidden>{dict.links.galaxyReset}</button>
+      <a class="btn ghost small gx-list" href="#catalog-list" hidden>{dict.links.galaxyList}</a>
       <figcaption class="gx-cap mono">
         <span><i class="gx-sw sec" aria-hidden="true"></i>{dict.links.galaxySec}</span>
         <span><i class="gx-sw ai" aria-hidden="true"></i>{dict.links.galaxyAi}</span>
@@ -92,7 +93,7 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       </figcaption>
     </figure>
 
-    <div class="catalog-filters" role="group" aria-label={dict.links.filterLabel}>
+    <div class="catalog-filters" id="catalog-list" role="group" aria-label={dict.links.filterLabel}>
       <button type="button" class="filter-chip active" data-cat="*" aria-pressed="true">{dict.links.allCategories}</button>
       {catalog.categories.map((cat) => (
         <button type="button" class="filter-chip" data-cat={catSlug(cat.name)} aria-pressed="false">
@@ -249,8 +250,10 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
       // repository finds it again. Browsers cap how often this may be called.
       try { history.replaceState(null, '', `${location.pathname}${viewQuery({ query, cat: activeCat, sort: sortMode })}${location.hash}`); } catch { /* the page works without it */ }
       const view = viewCatalog(cats, { query, cat: activeCat, sort: sortMode, expanded });
-      // The results come first: the galaxy ignores the text and is a screen tall.
+      // On a phone the results come first and the galaxy goes; on a wider
+      // screen it shrinks and lights up what the search found.
       root!.toggleAttribute('data-searching', query.trim() !== '');
+      document.getElementById('galaxy')?.dispatchEvent(new CustomEvent('search', { detail: query }));
       const wasNarrowed = narrowed;
       narrowed = query.trim() !== '' || activeCat !== '*';
       view.sections.forEach((v, i) => {
@@ -359,9 +362,9 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     .gx-touch { display: inline; }
     .gx-hover { display: none; }
   }
-  .gx[hidden], #catalog[data-searching] .gx {
-    display: none;
-  }
+  .gx[hidden] { display: none; }
+  @media (max-width: 47.99rem) { #catalog[data-searching] .gx { display: none; } }
+  #catalog-list { scroll-margin-top: 5rem; }
   .gx-canvas:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
@@ -391,7 +394,12 @@ const sections = catalog.categories.map((cat, i) => ({ ...cat, ...view.sections[
     left: 0.6rem;
     top: 0.6rem;
   }
-  .gx-reset[hidden] {
+  .gx-list {
+    position: absolute;
+    right: 0.6rem;
+    top: 0.6rem;
+  }
+  .gx-reset[hidden], .gx-list[hidden] {
     display: none;
   }
   .gx-cap {

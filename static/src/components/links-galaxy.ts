@@ -8,9 +8,10 @@
 // (the page's same filter buttons). No animation loop: it draws on each
 // interaction; the zoom lasts 450 ms (instant with
 // prefers-reduced-motion).
+import { repoMatcher } from '../scripts/catalog-view.js';
 import { layoutGalaxy, nearestStar, clusterAt, starSize } from '../scripts/galaxy.js';
 
-type Repo = { name: string; url: string; stars: number; description: string | null };
+type Repo = { name: string; url: string; stars: number; description: string | null; language?: string | null; tags: string[] };
 type Category = { slug: string; name: string; repos: Repo[] };
 type Star = { x: number; y: number; s: number; cluster: number; repo: Repo };
 type Cluster = { slug: string; name: string; count: number; x: number; y: number; r: number };
@@ -19,6 +20,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
   const canvas = figure.querySelector('canvas')!;
   const tip = figure.querySelector<HTMLElement>('.gx-tip')!;
   const reset = figure.querySelector<HTMLButtonElement>('.gx-reset')!;
+  const toList = figure.querySelector<HTMLElement>('.gx-list')!;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
@@ -67,6 +69,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
   let focus = -1;
   let marked = -1; // cluster the keyboard is on, in the overview
   let hover: Star | null = null;
+  let found: Set<Star> | null = null; // what a search matches; null without one
   const toScreen = (x: number, y: number) => [W / 2 + (x - view.cx) * view.k, H / 2 + (y - view.cy) * view.k];
   const toWorld = (px: number, py: number) => [view.cx + (px - W / 2) / view.k, view.cy + (py - H / 2) / view.k];
 
@@ -87,8 +90,9 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     for (const s of stars) {
       const [x, y] = toScreen(s.x, s.y);
       if (x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
-      const dim = !(focus === -1 || focus === s.cluster);
-      const r = Math.max(0.8, s.s * zoom * (s === hover ? 1.8 : 1));
+      const hit = found?.has(s) ?? false;
+      const dim = !(focus === -1 || focus === s.cluster) || (found !== null && !hit);
+      const r = Math.max(hit ? 2.6 : 0.8, s.s * zoom * (s === hover ? 1.8 : hit ? 1.25 : 1));
       ctx!.fillStyle = family(clusters[s.cluster].slug);
       // The heavily starred (≥ 10 thousand) glow: a halo around them.
       if (s.repo.stars >= 10_000 && !dim) {
@@ -97,7 +101,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
         ctx!.arc(x, y, r * 2.3, 0, Math.PI * 2);
         ctx!.fill();
       }
-      ctx!.globalAlpha = dim ? 0.15 : s === hover ? 1 : 0.85;
+      ctx!.globalAlpha = dim ? (found ? 0.07 : 0.15) : hit ? 1 : s === hover ? 1 : 0.85;
       ctx!.beginPath();
       ctx!.arc(x, y, r, 0, Math.PI * 2);
       ctx!.fill();
@@ -109,7 +113,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     // away from the back button.
     type Box = [number, number, number, number];
     const boxes: Box[] = [];
-    if (!reset.hidden) boxes.push([reset.offsetLeft - 4, reset.offsetTop - 4, reset.offsetLeft + reset.offsetWidth + 4, reset.offsetTop + reset.offsetHeight + 4]);
+    for (const b of [reset, toList]) if (!b.hidden) boxes.push([b.offsetLeft - 4, b.offsetTop - 4, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]);
     const free = (b: Box) => boxes.every(([x0, y0, x1, y1]) => b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1);
     // Without the family prefix ("Security · …"), which the colour already
     // says, and only the first of a list of subjects.
@@ -136,7 +140,6 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
         ctx!.fillStyle = color.text;
         name.forEach((line, k) => halo(line, x, top + k * 13));
         ctx!.font = '11px ui-monospace, monospace';
-        ctx!.fillStyle = color.label;
         halo(String(c.count), x, top + name.length * 13);
       }
     } else {
@@ -210,7 +213,8 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     W = figure.clientWidth;
     // On narrow screens, taller than wide: the clusters get bigger and the
     // names have room to fit.
-    H = Math.round(Math.min(Math.max(W * (W < 600 ? 1.15 : 0.62), 300), 600));
+    // Shorter during a search: the results are what comes next.
+    H = found ? 300 : Math.round(Math.min(Math.max(W * (W < 600 ? 1.15 : 0.62), 300), 600));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.width = `${W}px`;
@@ -250,15 +254,25 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     tapped = null;
     read(null);
     reset.hidden = i === -1;
+    toList.hidden = i === -1;
     // Hidden by a search: resize() places the view when it comes back.
     if (figure.clientWidth > 0) animateTo(i === -1 ? fitAll() : zoomFor(clusters[i]));
   }
+  function search(query: string) {
+    const was = found !== null;
+    const answers = query.trim() === '' ? null : repoMatcher(query);
+    found = answers && new Set(stars.filter((s) => answers(s.repo)));
+    // A zoom still running would write the old size's view over the new one.
+    if (was !== (found !== null)) { cancelAnimationFrame(anim); resize(); }
+    else if (figure.clientWidth > 0) draw();
+  }
+  figure.addEventListener('search', (e) => search((e as CustomEvent<string>).detail));
   figure.addEventListener('category', (e) => show((e as CustomEvent<string>).detail));
   reset.addEventListener('click', () => {
     focusCluster(-1);
     canvas.focus({ preventScroll: true }); // the button hides itself
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && focus !== -1) focusCluster(-1); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && focus !== -1 && !(e.target instanceof HTMLInputElement)) focusCluster(-1); });
 
   const at = (e: PointerEvent | MouseEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -267,10 +281,11 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
   const starAt = (x: number, y: number, px: number) =>
     nearestStar(stars.filter((st) => focus === -1 || st.cluster === focus), x, y, px / view.k) as Star | null;
   // Marks a star and shows its name next to it; null clears both.
+  const short110 = (text: string) => (text.length <= 110 ? text : `${text.slice(0, 110).replace(/\s+\S*$/, '')}…`);
   function read(s: Star | null) {
     if (s !== hover) { hover = s; draw(); }
     if (!s) { tip.hidden = true; return; }
-    tip.textContent = `${s.repo.name} ★ ${opts.fmt(s.repo.stars)}${s.repo.description ? ` — ${s.repo.description.slice(0, 110)}` : ''}`;
+    tip.textContent = `${s.repo.name} ★ ${opts.fmt(s.repo.stars)}${s.repo.description ? ` — ${short110(s.repo.description)}` : ''}`;
     place(s.x, s.y);
   }
   function place(x: number, y: number) {
@@ -342,6 +357,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
 
   new ResizeObserver(resize).observe(figure);
   resize();
+  search(document.querySelector<HTMLInputElement>('#catalog-search')?.value ?? '');
   show(document.querySelector<HTMLElement>('.catalog-filters .filter-chip.active')?.dataset.cat ?? '*');
   return { stars: stars.length, clusters: clusters.length };
 }

@@ -56,7 +56,7 @@ const jsStrings = {
 
   <div class="pwned-log mono" id="pwned-log" hidden aria-live="polite"></div>
 
-  <p class="note">🔒 {p.privacyNote}</p>
+  <p class="note">{p.privacyNote}</p>
   <p class="note warn">⚠ {p.warning}</p>
 </div>
 
@@ -96,10 +96,16 @@ const jsStrings = {
     return row;
   }
 
-  function verdict(text: string, tone: 'bad' | 'good', next = '') {
+  function verdict(text: string, tone: 'bad' | 'good', next = '', count = '') {
     const row = document.createElement('div');
     row.className = `log-verdict ${tone}`;
-    row.textContent = text;
+    if (count) {
+      const n = document.createElement('strong');
+      n.className = 'log-count';
+      n.textContent = count;
+      row.append(n);
+    }
+    row.append(text);
     log.append(row);
     if (!next) return;
     const p = document.createElement('p');
@@ -119,11 +125,17 @@ const jsStrings = {
     const parts = splitHash(hash);
     if (!parts) { line({ text: S.error }); return; }
     const { prefix, suffix } = parts;
-    line(
-      { text: `${S.hashLabel} = ` },
-      { text: prefix, cls: 'hl' },
-      { text: suffix, cls: 'dim' },
-    );
+    line({ text: `${S.hashLabel} = ` }, { text: hash, cls: 'visually-hidden' });
+    const cells = document.createElement('div');
+    cells.className = 'hash-cells';
+    cells.setAttribute('aria-hidden', 'true');
+    for (const [i, ch] of [...`${prefix}${suffix}`].entries()) {
+      const c = document.createElement('i');
+      c.textContent = ch;
+      if (i < prefix.length) c.className = 'out';
+      cells.append(c);
+    }
+    log.append(cells);
 
     // 2) Only the prefix (5 hex) goes out to the Worker.
     line({ text: `${S.rangeQuery} ` }, { text: prefix, cls: 'hl' });
@@ -154,7 +166,7 @@ const jsStrings = {
     line({ text: `  ${S.bucketsNote}`, cls: 'dim' });
 
     if (v.kind === 'pwned') {
-      verdict(`${S.pwned}: ${fmt(v.count)} ${v.count === 1 ? S.occurrencesOne : S.occurrences}`, 'bad', S.pwnedNext);
+      verdict(`${v.count === 1 ? S.occurrencesOne : S.occurrences} · ${S.pwned}`, 'bad', S.pwnedNext, fmt(v.count));
     } else {
       verdict(S.safe, 'good', S.safeNext);
     }
@@ -215,7 +227,16 @@ const jsStrings = {
   /* The script creates these lines, so they carry no scope attribute. */
   .pwned-log :global(.log-line) { white-space: pre-wrap; overflow-wrap: anywhere; }
   .pwned-log :global(.log-prompt) { color: var(--accent); }
-  .pwned-log :global(.log-line .hl) { color: var(--accent); font-weight: 600; }
+  /* Amber leaves this browser, green stays. */
+  .pwned-log :global(.log-line .hl) { color: var(--accent-2); font-weight: 600; }
+  .pwned-log :global(.hash-cells) { display: grid; grid-template-columns: repeat(20, minmax(0, 1.9rem)); gap: 3px; margin: 0.4rem 0 0.7rem; }
+  .pwned-log :global(.hash-cells i) {
+    display: grid; place-items: center; height: 1.9rem; border-radius: 3px; font-style: normal; text-transform: uppercase;
+    font-size: clamp(0.6rem, 2.4vw, 0.85rem); color: var(--accent); background: var(--accent-dim);
+  }
+  .pwned-log :global(.hash-cells .out) { background: var(--accent-2); color: var(--bg); font-weight: 700; }
+  .pwned-log :global(.log-count) { display: block; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+  @media (max-width: 40rem) { .pwned-log :global(.hash-cells) { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
   .pwned-log :global(.log-line .dim) { color: var(--muted); }
 
   .pwned-log :global(.log-verdict) {

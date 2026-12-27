@@ -70,7 +70,7 @@ const badge = group === 'server' ? dict.tools.serverBadge : group === 'game' ? `
   </div>
   <ToolComponent lang={lang} />
   <NetCounter lang={lang} server={group === 'server'} />
-  {group === 'server' && <p class="note">🛰️ {dict.tools.serverNote}</p>}
+  {group === 'server' && <p class="note">{dict.tools.serverNote}</p>}
   <hr class="tool-hr" />
   <nav aria-labelledby="tool-next">
     <h2 class="tool-next" id="tool-next">{dict.tools.next}</h2>

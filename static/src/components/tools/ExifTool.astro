@@ -43,7 +43,7 @@ const jsStrings = {
 
 <div class="tool-panel exif" id="exif-tool" data-strings={JSON.stringify(jsStrings)}>
   <div class="exif-dropzone" id="exif-dropzone">
-    <span class="dz-icon" aria-hidden="true">📷</span>
+    <svg class="dz-icon" viewBox="0 0 48 36" aria-hidden="true"><path d="M4 9h9l4-6h14l4 6h9v24H4z" /><circle cx="24" cy="20" r="8" /></svg>
     <p class="dz-text">{s.dropHint}</p>
     <div class="dz-actions">
       <input type="file" id="exif-file" accept="image/jpeg" class="sr-only" />
@@ -65,8 +65,9 @@ const jsStrings = {
     </div>
 
     <div class="exif-gps-alert" id="exif-gps-alert" hidden>
-      <p class="gps-head">📍 {s.gpsAlertTitle}</p>
+      <p class="gps-head">{s.gpsAlertTitle}</p>
       <p class="gps-coords mono" id="exif-gps-coords"></p>
+      <canvas class="exif-map" id="exif-map" role="img" aria-label={s.mapLabel} hidden></canvas>
       <a id="exif-map-link" href="#" target="_blank" rel="noopener noreferrer">{s.openMap}</a>
     </div>
 
@@ -87,7 +88,7 @@ const jsStrings = {
     <p class="note">{s.cleanNote}</p>
   </div>
 
-  <p class="note">🔒 {s.privacyNote}</p>
+  <p class="note">{s.privacyNote}</p>
   <p class="note warn">⚠ {s.warning}</p>
 </div>
 
@@ -141,6 +142,62 @@ const jsStrings = {
     td.textContent = String(value);
     tr.append(th, td);
     tagsBody.append(tr);
+  }
+
+  // The world, drawn here from the site's own data: no map tiles, so the
+  // coordinates don't leave the browser. The map link is what would send them.
+  const map = document.getElementById('exif-map') as HTMLCanvasElement;
+  let mapped = 0;
+  async function drawMap(lat: number, lon: number) {
+    const turn = ++mapped;
+    const [{ landDots }, { default: geo }] = await Promise.all([import('../../scripts/attack-globe.js'), import('../../data/attack-map-geo.json')]);
+    const ctx = map.getContext('2d');
+    if (turn !== mapped || !ctx) return;
+    map.hidden = false;
+    const css = getComputedStyle(document.documentElement);
+    const land = css.getPropertyValue('--faint');
+    const pin = css.getPropertyValue('--accent-2');
+    const dots = landDots(geo);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now();
+    // Inhabited latitudes only: the poles would take a quarter of the picture.
+    // A photo from further out stretches it to fit.
+    const [N, SOUTH] = [Math.max(84, lat + 6), Math.min(-58, lat - 6)];
+    const frame = (now: number) => {
+      if (turn !== mapped || !map.isConnected) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = map.clientWidth;
+      const h = map.clientHeight;
+      if (map.width !== Math.round(w * dpr)) { map.width = Math.round(w * dpr); map.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const px = (la: number, lo: number) => [((lo + 180) / 360) * w, ((N - la) / (N - SOUTH)) * h];
+      ctx.fillStyle = land;
+      const s = Math.max(1.4, w / 330);
+      for (const [la, lo] of dots) { const [x, y] = px(la, lo); ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+      // The two lines close in on the point, then it pulses.
+      const p = still ? 1 : Math.min(1, (now - t0) / 1100);
+      const e = 1 - (1 - p) ** 3;
+      const [x, y] = px(lat, lon);
+      ctx.strokeStyle = pin;
+      ctx.fillStyle = pin;
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x, (y - 9) * e); ctx.moveTo(x, h); ctx.lineTo(x, h - (h - y - 9) * e);
+      ctx.moveTo(0, y); ctx.lineTo((x - 9) * e, y); ctx.moveTo(w, y); ctx.lineTo(w - (w - x - 9) * e, y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (p === 1) {
+        ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+        const r = still ? 0.35 : ((now - t0 - 1100) / 1900) % 1;
+        ctx.globalAlpha = 1 - r;
+        ctx.beginPath(); ctx.arc(x, y, 4 + r * 20, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      if (!still && now - t0 < 13_000) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   function render(name: string, bytes: Uint8Array, objectUrl: string) {
@@ -206,6 +263,8 @@ const jsStrings = {
         .replaceAll('{lat}', String(dec.lat))
         .replaceAll('{lon}', String(dec.lon));
       gpsAlert.hidden = false;
+      map.hidden = true;
+      drawMap(dec.lat, dec.lon).catch(() => { /* the coordinates are in text too */ });
     }
 
     resultEl.hidden = false;
@@ -313,9 +372,9 @@ const jsStrings = {
     border-color: var(--accent);
     background: var(--accent-dim);
   }
-  .exif-dropzone .dz-icon {
-    font-size: 1.6rem;
-  }
+  .exif-dropzone .dz-icon { width: 2.6rem; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .exif-map { display: block; width: 100%; aspect-ratio: 360 / 142; margin: 0.7rem 0; }
+  .exif-map[hidden] { display: none; }
   .exif-dropzone .dz-text {
     font-family: var(--mono);
     font-size: 0.85rem;

@@ -78,6 +78,38 @@ export function parseCsp(text) {
   return { order, map, count: order.length };
 }
 
+const write = (map) => [...map.values()].map((d) => [d.name, ...d.tokens].join(' ')).join('; ');
+
+/**
+ * The input with its first policy rewritten. The others, and the Report-Only
+ * mode of each, are kept: a repair must not take a protection away, nor turn
+ * a policy that only reports into one that blocks.
+ */
+function rewrite(text, map) {
+  const list = policyList(text).map((p, i) => ({ ...p, text: i === 0 ? write(map) : p.text }));
+  if (list.length === 0) return write(map);
+  if (!list.some((p) => p.reportOnly)) return list.map((p) => p.text).join(', ');
+  return list.map((p) => `Content-Security-Policy${p.reportOnly ? '-Report-Only' : ''}: ${p.text}`).join('\n');
+}
+
+/** The policy without one value of one directive. Emptied, it says 'none', which is what empty means. */
+export function withoutToken(text, name, token) {
+  const { map } = parseCsp(splitPolicies(text).policies[0]);
+  const dir = map.get(name);
+  if (dir) {
+    dir.tokens = dir.tokens.filter((t) => t !== token);
+    if (dir.tokens.length === 0) dir.tokens = ["'none'"];
+  }
+  return rewrite(text, map);
+}
+
+/** The policy with a directive it doesn't have yet; one that is there is left alone. */
+export function withDirective(text, name, value) {
+  const { map } = parseCsp(splitPolicies(text).policies[0]);
+  if (!map.has(name)) map.set(name, { name, tokens: [value] });
+  return rewrite(text, map);
+}
+
 /**
  * What people really paste → the policies in it. Accepts the bare value, the
  * whole header line («Content-Security-Policy: …», one or several, as copied
@@ -87,7 +119,12 @@ export function parseCsp(text) {
  *   first policy came from a …-Report-Only header.
  */
 export function splitPolicies(text) {
-  if (typeof text !== 'string') return { policies: [], reportOnly: false };
+  const list = policyList(text);
+  return { policies: list.map((f) => f.text), reportOnly: list[0]?.reportOnly ?? false };
+}
+
+function policyList(text) {
+  if (typeof text !== 'string') return [];
   const meta = /<meta\b/i.test(text) ? text.match(/\bcontent\s*=\s*("([^"]*)"|'([^']*)')/i) : null;
   const src = meta ? (meta[2] ?? meta[3]).replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"') : text;
   const parts = src.split(/(?:^|\n)[ \t]*content-security-policy(-report-only)?[ \t]*:/i);
@@ -102,8 +139,7 @@ export function splitPolicies(text) {
     }
   }
   // Text before the first header line («HTTP/2 200», other headers) isn't a policy.
-  const list = found.some((f) => f.header) ? found.filter((f) => f.header) : found;
-  return { policies: list.map((f) => f.text), reportOnly: list[0]?.reportOnly ?? false };
+  return found.some((f) => f.header) ? found.filter((f) => f.header) : found;
 }
 
 /** Effective value of a fetch directive, with the fallback to default-src. */

@@ -9,6 +9,7 @@ import { guideIssues } from '../scripts/guide.js';
 import { TOOLS } from './tools';
 import type { Lang } from '../config';
 
+export type Step = string | { on: 'iphone' | 'android' | 'windows' | 'mac'; text: string };
 interface Source { name: string; url: string }
 export interface Measure {
   id: string;
@@ -17,7 +18,7 @@ export interface Measure {
   minutes: number;
   title: string;
   why: string;
-  steps: string[];
+  steps: Step[];
   check: string;
   tool?: (typeof TOOLS)[number]['slug'];
   incidents?: string[];

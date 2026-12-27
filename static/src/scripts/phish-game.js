@@ -9,6 +9,8 @@ import { shuffle } from './game-kit.js';
 
 export const LIVES = 3;
 export const PER_LEVEL = 5;
+/** Messages in one game: enough for three levels, short enough to play again. */
+export const GAME_LENGTH = 15;
 export const BASE_TIME_MS = 20000;
 export const TIME_STEP_MS = 2500;
 export const MIN_TIME_MS = 7500;
@@ -24,22 +26,23 @@ export function timeLimitMs(level) {
 
 /**
  * State of one game. The deck is shuffled once and walked through without
- * repeats. `timed: false` turns off the limit (accessibility).
+ * repeats, up to `count` messages. `timed: false` turns off the limit (accessibility).
  */
-export function createGame({ scenarios, rng = Math.random, now = Date.now, timed = true }) {
-  const deck = shuffle(scenarios, rng);
+export function createGame({ scenarios, rng = Math.random, now = Date.now, timed = true, count = Infinity }) {
+  const deck = shuffle(scenarios, rng).slice(0, count);
   let index = -1;
   let lives = LIVES;
   let score = 0;
   let correct = 0;
   let answered = 0;
   let startedAt = 0;
+  let pausedAt = null;
   let phase = 'idle'; // idle | question | feedback | over
   let over = null; // null | 'lives' | 'deck'
 
   const level = () => levelFor(answered);
   const limit = () => timeLimitMs(level());
-  const elapsed = () => now() - startedAt;
+  const elapsed = () => (pausedAt ?? now()) - startedAt;
   const expired = () => timed && phase === 'question' && elapsed() >= limit();
 
   function next() {
@@ -49,6 +52,7 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
     }
     index++;
     phase = 'question';
+    pausedAt = null;
     startedAt = now();
     return deck[index];
   }
@@ -88,7 +92,20 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
     return expired() ? answer(null) : null;
   }
 
+  /** The clock stops while the message can't be seen (the tab is hidden). */
+  function pause() {
+    if (phase === 'question') pausedAt ??= now();
+  }
+
+  function resume() {
+    if (pausedAt === null) return;
+    startedAt += now() - pausedAt;
+    pausedAt = null;
+  }
+
   return {
+    pause,
+    resume,
     next,
     answer,
     tick,
@@ -99,6 +116,13 @@ export function createGame({ scenarios, rng = Math.random, now = Date.now, timed
       return { lives, score, correct, answered, phase, over, total: deck.length, number: index + 1 };
     },
   };
+}
+
+/** Kinds of sign in the messages that got the better of the player, most frequent first. */
+export function missedKinds(scenarios) {
+  const n = new Map();
+  for (const s of scenarios) for (const kind of new Set(s.signals.map((g) => g.kind))) n.set(kind, (n.get(kind) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1]).map(([kind, count]) => ({ kind, count }));
 }
 
 /** Sender text as shown on the card. */

@@ -43,6 +43,8 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     sphere: v('--bg-raise'),
     rim: v('--border-strong'),
     land: v('--faint'),
+    bg: v('--bg'),
+    text: v('--text'),
     origin: v('--accent-2'),
     target: v('--accent'),
     // bubbles: the same colour reading as the Cloudflare page
@@ -71,8 +73,16 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   const bubbleGeo = bubbles.map((b) => ({
     at: toVec(b.at[0], b.at[1]) as Vec,
     r: sqrtScale(b.count, maxCount, { min: 0.015, max: 0.09 }),
+    label: `${b.code} ${new Intl.NumberFormat(document.documentElement.lang).format(b.count)}`,
     fill: color[b.cls as 'blocked' | 'challenged' | 'allowed'] ?? color.allowed,
   }));
+
+  const bubblesBySize = [...bubbleGeo].sort((a, b) => b.r - a.r);
+
+  // Margin for the arcs that rise above the surface (up to ~1.4 radii);
+  // bubbles stay on it, so that globe can be larger.
+  const radius = () => size / (arcGeo.length > 0 ? 2.7 : 2.24);
+  const mono = getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace';
 
   // Initial view: North Atlantic at the centre (the Americas, Europe and Africa in view).
   let phi = 30 * DEG;
@@ -99,10 +109,20 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
     const c = ctx!;
     const cx = size / 2;
     const cy = size / 2;
-    // Margin for the arcs that rise above the surface (up to ~1.4 radii).
-    const R = size / 2.7;
+    const R = radius();
     const px = (p: Vec): [number, number] => [cx + p[0] * R, cy - p[1] * R];
     c.clearRect(0, 0, size, size);
+
+    // The air around it: a thin light that fades outwards.
+    const air = c.createRadialGradient(cx, cy, R * 0.97, cx, cy, R * 1.11);
+    air.addColorStop(0, color.target);
+    air.addColorStop(1, 'transparent');
+    c.globalAlpha = 0.2;
+    c.fillStyle = air;
+    c.beginPath();
+    c.arc(cx, cy, R * 1.11, 0, Math.PI * 2);
+    c.fill();
+    c.globalAlpha = 1;
 
     c.beginPath();
     c.arc(cx, cy, R, 0, Math.PI * 2);
@@ -169,7 +189,36 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
       c.lineWidth = 1.25;
       c.strokeStyle = b.fill;
       c.stroke();
+      if (playing) {
+        const k = (clock / 2600 + (b.at[0] + 1) * 3) % 1;
+        c.globalAlpha = 0.6 * (1 - k);
+        c.beginPath();
+        c.arc(x, y, b.r * R * (1 + k * 1.1), 0, Math.PI * 2);
+        c.stroke();
+      }
       c.globalAlpha = 1;
+    }
+    // The largest ones that face the reader say their name and number.
+    c.font = `600 ${Math.max(11, R / 21)}px ${mono}`;
+    c.textAlign = 'center';
+    c.lineJoin = 'round';
+    c.lineWidth = 4;
+    c.strokeStyle = color.bg;
+    const taken: number[][] = [];
+    for (const b of bubblesBySize) {
+      if (taken.length === 3) break;
+      const p = rotate(b.at, phi, theta) as Vec;
+      if (p[2] < 0.35) continue;
+      const [bx, y] = px(p);
+      const half = c.measureText(b.label).width / 2 + 4;
+      // Never cut by the edge of the canvas.
+      const ty = Math.max(y - b.r * R - 7, R / 21 + 8);
+      const x = Math.min(Math.max(bx, half), size - half);
+      if (taken.some(([tx, t, h]) => Math.abs(tx - x) < h + half && Math.abs(t - ty) < 16)) continue;
+      taken.push([x, ty, half]);
+      c.strokeText(b.label, x, ty);
+      c.fillStyle = color.text;
+      c.fillText(b.label, x, ty);
     }
 
     for (const r of ringGeo) {
@@ -225,7 +274,7 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
   };
   const onMove = (e: PointerEvent) => {
     if (!drag) return;
-    const R = size / 2.7 || 1;
+    const R = radius() || 1;
     turn((e.clientX - drag.x) / R, (e.clientY - drag.y) / R);
     drag = { x: e.clientX, y: e.clientY };
   };

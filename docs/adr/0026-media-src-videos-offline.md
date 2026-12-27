@@ -69,6 +69,11 @@ Tools considered (the analysis is kept outside this public repository):
      tab visible and no `prefers-reduced-motion`. A manual pause is
      respected.
 
+**Later note (ADR 0027):** `films/bridge-posters/` is not a film. It renders
+the poster of the home's bridge scene from `static/`, with
+`scripts/render-bridge.mjs` instead of HyperFrames. `static/` still never
+imports from `media-src/`.
+
 ## Consequences
 
 - **No CSP change.** `<video>`, `<track>` and the poster are same-origin and

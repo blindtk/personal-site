@@ -1,0 +1,81 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// One step at a time, filling the screen: for the phone in one hand, and for
+// whoever has just been robbed. The words come from the list on the page.
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+
+interface Props { lang: Lang }
+const s = t(Astro.props.lang).guide;
+const strings = { step: s.walkStep, test: s.walkTest, done: s.walkDone, end: s.walkEnd, endText: s.walkEndText, following: s.walkFollowing };
+---
+
+<dialog class="walk" id="walk" aria-labelledby="walk-title" data-strings={JSON.stringify(strings)}>
+  <header class="walk-top">
+    <h2 id="walk-title"></h2>
+    <button type="button" class="btn ghost small" data-act="close">{s.walkClose}</button>
+  </header>
+  <div class="walk-bar" aria-hidden="true"></div>
+  <div class="walk-body" tabindex="-1" aria-live="polite">
+    <p class="walk-count mono"></p>
+    <p class="walk-text"></p>
+    <div class="walk-map" aria-hidden="true" hidden></div>
+  </div>
+  <footer class="walk-foot">
+    <button type="button" class="btn ghost" data-act="back">← {s.walkBack}</button>
+    <button type="button" class="btn ghost" data-act="later" hidden>{s.walkLater}</button>
+    <button type="button" class="btn" data-act="next">{s.walkNext} →</button>
+    <button type="button" class="btn" data-act="worked" hidden>✓ {s.walkWorked}</button>
+    <button type="button" class="btn" data-act="following" hidden></button>
+  </footer>
+</dialog>
+
+<style is:global>
+  .walk {
+    width: min(46rem, 100vw);
+    max-width: none;
+    height: min(36rem, 100dvh);
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-raise);
+    color: var(--text);
+    overflow: hidden;
+  }
+  html:has(.walk[open]) { overflow: hidden; }
+  .walk[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .walk::backdrop { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+  .walk[data-kind='playbook'] { border-color: var(--accent-2); }
+  .walk-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.2rem; }
+  .walk-top h2 { margin: 0; font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .walk-top .btn { flex: none; min-height: 44px; }
+  .walk-bar { display: flex; gap: 4px; padding: 0 1.2rem; }
+  .walk-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--border-strong); transform-origin: 0 50%; transition: background-color 0.25s; }
+  .walk-bar i.on { background: var(--accent); }
+  .walk[data-kind='playbook'] .walk-bar i.on { background: var(--accent-2); }
+  .walk-body { overflow: hidden auto; display: flex; flex-direction: column; justify-content: safe center; padding: 1.2rem; outline: none; }
+  .walk-count { margin: 0 0 0.8rem; color: var(--accent); font-size: 0.9rem; }
+  .walk[data-kind='playbook'] .walk-count { color: var(--accent-2); }
+  .walk-text { margin: 0; font-size: clamp(1.35rem, 1rem + 1.7vw, 2rem); line-height: 1.35; font-weight: 600; text-wrap: pretty; }
+  .walk-text .on { font-size: 0.85rem; vertical-align: 0.25em; font-weight: 400; }
+  .walk-text a { overflow-wrap: anywhere; }
+  .walk-text a[href^='tel:'] { white-space: nowrap; }
+  .walk-map { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 1.4rem; }
+  .walk-map[hidden], .walk-foot [hidden] { display: none; }
+  .walk-map i { width: 1.4rem; height: 1.4rem; border: 2px solid var(--border-strong); border-radius: 4px; box-sizing: border-box; }
+  .walk-map i.on { background: var(--accent); border-color: var(--accent); }
+  .walk-foot { display: flex; justify-content: space-between; gap: 0.7rem; padding: 1rem 1.2rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+  .walk-foot .btn { min-height: 52px; flex: 0 1 auto; justify-content: center; }
+  .walk-foot .btn:last-child, .walk-foot [data-act='next'], .walk-foot [data-act='worked'] { margin-left: auto; }
+  .walk-foot [data-act='back']:disabled { visibility: hidden; }
+  @media (max-width: 47.99rem) {
+    .walk { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
+    .walk-foot { flex-wrap: wrap; }
+    .walk-foot .btn { flex: 1; }
+    /* Three buttons do not fit side by side: the answer gets its own row. */
+    .walk-foot [data-act='worked'] { flex-basis: 100%; order: -1; }
+  }
+</style>

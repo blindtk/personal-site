@@ -1,36 +1,36 @@
 {
-  "version": "1.1.0",
-  "reviewed": "2026-12-24",
+  "version": "2.0.0",
+  "reviewed": "2026-12-27",
   "areas": [
     {
       "id": "scams",
       "title": "Burlas",
-      "lead": "A maior parte começa numa chamada ou mensagem; estes hábitos tiram-lhes a pressa, que é o que as faz resultar."
+      "lead": "Quase todas começam com uma chamada ou uma mensagem, e com pressa."
     },
     {
       "id": "accounts",
       "title": "Contas",
-      "lead": "O email abre as outras contas todas, por isso é por ele que começas."
+      "lead": "Começa pelo email: é ele que abre todas as outras."
     },
     {
       "id": "money",
       "title": "Dinheiro",
-      "lead": "Limites baixos, avisos ligados e o nome do destinatário lido antes de confirmar."
+      "lead": "Limites baixos, avisos ligados e olhos no nome de quem recebe."
     },
     {
       "id": "phone",
       "title": "Telemóvel",
-      "lead": "Banco, email e documentos num só objeto que anda no bolso e se perde num táxi."
+      "lead": "Tens lá o banco, o email e os documentos. Vale a pena protegê-lo bem."
     },
     {
       "id": "devices",
       "title": "Computador e casa",
-      "lead": "Atualizações, disco cifrado e um router que não ficou como veio da caixa."
+      "lead": "O computador, o Wi-Fi e os aparelhos da família."
     },
     {
       "id": "recovery",
-      "title": "Recuperação",
-      "lead": "O que fazes hoje para que um mau dia não custe as fotografias nem as contas."
+      "title": "Se algo correr mal",
+      "lead": "O que fazes hoje para que um mau dia não te custe as fotografias nem as contas."
     }
   ],
   "measures": [
@@ -39,14 +39,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 10,
-      "title": "Faz dos favoritos a tua porta de entrada",
+      "title": "Não abras links de SMS",
       "why": "SMS em nome dos CTT, da AT ou da EDP levam a páginas copiadas ou a pagamentos falsos. A AT diz que nunca envia links para confirmar dados ou pagar.",
       "steps": [
-        "Cria uma pasta de favoritos com todos os sítios onde pagas contas ou entras com o NIF.",
-        "Perante uma taxa, dívida ou corte, ignora o link e consulta a tua conta a partir do favorito.",
-        "Treina dez rondas no jogo dos links, para reconheceres o domínio verdadeiro."
+        "Recebeste um SMS com uma taxa, uma dívida ou uma encomenda parada? Não toques no link.",
+        "Escreve tu o endereço do site no browser, ou abre a app oficial.",
+        "Entra na tua conta e vê se lá aparece alguma coisa por pagar. Se não aparecer, a mensagem era falsa.",
+        "Apaga a mensagem e bloqueia o número.",
+        "Guarda nos favoritos os sites onde pagas contas: Finanças, banco, luz, água.",
+        "Treina no jogo dos links deste site. São dez rondas."
       ],
-      "check": "Abres o Portal das Finanças e o banco pelos favoritos, sem passar por uma mensagem nem pela pesquisa.",
+      "check": "Abres o Portal das Finanças e o banco pelos favoritos, sem mensagens pelo meio.",
       "tool": "link-game",
       "sources": [
         {
@@ -64,14 +67,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Corta a chamada e retoma-a tu",
+      "title": "Desliga e liga tu ao banco",
       "why": "O Banco de Portugal já alertou para chamadas que imitavam o seu próprio número. O nome que vês no ecrã não identifica ninguém.",
       "steps": [
-        "Se uma chamada falar de dinheiro, códigos ou contas em risco, desliga, nem que seja a meio de uma frase.",
-        "Vai buscar o número ao cartão ou à app do banco e marca-o tu.",
-        "Não uses o número nem o link que te deram na chamada ou na mensagem."
+        "Ligaram-te a falar de dinheiro, códigos ou uma conta em risco? Desliga. Não tens de te justificar.",
+        "Espera um minuto e respira. A pressa é a arma deles.",
+        "Procura o número do banco no verso do cartão ou na app.",
+        "Liga tu para esse número e pergunta se há algum problema.",
+        "Nunca uses o número ou o link que te deram na chamada.",
+        "Guarda já o número do banco nos contactos, para não o procurares à pressa."
       ],
-      "check": "O número do teu banco está guardado nos contactos, copiado do verso do cartão, e não de uma mensagem.",
+      "check": "O número do teu banco está nos contactos, copiado do cartão.",
       "tool": "phishing",
       "sources": [
         {
@@ -89,12 +95,15 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Não sigas instruções de um comprador no MB WAY",
-      "why": "Aderir ao MB WAY num Multibanco liga um número a um cartão. Se o número for o do «comprador», é ele quem passa a pagar com o teu.",
+      "title": "Vende em segurança com MB WAY",
+      "why": "O falso comprador leva-te a associar o número dele ao teu cartão. A partir daí, é ele quem gasta o teu dinheiro.",
       "steps": [
-        "Associa ao MB WAY só o teu número, e nunca com um desconhecido a ditar os passos.",
-        "Dá o teu número e mais nada. Se o negócio só avança com um Multibanco ou um código pelo meio, não há negócio.",
-        "Lê o ecrã antes de aceitar: «Pedir dinheiro» tira-te dinheiro, «Enviar dinheiro» é que to dá."
+        "Dá ao comprador o teu número de telemóvel e mais nada.",
+        "Pediram-te para ires a um Multibanco receber o dinheiro? É burla. Para receber não precisas de lá ir.",
+        "Nunca associes ao MB WAY um número que não seja o teu.",
+        "Não digas o PIN do MB WAY nem o código de levantamento a ninguém.",
+        "Lê o ecrã antes de aceitar. Se for um pedido de dinheiro, quem paga és tu.",
+        "Abre a app do banco e confirma que o dinheiro entrou. Só depois entregas o artigo."
       ],
       "check": "O teu banco confirma que só o teu número está associado aos teus cartões no MB WAY.",
       "sources": [
@@ -113,14 +122,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Nenhum código se lê em voz alta",
+      "title": "Nunca digas um código a ninguém",
       "why": "Um código recebido por SMS vale como assinatura. Se o disseres em voz alta, quem o ouviu assina por ti.",
       "steps": [
-        "Num pagamento, compara o valor e o comerciante que vêm no SMS com o que estás a comprar. Se não baterem certo, para.",
-        "Escreve o código só na página ou na app onde tu começaste a operação.",
-        "Quem te pede um código está a burlar-te, seja qual for a história. Se não pediste nenhum, muda a palavra-passe ou avisa o banco."
+        "Recebeste um código por SMS? Lê a mensagem toda, não só os números.",
+        "Confirma que foste tu a começar aquela compra ou aquela entrada.",
+        "Numa compra, compara o valor e a loja com o que estás a pagar.",
+        "Escreve o código só no site ou na app onde começaste.",
+        "Alguém te pede o código? Pára. Nem o banco, nem o MB WAY, nem um amigo precisam dele.",
+        "Se não pediste nenhum código, muda a palavra-passe dessa conta. Se for do banco, liga para lá."
       ],
-      "check": "Consegues dizer, para o último código que recebeste, que operação começaste tu e em que site.",
+      "check": "Lembras-te do último código que recebeste e sabes para que serviu.",
       "tool": "phishing",
       "incidents": [
         "account-compromise"
@@ -141,12 +153,15 @@
       "area": "scams",
       "level": 1,
       "minutes": 0,
-      "title": "Recusa instalar apps durante uma chamada",
-      "why": "Uma app de assistência serve o burlão tão bem como serve um técnico: passa-lhe o ecrã e, muitas vezes, os comandos.",
+      "title": "Não instales apps a pedido de ninguém",
+      "why": "Estas apps mostram o teu ecrã a quem ligou e, muitas vezes, deixam-no mexer no aparelho.",
       "steps": [
-        "Se te pedirem para instalar uma app ou partilhar o ecrã numa chamada que não pediste, desliga.",
-        "Se já instalaste, desliga a internet do aparelho e liga ao banco a partir de outro telefone.",
-        "Remove depois a app e muda, noutro aparelho, as palavras-passe que usaste nesse."
+        "Pediram-te numa chamada para instalar uma app ou partilhar o ecrã? Desliga.",
+        "Se já a instalaste, desliga o Wi-Fi e os dados móveis desse aparelho.",
+        "Liga ao banco a partir de outro telefone e conta o que aconteceu.",
+        "Apaga a app. Nomes comuns: AnyDesk, TeamViewer, RustDesk.",
+        "Noutro aparelho, muda as palavras-passe do email e do banco.",
+        "Vê a lista de apps instaladas e apaga as que não reconheces."
       ],
       "check": "Na lista de apps do telemóvel e do computador não há programas de acesso remoto que não reconheças.",
       "incidents": [
@@ -165,14 +180,17 @@
       "area": "scams",
       "level": 1,
       "minutes": 10,
-      "title": "Acerta em casa como se confirma um pedido de dinheiro",
-      "why": "A burla «olá pai, olá mãe» é enviada a muita gente, à espera de quem responda. Uma regra já decidida poupa-te a pensar na hora.",
+      "title": "Combina uma regra com a família",
+      "why": "A burla «olá pai, olá mãe» é enviada a muita gente, à espera de quem responda. Com uma regra combinada, ninguém tem de pensar à pressa.",
       "steps": [
-        "Decidam por onde se pede dinheiro na família, por exemplo só em chamada de voz. Por escrito, a resposta é não.",
-        "Quem escreve de um contacto que não está gravado espera. Primeiro falam com a pessoa pelo contacto que já têm.",
-        "Mostra a pais e avós uma mensagem destas que tenhas recebido, tu ou um amigo. Um caso real fica na memória."
+        "Mostra aos teus pais e avós uma mensagem «olá pai, olá mãe, mudei de número».",
+        "Combinem que pedidos de dinheiro por mensagem levam sempre um não.",
+        "Quem recebe um pedido liga para o número antigo da pessoa e fala com ela.",
+        "Escolham uma palavra que só a família sabe. A inteligência artificial já imita vozes.",
+        "Numa chamada aflita, peçam essa palavra antes de fazer seja o que for.",
+        "Digam a palavra em pessoa, nunca por escrito."
       ],
-      "check": "Perguntas a cada um por onde pediria dinheiro numa aflição, e todos dão a mesma resposta.",
+      "check": "Perguntas a palavra a cada um, e todos a sabem.",
       "sources": [
         {
           "name": "PJ: burlas «Olá pai, olá mãe»",
@@ -181,16 +199,43 @@
       ]
     },
     {
+      "id": "scams-online-shop",
+      "area": "scams",
+      "level": 1,
+      "minutes": 5,
+      "title": "Vê se a loja online é de confiança",
+      "why": "Há lojas falsas iguais às verdadeiras, com anúncios nas redes sociais. Pagas e nada chega.",
+      "steps": [
+        "Olha para o endereço do site. Letras a mais ou terminações estranhas são mau sinal.",
+        "Procura no fundo da página o nome da empresa, a morada e um contacto. Se não houver, sai.",
+        "Pesquisa o nome da loja com a palavra «burla» ou «queixas».",
+        "Desconfia de um preço muito abaixo de todos os outros e de contagens decrescentes.",
+        "Paga com um cartão virtual ou outro meio com proteção. Não pagues por transferência a uma loja que não conheces.",
+        "Guarda a confirmação da encomenda. Na União Europeia, tens em regra 14 dias para desistir de uma compra online."
+      ],
+      "check": "Sabes dizer o nome da empresa que está por trás da última loja onde compraste.",
+      "tool": "link-game",
+      "sources": [
+        {
+          "name": "A tua Europa: devoluções",
+          "url": "https://europa.eu/youreurope/citizens/consumers/shopping/returns/index_pt.htm"
+        }
+      ]
+    },
+    {
       "id": "scams-check-the-firm",
       "area": "scams",
       "level": 2,
       "minutes": 5,
-      "title": "Confirma a entidade antes de investir ou pedir crédito",
-      "why": "Lucro garantido e crédito sem perguntas são iscos comuns. O dinheiro entregue a uma entidade não autorizada fica sem as garantias legais.",
+      "title": "Confirma a empresa antes de investir",
+      "why": "Se deres dinheiro a uma empresa não autorizada, ficas sem as proteções que a lei dá.",
       "steps": [
-        "Procura a entidade nas listas do Banco de Portugal (crédito e bancos) e da CMVM (investimentos).",
-        "Lê também os alertas, mas não estar lá não é prova: a própria CMVM avisa que a lista não é completa.",
-        "Não pagues taxas adiantadas para receberes um empréstimo ou para levantares lucros."
+        "Prometem lucro garantido ou crédito sem perguntas? Desconfia logo.",
+        "Anota o nome exato da empresa e o endereço do site.",
+        "Para créditos, procura a empresa em www.bportugal.pt. Para investimentos, em www.cmvm.pt.",
+        "Confirma que o site e o contacto são iguais aos da lista oficial. Há quem copie nomes verdadeiros.",
+        "Lê também os alertas. Se a empresa não aparecer neles, isso não prova que é séria.",
+        "Não pagues nada adiantado para receber um empréstimo ou levantar lucros."
       ],
       "check": "Encontraste o nome e o site exatos da entidade na lista oficial de autorizadas, não só na publicidade.",
       "sources": [
@@ -209,12 +254,16 @@
       "area": "scams",
       "level": 3,
       "minutes": 30,
-      "title": "Reduz o que se sabe de ti em público",
+      "title": "Mostra menos sobre ti na internet",
       "why": "Morada, família, férias e chefias, tudo público, dão a quem te quer enganar uma história credível feita à medida.",
       "steps": [
-        "Pesquisa o teu nome, o telemóvel e o email, e anota o que aparece.",
-        "Fecha a lista de amigos e as publicações antigas nas redes sociais, e retira o telemóvel do perfil.",
-        "Vê se as fotografias que publicas em sites próprios levam a localização nos metadados, os dados escondidos dentro do ficheiro."
+        "Abre uma janela privada e pesquisa o teu nome, o telemóvel e o email.",
+        "Anota onde aparecem a morada, o número ou fotografias da família.",
+        "Nas redes sociais, tira o telemóvel e a data de nascimento do perfil.",
+        "Limita as publicações antigas e a lista de amigos a quem conheces.",
+        "Publica as fotografias das férias só depois de voltares.",
+        "Vê se as tuas fotografias levam a localização escondida. A ferramenta deste site mostra-a e apaga-a.",
+        "Pede aos sites que mostram dados teus para os apagarem. No Google, também podes pedir que saiam da pesquisa."
       ],
       "check": "Numa janela privada, sem sessão iniciada, a pesquisa do teu nome já não mostra a morada nem o telemóvel.",
       "tool": "exif",
@@ -225,12 +274,19 @@
       "area": "accounts",
       "level": 1,
       "minutes": 15,
-      "title": "Tranca o email com um segundo passo",
-      "why": "Quem entra no teu email pede uma palavra-passe nova em todas as outras contas. O segundo passo trava quem só tem a palavra-passe.",
+      "title": "Protege o teu email",
+      "why": "Quem entra no teu email consegue mudar a palavra-passe de todas as outras contas. Um segundo passo trava quem só sabe a palavra-passe.",
       "steps": [
-        "Google: em myaccount.google.com, na secção de segurança, ativa a verificação em dois passos.",
-        "Apple: Definições, o teu nome, Início de sessão e segurança. Confirma que está ativada.",
-        "Prefere uma app de autenticação ou uma chave de acesso ao SMS, sempre que o serviço deixar."
+        "Começa pelo email que usas para recuperar as outras contas.",
+        "Gmail: abre myaccount.google.com, entra em Segurança e escolhe a verificação em dois passos.",
+        {
+          "on": "iphone",
+          "text": "Conta Apple: Definições, o teu nome, Início de sessão e segurança. Confirma que a autenticação de dois fatores está ativada."
+        },
+        "Outro email: procura «dois passos» ou «dois fatores» nas definições de segurança.",
+        "Escolhe uma app de autenticação ou uma chave de acesso, se houver. O SMS serve, mas é o mais fraco.",
+        "Confirma que o número e o email de recuperação ainda são teus.",
+        "Repete no banco, nas redes sociais e nas lojas onde compras."
       ],
       "check": "Na segurança da conta, o segundo passo aparece ativado, e o número ou aparelho que lá está ainda é teu.",
       "incidents": [
@@ -253,14 +309,24 @@
       "area": "accounts",
       "level": 1,
       "minutes": 10,
-      "title": "Vê se os teus dados já andam em fugas",
+      "title": "Vê se a tua palavra-passe foi roubada",
       "why": "Listas de emails e palavras-passe roubadas são testadas noutros sites, anos depois do ataque que as expôs.",
       "steps": [
-        "Pesquisa o teu email em haveibeenpwned.com e lê que dados saíram de cada serviço.",
-        "Testa as palavras-passe mais antigas na ferramenta deste site, que não envia a palavra-passe.",
-        "Troca as que aparecerem, em todos os sítios onde as usaste."
+        "Abre haveibeenpwned.com e escreve o teu email.",
+        "Lê a lista: mostra que sites foram atacados e que dados teus saíram.",
+        "Testa as palavras-passe antigas na ferramenta deste site. A palavra-passe não sai do teu aparelho.",
+        {
+          "on": "iphone",
+          "text": "Abre a app Palavras-passe e entra em Segurança: mostra as que foram expostas ou repetidas."
+        },
+        {
+          "on": "android",
+          "text": "Abre passwords.google.com e faz a verificação das palavras-passe guardadas."
+        },
+        "Muda as que aparecerem, em todos os sites onde as usaste.",
+        "Ativa em haveibeenpwned.com o aviso por email para a próxima fuga."
       ],
-      "check": "A palavra-passe atual do teu email dá zero ocorrências na ferramenta.",
+      "check": "A palavra-passe atual do teu email dá zero resultados na ferramenta deste site.",
       "tool": "pwned",
       "incidents": [
         "data-breach"
@@ -275,10 +341,19 @@
       "title": "Usa um gestor de palavras-passe",
       "why": "Uma palavra-passe repetida abre todas as contas onde a usaste, assim que um só desses sites for atacado.",
       "steps": [
-        "Escolhe um gestor: o que vem no iPhone ou no Android serve, tal como o Bitwarden ou o 1Password.",
-        "Cria uma palavra-passe mestra longa, com várias palavras, que não uses em mais lado nenhum.",
-        "Escreve-a em papel e guarda-a em casa, à parte da folha dos contactos. Se a esqueceres, o serviço pode não ter forma de a recuperar.",
-        "Troca hoje as do email, do banco e da conta Apple ou Google. As outras, à medida que as usares."
+        "Escolhe um. O que já vem no telemóvel chega; o Bitwarden e o 1Password também servem.",
+        {
+          "on": "iphone",
+          "text": "Abre a app Palavras-passe. Em Definições, Geral, Preenchimento automático e palavras-passe, confirma que está ligada."
+        },
+        {
+          "on": "android",
+          "text": "Nas Definições, procura «preenchimento automático» e escolhe o Google ou o gestor que instalaste."
+        },
+        "Se o gestor pedir uma palavra-passe mestra, junta quatro ou cinco palavras ao acaso. Não a uses em mais lado nenhum.",
+        "Escreve-a em papel e guarda-a em casa. Se a esqueceres, pode não haver forma de a recuperar.",
+        "Muda hoje três: a do email, a do banco e a da conta Apple ou Google. Deixa o gestor criá-las.",
+        "Troca as outras aos poucos, sempre que entrares num site."
       ],
       "check": "O gestor preenche a entrada no teu email, e a palavra-passe que lá está é diferente de todas as outras.",
       "tool": "passwords",
@@ -298,12 +373,15 @@
       "area": "accounts",
       "level": 1,
       "minutes": 5,
-      "title": "Protege o WhatsApp com um segundo código",
-      "why": "A conta está presa ao número, não ao aparelho. Sem segundo código, seis dígitos ditos ao telefone chegam para mudar de mãos.",
+      "title": "Protege o WhatsApp",
+      "why": "Sem PIN, basta dizeres seis números ao telefone para perderes a conta.",
       "steps": [
-        "Nas definições da conta, ativa a verificação em dois passos e cria o PIN ou a palavra-passe que te pedir.",
-        "Junta um endereço de email, para poderes recuperar esse código.",
-        "Abre os dispositivos associados e termina a sessão dos que não reconheces."
+        "Abre o WhatsApp, entra nas Definições e depois em Conta.",
+        "Escolhe a verificação em dois passos e cria um PIN.",
+        "Junta o teu email, para recuperares o PIN se o esqueceres.",
+        "Volta às Definições e abre os dispositivos associados. Termina a sessão dos que não conheces.",
+        "Em Privacidade, mostra a fotografia de perfil só aos teus contactos.",
+        "Se um amigo te pedir um código que chegou por SMS, não o envies. Liga-lhe: a conta dele pode ter sido roubada."
       ],
       "check": "Sabes o PIN de cor, e o email que deste para o recuperar é um a que ainda tens acesso.",
       "incidents": [
@@ -321,18 +399,48 @@
       ]
     },
     {
+      "id": "accounts-social",
+      "area": "accounts",
+      "level": 2,
+      "minutes": 15,
+      "title": "Protege as redes sociais",
+      "why": "Quem rouba uma conta tua fala com os teus amigos como se fosses tu, e pede-lhes dinheiro.",
+      "steps": [
+        "Instagram e Facebook: nas definições, abre o Centro de Contas e depois Palavra-passe e segurança.",
+        "Ativa a autenticação de dois fatores em cada conta.",
+        "Abre a lista de onde tens sessão iniciada e termina o que não é teu.",
+        "Confirma que o email e o telemóvel da conta são os atuais.",
+        "Noutras redes, como o TikTok ou o LinkedIn, procura «segurança» nas definições e faz o mesmo.",
+        "Mensagens sobre «direitos de autor» ou «conta a ser apagada» são quase sempre falsas. Não abras o link."
+      ],
+      "check": "Entras num aparelho novo e a conta pede-te um segundo código.",
+      "incidents": [
+        "account-compromise"
+      ],
+      "sources": [
+        {
+          "name": "Instagram: autenticação de dois fatores",
+          "url": "https://help.instagram.com/566810106808145"
+        }
+      ]
+    },
+    {
       "id": "accounts-id-copies",
       "area": "accounts",
       "level": 2,
       "minutes": 5,
-      "title": "Pergunta porquê antes de dares cópia do cartão",
+      "title": "Cuidado com cópias do Cartão de Cidadão",
       "why": "O cartão junta nome, fotografia, assinatura e NIF. Depois de entregares a cópia, não controlas quem mais a recebe.",
       "steps": [
-        "Pergunta em que lei se baseia o pedido. Em regra, a cópia exige lei, ordem judicial ou o teu consentimento.",
-        "Sem lei que a exija, podes recusar. Propõe identificar-te ao balcão ou, onde for aceite, com a Chave Móvel Digital.",
-        "Se decidires dá-la, cobre o que não te pediram e escreve por cima o nome de quem a recebe."
+        "Pediram-te uma cópia? Pergunta para que é e que lei a exige.",
+        "Oferece-te para mostrar o cartão ao balcão, sem o deixares copiar.",
+        "Pergunta se aceitam a Chave Móvel Digital em vez da cópia.",
+        "Sem lei que a exija, podes dizer que não.",
+        "Se decidires dá-la, tapa os dados que não te pediram.",
+        "Escreve por cima da cópia para quem é, para que serve e a data.",
+        "Apaga depois a fotografia do cartão que ficou no telemóvel ou no email."
       ],
-      "check": "Da última vez que te pediram uma cópia, soubeste que lei a justificava, ou não a deste.",
+      "check": "Sabes a quem deste a última cópia, e porquê.",
       "incidents": [
         "data-breach"
       ],
@@ -348,14 +456,17 @@
       "area": "accounts",
       "level": 2,
       "minutes": 10,
-      "title": "Cuida da Chave Móvel Digital como da carteira",
-      "why": "A Chave Móvel Digital entra em portais públicos e privados em teu nome e pode assinar documentos.",
+      "title": "Protege a Chave Móvel Digital",
+      "why": "Com ela entra-se nas Finanças e na Segurança Social em teu nome, e assinam-se documentos.",
       "steps": [
-        "Entra na área reservada de autenticacao.gov.pt e confirma que o email que lá está é o teu.",
-        "Usa um PIN que não seja a data de nascimento nem o código do telemóvel.",
-        "Escreve o código temporário só quando foste tu a começar a entrada no portal."
+        "Abre autenticacao.gov.pt e entra na área reservada.",
+        "Confirma que o telemóvel e o email que lá estão são os teus.",
+        "Muda o PIN se for a tua data de nascimento ou igual ao código do telemóvel.",
+        "Guarda o PIN no gestor de palavras-passe, não nas notas.",
+        "Escreve o código temporário só quando foste tu a começar a entrada.",
+        "Se mudares de número de telemóvel, atualiza-o aqui antes de perderes o antigo."
       ],
-      "check": "Entras na área reservada, vês o teu email atual e o PIN não é igual ao do telemóvel.",
+      "check": "Entras em autenticacao.gov.pt e vês o teu número e o teu email.",
       "incidents": [
         "account-compromise"
       ],
@@ -375,12 +486,19 @@
       "area": "accounts",
       "level": 2,
       "minutes": 15,
-      "title": "Revê sessões abertas e reencaminhamentos",
-      "why": "Um intruso paciente não muda nada à vista: fica a ler. Uma sessão esquecida ou um reencaminhamento escondido chegam-lhe.",
+      "title": "Vê quem tem a tua conta aberta",
+      "why": "Um intruso pode ficar meses a ler o teu email sem mudar nada. Estes ecrãs mostram se há alguém.",
       "steps": [
-        "Vê em google.com/devices, ou na lista de dispositivos da tua conta, e termina o que não reconheces.",
-        "No Gmail, abre as definições e lê o separador de reencaminhamento e os filtros.",
-        "Confirma o número e o email de recuperação, e retira as apps ligadas que já não usas."
+        "Google: abre google.com/devices e lê a lista de aparelhos.",
+        {
+          "on": "iphone",
+          "text": "Conta Apple: Definições, o teu nome. Os aparelhos aparecem no fundo do ecrã."
+        },
+        "Termina a sessão de tudo o que não reconheces ou já não usas.",
+        "No Gmail, num computador, abre as definições e o separador de reencaminhamento. Apaga endereços que não sejam teus.",
+        "No mesmo sítio, abre os filtros e apaga os que não criaste.",
+        "Retira o acesso às apps ligadas que já não usas.",
+        "Encontraste alguma coisa estranha? Muda a palavra-passe agora."
       ],
       "check": "Todos os aparelhos da lista são teus e não há nenhum reencaminhamento que não tenhas criado.",
       "incidents": [
@@ -402,12 +520,15 @@
       "area": "accounts",
       "level": 2,
       "minutes": 15,
-      "title": "Cria chaves de acesso nas contas principais",
-      "why": "Uma chave de acesso fica presa ao endereço onde a criaste. Numa página falsa, não há nada que possas entregar por engano.",
+      "title": "Entra sem palavra-passe",
+      "why": "Entras com o rosto ou o dedo. Num site falso a chave não funciona, por isso não há nada que te possam roubar por engano.",
       "steps": [
-        "Nas definições de segurança da conta Google, cria uma chave de acesso no teu telemóvel.",
-        "Repete nos outros serviços importantes que a ofereçam.",
-        "Cria uma segunda num outro aparelho teu, para não dependeres de um só."
+        "Atualiza o telemóvel e confirma que tem um código de bloqueio.",
+        "Abre g.co/passkeys e entra na tua conta Google.",
+        "Cria uma chave de acesso e confirma com o rosto ou o dedo.",
+        "Cria outra num segundo aparelho teu, para não dependeres de um só.",
+        "Procura «chave de acesso» na segurança das outras contas importantes e repete.",
+        "Não cries chaves num computador do trabalho ou de outra pessoa."
       ],
       "check": "Entras na conta com a impressão digital, o rosto ou o PIN do aparelho, sem escreveres a palavra-passe.",
       "incidents": [
@@ -426,12 +547,21 @@
       "area": "accounts",
       "level": 3,
       "minutes": 30,
-      "title": "Ativa a proteção reforçada da Google ou da Apple",
+      "title": "Liga a proteção máxima da conta",
       "why": "Jornalistas, ativistas, políticos e gestores recebem ataques preparados. Estes modos trocam conforto por regras mais apertadas.",
       "steps": [
-        "Trata antes da recuperação: na Apple, com esta opção ligada, só tu ou o teu contacto de recuperação conseguem reaver os dados.",
-        "Google: inscreve-te no Programa de Proteção Avançada.",
-        "Apple: em iCloud, ativa a Proteção de dados avançada, depois de atualizares todos os aparelhos."
+        "Decide se precisas. É para quem pode ser um alvo: jornalistas, ativistas, políticos, gestores.",
+        "Prepara primeiro a recuperação: códigos em papel e uma pessoa de confiança.",
+        "Google: abre landing.google.com/advancedprotection e inscreve-te na Proteção Avançada.",
+        {
+          "on": "iphone",
+          "text": "Atualiza todos os teus aparelhos Apple antes de continuares."
+        },
+        {
+          "on": "iphone",
+          "text": "Definições, o teu nome, iCloud: ativa a Proteção de dados avançada. Se perderes a recuperação, a Apple não te consegue ajudar."
+        },
+        "Durante uma semana, vê que apps deixaram de funcionar e procura uma alternativa."
       ],
       "check": "A página da conta mostra o programa ativo e tens, em papel ou com alguém, o meio de recuperação.",
       "incidents": [
@@ -454,12 +584,17 @@
       "area": "accounts",
       "level": 3,
       "minutes": 60,
-      "title": "Usa duas chaves de segurança físicas",
+      "title": "Usa uma chave de segurança física",
       "why": "Um código pode ser ditado, copiado ou reencaminhado. A resposta de uma chave física só serve no endereço onde a registaste.",
       "steps": [
-        "Compra duas chaves compatíveis com FIDO2. Com uma só, perdê-la pode deixar-te fora da conta.",
-        "Regista as duas no email e no gestor de palavras-passe.",
-        "Depois, retira o SMS como segundo passo nas contas que o permitam."
+        "Compra duas chaves FIDO2: uma para usar e outra de reserva.",
+        "Confirma que servem no teu aparelho: USB-C, NFC ou ambos.",
+        "Regista as duas no teu email, em Segurança, verificação em dois passos.",
+        "Repete no gestor de palavras-passe.",
+        "Dá a cada chave um nome que reconheças.",
+        "Experimenta entrar com cada uma antes de mudares mais alguma coisa.",
+        "Tira o SMS como segundo passo, onde o serviço deixar.",
+        "Guarda a de reserva fora de casa ou num cofre."
       ],
       "check": "A conta lista duas chaves, com nomes que sabes distinguir, e o SMS desapareceu das opções.",
       "incidents": [
@@ -482,12 +617,15 @@
       "area": "money",
       "level": 1,
       "minutes": 10,
-      "title": "Liga os avisos de todos os movimentos",
+      "title": "Liga os avisos do banco",
       "why": "Em regra, depois de avisares o banco, novas operações não autorizadas são responsabilidade dele. Quanto mais cedo souberes, menos perdes.",
       "steps": [
-        "Na app do banco, ativa notificações para compras, transferências e levantamentos, sem valor mínimo.",
-        "Repete na app MB WAY e nos outros cartões que tenhas.",
-        "Quando um aviso te surpreender, abre a app para o ver. Não sigas links nem números que venham por SMS."
+        "Abre a app do banco e procura «notificações» ou «alertas» nas definições.",
+        "Liga os avisos de compras, transferências e levantamentos.",
+        "Se te pedir um valor mínimo, põe zero ou o mais baixo possível.",
+        "Faz o mesmo na app MB WAY e nos outros cartões.",
+        "Confirma no telemóvel que as notificações dessas apps estão permitidas.",
+        "Chegou um aviso que não reconheces? Abre a app e, se não foste tu, liga logo ao banco."
       ],
       "check": "Paga um café: a notificação com o valor chega ao telemóvel em poucos instantes.",
       "incidents": [
@@ -506,12 +644,15 @@
       "area": "money",
       "level": 1,
       "minutes": 0,
-      "title": "Lê o nome do titular antes de confirmar",
+      "title": "Lê o nome antes de transferir",
       "why": "Um IBAN trocado numa fatura ou por um vírus no computador leva o dinheiro para outra pessoa, e recuperá-lo é incerto.",
       "steps": [
-        "Com um IBAN português, o banco mostra o primeiro titular da conta antes de confirmares. Compara-o.",
-        "Para outros países da área do euro, escreve o nome do destinatário e lê o resultado da verificação.",
-        "Se o nome não bater certo ou o IBAN tiver mudado, liga para o número que já tinhas."
+        "Escreve ou cola o IBAN e confere os últimos quatro números.",
+        "Num IBAN português, o banco mostra o nome do titular antes de confirmares. Lê-o.",
+        "Para outro país da área do euro, escreve o nome de quem recebe e lê o resultado da verificação.",
+        "O nome não bate certo? Não confirmes.",
+        "Um fornecedor mudou de IBAN por email? Liga-lhe para o número que já tinhas.",
+        "Num valor alto, manda primeiro um euro e confirma que chegou."
       ],
       "check": "Na próxima transferência, consegues dizer o nome que o banco te mostrou antes de confirmares.",
       "sources": [
@@ -530,13 +671,15 @@
       "area": "money",
       "level": 1,
       "minutes": 5,
-      "title": "Ajusta o MB WAY ao que gastas num dia",
+      "title": "Baixa o limite do MB WAY",
       "why": "O limite diário de compras vem a 1.000 € e pode ir até 10.000 €. As transferências têm limites à parte: até 2.000 € de cada vez.",
       "steps": [
-        "Na app, abre Mais, Definições, Segurança, Limites para compras. Põe lá o valor das compras de um dia normal.",
-        "Usa um PIN do MB WAY diferente do código do telemóvel. Não o digas a ninguém.",
-        "Em «Os meus dispositivos», nas Definições, remove os aparelhos antigos.",
-        "As transferências ficam de fora deste menu. Pergunta ao banco qual é o teu máximo e se o pode descer."
+        "Abre a app MB WAY e entra em Mais, Definições, Segurança.",
+        "Escolhe «Limites para compras» e põe o valor de um dia normal.",
+        "Confirma que o PIN do MB WAY não é igual ao código do telemóvel.",
+        "Em «Os meus dispositivos», apaga telemóveis antigos.",
+        "Pergunta ao banco qual é o teu limite para transferências MB WAY e se o pode baixar. É um limite à parte.",
+        "Precisas de gastar mais? Sobe o limite nesse dia e volta a baixá-lo."
       ],
       "check": "Uma compra acima do novo limite é recusada, e o ecrã dos limites mostra o valor que escolheste.",
       "sources": [
@@ -558,9 +701,12 @@
       "title": "Paga online com um cartão virtual",
       "why": "Quando uma loja é atacada, os cartões guardados saem com o resto. Um cartão virtual não expõe o número do teu.",
       "steps": [
-        "Na app MB WAY, escolhe «Criar Cartão MB NET» e o tipo: compra única, várias compras ou recorrente.",
-        "Nos de várias compras e recorrentes, define um valor máximo próximo do que vais gastar.",
-        "Apaga das lojas o cartão verdadeiro que lá ficou guardado."
+        "Abre a app MB WAY e escolhe «Criar Cartão MB NET».",
+        "Escolhe o tipo: uma só compra, várias compras ou pagamento recorrente.",
+        "Põe um valor máximo próximo do que vais pagar.",
+        "Usa esse número na loja, em vez do número do teu cartão.",
+        "Entra nas lojas onde compras mais e apaga o cartão verdadeiro que lá está guardado.",
+        "Para subscrições, cria um cartão só para cada uma. Para as parares, apaga o cartão e cancela também o contrato."
       ],
       "check": "Na conta da loja onde mais compras, o cartão guardado já não é o teu cartão físico.",
       "incidents": [
@@ -579,12 +725,16 @@
       "area": "money",
       "level": 2,
       "minutes": 10,
-      "title": "Reduz os limites de transferência no banco",
-      "why": "Uma transferência imediata chega em segundos. Um limite baixo é o que sobra entre um engano e a conta vazia.",
+      "title": "Baixa o limite das transferências",
+      "why": "Uma transferência imediata chega em segundos. Com um limite baixo, um engano custa menos.",
       "steps": [
-        "No homebanking ou com o teu banco, vê os limites diários de transferências, levantamentos e compras.",
-        "Vê a maior transferência dos últimos três meses e arredonda para cima. Para um sinal ou uma obra, sobe o limite só nesse dia.",
-        "Nas transferências imediatas, o banco tem de te deixar fixar um máximo, por dia ou por operação. Pergunta também quanto demora a subir os outros limites."
+        "Entra no site ou na app do banco e procura «limites».",
+        "Anota os limites diários de transferências, levantamentos e compras.",
+        "Vê a maior transferência que fizeste nos últimos três meses.",
+        "Põe o limite um pouco acima desse valor.",
+        "Define também um máximo para as transferências imediatas. O banco tem de te deixar.",
+        "Pergunta quanto tempo demora a subir um limite. Quanto mais demorar, mais seguro estás.",
+        "Para um sinal ou uma obra, sobe o limite só nesse dia."
       ],
       "check": "O homebanking mostra o limite novo, e sabes dizer o valor de memória.",
       "incidents": [
@@ -602,12 +752,16 @@
       "area": "money",
       "level": 2,
       "minutes": 10,
-      "title": "Consulta o teu mapa de créditos",
+      "title": "Vê se há créditos em teu nome",
       "why": "O mapa junta o que os bancos e as financeiras comunicaram em teu nome. É lá que se vê um crédito que não pediste.",
       "steps": [
-        "No site do Banco de Portugal, abre a Central de Responsabilidades de Crédito e escolhe «obter mapa».",
-        "Autentica-te com as credenciais do Portal das Finanças. O mapa é gratuito e vem em PDF.",
-        "Se vires um crédito que não é teu, contacta a entidade indicada no mapa e apresenta queixa."
+        "Abre www.bportugal.pt e procura «mapa de responsabilidades de crédito».",
+        "Escolhe «obter mapa» e entra com os dados do Portal das Finanças. É gratuito.",
+        "Guarda o PDF com a data no nome.",
+        "Lê linha a linha: casa, carro, cartões, créditos pessoais.",
+        "Não reconheces um crédito? Contacta a entidade que aparece no mapa.",
+        "Se não foi pedido por ti, apresenta queixa na polícia.",
+        "Marca no calendário nova consulta daqui a seis meses."
       ],
       "check": "Guardaste o PDF com a data no nome e sabes a que contrato pertence cada linha.",
       "incidents": [
@@ -625,12 +779,15 @@
       "area": "money",
       "level": 2,
       "minutes": 15,
-      "title": "Revê os débitos diretos autorizados",
-      "why": "Deixar o ginásio ou mudar de seguro não apaga, por si, a autorização que lhes deste. Fica lá, pronta a ser usada.",
+      "title": "Cancela débitos diretos antigos",
+      "why": "Deixar o ginásio não apaga, por si, a autorização para te cobrarem.",
       "steps": [
-        "Abre a lista de autorizações no homebanking e cancela as que já não reconheces.",
-        "Onde o banco permitir, define um valor máximo e uma data limite para cada autorização.",
-        "Pede o reembolso a tempo: 8 semanas se a cobrança foi autorizada, 13 meses se não foi."
+        "No site ou na app do banco, procura «débitos diretos».",
+        "Lê a lista de empresas autorizadas a cobrar na tua conta.",
+        "Cancela as que já não usas: ginásio, seguro antigo, telecomunicações.",
+        "Confirma que o contrato também acabou. Cancelar o débito não cancela o contrato.",
+        "Nas que ficam, define um valor máximo, se o banco deixar.",
+        "Cobraram-te mal? Pede o dinheiro ao banco: tens 8 semanas, ou 13 meses se nunca autorizaste."
       ],
       "check": "Cada entidade da lista corresponde a um contrato que ainda tens.",
       "sources": [
@@ -645,14 +802,17 @@
       "area": "money",
       "level": 3,
       "minutes": 60,
-      "title": "Põe distância entre ti e as poupanças",
+      "title": "Guarda as poupanças à parte",
       "why": "O dinheiro que se move em dois toques também se move por engano, por medo ou por pressão de quem está ao telefone.",
       "steps": [
-        "Decide quanto aceitas ter à mão de semear. Esse valor fica na conta ligada ao MB WAY e aos cartões.",
-        "Passa o resto para uma conta ou um depósito a prazo sem cartão, que não apareça na app que trazes no bolso.",
-        "Pergunta ao banco o que pode atrasar um levantamento grande: um pré-aviso, uma ida ao balcão ou outra assinatura."
+        "Decide quanto precisas de ter à mão para um mês.",
+        "Deixa esse valor na conta ligada ao MB WAY e aos cartões.",
+        "Pede ao banco uma conta ou um depósito sem cartão para o resto.",
+        "Pergunta se a podem esconder da app do telemóvel.",
+        "Pergunta o que atrasa um levantamento grande: aviso prévio, balcão ou segunda assinatura.",
+        "Conta a alguém de confiança onde está esse dinheiro."
       ],
-      "check": "Abres a app do banco e o total que lá vês é o que decidiste arriscar.",
+      "check": "Abres a app do banco e só vês o dinheiro do mês.",
       "sources": []
     },
     {
@@ -660,14 +820,31 @@
       "area": "phone",
       "level": 1,
       "minutes": 5,
-      "title": "Põe um código de seis dígitos ou mais",
+      "title": "Põe um bom código no telemóvel",
       "why": "Quem te vê escrever quatro dígitos e leva o telemóvel fica com o email, as fotografias e os códigos do banco.",
       "steps": [
-        "Muda o bloqueio de ecrã para seis dígitos ou mais, sem datas nem repetições.",
-        "Regista o rosto ou o dedo. Na rua, o código fica para quando o sensor falhar.",
-        "Nas notificações, esconde o conteúdo enquanto o ecrã estiver bloqueado."
+        {
+          "on": "iphone",
+          "text": "Definições, Face ID e código, Alterar código."
+        },
+        {
+          "on": "android",
+          "text": "Definições: procura «bloqueio de ecrã» e escolhe PIN."
+        },
+        "Usa seis números ou mais. Nada de datas, 123456 ou números repetidos.",
+        "Regista o rosto ou o dedo, para escreveres o código menos vezes na rua.",
+        {
+          "on": "iphone",
+          "text": "Definições, Notificações, Mostrar pré-visualizações: escolhe «Quando desbloqueado»."
+        },
+        {
+          "on": "android",
+          "text": "Definições, Notificações: esconde o conteúdo sensível no ecrã bloqueado."
+        },
+        "Põe o ecrã a bloquear sozinho ao fim de 30 segundos ou um minuto.",
+        "Tapa o ecrã com a mão quando escreveres o código em público."
       ],
-      "check": "Quem te conhece bem tem três palpites para o código e falha. Com o ecrã bloqueado, nenhuma mensagem se lê.",
+      "check": "Com o ecrã bloqueado, pede a alguém que te mande uma mensagem: não se lê o que diz.",
       "incidents": [
         "account-compromise"
       ],
@@ -683,12 +860,28 @@
       "area": "phone",
       "level": 1,
       "minutes": 10,
-      "title": "Deixa o telemóvel atualizar-se sozinho",
+      "title": "Atualiza o telemóvel",
       "why": "As falhas corrigidas numa atualização tornam-se públicas. Quem não atualiza fica com elas abertas.",
       "steps": [
-        "iPhone: Definições, Geral, Atualização de software. Instala o que houver e liga as automáticas.",
-        "Android: abre as Definições e procura a versão do Android e a atualização de segurança.",
-        "Se o aparelho já não recebe atualizações de segurança, planeia trocá-lo e tira de lá o banco."
+        "Liga o telemóvel ao Wi-Fi e ao carregador.",
+        {
+          "on": "iphone",
+          "text": "Definições, Geral, Atualização de software. Instala o que houver."
+        },
+        {
+          "on": "iphone",
+          "text": "No mesmo ecrã, abre Atualizações automáticas e liga tudo."
+        },
+        {
+          "on": "android",
+          "text": "Definições: procura «atualização do sistema» e instala o que houver."
+        },
+        {
+          "on": "android",
+          "text": "Procura também a data da «atualização de segurança». Deve ter poucos meses."
+        },
+        "Abre a loja de apps e atualiza tudo.",
+        "Já não recebe atualizações? Tira de lá a app do banco e começa a pensar em trocá-lo."
       ],
       "check": "O ecrã de atualização diz que está em dia, e a data da última correção tem poucos meses.",
       "incidents": [
@@ -710,13 +903,40 @@
       "area": "phone",
       "level": 1,
       "minutes": 10,
-      "title": "Ativa a proteção contra roubo",
+      "title": "Liga a proteção contra roubo",
       "why": "Quem rouba o telemóvel desbloqueado tenta logo mudar a palavra-passe da conta, para te deixar de fora.",
       "steps": [
-        "iPhone: Definições, Face ID e código, Proteção de dispositivos roubados. Precisa do iOS 17.3 ou posterior.",
-        "Android: Definições, Google, Todos os serviços, Proteção contra roubo. As opções variam com a versão."
+        {
+          "on": "iphone",
+          "text": "Definições, Face ID e código. Escreve o teu código."
+        },
+        {
+          "on": "iphone",
+          "text": "Liga a Proteção de dispositivos roubados. Precisas do iOS 17.3 ou mais recente."
+        },
+        {
+          "on": "iphone",
+          "text": "Em «Exigir intervalo de segurança», escolhe «Sempre»."
+        },
+        {
+          "on": "iphone",
+          "text": "No mesmo menu, tira o Centro de controlo do ecrã bloqueado. Assim, quem o roubar não o põe em modo de voo sem o desbloquear."
+        },
+        {
+          "on": "android",
+          "text": "Definições, Google, Todos os serviços, Proteção contra roubo."
+        },
+        {
+          "on": "android",
+          "text": "Liga o bloqueio por deteção de roubo e o bloqueio do dispositivo offline."
+        },
+        {
+          "on": "android",
+          "text": "Liga o bloqueio remoto e valida o teu número. Se houver Verificação de identidade, liga-a também."
+        },
+        "Põe também um bloqueio nas apps do banco e do email, se o telemóvel deixar."
       ],
-      "check": "O ecrã da proteção mostra-a ativada; no Android, com o bloqueio remoto também ligado.",
+      "check": "O ecrã da proteção mostra tudo ligado.",
       "incidents": [
         "account-compromise"
       ],
@@ -736,12 +956,32 @@
       "area": "phone",
       "level": 1,
       "minutes": 10,
-      "title": "Ensaia encontrar e bloquear o telemóvel",
+      "title": "Aprende a encontrar o telemóvel",
       "why": "A localização tem de estar ligada antes de perderes o aparelho. Depois do roubo, já não a consegues ativar.",
       "steps": [
-        "iPhone: confirma que a app Encontrar está ativa e abre icloud.com/find num computador.",
-        "Android: abre google.com/android/find, confirma que o aparelho aparece e conhece o bloqueio em android.com/lock.",
-        "Decora ou guarda em papel os dados de que precisas para entrar sem o telemóvel na mão."
+        {
+          "on": "iphone",
+          "text": "Definições, o teu nome, Encontrar. Confirma que «Encontrar iPhone» está ligado."
+        },
+        {
+          "on": "iphone",
+          "text": "Num computador, abre icloud.com/find e entra na tua conta."
+        },
+        {
+          "on": "android",
+          "text": "Definições: procura «Localizador» e confirma que está ligado."
+        },
+        {
+          "on": "android",
+          "text": "Num computador, abre google.com/android/find e entra na tua conta."
+        },
+        "Vê se o telemóvel aparece no mapa e fá-lo tocar.",
+        "Descobre onde está o botão para o bloquear. Não precisas de carregar agora.",
+        {
+          "on": "android",
+          "text": "Guarda também android.com/lock: bloqueia só com o número de telefone."
+        },
+        "Escreve em papel o que precisas para entrar na conta sem o telemóvel."
       ],
       "check": "Põe o telemóvel em silêncio noutra divisão, fá-lo tocar a partir do computador e encontra-o pelo som.",
       "sources": [
@@ -756,16 +996,60 @@
       ]
     },
     {
+      "id": "phone-filter-calls",
+      "area": "phone",
+      "level": 2,
+      "minutes": 10,
+      "title": "Filtra chamadas e SMS estranhos",
+      "why": "Uma burla que não te chega ao ouvido não te consegue enganar. O telemóvel já sabe travar muitas.",
+      "steps": [
+        {
+          "on": "iphone",
+          "text": "Definições, Apps, Telefone: escolhe o que fazer com chamadas de números desconhecidos."
+        },
+        {
+          "on": "iphone",
+          "text": "Definições, Apps, Mensagens: liga o filtro de remetentes desconhecidos."
+        },
+        {
+          "on": "android",
+          "text": "Na app Telefone, abre as definições e liga a identificação de chamadas e spam."
+        },
+        {
+          "on": "android",
+          "text": "Na app Mensagens, abre as definições e liga a proteção contra spam."
+        },
+        "Guarda nos contactos o médico, a escola e o trabalho, para nunca ficarem de fora.",
+        "Espreita as chamadas filtradas de vez em quando. Pode lá estar uma verdadeira.",
+        "Quando chegar uma burla, bloqueia o número e denuncia-o como spam."
+      ],
+      "check": "Uma chamada de um número desconhecido aparece marcada, ou não toca.",
+      "sources": [
+        {
+          "name": "Apple: chamadas desconhecidas (EN)",
+          "url": "https://support.apple.com/en-us/111106"
+        },
+        {
+          "name": "Google: identificação de chamadas e spam",
+          "url": "https://support.google.com/phoneapp/answer/3459196"
+        }
+      ]
+    },
+    {
       "id": "phone-operator-account",
       "area": "phone",
       "level": 2,
       "minutes": 10,
-      "title": "Não deixes que te levem o número",
+      "title": "Protege o teu número de telemóvel",
       "why": "Quem passar o teu número para outro cartão SIM recebe as chamadas e os SMS com os teus códigos.",
       "steps": [
-        "Trata a área de cliente como a do banco: palavra-passe só dela, criada no gestor, e segundo passo se existir.",
-        "Não partilhes o código de validação da portabilidade (CVP), usado para mudar o número de operador.",
-        "Ficaste sem rede e quem está ao lado tem, na mesma operadora? Reinicia. Se continuar, liga-lhe já de outro telefone."
+        "Entra na área de cliente da operadora e muda a palavra-passe para uma só dela.",
+        "Liga o segundo passo, se houver.",
+        "Confirma que só lá estão os teus números, e que o email e a morada são os atuais.",
+        "Nunca dês a ninguém o código de validação da portabilidade (CVP). Serve para mudar o número de operadora.",
+        "Procura «PIN do SIM» nas Definições e liga-o. Tem o PIN certo à mão: três erros bloqueiam o cartão.",
+        "Ficaste sem rede e quem está ao lado tem? Reinicia o telemóvel.",
+        "Se continuares sem rede, liga logo à operadora de outro telefone. Podem ter-te levado o número."
       ],
       "check": "Na área de cliente só aparecem os teus números, e o email e a morada de contacto são os atuais.",
       "incidents": [
@@ -783,12 +1067,26 @@
       "area": "phone",
       "level": 2,
       "minutes": 15,
-      "title": "Fica só com as apps que usas",
+      "title": "Apaga apps que não usas",
       "why": "Uma app instalada fora da loja, a partir de um link, pode ler as tuas mensagens e as notificações do banco.",
       "steps": [
-        "Instala só a partir da App Store ou da Google Play, e nunca por um link recebido.",
-        "Apaga as apps que não abres há meses e revê quem tem acesso a SMS, microfone e localização.",
-        "No Android, abre a Play Store, toca no perfil e confirma que o Play Protect está ativo."
+        "Vê a lista de todas as apps do telemóvel.",
+        "Apaga as que não abres há três meses.",
+        "Não reconheces uma? Pesquisa o nome e, na dúvida, apaga-a.",
+        {
+          "on": "iphone",
+          "text": "Definições, Privacidade e segurança: vê quem usa a localização, o microfone e a câmara."
+        },
+        {
+          "on": "android",
+          "text": "Definições: procura «gestor de autorizações» e vê quem usa SMS, microfone, câmara e localização."
+        },
+        "Retira o acesso a quem não precisa. Uma lanterna não precisa dos teus contactos.",
+        {
+          "on": "android",
+          "text": "Abre a Play Store, toca no teu perfil e confirma que o Play Protect está ligado."
+        },
+        "Instala só a partir da loja oficial, nunca por um link."
       ],
       "check": "Reconheces todas as apps da lista, e só as que precisam têm acesso aos SMS e ao microfone.",
       "incidents": [
@@ -807,14 +1105,24 @@
       "area": "phone",
       "level": 3,
       "minutes": 15,
-      "title": "Conhece o modo de bloqueio e liga-o se és alvo",
-      "why": "Existem programas espiões (spyware) caros, usados contra poucas pessoas. Se o teu trabalho te põe nesse grupo, há um modo feito para isso.",
+      "title": "Liga o modo de bloqueio, se fores um alvo",
+      "why": "Há programas espiões caros, usados contra poucas pessoas. Este modo foi feito para essas.",
       "steps": [
-        "iPhone: em Definições, Privacidade e segurança, ativa o Modo de bloqueio. Algumas funções deixam de estar disponíveis.",
-        "Android: em Definições, Segurança e privacidade, ativa a Proteção Avançada, se o teu aparelho a tiver.",
-        "Testa uma semana antes de uma viagem ou de um trabalho sensível, e anota o que deixa de funcionar."
+        "Decide se é para ti. A maioria das pessoas não precisa.",
+        "Atualiza primeiro o telemóvel.",
+        {
+          "on": "iphone",
+          "text": "Definições, Privacidade e segurança, Modo de bloqueio. Liga-o e reinicia."
+        },
+        {
+          "on": "android",
+          "text": "Definições, Segurança e privacidade, Proteção Avançada. Só existe em alguns telemóveis."
+        },
+        "Usa-o uma semana e anota o que deixou de funcionar.",
+        "Liga-o sempre antes de uma viagem ou de um trabalho delicado.",
+        "Recebeste um aviso da Apple ou da Google de que és um alvo? Pede ajuda a um especialista antes de apagares alguma coisa."
       ],
-      "check": "As Definições mostram o modo ativo, e sabes que funções do teu dia a dia mudaram.",
+      "check": "As Definições mostram o modo ligado, e sabes o que mudou no dia a dia.",
       "incidents": [
         "intrusion"
       ],
@@ -834,12 +1142,32 @@
       "area": "devices",
       "level": 1,
       "minutes": 15,
-      "title": "Atualiza o computador e confirma o suporte",
+      "title": "Atualiza o computador",
       "why": "O Windows 10 perdeu o suporte a 14 de outubro de 2025. Sem o programa de extensão, deixou de receber correções.",
       "steps": [
-        "Windows 11: Definições, Windows Update. Windows 10: Definições, Atualização e Segurança, Windows Update. Mac: Definições do Sistema, Geral, Atualização de Software.",
-        "Com Windows 10, passa para o 11 ou inscreve-te no programa ESU, que prolonga as correções de segurança até 12 de outubro de 2027.",
-        "Deixa o browser atualizar-se e reinicia-o quando ele pedir."
+        "Guarda o que tens aberto e liga o portátil à corrente.",
+        {
+          "on": "windows",
+          "text": "Definições, Windows Update. No Windows 10 está em Atualização e Segurança."
+        },
+        {
+          "on": "windows",
+          "text": "Procura atualizações, instala tudo e reinicia."
+        },
+        {
+          "on": "windows",
+          "text": "Ainda tens o Windows 10? Passa para o 11, ou inscreve-te no programa ESU: dá correções até 12 de outubro de 2027."
+        },
+        {
+          "on": "mac",
+          "text": "Definições do Sistema, Geral, Atualização de Software. Instala o que houver."
+        },
+        {
+          "on": "mac",
+          "text": "Nas atualizações automáticas, liga todas as opções."
+        },
+        "Fecha e volta a abrir o browser quando ele mostrar que há uma versão nova.",
+        "Apaga programas que já não usas. O que não está instalado não precisa de correções."
       ],
       "check": "O computador diz que está atualizado e sabes até quando a tua versão recebe correções.",
       "incidents": [
@@ -858,18 +1186,80 @@
       ]
     },
     {
+      "id": "devices-antivirus",
+      "area": "devices",
+      "level": 1,
+      "minutes": 10,
+      "title": "Confirma que o antivírus está ligado",
+      "why": "O Windows e o Mac já trazem proteção, e chega para a maioria das pessoas. Só tem de estar ligada.",
+      "steps": [
+        {
+          "on": "windows",
+          "text": "Abre a app Segurança do Windows e entra em Proteção contra vírus e ameaças."
+        },
+        {
+          "on": "windows",
+          "text": "Em «Gerir definições», confirma que a Proteção em tempo real está ligada."
+        },
+        {
+          "on": "windows",
+          "text": "Faz uma análise rápida e espera pelo resultado."
+        },
+        {
+          "on": "windows",
+          "text": "No mesmo ecrã, abre a proteção contra ransomware e vê o Acesso controlado a pastas. Pode bloquear programas teus: experimenta."
+        },
+        {
+          "on": "mac",
+          "text": "O Mac já traz proteção. Em Privacidade e segurança, permite apps só da App Store e de programadores conhecidos."
+        },
+        "Não instales um segundo antivírus por causa de um aviso numa página. Esse aviso é a burla.",
+        "Nunca desligues o antivírus para instalar um programa."
+      ],
+      "check": "O computador mostra a proteção ligada e a última análise sem ameaças.",
+      "incidents": [
+        "ransomware",
+        "intrusion"
+      ],
+      "sources": [
+        {
+          "name": "Microsoft: proteção contra vírus",
+          "url": "https://support.microsoft.com/pt-pt/windows/virus-and-threat-protection-in-the-windows-security-app-1362f4cd-d71a-b52a-0b66-c2820032b65e"
+        }
+      ]
+    },
+    {
       "id": "devices-disk-encryption",
       "area": "devices",
       "level": 2,
       "minutes": 15,
-      "title": "Cifra o disco do portátil",
-      "why": "A palavra-passe de entrada tranca a porta, não o que está lá dentro. É a cifra que torna os ficheiros ilegíveis para outros.",
+      "title": "Protege os ficheiros do portátil",
+      "why": "Sem cifra, quem roubar o portátil lê os ficheiros mesmo sem saber a tua palavra-passe.",
       "steps": [
-        "Windows: Definições, Privacidade e segurança, Encriptação de dispositivo. Se não aparecer, esse computador ou essa conta não a permite.",
-        "Mac: Definições do Sistema, Privacidade e segurança, FileVault.",
-        "Anota a chave de recuperação e guarda-a longe do portátil. Sem ela, podes perder tudo."
+        {
+          "on": "windows",
+          "text": "Definições, Privacidade e segurança, Encriptação de dispositivo. Liga-a."
+        },
+        {
+          "on": "windows",
+          "text": "Não aparece? O teu Windows ou a tua conta podem não a permitir. Procura «BitLocker» no menu Iniciar."
+        },
+        {
+          "on": "windows",
+          "text": "Abre account.microsoft.com/devices/recoverykey e copia a chave de recuperação."
+        },
+        {
+          "on": "mac",
+          "text": "Definições do Sistema, Privacidade e segurança, FileVault. Escolhe ativar."
+        },
+        {
+          "on": "mac",
+          "text": "Escolhe como recuperas o acesso: pela conta iCloud ou com uma chave de recuperação."
+        },
+        "Escreve a chave de recuperação em papel e guarda-a longe do portátil.",
+        "Põe o computador a pedir a palavra-passe sempre que acorda."
       ],
-      "check": "As definições mostram a cifra ativa, e a chave de recuperação está num sítio a que chegas sem o portátil.",
+      "check": "As definições mostram a cifra ligada, e sabes onde está a chave de recuperação.",
       "incidents": [
         "data-breach"
       ],
@@ -889,12 +1279,17 @@
       "area": "devices",
       "level": 2,
       "minutes": 30,
-      "title": "Muda as palavras-passe do router",
-      "why": "A palavra-passe que veio na etiqueta é conhecida por quem já a viu, e a de administração pode ser igual em muitos aparelhos.",
+      "title": "Muda a palavra-passe do Wi-Fi",
+      "why": "A palavra-passe da etiqueta já foi vista por muita gente, e a do router pode ser igual em muitos aparelhos.",
       "steps": [
-        "Entra na página do router e muda a palavra-passe de administração e a do Wi-Fi.",
-        "Escolhe a cifra mais forte que o router oferecer: WPA3 ou, se não houver, WPA2.",
-        "Cria uma rede de convidados para visitas, câmaras, televisões e tomadas ligadas à internet."
+        "Vê na etiqueta do router o endereço da página dele e os dados para entrar.",
+        "Escreve esse endereço no browser, em casa, e entra.",
+        "Muda primeiro a palavra-passe de administração do router.",
+        "Muda depois a palavra-passe do Wi-Fi e o nome da rede. Não uses o teu nome nem a morada.",
+        "Em segurança, escolhe WPA3. Se não houver, WPA2.",
+        "Cria uma rede de convidados para visitas, televisões, câmaras e tomadas.",
+        "Volta a ligar os teus aparelhos e guarda as palavras-passe no gestor.",
+        "Não consegues entrar? Liga à operadora e pede que te ajudem."
       ],
       "check": "A palavra-passe da etiqueta já não entra no router, e as visitas ligam-se à outra rede.",
       "incidents": [
@@ -909,16 +1304,158 @@
       ]
     },
     {
+      "id": "devices-browser",
+      "area": "devices",
+      "level": 2,
+      "minutes": 10,
+      "title": "Limpa o teu browser",
+      "why": "Extensões e notificações esquecidas continuam a trabalhar: umas leem as tuas páginas, outras mostram-te burlas.",
+      "steps": [
+        "Abre a lista de extensões. No Chrome: Mais, Extensões, Gerir extensões.",
+        "Remove as que não usas ou não reconheces. Uma extensão pode ler tudo o que vês.",
+        "Nas definições, procura «notificações» e tira a autorização a sites que não conheces.",
+        "Confirma que a página inicial e o motor de pesquisa são os que escolheste.",
+        "Apaga cartões guardados que já não usas.",
+        "Um aviso a dizer que tens vírus, dentro de uma página, é falso. Fecha o separador."
+      ],
+      "check": "Sabes para que serve cada extensão da lista.",
+      "incidents": [
+        "supply-chain"
+      ],
+      "sources": [
+        {
+          "name": "Google Chrome: extensões",
+          "url": "https://support.google.com/chrome/answer/187443"
+        },
+        {
+          "name": "Google Chrome: notificações",
+          "url": "https://support.google.com/chrome/answer/3220216"
+        }
+      ]
+    },
+    {
+      "id": "devices-children",
+      "area": "devices",
+      "level": 2,
+      "minutes": 30,
+      "title": "Protege os aparelhos das crianças",
+      "why": "Uma criança carrega em tudo o que brilha. Os controlos ajudam, mas a conversa vale mais.",
+      "steps": [
+        "Fala primeiro com a criança: o que vais ligar e porquê.",
+        "Cria uma conta própria para ela, com a idade verdadeira.",
+        {
+          "on": "iphone",
+          "text": "Junta a conta à Partilha com a família. Depois abre Definições, Família e o nome da criança."
+        },
+        {
+          "on": "iphone",
+          "text": "Liga «Pedir para comprar», limita os sites para adultos e define um horário."
+        },
+        {
+          "on": "android",
+          "text": "Instala no teu telemóvel a app Google Family Link e junta a conta da criança."
+        },
+        {
+          "on": "android",
+          "text": "Define o tempo de ecrã e exige a tua aprovação para instalar apps."
+        },
+        "Combinem duas regras: nada de fotografias nem moradas a desconhecidos.",
+        "Diz-lhe que, se algo correr mal, pode contar-te sem castigo."
+      ],
+      "check": "A criança tenta instalar uma app e o pedido chega ao teu telemóvel.",
+      "sources": [
+        {
+          "name": "Apple: controlos parentais",
+          "url": "https://support.apple.com/pt-pt/105121"
+        },
+        {
+          "name": "Google: Family Link",
+          "url": "https://support.google.com/families/answer/7101025"
+        }
+      ]
+    },
+    {
+      "id": "devices-sell",
+      "area": "devices",
+      "level": 2,
+      "minutes": 30,
+      "title": "Apaga tudo antes de vender",
+      "why": "Apagar as fotografias uma a uma não chega. Quem compra o aparelho pode encontrar as tuas contas abertas.",
+      "steps": [
+        "Faz uma cópia de segurança e confirma que abre.",
+        "Muda as apps de autenticação e do banco para o aparelho novo antes de apagares o antigo.",
+        {
+          "on": "iphone",
+          "text": "Definições, Geral, Transferir ou repor o iPhone, Apagar conteúdo e definições."
+        },
+        {
+          "on": "android",
+          "text": "Remove a tua conta Google e procura «reposição de fábrica» nas Definições."
+        },
+        {
+          "on": "windows",
+          "text": "Definições, Sistema, Recuperação, Repor o PC. Escolhe remover tudo e limpar os dados."
+        },
+        {
+          "on": "mac",
+          "text": "Definições do Sistema, Geral, Transferir ou repor, Apagar conteúdo e definições. Os Mac mais antigos não têm esta opção."
+        },
+        "Tira o cartão SIM e o cartão de memória.",
+        "Na tua conta Apple, Google ou Microsoft, retira o aparelho da lista."
+      ],
+      "check": "O aparelho liga-se e mostra o ecrã de boas-vindas, como se fosse novo.",
+      "incidents": [
+        "data-breach"
+      ],
+      "sources": [
+        {
+          "name": "Apple: antes de vender o iPhone",
+          "url": "https://support.apple.com/pt-pt/109511"
+        },
+        {
+          "name": "Apple: apagar o Mac",
+          "url": "https://support.apple.com/pt-pt/102664"
+        },
+        {
+          "name": "Google: repor o Android",
+          "url": "https://support.google.com/android/answer/6088915"
+        }
+      ]
+    },
+    {
       "id": "recovery-automatic-backup",
       "area": "recovery",
       "level": 1,
       "minutes": 30,
-      "title": "Liga a cópia de segurança automática",
+      "title": "Liga as cópias de segurança",
       "why": "Uma fotografia que só existe no telemóvel dura o que o telemóvel durar. A cópia automática não depende da tua memória.",
       "steps": [
-        "iPhone: Definições, o teu nome, iCloud. Liga a Cópia de segurança em iCloud e as Fotografias, e vê se o espaço chega.",
-        "Android: Definições, serviços da Google, e ativa a cópia de segurança, incluindo a das fotografias.",
-        "No computador, põe os documentos numa pasta sincronizada que guarde versões anteriores."
+        {
+          "on": "iphone",
+          "text": "Definições, o teu nome, iCloud. Liga a Cópia de segurança em iCloud."
+        },
+        {
+          "on": "iphone",
+          "text": "No mesmo menu, liga as Fotografias do iCloud."
+        },
+        {
+          "on": "android",
+          "text": "Definições: procura «cópia de segurança» e liga a da Google."
+        },
+        {
+          "on": "android",
+          "text": "Abre o Google Fotos, toca no teu perfil e liga a cópia de segurança."
+        },
+        {
+          "on": "windows",
+          "text": "Abre o OneDrive e liga a cópia do Ambiente de Trabalho, Documentos e Imagens."
+        },
+        {
+          "on": "mac",
+          "text": "Liga um disco externo e ativa o Time Machine, em Definições do Sistema, Geral."
+        },
+        "Vê se o espaço chega. Um disco cheio pára as cópias quase sem avisar.",
+        "Volta amanhã e confirma a data da última cópia."
       ],
       "check": "Tira uma fotografia agora. Amanhã, sem fazeres nada, já a vês no computador, em icloud.com ou photos.google.com.",
       "incidents": [
@@ -940,12 +1477,19 @@
       "area": "recovery",
       "level": 1,
       "minutes": 10,
-      "title": "Guarda os códigos de recuperação em papel",
+      "title": "Imprime os códigos de recuperação",
       "why": "O segundo passo também te tranca a ti, se o telemóvel onde ele chega for o que perdeste.",
       "steps": [
-        "Google: na verificação em dois passos, cria os códigos alternativos e imprime-os. Cada um serve uma vez.",
-        "Apple: em Início de sessão e segurança, junta uma pessoa de confiança como contacto de recuperação.",
-        "Trata a folha como dinheiro vivo: quem a apanhar fica com um dos dois passos. Não a tragas na carteira."
+        "Google: abre myaccount.google.com, Segurança, verificação em dois passos, códigos alternativos.",
+        "Cria os códigos e imprime-os, ou copia-os à mão. Cada um serve uma vez.",
+        {
+          "on": "iphone",
+          "text": "Definições, o teu nome, Início de sessão e segurança: junta alguém de confiança como contacto de recuperação."
+        },
+        "Faz o mesmo no gestor de palavras-passe e nas redes sociais, se derem códigos.",
+        "Escreve na folha a data e a conta a que pertencem.",
+        "Guarda-a em casa, num sítio fechado. Não a tragas na carteira nem lhe tires fotografias.",
+        "Risca cada código que usares."
       ],
       "check": "Os códigos da folha são os que a conta mostra hoje. Se geraste outros depois, os do papel deixaram de servir.",
       "incidents": [
@@ -967,12 +1511,17 @@
       "area": "recovery",
       "level": 1,
       "minutes": 15,
-      "title": "Passa para o papel os números de que vais precisar",
+      "title": "Faz uma folha de emergência",
       "why": "Os números para bloquear tudo costumam estar no telemóvel que acabaste de perder.",
       "steps": [
-        "Anota o número do teu banco e o da SIBS para cancelar cartões: 808 201 251 ou +351 217 918 780 do estrangeiro.",
-        "Acrescenta a linha de apoio da operadora e o IMEI do telemóvel, que aparece se marcares *#06#. No fim, escreve a data: uma folha antiga engana.",
-        "Deixa uma em casa e outra no trabalho ou com um amigo que atenda de noite. PIN e palavras-passe ficam fora dela."
+        "Pega numa folha e escreve o número do teu banco.",
+        "Junta o da SIBS, para cancelar cartões: 808 201 251, ou +351 217 918 780 do estrangeiro.",
+        "Junta o da tua operadora de telemóvel.",
+        "Marca *#06# no telemóvel e copia o número que aparece, o IMEI. Serve para o bloquear.",
+        "Junta o do Cartão de Cidadão perdido: 210 990 111.",
+        "Escreve os números de duas pessoas em quem confias.",
+        "Não escrevas PIN nem palavras-passe. Põe a data.",
+        "Deixa uma cópia em casa e outra com um amigo."
       ],
       "check": "Marca o número do banco tal como o escreveste: atende mesmo o teu banco.",
       "sources": [
@@ -991,12 +1540,16 @@
       "area": "recovery",
       "level": 2,
       "minutes": 60,
-      "title": "Faz uma cópia que fica desligada",
+      "title": "Faz uma cópia num disco externo",
       "why": "O ransomware cifra também os discos ligados ao computador e as pastas partilhadas. A cópia desligada fica de fora.",
       "steps": [
-        "Copia para um disco externo as fotografias, os documentos e tudo o que não consegues voltar a obter.",
-        "Desliga o disco no fim e guarda-o noutro sítio. Cifra-o, se tiver dados sensíveis.",
-        "Repete quando juntares algo que te custaria perder: uma viagem, um trabalho acabado, os papéis de uma casa."
+        "Arranja um disco externo com espaço de sobra.",
+        "Copia as fotografias, os documentos e tudo o que não consegues voltar a ter.",
+        "Abre três ficheiros no disco, para veres se a cópia ficou boa.",
+        "Se tiver dados sensíveis, protege o disco com palavra-passe.",
+        "Desliga o disco. Um disco sempre ligado também é atacado.",
+        "Guarda-o noutro sítio: em casa de um familiar, por exemplo.",
+        "Marca no calendário a próxima cópia, daqui a três meses."
       ],
       "check": "Procura no disco a fotografia mais antiga que te importa e o último documento que assinaste. Estão lá e abrem.",
       "incidents": [
@@ -1018,13 +1571,24 @@
       "area": "recovery",
       "level": 2,
       "minutes": 15,
-      "title": "Decide quem trata das tuas contas",
-      "why": "Uma conta não passa para os herdeiros como as chaves de casa. Cada empresa tem regras próprias, e algumas deixam-te escolher já.",
+      "title": "Escolhe quem fica com as tuas contas",
+      "why": "Se te acontecer alguma coisa, a família pode perder as fotografias e as contas. Podes escolher já quem as recebe.",
       "steps": [
-        "Google: abre o gestor de contas inativas e escolhe quem é avisado e o que recebe.",
-        "Faz uma lista em papel das contas que importam, sem palavras-passe, e diz a alguém onde está."
+        "Escolhe uma pessoa de confiança e fala com ela.",
+        "Google: abre myaccount.google.com/inactive e escolhe quem é avisado e o que recebe.",
+        {
+          "on": "iphone",
+          "text": "Definições, o teu nome, Início de sessão e segurança, Contacto de legado. Junta a pessoa."
+        },
+        {
+          "on": "iphone",
+          "text": "Imprime a chave de acesso e entrega-lha. Vai precisar dela."
+        },
+        "Escreve em papel que contas importam: email, fotografias, banco, subscrições. Sem palavras-passe.",
+        "Diz a essa pessoa onde está o papel.",
+        "Revê tudo uma vez por ano."
       ],
-      "check": "O gestor de contas inativas mostra um prazo que faz sentido e a pessoa certa, com o contacto atual.",
+      "check": "A pessoa que escolheste sabe que foi escolhida e onde está o papel.",
       "sources": [
         {
           "name": "Google: gestor de contas inativas",
@@ -1037,12 +1601,16 @@
       "area": "recovery",
       "level": 3,
       "minutes": 60,
-      "title": "Ensaia um dia sem telemóvel",
+      "title": "Testa um dia sem telemóvel",
       "why": "Um plano que nunca foi testado falha no passo de que ninguém se lembrou. É melhor descobri-lo num sábado calmo.",
       "steps": [
-        "Desliga o telemóvel e, noutro aparelho, tenta entrar no email só com a folha e os códigos.",
-        "Confirma que sabes bloquear cartões, cartão SIM e telemóvel sem o teu aparelho.",
-        "Cada ponto em que ficaste preso é uma linha a acrescentar à folha. Repete quando trocares de telemóvel."
+        "Escolhe um dia calmo e desliga o telemóvel.",
+        "Pega na folha de emergência e nos códigos em papel.",
+        "Noutro aparelho, tenta entrar no teu email.",
+        "Tenta depois entrar no gestor de palavras-passe.",
+        "Vê se saberias bloquear os cartões, o cartão SIM e o telemóvel. Não os bloqueies.",
+        "Ficaste preso? Acrescenta à folha o que faltava.",
+        "Repete quando trocares de telemóvel."
       ],
       "check": "Entraste no email e no gestor de palavras-passe em menos de uma hora, sem o telemóvel.",
       "incidents": [
@@ -1054,7 +1622,7 @@
   "playbooks": [
     {
       "id": "data-leaked",
-      "title": "Os teus dados saíram numa fuga",
+      "title": "Uma empresa perdeu os teus dados",
       "when": "Recebeste um aviso, ou leste a notícia, de que uma empresa onde tens conta foi atacada.",
       "steps": [
         "Confirma a fuga no site oficial da empresa, escrito por ti. O próprio aviso pode ser falso, feito para te enganar (phishing).",
@@ -1153,8 +1721,23 @@
       ]
     },
     {
+      "id": "clicked-link",
+      "title": "Clicaste num link suspeito",
+      "when": "Abriste uma página ou um ficheiro e agora desconfias.",
+      "steps": [
+        "Fecha a página. Só abrir um link raramente chega para te roubarem alguma coisa.",
+        "Escreveste uma palavra-passe? Muda-a já no site verdadeiro, e em todos os sítios onde a repetiste.",
+        "Deste dados do cartão ou um código? Liga já ao banco, para o número que vem no cartão.",
+        "Abriste um ficheiro ou instalaste alguma coisa? Desliga a internet desse aparelho e apaga o que instalaste.",
+        "Num computador, faz uma análise completa com o antivírus.",
+        "Vê os movimentos do banco durante os próximos dias.",
+        "Se perdeste dinheiro, segue os passos de «Caíste numa burla», nesta página."
+      ],
+      "sources": []
+    },
+    {
       "id": "account-hijacked",
-      "title": "Perdeste o controlo de uma conta",
+      "title": "Entraram na tua conta",
       "when": "A palavra-passe deixou de funcionar, ou os teus contactos recebem mensagens que não enviaste.",
       "steps": [
         "Começa pelo email, se também o perdeste. As outras contas recuperam-se através dele.",
@@ -1186,8 +1769,8 @@
     },
     {
       "id": "ransomware-home",
-      "title": "Os teus ficheiros foram cifrados",
-      "when": "Os ficheiros deixaram de abrir e há uma mensagem a pedir dinheiro para os devolver.",
+      "title": "Os teus ficheiros deixaram de abrir",
+      "when": "Há uma mensagem no ecrã a pedir dinheiro para os devolver.",
       "steps": [
         "Desliga o computador da rede: tira o cabo, desliga o Wi-Fi e retira os discos externos.",
         "Não pagues. Pagar não garante que recebas os ficheiros de volta.",

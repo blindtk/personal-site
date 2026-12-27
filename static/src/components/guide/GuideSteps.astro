@@ -1,0 +1,46 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+// The numbered steps of a measure or a playbook; those about one device say so.
+import Linked from './Linked.astro';
+import type { Lang } from '../../config';
+import { t } from '../../i18n/ui';
+import type { Step } from '../../lib/guide';
+import { stepOf } from '../../scripts/guide.js';
+
+interface Props { lang: Lang; steps: Step[] }
+const { lang, steps } = Astro.props;
+const names = t(lang).guide.devices;
+---
+
+<ol class="steps">
+  {steps.map(stepOf).map((x) => (
+    <li data-on={x.on ?? undefined}>{x.on && <span class="on mono">{names[x.on as keyof typeof names]}</span>}<span class="step-text"><Linked text={x.text} /></span></li>
+  ))}
+</ol>
+
+<style>
+  .steps { list-style: none; margin: 0.4rem 0 1rem; padding: 0; counter-reset: step; }
+  .steps li { position: relative; counter-increment: step; padding: 0.35rem 0 0.9rem 2.7rem; }
+  .steps li[hidden] { display: none; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    display: grid;
+    place-items: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .steps li::after { content: ''; position: absolute; left: 0.9rem; top: 2rem; bottom: -0.2rem; width: 1px; background: var(--border-strong); }
+  .steps li:last-child::after { display: none; }
+  .on { display: inline-block; margin-right: 0.5rem; padding: 0 0.45rem; border: 1px solid var(--border-strong); border-radius: 4px; font-size: 0.72rem; color: var(--accent-3); }
+</style>

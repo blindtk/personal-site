@@ -49,7 +49,7 @@ That scale is deliberate; see
 | **Cloudflare panels** — zone threats, firewall by action/source/country/network, mitigation per day | `/este-site/cloudflare/` | `/api/cf-stats`, `/api/threat-intel` |
 | **Performance** — first-party Core Web Vitals, no third-party script | `/este-site/` (overview) | `/api/vitals` |
 | **Your request, step by step** — the path of the request that loaded the page (DNS, edge, firewall, Pages, headers, Worker), each step with a value measured on it | `/este-site/` (overview) | `/api/mirror` |
-| **Try the rule** — pick two homelab segments and see what the default-deny firewall does; optional 3D view (three.js, loaded on click) | `/projetos/homelab/` | No |
+| **Try the rule** — pick two homelab segments and see what the default-deny firewall does; 3D view (three.js, loaded near the section on wide screens, on click on small ones) | `/projetos/homelab/` | No |
 | **Live `curl -sI`** — the page's own headers, fetched from your browser and checked against the header contract | `/este-site/provas/` | No |
 | **Explainer videos** — the honeypot pipeline, and a looping commit-to-production clip; pre-rendered MP4, no sound, PT/EN captions and a transcript | `/projetos/threat-intel/`, `/este-site/provas/` | No |
 | **Verified boot** — on the first visit of a session, the home checks the site live in your browser (DNS, TLS, headers, firewall rate, last deploy) and carries each value into place; skippable, never with reduced motion | `/` | `/api/mirror`, `/api/threat-intel` |

@@ -222,6 +222,8 @@ import XRay from '../components/site/XRay.astro';
     <!-- Static file in public/js/ (not hoisted by Astro): kept out of the
          bundler so it's never inlined into the HTML — see astro.config.mjs. -->
     <script src="/js/nav.js" defer is:inline></script>
+    <!-- Scroll and pointer motion, shared by every page. -->
+    <script src="/js/motion.js" defer is:inline></script>
     <!-- Core Web Vitals beacon (first-party, aggregated, no PII): measures
          real performance and sends it ONCE to /api/vitals — feeds the
          Performance page. See public/js/vitals.js. -->

@@ -28,14 +28,14 @@ const jsStrings = {
       <label for="emailh-input">{s.inputLabel}</label>
       <textarea
         id="emailh-input"
-        rows="10"
+        rows="8"
         spellcheck="false"
         autocomplete="off"
         autocapitalize="off"
         aria-describedby="emailh-howto"
         placeholder="Received: from …&#10;Authentication-Results: …&#10;From: …"></textarea>
     </div>
-    <p class="note emailh-howto" id="emailh-howto">{s.howTo}</p>
+    <p class="note emailh-howto" id="emailh-howto"><strong id="emailh-example" hidden>{s.exampleNote}</strong> {s.howTo}</p>
     <div class="btn-row">
       <button type="submit" class="btn">{s.analyze}</button>
       <button type="button" class="btn ghost" id="emailh-sample">{s.loadSample}</button>
@@ -80,6 +80,8 @@ const jsStrings = {
     <ul class="emailh-flags" id="emailh-flags"></ul>
 
     <h2>{s.hopsTitle}</h2>
+    {/* The table below, as a path; oldest hop first. */}
+    <ol class="emailh-path mono" id="emailh-path" aria-hidden="true"></ol>
     <div class="table-scroll" id="emailh-hops-wrap" tabindex="0" role="region" aria-label={s.scrollLabel}>
       <table class="result-table emailh-hops">
         <thead>
@@ -189,6 +191,8 @@ const jsStrings = {
     el(`emailh-d-${method}`).textContent = detail;
   }
 
+  const isOdd = (s: number | null) => s !== null && (s < -60 || s > 3600);
+
   function run() {
     const report = analyze(input.value);
     if (!report) {
@@ -230,7 +234,7 @@ const jsStrings = {
         String(i + 1),
         (hop.from ?? '—') + (hop.fromIps[0] ? ` [${hop.fromIps[0]}]` : ''),
         hop.by ?? '—',
-        (hop.proto ?? '—') + (hop.tls ? ' 🔒' : ''),
+        (hop.proto ?? '—') + (hop.tls ? ' · TLS' : ''),
         hop.date ? hop.date.toISOString().replace('T', ' ').slice(0, 19) : '—',
         hop.delaySeconds === null ? '—' : formatDelay(hop.delaySeconds),
       ];
@@ -238,13 +242,27 @@ const jsStrings = {
         const td = document.createElement('td');
         td.textContent = text;
         td.dataset.label = heads[j];
-        if (j === 5 && hop.delaySeconds !== null && (hop.delaySeconds < -60 || hop.delaySeconds > 3600)) {
+        if (j === 5 && isOdd(hop.delaySeconds)) {
           td.classList.add('emailh-odd-delay');
         }
         tr.append(td);
       }
       tbody.append(tr);
     }
+    const path = el('emailh-path');
+    path.replaceChildren();
+    const stop = (name: string, delay: number | null, odd: boolean) => {
+      const li = document.createElement('li');
+      const gap = document.createElement('span');
+      gap.className = 'gap';
+      if (delay !== null) gap.textContent = formatDelay(delay);
+      li.classList.toggle('odd', odd);
+      li.append(gap, name);
+      path.append(li);
+    };
+    if (report.hops[0]?.from) stop(report.hops[0].from, null, false);
+    for (const hop of report.hops) stop(hop.by ?? '—', hop.delaySeconds, isOdd(hop.delaySeconds));
+    path.hidden = path.children.length < 2;
     el('emailh-hops-wrap').hidden = !report.hops.length;
     el('emailh-hops-note').hidden = !report.hops.length;
     el('emailh-hops-empty').hidden = report.hops.length > 0;
@@ -274,16 +292,57 @@ const jsStrings = {
   });
   document.getElementById('emailh-sample')!.addEventListener('click', () => {
     input.value = sample(S.sampleSubject);
+    example.hidden = true;
     run();
   });
   document.getElementById('emailh-spoof')!.addEventListener('click', () => {
     input.value = spoof(S.spoofSubject, S.spoofName);
+    example.hidden = false;
     run();
   });
   document.getElementById('emailh-clear')!.addEventListener('click', () => {
     input.value = '';
     results.hidden = true;
     errorEl.hidden = true;
+    example.hidden = true;
     input.focus();
   });
+
+  // Opens on the forged example, said to be one: the tool shows what it does
+  // before asking for anything. A paste replaces it whole.
+  const example = document.getElementById('emailh-example')!;
+  if (!input.value) {
+    input.value = spoof(S.spoofSubject, S.spoofName);
+    example.hidden = false;
+    run();
+    input.addEventListener('focus', () => { if (!example.hidden) input.select(); });
+  }
+  // The verdict on the example is not about what is being pasted over it.
+  input.addEventListener('input', () => {
+    if (example.hidden) return;
+    example.hidden = true;
+    results.hidden = true;
+  });
 </script>
+
+<style>
+  .emailh-path { list-style: none; margin: 0.4rem 0 1.2rem; padding: 0; display: flex; font-size: 0.8rem; }
+  .emailh-path[hidden] { display: none; }
+  /* :global — the script creates the stops, without the scope attribute. */
+  .emailh-path :global(li) { flex: 1 1 0; min-width: 0; position: relative; padding: 2.6rem 0.8rem 0 0; overflow-wrap: anywhere; line-height: 1.4; }
+  .emailh-path :global(li:first-child) { flex: 0 1 13rem; }
+  .emailh-path :global(li:not(:first-child)) { text-align: right; padding: 2.6rem 0 0 0.8rem; }
+  .emailh-path :global(li)::after { content: ''; position: absolute; top: 1.45rem; left: 0; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--bg-raise); border: 2px solid var(--accent); }
+  .emailh-path :global(li:not(:first-child))::after { left: auto; right: 0; }
+  .emailh-path :global(.gap) { position: absolute; top: 0; left: 0; right: 1rem; padding-bottom: 0.35rem; height: 1.85rem; text-align: center; color: var(--muted); border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+  .emailh-path :global(li:first-child .gap) { left: 0.8rem; right: 0; }
+  .emailh-path :global(.odd .gap) { color: var(--accent-2); border-color: var(--accent-2); font-weight: 700; }
+  .emailh-path :global(li:first-child:has(+ .odd) .gap) { border-color: var(--accent-2); }
+  @media (max-width: 40rem) {
+    .emailh-path { display: grid; }
+    .emailh-path :global(li), .emailh-path :global(li:not(:first-child)) { text-align: left; padding: 0 0 0 1.6rem; }
+    .emailh-path :global(li)::after, .emailh-path :global(li:not(:first-child))::after { top: auto; bottom: 0.2rem; left: 0; right: auto; }
+    .emailh-path :global(.gap) { position: static; display: grid; align-items: center; height: 2.6rem; padding: 0 0 0 0.8rem; margin-left: -1.2rem; text-align: left; border: 0; border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+    .emailh-path :global(li:first-child .gap) { display: none; }
+  }
+</style>
