@@ -21,5 +21,5 @@ const { lang, tool, badgeText } = Astro.props;
   <h3 class="name" data-vt={`tool-${tool.slug}`}>{tool.name}</h3>
   <span class="desc">{tool.desc}</span>
   <span class="demo mono" data-demo={tool.slug} aria-hidden="true"></span>
-  <span class={`kind badge g-${tool.group}`}>{badgeText}</span>
+  <span class={tool.group === 'server' ? 'kind badge g-server' : 'visually-hidden'}>{badgeText}</span>
 </a>

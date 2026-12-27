@@ -38,7 +38,7 @@ const strings = {
   <p class="arch-body">{s.intro}</p>
   <div class="cb-box">
     <p class="cb-head mono">Content-Security-Policy:</p>
-    <p class="cb-csp mono" data-cb-csp>{parts.map((d, i) => {
+    <p class="cb-csp mono" data-cb-csp tabindex="0" role="group" aria-label="Content-Security-Policy">{parts.map((d, i) => {
       const dir = d.trim().split(/\s+/)[0];
       return <span data-dir={dir === 'script-src' || dir === 'style-src' ? dir : undefined}>{d}{i < parts.length - 1 ? ';' : ''}</span>;
     })}</p>
@@ -57,6 +57,7 @@ const strings = {
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { hashToken, withHashes, maxHashes, LINE_LIMIT, HASH_LEN } from '../../scripts/csp-budget.js';
 
   const root = document.getElementById('csp-budget');
@@ -64,7 +65,7 @@ const strings = {
     const csp = root.dataset.csp ?? '';
     const S = JSON.parse(root.dataset.strings ?? '{}');
     const SCALE = Number(root.dataset.scale) || 2400;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     const box = root.querySelector<HTMLElement>('[data-cb-csp]')!;
     const fill = root.querySelector<SVGRectElement>('[data-cb-fill]')!;
     const count = root.querySelector<HTMLElement>('[data-cb-count]')!;

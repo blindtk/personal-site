@@ -17,7 +17,7 @@ const jsStrings = { ...s, scenarios };
 <div class="tool-panel game" id="ph-tool" data-strings={JSON.stringify(jsStrings)}>
   <section id="ph-intro" class="game-intro">
     {/* The game in one picture: a message thrown to one side, then the other. */}
-    <div class="demo ph-demo" aria-hidden="true">
+    <div class="game-demo ph-demo" aria-hidden="true">
       <div class="ph-demo-card a"><span class="badge">{s.channels.sms}</span><i></i><i></i><b class="demo-stamp good">{s.legit}</b></div>
       <div class="ph-demo-card b"><span class="badge">{s.channels.email}</span><i></i><i></i><i class="link"></i><b class="demo-stamp">{s.phish}</b></div>
     </div>
@@ -74,7 +74,7 @@ const jsStrings = { ...s, scenarios };
 <script>
   import { createGame, fromText, locate, segments, missedKinds, LIVES, GAME_LENGTH } from '../../scripts/phish-game.js';
   import { loadBest, saveBest, streaks } from '../../scripts/game-kit.js';
-  import { fx, shake, pop, countUp, still } from './game-fx';
+  import { fx, shake, pop, countUp, still, ignoreDoubleClick } from './game-fx';
 
   const root = document.getElementById('ph-tool')!;
   const S = JSON.parse(root.dataset.strings!);
@@ -248,7 +248,7 @@ const jsStrings = { ...s, scenarios };
     box.append(list);
     const next = el('button', 'btn', r.over ? S.finish : S.next) as HTMLButtonElement;
     next.type = 'button';
-    next.addEventListener('click', nextQuestion);
+    next.addEventListener('click', (e) => { ignoreDoubleClick(root, e); nextQuestion(); });
     const nextRow = el('div', 'btn-row');
     nextRow.append(next);
     box.append(nextRow);
@@ -387,6 +387,9 @@ const jsStrings = { ...s, scenarios };
   $('ph-btn-legit').addEventListener('click', () => answer('legit'));
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('ph-play').hidden) return;
+    // Keys count inside the game, or with nothing focused: never on a page link.
+    const at = e.target as HTMLElement;
+    if (at !== document.body && !$('ph-play').contains(at)) return;
     if (game?.state.phase !== 'question') return;
     const pick = { 1: 'phishing', ArrowLeft: 'phishing', 2: 'legit', ArrowRight: 'legit' }[e.key];
     if (!pick) return;

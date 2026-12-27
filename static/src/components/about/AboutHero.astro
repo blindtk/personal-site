@@ -18,6 +18,7 @@ import { initials, monogram, yearsWorking, countriesWorked } from '../../scripts
 import about from '../../../../content/about.json';
 import awards from '../../../../content/awards.json';
 import certs from '../../../../content/certs.json';
+import { splitCerts } from '../../scripts/certs.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -30,11 +31,14 @@ const lines: [string, string, 'v' | 'a'][] = [
   ['path', about.whoami.path[lang], 'v'],
   ['focus', about.whoami.focus[lang], 'a'],
 ];
+// Only what a visitor can check: the certifications with a Credly badge.
+const { current, expired } = splitCerts(certs, new Date());
+const badges = [...current, ...expired];
 const stats = [
   { n: yearsWorking(about.stations, new Date()), label: s.stats.years, tone: '' },
   { n: countriesWorked(about.stations), label: s.stats.countries, tone: '' },
   { n: awards.items.length, label: s.stats.ctfs, tone: 'amber' },
-  { n: certs.items.length, label: s.stats.certs, tone: '' },
+  { n: badges.length, label: s.stats.certs.replace('{x}', String(expired.length)), tone: '' },
 ];
 ---
 
@@ -67,17 +71,18 @@ const stats = [
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   const root = document.querySelector<HTMLElement>('.about-hero');
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const motion = !reducedMotion.matches;
 
   if (root && motion) {
     root.classList.add('typing');
     typeTerminal(root);
     countUp(root);
-    drawNetwork(root.querySelector<HTMLCanvasElement>('.hero-net'));
   } else {
     root?.classList.add('typed');
   }
+  drawNetwork(root?.querySelector<HTMLCanvasElement>('.hero-net') ?? null);
 
   // Retypes each line's text, segment by segment, then shows the next line.
   function typeTerminal(el: HTMLElement) {
@@ -88,17 +93,24 @@ const stats = [
     let r = 0;
     let s = 0;
     let c = 0;
+    let timer = 0;
     const tick = () => {
       const row = segs[r];
       if (!row) return;
       rows[r].classList.add('shown');
       const seg = row[s];
-      if (!seg) { r++; s = 0; c = 0; setTimeout(tick, 160); return; }
+      if (!seg) { r++; s = 0; c = 0; timer = window.setTimeout(tick, 160); return; }
       seg.sp.textContent = seg.text.slice(0, ++c);
       if (c >= seg.text.length) { s++; c = 0; }
-      setTimeout(tick, 16);
+      timer = window.setTimeout(tick, 16);
     };
-    setTimeout(tick, 350);
+    timer = window.setTimeout(tick, 350);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      clearTimeout(timer);
+      for (const line of segs) for (const { sp, text } of line) sp.textContent = text;
+      for (const line of rows) line.classList.add('shown');
+    });
   }
 
   // Counters climb from 0 to their value (ease-out, ~1.2 s).
@@ -107,12 +119,18 @@ const stats = [
       const n = Number(dd.dataset.count);
       if (!Number.isFinite(n)) continue;
       const t0 = performance.now();
+      let raf = 0;
       const step = (now: number) => {
         const p = Math.min(1, (now - t0) / 1200);
         dd.textContent = String(Math.round(n * (1 - (1 - p) ** 3)));
-        if (p < 1) requestAnimationFrame(step);
+        if (p < 1) raf = requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      raf = requestAnimationFrame(step);
+      reducedMotion.addEventListener('change', () => {
+        if (!reducedMotion.matches) return;
+        cancelAnimationFrame(raf);
+        dd.textContent = String(n);
+      });
     }
   }
 
@@ -161,10 +179,11 @@ const stats = [
     };
     const sync = () => {
       cancelAnimationFrame(raf);
-      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (visible && !document.hidden && !reducedMotion.matches) raf = requestAnimationFrame(frame);
     };
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(canvas);
     document.addEventListener('visibilitychange', sync);
+    reducedMotion.addEventListener('change', sync);
   }
 </script>
 

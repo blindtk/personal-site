@@ -15,6 +15,7 @@ const s = dict.site;
 const other: Lang = lang === 'pt' ? 'en' : 'pt';
 
 const jsStrings = {
+  showMore: dict.site.showMore,
   ago: s.agoPrefix,
   unitsOne: s.unitsOne,
   units: {
@@ -58,7 +59,7 @@ const jsStrings = {
       <a class="btn ghost" href={routes.evidence[lang]}>{dict.evidence.title} →</a>
       <a class="btn ghost" href={routes.siteOverview[lang]}>{s.overviewTitle} →</a>
     </div>
-    <div id="cf-body" hidden>
+    <div id="cf-body" class="breakout" hidden>
       <div class="metric-grid">
         <div class="stat amber"><div class="n" id="cf-threats">—</div><div class="l">{s.cardThreats}</div></div>
         <div class="stat amber"><div class="n" id="cf-errors">—</div><div class="l">{s.cardErrorResponses}</div></div>
@@ -98,6 +99,7 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
+  import { showMore } from '../site/show-more';
   import {
     formatNumber, formatCompact, formatPercent, threatRate, withBars, sparkPath,
     firewallActionClass, firewallActionTone, classifyDaily, agoText, isStale,
@@ -155,6 +157,13 @@ const jsStrings = {
       list.append(r);
     }
     host.append(list);
+    if (rows.length > 5) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'btn ghost small cf-more';
+      host.append(more);
+      showMore(list, more, 5, S.showMore, true);
+    }
   }
 
   // Full country name (the API only gives the ISO code); "T1" is
@@ -496,6 +505,8 @@ const jsStrings = {
 
 <style>
   .an-mt { margin-top: 0.9rem; }
+  #cf-body :global(.cf-more) { margin-top: 0.8rem; }
+  #cf-body :global([hidden]) { display: none; }
   /* A URL or user-agent cut with "…" can't be read on a touch screen. */
   #cf-body :global(.bar-label) { white-space: normal; overflow-wrap: anywhere; }
   #cf-body :global(.bar-val) { flex: none; }

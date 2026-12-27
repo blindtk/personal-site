@@ -317,9 +317,8 @@ const jsStrings = {
     run();
     input.addEventListener('focus', () => { if (!example.hidden) input.select(); });
   }
-  // The verdict on the example is not about what is being pasted over it.
+  // A verdict is about the text it was asked for, not what replaces it.
   input.addEventListener('input', () => {
-    if (example.hidden) return;
     example.hidden = true;
     results.hidden = true;
   });

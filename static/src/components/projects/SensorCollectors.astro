@@ -130,16 +130,17 @@ const viewBox = [vx, vy, Math.max(...xs) - vx + 12, Math.max(...ys) - vy + 12].m
     </svg>
     <figcaption class="note">{s.caption}</figcaption>
   </figure>
-  <button type="button" class="btn ghost small sx-toggle" data-sx-toggle hidden aria-pressed="false">{s.pause}</button>
+  <button type="button" class="btn ghost small sx-toggle" data-sx-toggle hidden>{s.pause}</button>
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // Animates only on screen, with the tab visible and without reduced motion;
   // the button pauses it by hand (WCAG 2.2.2). Without JS, the final state stays.
   const root = document.getElementById('sensor-collectors');
   const btn = root?.querySelector<HTMLButtonElement>('[data-sx-toggle]');
   if (root && btn) {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     const labels = { pause: btn.textContent ?? '', play: root.dataset.play ?? '' };
     let visible = false;
     let paused = false;
@@ -149,7 +150,6 @@ const viewBox = [vx, vy, Math.max(...xs) - vx + 12, Math.max(...ys) - vy + 12].m
     };
     btn.addEventListener('click', () => {
       paused = !paused;
-      btn.setAttribute('aria-pressed', String(paused));
       btn.textContent = paused ? labels.play : labels.pause;
       sync();
     });

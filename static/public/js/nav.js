@@ -30,11 +30,19 @@ document.addEventListener('keydown', (e) => {
   toggle.focus();
 });
 
+// Back must not bring the page with its menu still open.
+window.addEventListener('pagehide', () => {
+  if (toggle) setMenu(false);
+  document.querySelectorAll('.nav-group details').forEach((d) => { d.open = false; });
+});
+
 // The language switch keeps the place on the page: a link to one incident or
 // one guide entry opens the same entry in the other language. An id that the
 // other page does not have is harmless (it opens at the top).
 document.querySelector('.lang-switch')?.addEventListener('click', (e) => {
-  if (location.hash) e.currentTarget.hash = location.hash;
+  // Filters travel too: their values are the same in both languages.
+  e.currentTarget.search = location.search;
+  e.currentTarget.hash = location.hash;
 });
 
 // Closes a section's menu on an outside click (the native <details>

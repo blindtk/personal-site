@@ -141,7 +141,9 @@ test('XSS in the title: tags (escaped or in CDATA) are removed, only text remain
 // seconds of CPU, killing the whole Radar collection (all 8 sources) before
 // its KV write. Each case below took 0.6–2 s before the fix; linear parsing
 // takes a few ms. The 150 ms budget leaves room for a slow CI runner while
-// still failing on the quadratic version.
+// still failing on the quadratic version. It counts this process's CPU time,
+// not the wall clock: on a busy machine the wall clock also counts the time
+// other processes run, and the test failed with nothing wrong in the parser.
 test('hostile feed: an oversized tag head or title parses in linear time', () => {
   const link = 'https://a.example/1';
   const date = 'Thu, 29 Oct 2026 12:00:00 +0000';
@@ -152,9 +154,10 @@ test('hostile feed: an oversized tag head or title parses in linear time', () =>
     'many 2 KB heads under the byte cap': `<rss><channel>${`<item ${'a'.repeat(2000)}><title>x</title><link>${link}</link><pubDate>${date}</pubDate></item>`.repeat(500)}</channel></rss>`,
   };
   for (const [name, xml] of Object.entries(cases)) {
-    const t0 = performance.now();
+    const start = process.cpuUsage();
     const items = parseFeed(xml, NOW);
-    const ms = performance.now() - t0;
+    const { user, system } = process.cpuUsage(start);
+    const ms = (user + system) / 1000;
     assert.ok(items.length >= 1, `${name}: the item is still parsed`);
     assert.ok(ms < 150, `${name}: took ${ms.toFixed(1)} ms`);
   }

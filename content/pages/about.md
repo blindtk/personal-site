@@ -21,7 +21,7 @@ I deployed firewalls and ran internal penetration tests, looking for
 vulnerabilities before someone else could exploit them. That way of thinking is
 what I bring to defensive work today. I keep training it outside work too: I
 took the SANS SEC504 course, I follow the SANS DFIR and ransomware summits, and I have won
-four CTFs, the first in Lisbon in 2022. The photos are further down.
+four CTFs, the first in Lisbon in 2022. The photos are under [CTFs won](/en/about/#h-awards).
 
 I like building the tools I use. Almost all the ones on this site run in the browser, and
 at home I run a homelab, segmented by role, where I try things

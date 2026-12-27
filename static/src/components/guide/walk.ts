@@ -70,10 +70,15 @@ export function setupWalk({ calm, mark, summary }: Options): void {
     if (!box.contains(document.activeElement) || (document.activeElement as HTMLElement).hidden || (document.activeElement as HTMLButtonElement).disabled) body.focus();
   }
 
+  // Pressing Next fast must not reach the button that takes its place at the
+  // end: that one saves a tick for something nobody read.
+  let changed = 0;
+
   function go(to: number) {
     if (finished || to < 0 || to > steps.length) return;
     const direction = Math.sign(to - at);
     at = to;
+    changed = performance.now();
     show(direction);
   }
 
@@ -99,16 +104,21 @@ export function setupWalk({ calm, mark, summary }: Options): void {
   });
   box.addEventListener('click', (e) => {
     const name = (e.target as Element).closest<HTMLElement>('[data-act]')?.dataset.act;
+    const slip = e.detail > 0 && performance.now() - changed < 400;
+    if (slip && (name === 'worked' || name === 'following' || name === 'later')) return;
     if (name === 'next') go(at + 1);
     else if (name === 'back') go(at - 1);
     else if (name === 'close' || name === 'later') box.close();
     else if (name === 'following') open(act('following').dataset.id!);
-    else if (name === 'worked') { mark(id); finished = true; show(1); }
+    else if (name === 'worked') { mark(id); finished = true; changed = performance.now(); show(1); }
   });
   box.addEventListener('keydown', (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') go(at + 1);
     else if (e.key === 'ArrowLeft') go(at - 1);
+  });
+  box.addEventListener('close', () => {
+    if (!document.activeElement || document.activeElement === document.body) document.getElementById('plan-status')?.focus({ preventScroll: true });
   });
   window.addEventListener('hashchange', () => box.close());
   // A swipe turns the page, unless it was a scroll.

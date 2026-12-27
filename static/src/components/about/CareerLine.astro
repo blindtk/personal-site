@@ -93,11 +93,12 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { lineProgress, stationsReached } from '../../scripts/about.js';
 
   const metro = document.querySelector<HTMLElement>('.metro');
   if (metro) tapToOpen(metro);
-  if (metro && matchMedia('(prefers-reduced-motion: no-preference)').matches) run(metro);
+  if (metro) run(metro);
 
   // A tap anywhere on a station (its card or its dot) opens or closes its
   // detail, not only on the small "detail" summary. Links, the summary
@@ -128,7 +129,6 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
       offense: css.getPropertyValue('--accent-2').trim(),
       defense: css.getPropertyValue('--accent').trim(),
     };
-    root.classList.add('anim');
 
     // Dot offsets (from the first dot) and the line's length; the fill is a
     // gradient with a hard stop where each segment's colour changes — the
@@ -153,6 +153,7 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     let queued = false;
     const update = () => {
       queued = false;
+      if (reducedMotion.matches) return;
       const first = items[0].querySelector('.dot')!.getBoundingClientRect();
       const p = lineProgress(first.top + first.height / 2, length, innerHeight);
       const tip = p * length;
@@ -169,6 +170,10 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     new ResizeObserver(measure).observe(list);
     // Opening a station's detail moves the stations below: re-measure.
     root.addEventListener('toggle', measure, true);
+    // Without `anim` the line is drawn whole, by the CSS.
+    const sync = () => { root.classList.toggle('anim', !reducedMotion.matches); measure(); };
+    reducedMotion.addEventListener('change', sync);
+    sync();
   }
 </script>
 
@@ -328,9 +333,14 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
       min-height: 44px;
     }
   }
+  /* A "+" in the card's corner instead of a line of its own. */
+  .st:has(details) .card { position: relative; }
+  .st:has(details) .card > :nth-child(-n + 2) { margin-right: 2.2rem; }
+  .st details:not([open]) { margin-top: 0; }
+  .st summary { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; font-size: 0; }
   summary::-webkit-details-marker { display: none; }
-  summary::before { content: '▸ '; color: var(--c); }
-  details[open] > summary::before { content: '▾ '; }
+  summary::before { content: '+'; font-size: 1.3rem; line-height: 1; color: var(--c); }
+  details[open] > summary::before { content: '−'; }
   summary:hover { color: var(--c); }
   summary:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; border-radius: 3px; }
   details ul {
@@ -392,6 +402,6 @@ const flagged = new Set(['QA', 'BR', 'DK', 'NO']);
     to { transform: scale(2.6); opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .st:last-child .dot { animation: none; }
+    .st:last-child .dot, .anim .st.on:last-child .dot { animation: none; }
   }
 </style>

@@ -36,6 +36,7 @@ const strings = {
     <p class="bk-actions">
       <button type="button" class="btn small" data-bk-all>{ev.breakAll}</button>
       <span class="bk-score mono" data-bk-score aria-hidden="true"><b>0</b>/{attacks.length}</span>
+      <span class="bk-shields" aria-hidden="true">{attacks.map(([key]) => <i data-shield={key}></i>)}</span>
       <span class="bk-sum mono" data-bk-sum aria-live="polite"></span>
     </p>
     <p class="note bk-off" data-bk-off hidden>{ev.breakDisabled}</p>
@@ -66,6 +67,7 @@ const strings = {
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { classifyOutcome, cspEnforced } from '../../scripts/break-it.js';
 
   const root = document.getElementById('break-it');
@@ -74,7 +76,7 @@ const strings = {
     const ui = root.querySelector<HTMLElement>('.bk')!;
     const sum = root.querySelector<HTMLElement>('[data-bk-sum]')!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('button')];
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     const EXT = 'https://example.com/';
     const w = window as unknown as Record<string, unknown>;
     ui.hidden = false;
@@ -179,6 +181,9 @@ const strings = {
       const violations: SecurityPolicyViolationEvent[] = [];
       const onV = (e: SecurityPolicyViolationEvent) => violations.push(e);
       document.addEventListener('securitypolicyviolation', onV);
+      const shield = root!.querySelector<HTMLElement>(`[data-shield="${key}"]`)!;
+      shield.dataset.state = 'hit';
+      row.dataset.state = 'trying';
       res.textContent = '…';
       let out: { error?: unknown; ran: boolean };
       try { out = await attempts[key](); } catch (error) { out = { error, ran: false }; }
@@ -187,6 +192,7 @@ const strings = {
       const c = classifyOutcome({ error: out.error, ran: out.ran, violations });
       results.set(key, c.blocked);
       row.dataset.state = c.blocked ? 'blocked' : 'ran';
+      shield.dataset.state = row.dataset.state;
       res.textContent = c.blocked ? (c.by === 'none' ? S.unknown : S.blocked) : S.ran;
       by.textContent = c.by === 'trusted-types' ? `Trusted Types${c.sink ? ` (${c.sink})` : ''}` : c.directive ?? '';
       if (!still.matches) {
@@ -237,6 +243,13 @@ const strings = {
   .bk-score b { font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1; color: var(--faint); transition: color 0.3s ease; }
   .bk-score.on b { color: var(--accent); }
   .bk-score.bad b { color: var(--danger); }
+  .bk-shields { display: grid; grid-template-columns: repeat(9, minmax(0, 1.7rem)); gap: 5px; flex: 0 1 18rem; }
+  .bk-shields i { display: grid; place-items: center; height: 1.9rem; background: var(--bg-raise-2); color: var(--on-accent); clip-path: polygon(50% 0, 100% 14%, 100% 58%, 50% 100%, 0 58%, 0 14%); font-style: normal; font-weight: 700; transition: background 0.25s ease; }
+  .bk-shields i[data-state='hit'] { background: var(--accent-2); }
+  .bk-shields i[data-state='blocked'] { background: var(--accent); }
+  .bk-shields i[data-state='blocked']::before { content: '✓'; }
+  .bk-shields i[data-state='ran'] { background: var(--danger); }
+  .bk-shields i[data-state='ran']::before { content: '×'; }
   .bk-table :is(th, td) { vertical-align: middle; }
   .bk-sum {
     font-size: 0.82rem;
@@ -279,6 +292,8 @@ const strings = {
     }
     .bk-table th,
     .bk-table td { border: 0; padding: 0; }
+    /* Nothing tried yet: no lone dash on a line of its own. */
+    .bk-table tr:not([data-state]) td { display: none; }
     .bk-table th {
       grid-column: 1 / -1;
       display: flex;

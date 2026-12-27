@@ -261,7 +261,7 @@ import BootSequence from '../site/BootSequence.astro';
       </article>
       <article class="card">
         <h3><a href={routes.guide[lang]}>{pt.guideName}</a></h3>
-        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length))}</p>
+        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length)).replace('{e}', String(GUIDES[lang].measures.filter((m) => m.level === 1).length))}</p>
         <ul>
           {playbooks.map((p) => <li><a href={`${routes.guide[lang]}#${p.id}`}><span class="mono bang" aria-hidden="true">!</span>{p.title}</a></li>)}
         </ul>
@@ -281,13 +281,14 @@ import BootSequence from '../site/BootSequence.astro';
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // The career line's tram: it runs once, when the line comes into view, and
   // stays at the last stop, the current one. Stops light up as it arrives.
   const line = document.getElementById('journey');
-  if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  if (line && 'IntersectionObserver' in window) {
     const dots = [...line.querySelectorAll<HTMLElement>('.dot')];
     const io = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting || dots.length < 2) return;
+      if (!e.isIntersecting || dots.length < 2 || reducedMotion.matches) return;
       io.disconnect();
       const tram = document.createElement('li');
       tram.className = 'journey-tram';
@@ -318,9 +319,9 @@ import BootSequence from '../site/BootSequence.astro';
         { duration: 800, easing: 'ease-out' },
       );
       ping(dots[0]);
-      for (let i = 1; i < p.length; i++) {
+      for (let i = 1; i < p.length && !reducedMotion.matches; i++) {
         await tram.animate([{ transform: pose(p[i - 1]) }, { transform: pose(p[i]) }], { duration: 1050, delay: 260, easing: 'cubic-bezier(0.6, 0, 0.25, 1)', fill: 'both' }).finished;
-        ping(dots[i]);
+        if (!reducedMotion.matches) ping(dots[i]);
       }
       // Where the layout goes, the tram goes.
       new ResizeObserver(() => {
@@ -343,7 +344,6 @@ import BootSequence from '../site/BootSequence.astro';
   const base = root.dataset.api ?? '';
   const locale = root.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB';
   const S = JSON.parse(root.dataset.strings ?? '{}');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = new Intl.NumberFormat(locale);
 
   // Last deploy in relative time; without JS the build's ISO date stays.
@@ -356,13 +356,13 @@ import BootSequence from '../site/BootSequence.astro';
   // Counts from 0 to the value in ~0.7 s (still under reduced-motion). The
   // final number is always written, even if the animation is interrupted.
   function countTo(el: HTMLElement, target: number) {
-    if (still || target === 0) {
+    if (reducedMotion.matches || target === 0) {
       el.textContent = fmt.format(target);
       return;
     }
     const start = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 700);
+      const p = reducedMotion.matches ? 1 : Math.min(1, (now - start) / 700);
       el.textContent = fmt.format(Math.round(target * (1 - (1 - p) ** 3)));
       if (p < 1) requestAnimationFrame(tick);
     };
@@ -395,7 +395,7 @@ import BootSequence from '../site/BootSequence.astro';
     if (!c || !legend) return;
     const num = (v: number, digits = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
     const text: string = c.periodSec === null ? S.pulseNone
-      : still ? S.pulseStill
+      : reducedMotion.matches ? S.pulseStill
         : c.speedup > 1 ? S.pulseTimelapse
           : c.eventsPerPulse === 1 ? S.pulseRealtimeOne : S.pulseRealtime;
     legend.textContent = text
@@ -406,7 +406,11 @@ import BootSequence from '../site/BootSequence.astro';
     document.dispatchEvent(new CustomEvent('hero:firewall', { detail: c.periodSec }));
   }
 
-  fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then(tunePulse);
+  fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then((stopped) => {
+    tunePulse(stopped);
+    // The legend describes the moving dot: it changes when the motion does.
+    reducedMotion.addEventListener('change', () => tunePulse(stopped));
+  });
   fill('/api/ct', unexpectedCerts, 'proof-ct', { one: S.ctLiveOne, other: S.ctLive }, true);
 </script>
 

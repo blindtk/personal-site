@@ -149,7 +149,7 @@ export function mountHomelabScene(stage: HTMLElement, canvas: HTMLCanvasElement,
     const start = performance.now();
     const tick = (now: number) => {
       // The rAF timestamp is the start of the frame and can be earlier than `start`.
-      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      const t = opts.still() ? 1 : Math.max(0, Math.min(1, (now - start) / duration));
       step(t);
       render();
       if (t < 1) raf[slot] = requestAnimationFrame(tick);

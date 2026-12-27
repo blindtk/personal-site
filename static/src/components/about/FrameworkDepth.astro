@@ -40,8 +40,9 @@ const level = (d: Depth) => DEPTHS.length - DEPTHS.indexOf(d);
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   const list = document.querySelector<HTMLElement>('ul.fw');
-  if (list && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  if (list && !reducedMotion.matches) {
     list.classList.add('anim');
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;

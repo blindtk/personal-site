@@ -138,7 +138,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     if (!live) {
       holder = mine;
       bitsEl.hidden = true;
-      generateBtn.disabled = true;
+      generateBtn.setAttribute('aria-disabled', 'true');
       generateBtn.textContent = strings.computing;
     }
     // Two frames, so «computing…» is painted before a big file blocks on MD5.
@@ -172,7 +172,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     } finally {
       // Also when typing took over: the button must not stay stuck.
       if (holder === mine) {
-        generateBtn.disabled = false;
+        generateBtn.removeAttribute('aria-disabled');
         generateBtn.textContent = strings.generate;
       }
     }
@@ -184,7 +184,7 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
   // A text is hashed as it is typed; a very long one, and a file, on request.
   const LIVE_MAX = 100_000;
 
-  generateBtn.addEventListener('click', () => run());
+  generateBtn.addEventListener('click', () => { if (generateBtn.getAttribute('aria-disabled') !== 'true') run(); });
   verifyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
   verifyInput.addEventListener('input', stale);
   document.getElementById('hash-clear')!.addEventListener('click', () => {

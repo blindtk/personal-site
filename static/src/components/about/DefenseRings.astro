@@ -61,8 +61,9 @@ const LABEL_GAP = 6;
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   const svg = document.querySelector<SVGSVGElement>('svg.rings');
-  if (svg && matchMedia('(prefers-reduced-motion: no-preference)').matches) run(svg);
+  if (svg) run(svg);
 
   function run(root: SVGSVGElement) {
     const NS = 'http://www.w3.org/2000/svg';
@@ -73,7 +74,10 @@ const LABEL_GAP = 6;
     const radii = rings.map((c) => Number(c.getAttribute('r')));
     const START = 225;
 
+    // A stop ends the shots in flight for good, even if motion resumes at once.
+    let round = 0;
     const fire = () => {
+      const mine = round;
       const layer = Math.floor(Math.random() * radii.length);
       const stop = radii[layer];
       const angle = Math.random() * Math.PI * 2;
@@ -85,6 +89,7 @@ const LABEL_GAP = 6;
       const t0 = performance.now();
       const dur = 700 + (START - stop) * 4;
       const step = (now: number) => {
+        if (mine !== round) { dot.remove(); return; }
         const p = Math.min(1, (now - t0) / dur);
         const r = START - (START - stop) * p;
         dot.setAttribute('cx', String(cx * r));
@@ -110,11 +115,18 @@ const LABEL_GAP = 6;
     let timer = 0;
     const sync = (visible: boolean) => {
       clearInterval(timer);
-      if (visible && !document.hidden) timer = window.setInterval(fire, 700);
+      if (visible && !document.hidden && !reducedMotion.matches) timer = window.setInterval(fire, 700);
     };
     let inView = false;
     new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(inView); }).observe(root);
     document.addEventListener('visibilitychange', () => sync(inView));
+    reducedMotion.addEventListener('change', () => {
+      sync(inView);
+      if (!reducedMotion.matches) return;
+      round++;
+      shots.replaceChildren();
+      for (const row of rows) row.classList.remove('hit');
+    });
   }
 </script>
 

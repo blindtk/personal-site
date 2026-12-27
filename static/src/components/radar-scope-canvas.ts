@@ -7,7 +7,8 @@
 // runs on screen, with the tab visible and without prefers-reduced-motion;
 // when stopped, all the dots stay lit. Hovering shows the item and a click
 // opens it; a finger reads with the first tap and opens with the second.
-import { scopeBlips, nearestBlip } from '../scripts/radar-scope.js';
+import { reducedMotion } from '../scripts/reduced-motion.js';
+import { scopeBlips, nearestBlip, ageRadius } from '../scripts/radar-scope.js';
 
 type Item = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news' };
 type Source = { name: string; type: 'alert' | 'news'; ok?: boolean };
@@ -46,16 +47,16 @@ export function mountScope(
     const c = size / 2;
     bctx.clearRect(0, 0, size, size);
     bctx.lineWidth = 1;
-    // Age rings: 7.5 / 15 / 22.5 / 30 days (plus the centre, "now").
-    for (let k = 1; k <= 4; k++) {
-      const r = R * (0.1 + 0.85 * (k / 4));
+    // Age rings (plus the centre, "now"); ringLabels names the same days.
+    for (const [k, days] of [1, 7, 14, 30].entries()) {
+      const r = R * ageRadius(days);
       bctx.beginPath();
       bctx.arc(c, c, r, 0, TAU);
-      bctx.strokeStyle = k === 4 ? color.ringStrong : color.ring;
+      bctx.strokeStyle = days === 30 ? color.ringStrong : color.ring;
       bctx.stroke();
       bctx.fillStyle = color.label;
       bctx.font = '11px ui-monospace, monospace';
-      bctx.fillText(opts.ringLabels[k - 1] ?? '', c + 4, c - r + 12);
+      bctx.fillText(opts.ringLabels[k] ?? '', c + 4, c - r + 12);
     }
     // Sectors (one line per boundary) and each source's name on the edge.
     for (const s of sectors) {
@@ -140,6 +141,7 @@ export function mountScope(
   }
 
   function resize() {
+    if (figure.clientWidth < 120) return; // not laid out yet: no room for a radius
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     size = Math.min(figure.clientWidth, 560);
     R = size / 2 - 46;
@@ -169,6 +171,7 @@ export function mountScope(
   }
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; schedule(); }).observe(canvas);
   document.addEventListener('visibilitychange', schedule);
+  reducedMotion.addEventListener('change', schedule);
   new ResizeObserver(resize).observe(figure);
 
   // The nearest item in a tooltip: within 12 px of a mouse, 22 of a finger.

@@ -1,11 +1,27 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
+import { reducedMotion } from '../../scripts/reduced-motion.js';
 
 // Motion shared by the two games. Everything here is decoration on top of a
 // result already written on the page: with reduced motion nothing runs, and
 // no caller waits for an animation to finish.
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = reducedMotion;
+
+/**
+ * The screen just changed under the pointer: the second half of a double
+ * click must not press whatever took the button's place. Only the same spot is
+ * covered, and only inside the game: a click elsewhere, or from the keyboard (detail 0), is deliberate.
+ */
+export function ignoreDoubleClick(area: HTMLElement, first: MouseEvent, ms = 400) {
+  const stop = (e: MouseEvent) => {
+    if (e.detail === 0 || Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) > 24) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  area.addEventListener('click', stop, true);
+  setTimeout(() => area.removeEventListener('click', stop, true), ms);
+}
 
 export const still = () => calm.matches;
 
@@ -35,7 +51,7 @@ export function countUp(to: number, write: (n: number) => void) {
   }
   const start = performance.now();
   const step = (now: number) => {
-    const p = Math.min(1, (now - start) / 900);
+    const p = calm.matches ? 1 : Math.min(1, (now - start) / 900);
     write(Math.round(to * (1 - (1 - p) ** 3)));
     if (p < 1) requestAnimationFrame(step);
   };

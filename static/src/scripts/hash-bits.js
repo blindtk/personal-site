@@ -18,3 +18,17 @@ export function changedBits(before, after) {
   const a = bitsOf(before);
   return bitsOf(after).flatMap((bit, i) => (bit === a[i] ? [] : [i]));
 }
+
+/** SHA-256 of a list of values, one per line, as hex. */
+export async function digestOf(values) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(values.join('\n')));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** The Mirror's two silhouettes: the values as read, and with only the time zone's row changed. */
+export async function portraitDigests(values, zoneRow) {
+  return {
+    mine: await digestOf(values),
+    other: await digestOf(values.map((v, i) => (i === zoneRow ? `Pacific/Auckland${v}` : v))),
+  };
+}

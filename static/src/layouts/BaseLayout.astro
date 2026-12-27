@@ -138,7 +138,7 @@ import XRay from '../components/site/XRay.astro';
     <a class="skip-link" href="#main">{dict.a11y.skipToContent}</a>
 
     <nav class:list={['site-nav', { 'nav-solid': wide }]}>
-      <div class:list={['container', 'inner', { wide }]}>
+      <div class="container inner">
         <a class="brand" href={routes.home[lang]}>
           <span class="live-dot" aria-hidden="true"></span>
           <span class="cmd">{SITE.handle}</span>
@@ -187,14 +187,14 @@ import XRay from '../components/site/XRay.astro';
       </div>
     </nav>
 
-    <main id="main" class:list={['container', { wide }]}>
+    <main id="main" class:list={['container', { 'has-wide': wide }]}>
       <p class="page-prompt" aria-hidden="true">{SITE.handle}:~{promptPath}$</p>
       {section && <SectionTabs lang={lang} section={section} />}
       <slot />
     </main>
 
     <footer class="site-footer">
-      <div class:list={['container', 'inner', { wide }]}>
+      <div class="container inner">
         <div class="footer-groups">
           {(Object.keys(SECTIONS) as SectionKey[]).map((key) => (
             <div>
@@ -214,6 +214,7 @@ import XRay from '../components/site/XRay.astro';
         <div class="footer-end">
           <span class="footer-name">© {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}</span>
           <span>{dict.footer.built} <a href={SITE.repo} rel="noopener">GitHub</a>.</span>
+          <button type="button" class="still-toggle mono" id="still-toggle" data-stop={dict.footer.motionStop} data-resume={dict.footer.motionResume} hidden>{dict.footer.motionStop}</button>
           <XRay lang={lang} />
         </div>
       </div>

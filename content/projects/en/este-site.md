@@ -8,9 +8,9 @@ order: 1
 ### Astro, with no framework in the browser
 
 Pages are generated at build time and can be read without JavaScript. They all
-load three small scripts, for the menu, the metrics and the X-ray, and the
-interactive parts (the tools and the Lab) have their own, with no React, Vue or
-other hydration runtime.
+load four small scripts, for the menu, the motion, the metrics and the X-ray,
+and the interactive pages have their own (the 3D scenes use three.js), with no
+React, Vue or other hydration runtime.
 
 Performance was not the only reason. With no framework injecting inline styles
 or scripts, the Content-Security-Policy can stay at `script-src 'self'` and

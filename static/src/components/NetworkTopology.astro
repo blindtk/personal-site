@@ -49,10 +49,11 @@ const xy = (n: string) => n.split(',').map(Number);
 </div>
 
 <script>
+  import { reducedMotion } from '../scripts/reduced-motion.js';
   type P = [number, number];
   const net = document.getElementById('hero-net');
   const hero = net?.parentElement;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = reducedMotion;
   if (net && hero) {
     const nodes = new Map([...net.querySelectorAll<SVGElement>('.node')].map((n) => [n.dataset.n, n]));
     const packets = [...net.querySelectorAll<SVGPathElement>('.packet')].map((el) => {

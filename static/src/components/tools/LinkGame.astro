@@ -30,7 +30,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
 >
   <section id="lg-idle" class="game-intro">
     {/* The game in one picture: the address read from its end, where the truth is. */}
-    <div class="demo lg-demo mono" aria-hidden="true">
+    <div class="game-demo lg-demo mono" aria-hidden="true">
       <p class="bad"><span>{s.demo.fake[0]}</span><b>{s.demo.fake[1]}</b><span>{s.demo.fake[2]}</span></p>
       <p class="good"><span>{s.demo.real[0]}</span><b>{s.demo.real[1]}</b><span>{s.demo.real[2]}</span></p>
     </div>
@@ -93,7 +93,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
     nonAsciiChars,
   } from '../../scripts/link-game.js';
   import { loadBest, saveBest, streaks } from '../../scripts/game-kit.js';
-  import { fx, shake, pop, countUp, still } from './game-fx';
+  import { fx, shake, pop, countUp, still, ignoreDoubleClick } from './game-fx';
 
   const root = document.getElementById('lg')!;
   const S = JSON.parse(root.dataset.strings!);
@@ -377,7 +377,7 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   $('lg-start').addEventListener('click', () => start());
   $('lg-again').addEventListener('click', () => start());
   $('lg-practise').addEventListener('click', () => start(missed.map((m) => m.id)));
-  nextBtn.addEventListener('click', next);
+  nextBtn.addEventListener('click', (e) => { ignoreDoubleClick(root, e); next(); });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

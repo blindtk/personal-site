@@ -232,7 +232,7 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     const start = performance.now();
     const ease = (t: number) => 1 - (1 - t) ** 3;
     const tick = (now: number) => {
-      const t = Math.max(0, Math.min(1, (now - start) / 450));
+      const t = opts.still() ? 1 : Math.max(0, Math.min(1, (now - start) / 450));
       const e = ease(t);
       view = { cx: from.cx + (target.cx - from.cx) * e, cy: from.cy + (target.cy - from.cy) * e, k: from.k * (target.k / from.k) ** e };
       draw();

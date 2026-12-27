@@ -88,9 +88,9 @@ const jsStrings = { many: s.countMany, of: s.countOf };
                 data-read={`${dayMonth(it.date).replace('.', '')} · ${it.entity[lang]} · ${label(s.types, it.type)}`}></a>
             ))}
           </div>
-          <button type="button" class="month" data-key="month" data-value={m.month} data-label={monthName(`${m.month}-01`)} aria-pressed="false" aria-label={`${monthName(`${m.month}-01`)}: ${m.count}`} disabled>
+          <button type="button" class="month" data-key="month" data-value={m.month} data-label={monthName(`${m.month}-01`)} aria-pressed="false" disabled>
             <span class="v">{m.count}</span>
-            <span class="k">{monthShort(`${m.month}-01`).replace('.', '')}</span>
+            <span class="k">{monthShort(`${m.month}-01`).replace('.', '')}</span><span class="visually-hidden">({monthName(`${m.month}-01`)})</span>
           </button>
           </div>
         ))}
@@ -244,6 +244,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { facet, filterQuery, matches, parseFilter } from '../../scripts/incidents.js';
   import { hashDetails, onHashLink, openForPrint, reveal } from './disclosure';
 
@@ -310,10 +311,9 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   function drawBars() {
     for (const { key, bars, max } of charts) {
       facet(all, filter, key, bars.map((b) => b.el.dataset.value!)).forEach((count: number, i: number) => {
-        const { el, n, svg } = bars[i];
+        const { n, svg } = bars[i];
         n.textContent = String(count);
-        if (key === 'month') el.setAttribute('aria-label', `${el.dataset.label}: ${count}`);
-        else svg!.setAttribute('width', `${Math.round((count / max) * 100)}%`);
+        svg?.setAttribute('width', `${Math.round((count / max) * 100)}%`);
       });
     }
   }
@@ -372,10 +372,10 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     reading.classList.toggle('on', !!sq);
   });
   wallEl.addEventListener('pointerleave', () => { reading.textContent = reading.dataset.hint!; reading.classList.remove('on'); });
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  {
     const order = [...squares.values()];
     new IntersectionObserver(([e], io) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting || reducedMotion.matches) return;
       io.disconnect();
       // The drawn part only: the opacity of the square itself says what the filter hides.
       order.forEach((sq, i) => sq.animate(
@@ -415,6 +415,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   .sq::before { content: ''; display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 3px; background: var(--faint); }
   .sq.red::before { background: var(--danger); }
   .sq.amber::before { border: 3px solid var(--accent-2); }
+  @media (forced-colors: active) { .sq::before { forced-color-adjust: none; border: 1px solid CanvasText; } }
   .wall .sq { transition: opacity 0.25s; }
   .wall .sq.off { opacity: 0.14; }
   @media (hover: hover) { .wall .sq:hover::before { background: var(--text); } }

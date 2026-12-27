@@ -58,10 +58,24 @@ const contract = Object.entries(expected.headers).map(
 );
 
 // --- Workflows (source: .github/workflows/*.yml) ---
-const workflowsDir = fileURLToPath(new URL('../../../../.github/workflows', import.meta.url));
-const workflows = readdirSync(workflowsDir)
-  .filter((f) => f.endsWith('.yml') || f.endsWith('.yaml'))
-  .sort();
+// When each tool of ev.pipeline runs (same order) and the file it lives in.
+const WHERE: [stage: 'pr' | 'deploy' | 'schedule' | 'release', file: string][] = [
+  ['schedule', 'renovate.json5'], ['pr', 'security-dependency-review.yml'], ['pr', 'ci.yml'],
+  ['pr', 'security.yml'], ['pr', 'security.yml'], ['pr', 'security-codeql.yml'], ['pr', 'security.yml'],
+  ['pr', 'security.yml'], ['pr', 'security.yml'], ['pr', 'security-supply-chain.yml'],
+  ['deploy', 'verify-worker.yml'], ['deploy', 'verify-headers.yml'], ['schedule', 'verify-dns.yml'],
+  ['schedule', 'verify-tls.yml'], ['schedule', 'verify-observatory.yml'], ['schedule', 'security-scorecard.yml'],
+  ['schedule', 'ci-fuzzing.yml'], ['release', 'release.yml'],
+];
+const workflows = readdirSync(fileURLToPath(new URL('../../../../.github/workflows', import.meta.url)));
+const lost = WHERE.filter(([, f]) => f.endsWith('.yml') && !workflows.includes(f));
+if (lost.length || WHERE.length !== ev.pipeline.length) throw new Error(`evidence: pipeline and workflows disagree ${lost.join(' ')}`);
+const stages = (['pr', 'deploy', 'schedule', 'release'] as const).map((id) => ({
+  id,
+  items: ev.pipeline.flatMap((p, i) => (WHERE[i][0] !== id ? [] : [{
+    ...p, href: WHERE[i][1].endsWith('.yml') ? `${SITE.repo}/actions/workflows/${WHERE[i][1]}` : `${SITE.repo}/blob/main/${WHERE[i][1]}`,
+  }])),
+}));
 
 // Hardenize only opens reports with the scan ID; without it, it redirects to the home page.
 const HARDENIZE_REPORT_ID = '1785606965';
@@ -157,29 +171,18 @@ const scanners = [
       <h2 id="h-workflows">{ev.workflowsTitle}</h2>
     </div>
     <VideoExplainer lang={lang} name="ci-pipeline" label={dict.video.ciLabel} caption={dict.video.ciCaption} loop />
-    <div class="table-scroll">
-      <table class="result-table ev-pipeline">
-        <thead>
-          <tr>
-            <th class="mono">{ev.pipelineToolCol}</th>
-            <th class="mono">{ev.pipelineCatchesCol}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {ev.pipeline.map((p) => (
-            <tr>
-              <th class="mono">{p.tool}</th>
-              <td>{p.catches}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <ul class="ev-links ev-links-inline mono">
-      {workflows.map((wf) => (
-        <li><a href={`${SITE.repo}/actions/workflows/${wf}`} rel="noopener">→ {wf}</a></li>
+    <div class="pipe">
+      {stages.map((st) => (
+        <div class="pipe-stage">
+          <h3 class="mono">{ev.stages[st.id]} <span>{st.items.length}</span></h3>
+          <ul>
+            {st.items.map((it) => (
+              <li><a href={it.href} rel="noopener"><strong class="mono">{it.tool}</strong><span>{it.catches}</span></a></li>
+            ))}
+          </ul>
+        </div>
       ))}
-    </ul>
+    </div>
   </section>
 
   <section aria-labelledby="h-verify">
@@ -205,6 +208,9 @@ const scanners = [
     gap: 0.5rem;
   }
   .ev-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--accent);
     text-decoration: none;
   }
@@ -226,20 +232,16 @@ const scanners = [
   /* On phones, name on top and value below: two narrow columns made each
      row grow in height. */
   @media (max-width: 639px) {
-    .ev-contract tr, .ev-pipeline tr { display: block; padding: 0.45rem 0; }
-    .ev-contract thead, .ev-pipeline thead { display: none; }
-    .ev-contract th, .ev-contract td, .ev-pipeline th, .ev-pipeline td {
+    .ev-contract tr { display: block; padding: 0.45rem 0; }
+    .ev-contract thead { display: none; }
+    .ev-contract th, .ev-contract td {
       display: block;
       border: 0;
       padding: 0.1rem 0;
     }
     .ev-contract .badge { font-size: 0.75rem; padding: 0.05rem 0.4rem; }
   }
-  /* Target of the live curl -sI links (HeaderProof): the row doesn't end up
-     under the fixed nav and stands out on arrival. */
-  .ev-contract tr {
-    scroll-margin-top: calc(var(--nav-h) + 1rem);
-  }
+  /* Target of the live curl -sI links (HeaderProof): it stands out on arrival. */
   .ev-contract tr:target {
     background: var(--accent-dim);
   }
@@ -270,16 +272,15 @@ const scanners = [
   .ev-contract thead th {
     color: var(--muted);
   }
-  /* The "what it catches" column is prose — breaks by word, not mid-word
-     (the default .result-table td is break-all, meant for hashes). The
-     tool name in the 1st column stays mono. */
-  .ev-pipeline td {
-    word-break: normal;
-    overflow-wrap: anywhere;
-  }
-  .ev-pipeline { table-layout: fixed; }
-  .ev-pipeline thead th:first-child { width: 13rem; }
-  .ev-pipeline thead th {
-    color: var(--muted);
-  }
+  /* The pipeline: one rail, a stop per moment, the tools hanging from it. */
+  .pipe { margin-top: 1.4rem; }
+  .pipe-stage { position: relative; padding: 0 0 1.6rem 1.8rem; border-left: 2px solid var(--accent); margin-left: 7px; }
+  .pipe-stage:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .pipe-stage h3 { position: relative; margin: 0 0 0.7rem; font-size: 0.95rem; line-height: 1; }
+  .pipe-stage h3::before { content: ''; position: absolute; left: calc(-1.8rem - 9px); top: -1px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--accent); background: var(--bg); }
+  .pipe-stage h3 span { color: var(--muted); font-weight: 400; }
+  .pipe-stage ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.5rem; }
+  .pipe-stage a { display: grid; align-content: start; gap: 0.25rem; height: 100%; box-sizing: border-box; padding: 0.7rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-raise); color: var(--muted); font-size: 0.86rem; line-height: 1.45; text-decoration: none; }
+  .pipe-stage a:hover { border-color: var(--accent); }
+  .pipe-stage strong { color: var(--accent); font-weight: 600; }
 </style>

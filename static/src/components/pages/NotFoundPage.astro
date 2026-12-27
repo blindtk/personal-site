@@ -51,6 +51,7 @@ bash: cd: /404: No such file or directory</pre>
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { closestRoute } from '../../scripts/not-found.js';
 
   // The terminal shows the address that was asked for (as text, cut short).
@@ -60,7 +61,7 @@ bash: cd: /404: No such file or directory</pre>
   shell.textContent = shell.textContent!.replaceAll('/404', () => shown);
 
   // Typed, for those who want movement; a screen reader gets the whole text.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!reducedMotion.matches) {
     const full = shell.textContent!;
     const typed = full.indexOf('\n');
     const live = document.createElement('span');
@@ -70,13 +71,21 @@ bash: cd: /404: No such file or directory</pre>
     rest.textContent = full.slice(3);
     shell.replaceChildren(live, rest);
     let n = 3;
+    let timer = 0;
     const step = () => {
       n = n < typed ? n + 1 : full.length;
       live.textContent = full.slice(0, n);
       rest.textContent = full.slice(n);
-      if (n < full.length) setTimeout(step, n === typed ? 420 : 34);
+      if (n < full.length) timer = window.setTimeout(step, n === typed ? 420 : 34);
     };
-    setTimeout(step, 500);
+    timer = window.setTimeout(step, 500);
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      clearTimeout(timer);
+      n = full.length;
+      live.textContent = full;
+      rest.textContent = '';
+    });
   }
 
   const maybe = document.getElementById('nf-maybe')!;

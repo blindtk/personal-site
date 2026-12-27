@@ -16,7 +16,7 @@ promise of dates: this is a personal project with a single maintainer
 - **Server-side tools**, in the priority order of `dynamic/PLAN.md`
   ("Next tools"): DNS lookup, whois, HTTP security header analysis for any
   site, DNSBL check. Each needs an explicit decision before work starts.
-- **Content:** more blog posts and project write-ups, always in both
+- **Content:** first blog posts and more project write-ups, always in both
   Portuguese and English.
 - **OpenSSF Best Practices:** keep the Baseline and Metal badges current.
   The levels that require independent human review of every change

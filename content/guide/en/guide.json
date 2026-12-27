@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "reviewed": "2026-12-27",
   "areas": [
     {
@@ -44,7 +44,7 @@
       "steps": [
         "Got a text about a fee, a debt or a parcel on hold? Do not tap the link.",
         "Type the site’s address into the browser yourself, or open the official app.",
-        "Sign in and see whether anything is owed. If nothing is there, the message was fake.",
+        "Look there for the debt or the parcel. Not there? Do not pay, and call the number on the official site.",
         "Delete the message and block the number.",
         "Bookmark the sites where you pay bills: tax office, bank, electricity, water.",
         "Practise with the link game on this site. It takes ten rounds."
@@ -129,7 +129,7 @@
         "Check that you started that purchase or sign-in yourself.",
         "For a purchase, compare the amount and the shop with what you are paying.",
         "Type the code only on the site or app where you started.",
-        "Is someone asking for the code? Stop. Your bank, MB WAY and your friends never need it.",
+        "Is someone asking for the code? Do not say it. Your bank, MB WAY and your friends never need it.",
         "If you did not request a code, change that account’s password. If it is your bank’s, call them."
       ],
       "check": "You remember the last code you got, and what it was for.",
@@ -180,7 +180,7 @@
       "area": "scams",
       "level": 1,
       "minutes": 10,
-      "title": "Agree on a rule with your family",
+      "title": "Agree on a secret word",
       "why": "The “olá pai, olá mãe” scam goes out to many people, waiting for one to reply. With a rule in place, no one has to think in a hurry.",
       "steps": [
         "Show your parents and grandparents an “olá pai, olá mãe, I changed my number” message.",
@@ -227,7 +227,7 @@
       "area": "scams",
       "level": 2,
       "minutes": 5,
-      "title": "Check the company before you invest",
+      "title": "Check that the company is authorised",
       "why": "Give money to an unauthorised company and you lose the protections the law gives you.",
       "steps": [
         "Do they promise guaranteed profit or credit with no questions? Be suspicious at once.",
@@ -278,7 +278,7 @@
       "why": "Whoever gets into your email can change the password on every other account. A second step stops someone who only knows the password.",
       "steps": [
         "Start with the email you use to recover your other accounts.",
-        "Gmail: open myaccount.google.com, go to Security and choose 2-Step Verification.",
+        "Gmail: open myaccount.google.com, go to Security & sign-in and choose 2-Step Verification.",
         {
           "on": "iphone",
           "text": "Apple Account: Settings, your name, Sign-In & Security. Check that two-factor authentication is on."
@@ -374,16 +374,16 @@
       "level": 1,
       "minutes": 5,
       "title": "Protect WhatsApp",
-      "why": "Without a PIN, reading six digits out on a call is enough to lose your account.",
+      "why": "Without this second step, reading six digits out on a call is enough to lose your account.",
       "steps": [
         "Open WhatsApp, go to Settings and then Account.",
-        "Choose two-step verification and create a PIN.",
-        "Add your email, so you can recover the PIN if you forget it.",
+        "Choose two-step verification and create a password. On some phones it is still a six-digit PIN.",
+        "Add your email, so you can recover it if you forget.",
         "Back in Settings, open linked devices. Log out any you do not know.",
         "Under Privacy, show your profile photo to your contacts only.",
         "If a friend asks for a code you got by text, do not send it. Call them: their account may be stolen."
       ],
-      "check": "You know the PIN by heart, and the email you gave to recover it is one you can still open.",
+      "check": "You know the PIN or password, and can still open the email you gave for recovery.",
       "incidents": [
         "account-compromise"
       ],
@@ -461,10 +461,10 @@
       "steps": [
         "Open autenticacao.gov.pt and sign in to the reserved area.",
         "Check that the phone number and email shown are yours.",
-        "Change the PIN if it is your date of birth or the same as your phone’s passcode.",
+        "Is the PIN your date of birth or your phone’s passcode? Change it: activate the key again in the gov.pt app, with your Cartão de Cidadão, or go to an Espaço Cidadão service desk.",
         "Keep the PIN in your password manager, not in your notes.",
         "Type the temporary code only when you started the sign-in yourself.",
-        "If you change phone number, update it here before you lose the old one."
+        "Changing phone number? Sort this out before you lose the old one, in the gov.pt app (by activating the key again) or at an Espaço Cidadão."
       ],
       "check": "You sign in at autenticacao.gov.pt and see your own number and email.",
       "incidents": [
@@ -547,11 +547,11 @@
       "area": "accounts",
       "level": 3,
       "minutes": 30,
-      "title": "Turn on maximum account protection",
+      "title": "Turn on maximum protection",
       "why": "Journalists, activists, politicians and executives face prepared attacks. These modes trade comfort for tighter rules.",
       "steps": [
         "Decide whether you need it. It is for likely targets: journalists, activists, politicians, executives.",
-        "Prepare recovery first: codes on paper and someone you trust.",
+        "Prepare recovery first. Google: two passkeys or physical keys, and an up-to-date recovery phone and email; paper codes are not available here. Apple: a recovery contact or a recovery key.",
         "Google: open landing.google.com/advancedprotection and enrol in Advanced Protection.",
         {
           "on": "iphone",
@@ -563,7 +563,7 @@
         },
         "For a week, see which apps stopped working and look for an alternative."
       ],
-      "check": "Your account page shows it as active, and your recovery method is on paper or with someone you trust.",
+      "check": "Your account page shows it as active, and you have tested the second key or the recovery contact.",
       "incidents": [
         "account-compromise",
         "intrusion"
@@ -587,9 +587,9 @@
       "title": "Use a physical security key",
       "why": "A code can be read out, copied or forwarded. A physical key’s answer is only good at the address where you registered it.",
       "steps": [
-        "Buy two FIDO2 keys: one to use and one spare.",
-        "Check that they fit your device: USB-C, NFC or both.",
-        "Register both with your email, under Security, two-step verification.",
+        "Buy two security keys marked “FIDO2” on the box: one to use and one spare.",
+        "Check that they fit your device: plug in (USB-C) or tap on the phone (NFC).",
+        "Register both with your email. On Google: Security & sign-in, 2-Step Verification.",
         "Do the same with your password manager.",
         "Give each key a name you will recognise.",
         "Try signing in with each one before you change anything else.",
@@ -681,7 +681,7 @@
         "Ask your bank what your MB WAY transfer limit is and whether it can lower it. It is a separate limit.",
         "Need to spend more? Raise the limit that day, then lower it again."
       ],
-      "check": "A purchase above the new limit is refused, and the limits screen shows the amount you chose.",
+      "check": "Close the app, open it again and go to “Limites para compras”: the amount you chose is there.",
       "sources": [
         {
           "name": "MB WAY: daily purchase limit (PT)",
@@ -1105,7 +1105,7 @@
       "area": "phone",
       "level": 3,
       "minutes": 15,
-      "title": "Turn on lockdown mode if you are a target",
+      "title": "Turn on spyware protection",
       "why": "There are expensive spy programs, used against few people. This mode was made for them.",
       "steps": [
         "Decide whether it is for you. Most people do not need it.",
@@ -1156,7 +1156,11 @@
         },
         {
           "on": "windows",
-          "text": "Still on Windows 10? Move to 11, or enrol in the ESU programme: it gives fixes until 12 October 2027."
+          "text": "Still on Windows 10? Move to 11, if the computer allows it."
+        },
+        {
+          "on": "windows",
+          "text": "If you cannot, enrol in Extended Security Updates (ESU), which last until 12 October 2027. The link is in Windows Update, and you need a Microsoft account."
         },
         {
           "on": "mac",
@@ -1242,7 +1246,7 @@
         },
         {
           "on": "windows",
-          "text": "Not there? Your Windows or your account may not support it. Search for “BitLocker” in the Start menu."
+          "text": "Not there? Sign in to Windows with an administrator account and look again. On Windows Pro, search for “BitLocker” in the Start menu. On Windows Home, if it is still missing, your computer does not support it."
         },
         {
           "on": "windows",
@@ -1342,18 +1346,18 @@
       "why": "A child taps on anything that shines. Controls help, but talking matters more.",
       "steps": [
         "Talk to the child first: what you are turning on and why.",
-        "Create an account of their own, with their real age.",
+        "Each child needs their own account, with their real age. If they are young, you create it, in the next steps.",
         {
           "on": "iphone",
-          "text": "Add the account to Family Sharing. Then open Settings, Family and the child’s name."
+          "text": "Settings, Family: create the child’s account or add the one they have. Then tap their name."
         },
         {
           "on": "iphone",
-          "text": "Turn on Ask to Buy, limit adult websites and set a schedule."
+          "text": "Under apps and websites, find the restrictions: turn on Ask to Buy and limit adult websites. Set a schedule too."
         },
         {
           "on": "android",
-          "text": "Install the Google Family Link app on your phone and add the child’s account."
+          "text": "Install the Google Family Link app on your phone and create the child’s account, or add the one they have."
         },
         {
           "on": "android",
@@ -1384,6 +1388,10 @@
       "steps": [
         "Make a backup and check that it opens.",
         "Move your authenticator and bank apps to the new device before you wipe the old one.",
+        {
+          "on": "iphone",
+          "text": "In Settings, Face ID & Passcode, turn off Stolen Device Protection. Do it at home, in good time: it can take an hour."
+        },
         {
           "on": "iphone",
           "text": "Settings, General, Transfer or Reset iPhone, Erase All Content and Settings."
@@ -1439,6 +1447,10 @@
           "text": "In the same menu, turn on iCloud Photos."
         },
         {
+          "on": "iphone",
+          "text": "Careful: if you delete a photo on the iPhone, it also disappears from iCloud. You have 30 days to recover it from the Deleted folder."
+        },
+        {
           "on": "android",
           "text": "Settings: search for “backup” and turn on Google’s."
         },
@@ -1454,10 +1466,11 @@
           "on": "mac",
           "text": "Plug in an external disk and turn on Time Machine, in System Settings, General."
         },
+        "In WhatsApp, open Settings, Chats, Chat backup and turn on automatic backup.",
         "Check that there is enough space. Full storage stops backups almost without warning.",
         "Come back tomorrow and check the date of the last backup."
       ],
-      "check": "Take a photo now. Tomorrow, without doing anything, you can see it on a computer, at icloud.com or photos.google.com.",
+      "check": "Take a photo and save a document now. Tomorrow, you can find both in the backup, on another device or on the disk.",
       "incidents": [
         "ransomware"
       ],
@@ -1480,7 +1493,7 @@
       "title": "Print your recovery codes",
       "why": "The second step also locks you out, if the phone it arrives on is the one you lost.",
       "steps": [
-        "Google: open myaccount.google.com, Security, 2-Step Verification, backup codes.",
+        "Google: open myaccount.google.com, Security & sign-in, 2-Step Verification, backup codes.",
         "Create the codes and print them, or copy them by hand. Each one works once.",
         {
           "on": "iphone",
@@ -1541,7 +1554,7 @@
       "level": 2,
       "minutes": 60,
       "title": "Make a copy on an external disk",
-      "why": "Ransomware also encrypts disks connected to the computer and shared folders. An unplugged copy is out of its reach.",
+      "why": "Some viruses lock your files and demand a ransom (ransomware). They also hit disks connected to the computer. An unplugged copy is out of reach.",
       "steps": [
         "Get an external disk with room to spare.",
         "Copy your photos, documents and anything you could not get again.",
@@ -1629,7 +1642,7 @@
         "Change the password on that service and everywhere you reused it, starting with your email.",
         "Turn on two-step verification on those accounts and end open sessions.",
         "If card or bank details leaked, call your bank on the number on the card and ask for a replacement.",
-        "If your ID document leaked, check your credit map at Banco de Portugal now, and again in a few months.",
+        "If your ID document leaked, check on Banco de Portugal’s site whether there are loans in your name (the “mapa de responsabilidades de crédito”). Check again in a few months.",
         "Ask the company in writing which of your data leaked. As a rule, it has one month to answer.",
         "If it does not answer, complain to CNPD, the data protection authority. In the weeks after, be wary of anyone using that data to convince you."
       ],
@@ -1649,9 +1662,12 @@
       "title": "You fell for a scam",
       "when": "You paid, or gave out a code or your card details, and realised it was a lie.",
       "steps": [
-        "Call your bank now. If you installed an app for them, first take that device offline and use another phone. Ask the bank to block cards and access and to try to stop the transfer.",
+        "Did you install an app for them? Turn off Wi-Fi and mobile data on that device and use another phone.",
+        "Call your bank now, on the number on your card. Ask it to try to stop the transfer.",
+        "On the same call, ask it to block your cards and online access to your account.",
+        "Did you link a number that is not yours to MB WAY? Tell the bank and ask it to cancel it now. You can also cancel it at a Multibanco cash machine, with that card.",
         "If you cannot reach the bank, cancel your cards with SIBS, which runs the Multibanco network: 808 201 251, or +351 217 918 780 from abroad.",
-        "If you installed an app, change your passwords from another device, and do not use that one again until it is cleaned.",
+        "Did you type your bank or email password, or install an app? Change those passwords on another device. If you installed an app, do not use the old one until someone you trust has factory-reset it.",
         "Keep everything: messages, numbers, IBAN, receipts and screenshots. Do not delete the conversation.",
         "File a complaint with the police (PSP, GNR or PJ) or the public prosecutor (Ministério Público), or online. It is free and, as a rule, you have 6 months.",
         "If you did not authorise the payment, dispute it in writing. As a rule, you bear up to €50, barring gross negligence or fraud on your part.",
@@ -1687,12 +1703,13 @@
       "title": "Your phone was stolen",
       "when": "Your phone is gone and you do not know who has it, or whether it was unlocked.",
       "steps": [
-        "Lock it from another device: icloud.com/find (Lost Mode) for iPhone. For Android, android.com/lock or, if that fails, google.com/android/find.",
-        "Call your bank and ask it to block the app, MB WAY and the cards that were on the phone. Cards can also go through SIBS: 808 201 251, or +351 217 918 780 from abroad.",
-        "If the bank does not cancel MB WAY, do it at a Multibanco cash machine, with a card that is linked to it and still active. Do that before cancelling that card.",
+        "Lock it now, from another device. iPhone: icloud.com/find, “Mark As Lost”; you do not need a verification code. Android: android.com/lock or, if that fails, google.com/android/find.",
+        "Do not put your contact details on the stolen phone’s screen, and do not go and get it yourself, even if you see it on the map. Tell the police where it is.",
+        "Call your bank. Ask it to block the app and cancel MB WAY. If your cards were taken too, cancel them on the same call, or with SIBS: 808 201 251, or +351 217 918 780 from abroad.",
+        "The bank could not cancel MB WAY? Go to a Multibanco cash machine with a linked card you still have, and cancel it there.",
         "Ask your operator to block the SIM card and the phone itself, by its IMEI: the number that identifies the device and comes on its box.",
-        "On a device you trust, change your email password and sign the lost phone out. Do not remove an iPhone from Find My: you would lose Activation Lock.",
-        "Cancel the Chave Móvel Digital, your state digital ID, at autenticacao.gov.pt, with your citizen card (Cartão de Cidadão) and a card reader, or at an Espaço Cidadão service desk.",
+        "On a device you trust, change your email password. On Android, sign the phone out only after you have locked or erased it: without the account, you can no longer control it remotely. Do not remove an iPhone from Find My: you would lose Activation Lock.",
+        "Cancel the Chave Móvel Digital, your state digital ID, at an Espaço Cidadão service desk, or at autenticacao.gov.pt if you have a card reader. In some cases it can be done by phone: 210 489 010, weekdays, 9:00 to 18:00.",
         "Report it to the police. If your Cartão de Cidadão went too, cancel it now: 210 990 111, at any hour. The legal deadline is 10 days.",
         "If you lost ID documents, also tell Banco de Portugal through its lost-documents form, with the police report attached.",
         "If a message says your phone was found and asks for your passcode, ignore it. Apple never makes that contact."
@@ -1726,10 +1743,10 @@
       "when": "You opened a page or a file and now you have doubts.",
       "steps": [
         "Close the page. Just opening a link is rarely enough to steal anything from you.",
+        "Did you open a file or install something? Take that device offline and do the next steps on another one.",
         "Did you type a password? Change it now on the real site, and everywhere you reused it.",
         "Did you give card details or a code? Call your bank now, on the number on your card.",
-        "Did you open a file or install something? Take that device offline and delete what you installed.",
-        "On a computer, run a full antivirus scan.",
+        "On the affected device, delete what you installed. On a computer, run a full antivirus scan. On Android, use Play Protect, in the Play Store.",
         "Watch your bank transactions over the next few days.",
         "If you lost money, follow the steps in “You fell for a scam”, on this page."
       ],
@@ -1742,7 +1759,7 @@
       "steps": [
         "Start with your email, if you lost that too. Your other accounts are recovered through it.",
         "Use only the official page: g.co/recover, iforgot.apple.com, instagram.com/hacked or facebook.com/hacked.",
-        "WhatsApp: register your number again with the SMS code. If it asks for a PIN or password you did not set, wait 7 days and retry.",
+        "WhatsApp: register your number again with the SMS code. That throws the intruder out at once. If it then asks for a PIN or password you did not set, wait 7 days and retry.",
         "Warn your contacts some other way: they should not pay anything or send codes in your name.",
         "Once back in, change the password, end other sessions and turn on two-step verification.",
         "Check that the recovery phone and email are yours, and delete forwarding rules and apps you do not know.",
@@ -1777,8 +1794,10 @@
         "Photograph the ransom note and keep a few encrypted files. They will help identify the attack.",
         "On another computer, use No More Ransom’s Crypto Sheriff to see whether a free key already exists.",
         "Change your email and bank passwords from a clean device.",
-        "File a complaint with the PJ and report to CERT.PT (cert@cert.pt) before you wipe the disk. Reporting does not replace the complaint.",
-        "If anything has no backup, first save the encrypted files to a separate disk: a key may appear later. Only then reinstall the system and, last of all, plug in your backup disk."
+        "Before you wipe the disk, file a complaint with the PJ and tell CERT.PT (cert@cert.pt), the national team that handles cyberattacks. Telling them does not replace the complaint.",
+        "Is anything not backed up? Save the locked files to a separate disk. A key may appear later.",
+        "Reinstall the system. If you have never done it, ask a technician for help.",
+        "Only at the end, with the computer clean, plug in your backup disk."
       ],
       "sources": [
         {

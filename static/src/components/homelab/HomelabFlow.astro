@@ -8,7 +8,7 @@
  *
  * Layers, from cheapest to most expensive:
  *   1. No JS: the explanation in text (the article above) and a note.
- *   2. With JS: two native radio groups and the result in text
+ *   2. With JS: a grid, origin by destination, and the result in text
  *      (aria-live) — the whole demonstration, without 3D.
  *   3. On a wide screen three.js downloads (import()) when the section is
  *      near; on a small one, on "View in 3D". It shows the scene (homelab-scene.ts). Without WebGL, layer 2 stays.
@@ -17,7 +17,7 @@
 import { t } from '../../i18n/ui';
 import type { Lang } from '../../config';
 import policy from '../../../../content/homelab-policy.json';
-import { policyIssues } from '../../scripts/homelab-flow.js';
+import { decideFlow, policyIssues } from '../../scripts/homelab-flow.js';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -47,17 +47,20 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
   <noscript><p class="note">{h.noJs}</p></noscript>
 
   <div class="hf-ui" hidden>
-    <div class="hf-pickers">
-      {[['from', h.fromLabel, 'workshop'], ['to', h.toLabel, 'vault']].map(([name, legend, initial]) => (
-        <fieldset class="hf-pick">
-          <legend class="mono">{legend}</legend>
-          {segments.map((s) => (
-            <label class="hf-opt">
-              <input type="radio" name={`hf-${name}`} value={s.id} checked={s.id === initial} />
-              <span class="mono">{s.id}</span> <span class="hf-role">{s.role}</span>
-            </label>
-          ))}
-        </fieldset>
+    <div class="hf-grid" role="group" aria-label={h.flowTitle}>
+      <span class="hf-corner mono" aria-hidden="true">{h.fromLabel} ↓ {h.toLabel} →</span>
+      {segments.map((to) => <span class="hf-col mono" aria-hidden="true">{to.id}</span>)}
+      {segments.map((from) => (
+        <>
+          <span class="hf-row" aria-hidden="true"><b class="mono">{from.id}</b><small>{from.role}</small></span>
+          {segments.map((to) => {
+            const { verdict } = decideFlow(policy, from.id, to.id);
+            return verdict === 'same' ? <span class="hf-cell same" aria-hidden="true"></span> : (
+              <button type="button" class={`hf-cell ${verdict}`} data-from={from.id} data-to={to.id} aria-pressed="false"
+                aria-label={`${from.id} → ${to.id}: ${verdict === 'allow' ? h.passes : h.stopped}`}><i aria-hidden="true">{verdict === 'allow' ? '✓' : '×'}</i></button>
+            );
+          })}
+        </>
       ))}
     </div>
     <p class="hf-result" aria-live="polite" data-hf-result></p>
@@ -73,6 +76,7 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { decideFlow } from '../../scripts/homelab-flow.js';
   import type { HomelabScene } from './homelab-scene';
 
@@ -86,16 +90,16 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
     const btn3d = root.querySelector<HTMLButtonElement>('[data-hf-3d]')!;
     const stage = root.querySelector<HTMLElement>('[data-hf-stage]')!;
     const canvas = stage.querySelector('canvas')!;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     let scene: HomelabScene | null = null;
     ui.hidden = false;
 
-    const picked = (name: string) =>
-      root.querySelector<HTMLInputElement>(`input[name="hf-${name}"]:checked`)?.value ?? '';
+    const cells = [...root.querySelectorAll<HTMLButtonElement>('.hf-cell[data-from]')];
 
+    // The first cell shown is a refusal: that is what the policy does most.
+    let [from, to] = ['workshop', 'vault'];
     function update() {
-      const from = picked('from');
-      const to = picked('to');
+      for (const c of cells) c.setAttribute('aria-pressed', String(c.dataset.from === from && c.dataset.to === to));
       const d = decideFlow(policy, from, to);
       const fill = (s: string) => s.replace('{from}', from).replace('{to}', to)
         .replace('{reason}', d.rule ? reasons[policy.rules.indexOf(d.rule)] ?? '' : '');
@@ -103,9 +107,20 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
       result.dataset.verdict = d.verdict;
       scene?.show(from, to, d.verdict);
     }
-    root.addEventListener('change', (e) => {
-      if ((e.target as HTMLElement).matches('input[type="radio"]')) update();
-    });
+    for (const c of cells) {
+      c.addEventListener('click', () => {
+        from = c.dataset.from!;
+        to = c.dataset.to!;
+        update();
+        if (still.matches) return;
+        // The packet gets through, or bounces.
+        const pass = c.classList.contains('allow');
+        c.firstElementChild!.animate(pass
+          ? [{ transform: 'translateX(-150%)', opacity: 0 }, { transform: 'none', opacity: 1 }]
+          : [{ transform: 'translateX(-150%)', opacity: 0 }, { transform: 'translateX(14%)', offset: 0.55 }, { transform: 'translateX(-30%)', offset: 0.75 }, { transform: 'none' }],
+        { duration: pass ? 320 : 460, easing: 'ease-out' });
+      });
+    }
     update();
 
     if (!('WebGLRenderingContext' in window)) {
@@ -168,47 +183,19 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
 </script>
 
 <style>
-  .hf-pickers {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 0.8rem;
-    margin-top: 0.8rem;
-  }
-  .hf-pick {
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 0.5rem 0.8rem 0.7rem;
-    margin: 0;
-  }
-  .hf-pick legend {
-    color: var(--muted);
-    font-size: 0.78rem;
-    padding: 0 0.3rem;
-  }
-  .hf-opt {
-    display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.2rem 0;
-    cursor: pointer;
-  }
-  @media (max-width: 47.99rem) {
-    .hf-opt {
-      align-items: center;
-      min-height: 44px;
-    }
-  }
-  .hf-opt input {
-    accent-color: var(--accent);
-    width: 1.1rem;
-    height: 1.1rem;
-    margin: 0;
-    align-self: center;
-  }
-  .hf-role {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
+  .hf-grid { display: grid; grid-template-columns: minmax(5.4rem, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 1rem; max-width: 46rem; }
+  .hf-corner { align-self: end; font-size: 0.75rem; color: var(--muted); }
+  .hf-col { align-self: end; text-align: center; font-size: clamp(0.72rem, 3vw, 0.85rem); color: var(--text); padding-bottom: 0.2rem; }
+  .hf-row { display: grid; align-content: center; line-height: 1.25; }
+  .hf-row b { font-size: 0.85rem; font-weight: 600; }
+  .hf-row small { color: var(--muted); font-size: 0.75rem; }
+  .hf-cell { min-height: 3.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-raise); overflow: hidden; }
+  button.hf-cell { cursor: pointer; font-size: 1.15rem; color: var(--danger); }
+  .hf-cell i { display: block; font-style: normal; }
+  button.hf-cell.allow { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .hf-cell.same { background: none; border-style: dashed; }
+  button.hf-cell:hover { border-color: var(--text); }
+  button.hf-cell[aria-pressed='true'] { outline: 2px solid currentColor; outline-offset: 1px; }
   .hf-result {
     margin: 0.9rem 0;
     padding: 0.6rem 0.8rem;
