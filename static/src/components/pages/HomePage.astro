@@ -31,14 +31,14 @@ const projects = (await getCollection('projects', (e) => e.id.startsWith(`${lang
 
 // Every tool, straight from TOOLS, so a new one shows up here by itself. Same
 // order as the Tools index: the browser-only ones first (rows of 3), then the
-// ones that need the server and the games (one row of 4).
+// ones that need the server and the games (one row of 4). Only the games are
+// marked: where a tool runs is explained on the Tools index and on its page.
 const allTools = TOOLS.map((tool) => ({ ...tool, group: toolGroup(tool), ...dict.tools[tool.slug] }));
 const inGroup = (g: ToolGroup) => allTools.filter((tool) => tool.group === g);
 const toolRows = [
   { cls: 'rows-3', tools: inGroup('client') },
   { cls: 'rows-4', tools: [...inGroup('server'), ...inGroup('game')] },
 ];
-const toolBadge = (g: ToolGroup) => g === 'server' ? dict.tools.serverBadge : g === 'game' ? `${dict.tools.gameBadge} · ${dict.tools.clientBadge}` : dict.tools.clientBadge;
 const toolCsp = siteCsp();
 
 // "Live proof" strip: the deploy is a build fact (always present); the
@@ -236,7 +236,9 @@ import BootSequence from '../site/BootSequence.astro';
       {toolRows.map((row) => (
         <div class={`tool-tiles tool-tiles-index ${row.cls}`}>
           {row.tools.map((tool) => (
-            <ToolTile lang={lang} tool={tool} badgeText={toolBadge(tool.group)} />
+            tool.group === 'game'
+              ? <ToolTile lang={lang} tool={tool} badgeText={dict.tools.gameBadge} showBadge />
+              : <ToolTile lang={lang} tool={{ ...tool, group: 'client' }} />
           ))}
         </div>
       ))}
