@@ -212,7 +212,7 @@ import XRay from '../components/site/XRay.astro';
           </div>
         </div>
         <div class="footer-end">
-          <span class="footer-name">© {new Date().getFullYear()} {SITE.name} · {SITE.role[lang]}</span>
+          <span class="footer-name">© {new Date().getFullYear()} {SITE.name} <span class="sep">·</span> <span class="footer-role">{SITE.role[lang]}</span></span>
           <span>{dict.footer.built} <a href={SITE.repo} rel="noopener">GitHub</a>.</span>
           <button type="button" class="still-toggle mono" id="still-toggle" data-stop={dict.footer.motionStop} data-resume={dict.footer.motionResume} hidden>{dict.footer.motionStop}</button>
           <XRay lang={lang} />

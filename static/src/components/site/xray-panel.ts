@@ -5,10 +5,10 @@
 // click. Everything is built with createElement/textContent (Trusted Types
 // 'none'); positions through CSSOM (style.left/top/width/height), which the
 // CSP allows. No animation: turning it on and off is instant.
-import { summarizeResources, chunkBytes, formatBytes } from '../../scripts/xray.js';
+import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, inlineSource } from '../../scripts/xray.js';
 import { checkHeaders } from '../../scripts/request-path.js';
 
-interface Options { violations: () => number }
+interface Options { violations: () => { directive: string; blocked: string }[] }
 
 export function createXRay(btn: HTMLButtonElement, opts: Options) {
   const S = JSON.parse(btn.dataset.strings ?? '{}');
@@ -37,7 +37,7 @@ export function createXRay(btn: HTMLButtonElement, opts: Options) {
     const chunks = (node.dataset.xrayChunk ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (!chunks.length) return note;
     const bytes = chunkBytes(entries(), chunks);
-    return `${note} · ${bytes === null ? S.notLoaded : fill(S.loaded, { kb: kb(bytes) })}`;
+    return `${note} · ${bytes === null ? S.notLoaded : bytes === 0 ? S.loadedCache : fill(S.loaded, { kb: kb(bytes) })}`;
   }
 
   function drawLayer() {
@@ -83,8 +83,23 @@ export function createXRay(btn: HTMLButtonElement, opts: Options) {
     if (r.byType.font === 0) facts.append(el('li', undefined, S.fonts));
     const csp = el('li', undefined, '…');
     facts.append(csp);
-    const v = opts.violations();
-    facts.append(el('li', v ? 'xray-bad' : undefined, fill(S.violations, { n: v })));
+    const inline = [...document.scripts].filter((s) => !s.src && s.type !== 'application/ld+json').map((s) => s.text);
+    // Safari doesn't replay violations from before the counter started, but
+    // Cloudflare's inline script is still in the page and no hash allows it.
+    const recorded = opts.violations();
+    const v = recorded.length ? recorded
+      : inline.filter((s) => s.includes('/cdn-cgi/')).map(() => ({ directive: 'script-src-elem', blocked: 'inline' }));
+    const blocked = summarizeBlocked(v);
+    // The "try to break this" demo injects inline scripts on purpose.
+    const source = document.getElementById('break-it') ? null
+      : inlineSource(blocked, inline);
+    // Amber when all of it is an inline script from outside: the CSP did its
+    // job. Red otherwise: it may be the site's own code.
+    const outside = source !== null && blocked.every((b) => b.what === 'inline' && b.directive.startsWith('script-src'));
+    const list = blocked.map((b) => `${b.directive} ← ${b.what}${b.n > 1 ? ` ×${b.n}` : ''}`).join(' · ');
+    const row = el('li', v.length ? (outside ? 'xray-warn' : 'xray-bad') : undefined, v.length ? fill(S.blocked, { n: v.length, list }) : S.blockedNone);
+    facts.append(row);
+    if (source) facts.append(el('li', undefined, S.blockedBy[source]));
     const cookies = document.cookie ? document.cookie.split(';').filter((c) => c.trim()).length : 0;
     facts.append(el('li', undefined, cookies ? fill(S.cookiesSome, { n: cookies }) : S.cookiesNone));
     let keys: string[] = [];
