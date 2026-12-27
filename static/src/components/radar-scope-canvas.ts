@@ -7,6 +7,7 @@
 // runs on screen, with the tab visible and without prefers-reduced-motion;
 // when stopped, all the dots stay lit. Hovering shows the item and a click
 // opens it; a finger reads with the first tap and opens with the second.
+import { reducedMotion } from '../scripts/reduced-motion.js';
 import { scopeBlips, nearestBlip, ageRadius } from '../scripts/radar-scope.js';
 
 type Item = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news' };
@@ -170,6 +171,7 @@ export function mountScope(
   }
   new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; schedule(); }).observe(canvas);
   document.addEventListener('visibilitychange', schedule);
+  reducedMotion.addEventListener('change', schedule);
   new ResizeObserver(resize).observe(figure);
 
   // The nearest item in a tooltip: within 12 px of a mouse, 22 of a finger.

@@ -797,6 +797,7 @@ const windows = [
         await new Promise((r) => { setTimeout(r, 500); });
         for (const ch of 'whoami') {
           if (!mine) return;
+          if (reducedMotion.matches) break;
           termInput.value = typed += ch;
           await new Promise((r) => { setTimeout(r, 75); });
         }

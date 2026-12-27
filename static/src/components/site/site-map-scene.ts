@@ -12,6 +12,7 @@
 // variables, no lights. The animation loop only runs with the section on
 // screen, the tab visible and without prefers-reduced-motion; when stopped,
 // it draws once and on each change.
+import { reducedMotion } from '../../scripts/reduced-motion.js';
 import {
   BoxGeometry, BufferGeometry, Color, EdgesGeometry, Group, Line, LineBasicMaterial,
   LineDashedMaterial, LineSegments, Mesh, MeshBasicMaterial, OrthographicCamera, Scene,
@@ -259,6 +260,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; schedule(); });
   io.observe(stage);
   document.addEventListener('visibilitychange', schedule);
+  reducedMotion.addEventListener('change', schedule);
 
   placeCamera();
   new ResizeObserver(resize).observe(stage);
@@ -287,7 +289,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
       }
       const start = performance.now();
       const tick = (now: number) => {
-        const t = Math.max(0, Math.min(1, (now - start) / 320));
+        const t = opts.still() ? 1 : Math.max(0, Math.min(1, (now - start) / 320));
         azimuth = from + (to - from) * easeOut(t);
         placeCamera();
         render();
