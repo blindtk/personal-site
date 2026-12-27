@@ -262,7 +262,8 @@ export function mountGalaxy(figure: HTMLElement, cats: Category[], opts: { still
     const was = found !== null;
     const answers = query.trim() === '' ? null : repoMatcher(query);
     found = answers && new Set(stars.filter((s) => answers(s.repo)));
-    if (was !== (found !== null)) resize();
+    // A zoom still running would write the old size's view over the new one.
+    if (was !== (found !== null)) { cancelAnimationFrame(anim); resize(); }
     else if (figure.clientWidth > 0) draw();
   }
   figure.addEventListener('search', (e) => search((e as CustomEvent<string>).detail));

@@ -209,9 +209,11 @@ export function mountGlobe(canvas: HTMLCanvasElement, data: GlobeData, { playing
       if (taken.length === 3) break;
       const p = rotate(b.at, phi, theta) as Vec;
       if (p[2] < 0.35) continue;
-      const [x, y] = px(p);
-      const ty = y - b.r * R - 7;
+      const [bx, y] = px(p);
       const half = c.measureText(b.label).width / 2 + 4;
+      // Never cut by the edge of the canvas.
+      const ty = Math.max(y - b.r * R - 7, R / 21 + 8);
+      const x = Math.min(Math.max(bx, half), size - half);
       if (taken.some(([tx, t, h]) => Math.abs(tx - x) < h + half && Math.abs(t - ty) < 16)) continue;
       taken.push([x, ty, half]);
       c.strokeText(b.label, x, ty);

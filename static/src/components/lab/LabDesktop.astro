@@ -776,7 +776,12 @@ const windows = [
     termInput.addEventListener('keydown', handOver, true);
     termInput.addEventListener('beforeinput', handOver);
     for (const chip of root.querySelectorAll<HTMLElement>('[data-cmd]')) {
-      chip.addEventListener('click', () => { handOver(); void run(chip.dataset.cmd!); });
+      chip.addEventListener('click', () => {
+        handOver();
+        // Closed, minimised or behind another window, the answer would not be seen.
+        if (!compact.matches || wins.get('terminal')!.classList.contains('closed')) openWin('terminal');
+        void run(chip.dataset.cmd!);
+      });
     }
 
     desk.addEventListener('dblclick', (e) => {

@@ -161,7 +161,8 @@ const jsStrings = {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t0 = performance.now();
     // Inhabited latitudes only: the poles would take a quarter of the picture.
-    const [N, SOUTH] = [84, -58];
+    // A photo from further out stretches it to fit.
+    const [N, SOUTH] = [Math.max(84, lat + 6), Math.min(-58, lat - 6)];
     const frame = (now: number) => {
       if (turn !== mapped || !map.isConnected) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);

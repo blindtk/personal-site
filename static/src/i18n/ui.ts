@@ -1142,6 +1142,8 @@ export const ui = {
         },
       },
       'link-game': {
+        // Before the domain, the domain, after it.
+        demo: { fake: ['ctt.pt-', 'entregas.top', '/pagar'], real: ['www.', 'ctt.pt', '/encomendas'] },
         name: 'O link verdadeiro',
         desc: 'Quatro links, só um é verdadeiro. Dez rondas para treinares o olho contra phishing: subdomínios, @, homógrafos, encurtadores e mais.',
         intro: 'Em cada ronda vês quatro links para o mesmo serviço e escolhes o verdadeiro. Depois de cada resposta digo-te qual era o truque dos falsos.',
@@ -2864,6 +2866,8 @@ export const ui = {
         },
       },
       'link-game': {
+        // Before the domain, the domain, after it.
+        demo: { fake: ['ctt.pt-', 'entregas.top', '/pagar'], real: ['www.', 'ctt.pt', '/encomendas'] },
         name: 'The real link',
         desc: 'Four links, only one is real. Ten rounds to train your eye against phishing: subdomains, @, homographs, shorteners and more.',
         intro: 'Each round shows four links for the same service and you pick the real one. After each answer I tell you the trick behind the fake ones.',

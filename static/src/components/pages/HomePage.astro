@@ -305,10 +305,12 @@ import BootSequence from '../site/BootSequence.astro';
         });
       };
       const p = at();
-      // Along the line, past the stop, so the station stays visible.
-      const down = Math.abs(p[1].x - p[0].x) < 4;
-      const off = { x: down ? 19 : 57, y: down ? 27 : 0 };
-      const pose = (q: { x: number; y: number }) => `translate(${q.x + off.x}px, ${q.y + off.y}px) rotate(${down ? 90 : 0}deg)`;
+      // Along the line, past the stop, so the station stays visible. The line
+      // runs down on a narrow screen, and a resize can change which way it goes.
+      const pose = (q: { x: number; y: number }, stops = p) => {
+        const down = Math.abs(stops[1].x - stops[0].x) < 4;
+        return `translate(${q.x + (down ? 19 : 57)}px, ${q.y + (down ? 27 : 0)}px) rotate(${down ? 90 : 0}deg)`;
+      };
       tram.style.transform = pose(p[0]);
       tram.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
       const ping = (d: HTMLElement) => d.animate(
@@ -322,9 +324,10 @@ import BootSequence from '../site/BootSequence.astro';
       }
       // Where the layout goes, the tram goes.
       new ResizeObserver(() => {
-        const last = at().at(-1);
+        const stops = at();
+        const last = stops.at(-1);
         tram.getAnimations().forEach((a) => a.cancel());
-        if (last) tram.style.transform = pose(last);
+        if (last) tram.style.transform = pose(last, stops);
       }).observe(line);
     }, { threshold: 0.35 });
     io.observe(line);

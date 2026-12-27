@@ -78,8 +78,8 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
         </span>
       ))}
     </div>
-    <label class="bits-slider">
-      <span class="mono">{s.prefix} <output id="subnet-prefix-val">/{initial.prefix}</output></span>
+    <label class="bits-slider" for="subnet-prefix">
+      <span class="mono">{s.prefix} <span id="subnet-prefix-val">/{initial.prefix}</span></span>
       <input type="range" id="subnet-prefix" min="0" max="32" value={initial.prefix} />
     </label>
     <p class="bits-key mono"><span class="net">{s.bitsNetwork}</span><span>{s.bitsHosts}</span></p>
@@ -165,7 +165,7 @@ const octets = (bits: string) => bits.split(/(?<=\.)/).filter(Boolean);
   });
   slider.addEventListener('input', () => {
     const now = calcSubnet(input.value);
-    if (!now) return;
+    if (!now) { run(); return; } // says the address is not valid
     input.value = `${intToIp(now.ip)}/${slider.value}`;
     run();
   });

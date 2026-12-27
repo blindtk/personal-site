@@ -18,8 +18,8 @@ const jsStrings = { ...s, scenarios };
   <section id="ph-intro" class="game-intro">
     {/* The game in one picture: a message thrown to one side, then the other. */}
     <div class="demo ph-demo" aria-hidden="true">
-      <div class="ph-demo-card a"><span class="badge">SMS</span><i></i><i></i><b class="demo-stamp good">{s.legit}</b></div>
-      <div class="ph-demo-card b"><span class="badge">Email</span><i></i><i></i><i class="link"></i><b class="demo-stamp">{s.phish}</b></div>
+      <div class="ph-demo-card a"><span class="badge">{s.channels.sms}</span><i></i><i></i><b class="demo-stamp good">{s.legit}</b></div>
+      <div class="ph-demo-card b"><span class="badge">{s.channels.email}</span><i></i><i></i><i class="link"></i><b class="demo-stamp">{s.phish}</b></div>
     </div>
     <p>{s.intro}</p>
     <p class="note">{s.keysHint}</p>
@@ -32,7 +32,7 @@ const jsStrings = { ...s, scenarios };
 
   <section id="ph-play" hidden>
     <div class="game-meta">
-      <span id="ph-lives"></span>
+      <span id="ph-lives" role="img"></span>
       <span id="ph-level"></span>
       <span id="ph-score"></span>
       <span class="game-streak" id="ph-streak"></span>
@@ -190,6 +190,8 @@ const jsStrings = { ...s, scenarios };
   }
 
   function nextQuestion() {
+    // The stamp of the last answer must not land on the next message.
+    for (const s of Object.values(stamps)) s.getAnimations().forEach((a) => a.cancel());
     $('ph-feedback').replaceChildren();
     current = game!.next();
     if (!current) { finish(); return; }
@@ -214,6 +216,7 @@ const jsStrings = { ...s, scenarios };
   }
 
   function feedback(r: any) {
+    drag = null; // a card still in hand must not answer the next message
     window.clearInterval(timer);
     run.push(r.correct);
     if (!r.correct) fooledBy.push(r.scenario);

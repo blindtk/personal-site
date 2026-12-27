@@ -381,7 +381,11 @@ const jsStrings = {
       // The list and the scope are the same items: a tab, or a headline under
       // the pointer or the focus, shows up on both.
       const urlOf = (e: Event) => (e.target as Element).closest('.radar-item')?.querySelector('a')?.href ?? null;
-      for (const ev of ['pointerover', 'focusin']) bodyEl.addEventListener(ev, (e) => { if (!fig.contains(e.target as Node)) shown.highlight(urlOf(e)); });
+      let lit: string | null = null;
+      const light = (url: string | null) => { if (url !== lit) { lit = url; shown.highlight(url); } };
+      for (const ev of ['pointerover', 'focusin']) bodyEl.addEventListener(ev, (e) => light(urlOf(e)));
+      bodyEl.addEventListener('pointerleave', () => light(null));
+      bodyEl.addEventListener('focusout', (e) => { if (!bodyEl.contains(e.relatedTarget as Node | null)) light(null); });
       const tabs = bodyEl.querySelector('[role="tablist"]')!;
       const sync = () => shown.setType(tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.dataset.tab ?? 'all');
       new MutationObserver(sync).observe(tabs, { subtree: true, attributeFilter: ['aria-selected'] });

@@ -114,6 +114,10 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
       const open3d = async (asked: boolean) => {
         if (btn3d.disabled || scene) return;
         const hadFocus = document.activeElement === btn3d;
+        // Whoever moved on while it loaded keeps their place.
+        let moved = false;
+        const watch = () => { moved = true; };
+        document.addEventListener('focusin', watch);
         btn3d.disabled = true;
         btn3d.textContent = S.loading3d;
         try {
@@ -132,21 +136,25 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
           btn3d.hidden = true;
           update();
           // The button that had the focus is gone.
-          if (asked || hadFocus) stage.querySelector<HTMLButtonElement>('[data-rot]')?.focus({ preventScroll: true });
+          if (asked || (hadFocus && !moved)) stage.querySelector<HTMLButtonElement>('[data-rot]')?.focus({ preventScroll: true });
         } catch {
           // The download failed (offline, blocked): it can be tried again.
           stage.hidden = true;
           btn3d.disabled = false;
           btn3d.textContent = S.fail3d;
+        } finally {
+          document.removeEventListener('focusin', watch);
         }
       };
       btn3d.addEventListener('click', () => open3d(true));
       // A wide screen with motion allowed gets it as the section nears; a
       // phone, or whoever saves data, asks for it.
       const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      if (window.matchMedia('(min-width: 900px)').matches && !still.matches && !saving) {
+      const wide = window.matchMedia('(min-width: 900px)');
+      if (!saving) {
         const io = new IntersectionObserver(([e]) => {
-          if (!e.isIntersecting) return;
+          // As things are now, not as they were when the page opened.
+          if (!e.isIntersecting || !wide.matches || still.matches) return;
           io.disconnect();
           void open3d(false);
         }, { rootMargin: '300px 0px' });

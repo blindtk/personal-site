@@ -28,16 +28,17 @@
     return !(el.tagName === 'TR' && el.parentElement.children.length > 14);
   });
 
+  const reveals = new WeakMap();
   const show = (el, delay) => {
     near.unobserve(el);
     enter.unobserve(el);
     // Reached in one jump, it was never hidden: hiding it now would be a flash.
     if (!el.classList.contains('rv')) return;
     el.classList.remove('rv');
-    el.animate(
+    reveals.set(el, el.animate(
       [{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }],
       { duration: 760, delay, easing: EASE, fill: 'backwards' },
-    );
+    ));
     if (el.classList.contains('section-title')) {
       el.classList.add('sweep');
       el.addEventListener('animationend', () => el.classList.remove('sweep'), { once: true });
@@ -76,6 +77,7 @@
     near.unobserve(el);
     enter.unobserve(el);
     el.classList.remove('rv');
+    reveals.get(el)?.cancel(); // still waiting for its turn, it would be invisible
   });
 
   // ---- The light under the pointer.

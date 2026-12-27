@@ -215,6 +215,8 @@ export function mountScope(
     setType(type: string) { only = type; read(null); if (!running()) draw(); },
     /** Rings the dot of a headline of the list; null clears it. */
     highlight(url: string | null) {
+      tip.hidden = true; // it speaks of the dot under the pointer, not of this one
+      tapped = null;
       hover = url === null ? null : (blips.find((b) => b.item.url === url) ?? null);
       if (!running()) draw();
     },

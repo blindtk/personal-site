@@ -316,8 +316,13 @@ const jsStrings = {
     example.hidden = false;
     run();
     input.addEventListener('focus', () => { if (!example.hidden) input.select(); });
-    input.addEventListener('input', () => { example.hidden = true; });
   }
+  // The verdict on the example is not about what is being pasted over it.
+  input.addEventListener('input', () => {
+    if (example.hidden) return;
+    example.hidden = true;
+    results.hidden = true;
+  });
 </script>
 
 <style>

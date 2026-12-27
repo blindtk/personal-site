@@ -185,7 +185,14 @@ const jsStrings = {
   const deviceInputs = [...root.querySelectorAll<HTMLInputElement>('.device input')];
   const detected = detectDevices(navigator.userAgent);
   let devices: Record<string, string | null> = detected;
-  try { if (storage?.getItem(DEVICE_KEY) != null) devices = parseDevices(storage.getItem(DEVICE_KEY)); } catch { /* the guess stays */ }
+  let devicesKept = true; // false once a save fails, as with the progress
+  function reloadDevices() {
+    try {
+      const saved = devicesKept ? storage?.getItem(DEVICE_KEY) : null;
+      if (saved != null) devices = parseDevices(saved);
+    } catch { /* the guess, or the last choice, stays */ }
+  }
+  reloadDevices();
 
   function renderDevices() {
     for (const input of deviceInputs) {
@@ -198,8 +205,9 @@ const jsStrings = {
     });
   }
   for (const input of deviceInputs) input.addEventListener('change', () => {
+    reloadDevices(); // another tab may have chosen the other one
     devices = { ...devices, [input.name]: input.value || null };
-    try { storage?.setItem(DEVICE_KEY, Object.values(devices).filter(Boolean).join(',')); } catch { /* lasts as long as the page */ }
+    try { storage?.setItem(DEVICE_KEY, Object.values(devices).filter(Boolean).join(',')); } catch { devicesKept = false; /* lasts as long as the page */ }
     renderDevices();
   });
 
@@ -301,8 +309,8 @@ const jsStrings = {
     levels.find((l) => l.checked)?.focus(); // the button hides itself
   });
   $('plan-print').addEventListener('click', () => window.print());
-  window.addEventListener('storage', () => { reload(); render(); });
-  window.addEventListener('pageshow', (e) => { if (e.persisted) { reload(); render(); } });
+  window.addEventListener('storage', () => { reload(); reloadDevices(); renderDevices(); render(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { reload(); reloadDevices(); renderDevices(); render(); } });
   onHashLink(openTarget);
   openForPrint();
 

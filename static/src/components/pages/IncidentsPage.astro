@@ -377,9 +377,10 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     new IntersectionObserver(([e], io) => {
       if (!e.isIntersecting) return;
       io.disconnect();
+      // The drawn part only: the opacity of the square itself says what the filter hides.
       order.forEach((sq, i) => sq.animate(
         [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 420, delay: i * 24, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)', fill: 'backwards' },
+        { duration: 420, delay: i * 24, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)', fill: 'backwards', pseudoElement: '::before' },
       ));
     }, { threshold: 0.3 }).observe(wallEl);
   }

@@ -120,6 +120,8 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
 
   // Typing overlaps the hashing: only the last run may write its result.
   let turn = 0;
+  // The run that disabled the button is the one that gives it back.
+  let holder = 0;
 
   async function run(live = false) {
     const mine = ++turn;
@@ -134,6 +136,8 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     }
     for (const el of [noMatchEl, matchEl, emptyEl, errorEl]) el.hidden = true;
     if (!live) {
+      holder = mine;
+      bitsEl.hidden = true;
       generateBtn.disabled = true;
       generateBtn.textContent = strings.computing;
     }
@@ -163,11 +167,14 @@ const ALGS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
     } catch {
       if (mine !== turn) return;
       for (const row of rows) row.querySelector('.val')!.textContent = '';
+      bitsEl.hidden = true;
       errorEl.hidden = false;
     } finally {
-      // Also when a newer run took over: the button must not stay stuck.
-      generateBtn.disabled = false;
-      generateBtn.textContent = strings.generate;
+      // Also when typing took over: the button must not stay stuck.
+      if (holder === mine) {
+        generateBtn.disabled = false;
+        generateBtn.textContent = strings.generate;
+      }
     }
     results.hidden = false;
   }

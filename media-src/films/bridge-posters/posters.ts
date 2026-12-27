@@ -26,7 +26,8 @@ const api = {
   draw(attack: number | null) {
     if (attack !== null) {
       scene.sim.attack();
-      for (let t = 0; t < attack; t += 1 / 30) scene.sim.step(1 / 30);
+      // Whole frames, not only the simulation: the lights inside the trains fade frame by frame.
+      for (let left = attack; left > 1e-6; left -= 0.1) scene.frame(Math.min(0.1, left));
     }
     scene.frame(0);
     return canvas.toDataURL('image/png');

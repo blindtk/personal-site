@@ -53,7 +53,7 @@ const xy = (n: string) => n.split(',').map(Number);
   const net = document.getElementById('hero-net');
   const hero = net?.parentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (net && hero && !still.matches) {
+  if (net && hero) {
     const nodes = new Map([...net.querySelectorAll<SVGElement>('.node')].map((n) => [n.dataset.n, n]));
     const packets = [...net.querySelectorAll<SVGPathElement>('.packet')].map((el) => {
       const at = JSON.parse(el.dataset.at ?? '[]') as P[];
@@ -129,6 +129,7 @@ const xy = (n: string) => n.split(',').map(Number);
       const svg = net.querySelector('svg')!;
       const lit = net.querySelector<SVGElement>('.lit')!;
       hero.addEventListener('pointermove', (e) => {
+        if (still.matches) return;
         const m = svg.getScreenCTM();
         if (!m) return;
         const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
@@ -137,6 +138,7 @@ const xy = (n: string) => n.split(',').map(Number);
         lit.classList.add('on');
       }, { passive: true });
       hero.addEventListener('pointerleave', () => lit.classList.remove('on'));
+      still.addEventListener('change', () => { if (still.matches) lit.classList.remove('on'); });
     }
   }
 </script>

@@ -69,7 +69,7 @@ const s = t(lang).home.scene;
 
   if (!calm.matches && !saving) {
     const near = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+      if (!e.isIntersecting || calm.matches) return;
       near.disconnect();
       void live();
     }, { rootMargin: '700px 0px' });
@@ -87,6 +87,8 @@ const s = t(lang).home.scene;
       // No download or no WebGL: the picture stays, and nothing offers a simulation.
     }
     if (!scene) return;
+    // Asked for while the scene was loading.
+    if (calm.matches) { scene.dispose(); return; }
     const it = scene;
     const governor = createGovernor();
     let scale = 1;
@@ -97,6 +99,7 @@ const s = t(lang).home.scene;
     let dead = false;
 
     const fit = () => {
+      if (dead) return;
       const r = root.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return;
       // Up to 1.75 pixels per point and 3 million pixels: past that nobody sees it.
@@ -121,11 +124,14 @@ const s = t(lang).home.scene;
       if (run && !raf) { last = 0; governor.reset(); raf = requestAnimationFrame(loop); }
       if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
     };
+    const sizer = new ResizeObserver(fit);
     /** Back to the picture, for good. */
     function stop() {
       if (dead) return;
       dead = true;
       sync();
+      sizer.disconnect();
+      for (const g of gates) g.classList.remove('on');
       root.classList.remove('is-live');
       hud.dataset.state = 'still';
       ctl.hidden = true;
@@ -186,7 +192,7 @@ const s = t(lang).home.scene;
       document.documentElement.addEventListener('pointerleave', () => it.lean(0, 0));
     }
 
-    new ResizeObserver(fit).observe(root);
+    sizer.observe(root);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(root);
     let wait = 0;
     const alone = new IntersectionObserver(([e]) => {

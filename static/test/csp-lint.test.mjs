@@ -239,3 +239,16 @@ test('withDirective: adds what is missing, never replaces, and reads a pasted he
   assert.equal(withDirective("base-uri 'self'", 'base-uri', "'none'"), "base-uri 'self'");
   assert.equal(withDirective("Content-Security-Policy: script-src 'self'", 'base-uri', "'none'"), "script-src 'self'; base-uri 'none'");
 });
+
+test('a repair keeps the other policies, and which of them only report', () => {
+  const two = "script-src 'self' 'unsafe-inline', frame-ancestors 'none'";
+  assert.equal(withoutToken(two, 'script-src', "'unsafe-inline'"), "script-src 'self', frame-ancestors 'none'");
+  assert.equal(withDirective(two, 'base-uri', "'none'"), "script-src 'self' 'unsafe-inline'; base-uri 'none', frame-ancestors 'none'");
+
+  const mixed = "Content-Security-Policy: script-src *\nContent-Security-Policy-Report-Only: img-src 'self'";
+  const fixed = withoutToken(mixed, 'script-src', '*');
+  assert.equal(fixed, "Content-Security-Policy: script-src 'none'\nContent-Security-Policy-Report-Only: img-src 'self'");
+
+  const reporting = withoutToken("Content-Security-Policy-Report-Only: script-src 'self' *", 'script-src', '*');
+  assert.deepEqual(splitPolicies(reporting), { policies: ["script-src 'self'"], reportOnly: true });
+});

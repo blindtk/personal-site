@@ -63,7 +63,7 @@ test('attack: everything stops, no car crosses a closed line or touches another,
     assert.ok(minGap(s.cars) > 4.6, `cars overlap at ${s.time}`);
     const now = s.cars.map((c) => c.x * c.dir);
     // Cars too close to the line when it closes may still run it: 3 s.
-    if (s.incident > 3) now.forEach((x, i) => assert.ok(!(before[i] < STOP_LINE && x > STOP_LINE + 1), `car ${i} crossed at ${s.incident}`));
+    if (s.incident > 3) now.forEach((x, i) => assert.ok(!(before[i] <= STOP_LINE + 1 && x > STOP_LINE + 1), `car ${i} crossed at ${s.incident}`));
     before = now;
   });
   assert.ok(sim.trains.every((t) => t.v === 0));

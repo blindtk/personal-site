@@ -31,8 +31,8 @@ const scenarios = (lang === 'pt' ? scenariosPt : scenariosEn).map((sc) => ({
   <section id="lg-idle" class="game-intro">
     {/* The game in one picture: the address read from its end, where the truth is. */}
     <div class="demo lg-demo mono" aria-hidden="true">
-      <p class="bad"><span>ctt.pt-</span><b>entregas.top</b><span>/pagar</span></p>
-      <p class="good"><span>www.</span><b>ctt.pt</b><span>/encomendas</span></p>
+      <p class="bad"><span>{s.demo.fake[0]}</span><b>{s.demo.fake[1]}</b><span>{s.demo.fake[2]}</span></p>
+      <p class="good"><span>{s.demo.real[0]}</span><b>{s.demo.real[1]}</b><span>{s.demo.real[2]}</span></p>
     </div>
     <p>{s.intro}</p>
     <p class="note">{s.keysHint}</p>
