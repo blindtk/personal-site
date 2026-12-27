@@ -51,6 +51,8 @@ node scripts/render-bridge.mjs --posters      # → static/public/img/bridge-*.w
 ```
 
 Without a GPU, add `HF_SOFTWARE_GL=1`; the film then takes about half an hour (its tram shot averages six sub-frames for motion blur).
+The film comes out twice: `porto-bridge.av1.mp4` for the browsers that play
+AV1, and `porto-bridge.mp4` (H.264) for the rest.
 **After any change to the look of the scene, render the posters again**: the
 home shows them until the scene is ready, and they are its first frame.
 

@@ -72,7 +72,9 @@ Tools considered (the analysis is kept outside this public repository):
 **Later note (ADR 0027):** `porto-bridge` is the exception to points 1 and 2
 about tools: it renders the home hero's own scene from `static/`, with
 `scripts/render-bridge.mjs` instead of HyperFrames. `static/` still never
-imports from `media-src/`.
+imports from `media-src/`. It is also the only film served in two formats,
+AV1 (libsvtav1) first and H.264 after it: a camera moving through a night
+scene is many times heavier than a diagram.
 
 ## Consequences
 

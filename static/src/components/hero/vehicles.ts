@@ -41,6 +41,44 @@ export function buildVehicles(sim: Sim) {
       fragmentShader: /* glsl */ `
         in vec3 vP; in vec3 vN; in vec3 vL; in vec3 vE; uniform vec3 uEye; uniform float uLit;
         const float U = ${U.toFixed(2)};
+        float rbox(vec2 p, vec2 h, float r) { vec2 d = abs(p) - h + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
+        float limb(vec2 p, vec2 a, vec2 b, float r) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)) - r; }
+        float cover(float d, float aa) { return smoothstep(aa, -aa, d); }
+        // Someone in the saloon; p in metres from the top of the head. Lit from
+        // the ceiling: hair and shoulders catch the light, the rest falls off.
+        void person(inout vec3 room, vec2 p, float h, bool up, float shade, float aa) {
+          float a = fract(h * 17.3), c = fract(h * 43.1), t = fract(h * 91.7);
+          p.x *= t < .5 ? 1. : -1.;
+          float wide_ = up ? .205 : .175;
+          float wd = mix(.055, wide_, smoothstep(-.235, -.36, p.y)) - .035 * smoothstep(-.45, -.85, p.y) + .03 * smoothstep(-.8, -1.0, p.y);
+          float torso = max(abs(p.x) - wd, max(p.y + .20, -p.y - 1.05));
+          float legs = up ? max(abs(abs(p.x) - .085) - .072, max(p.y + 1.0, -p.y - 1.75)) : 9.;
+          vec3 coat = a < .32 ? vec3(.050, .052, .062) : a < .52 ? vec3(.075, .095, .140) : a < .64 ? vec3(.185, .065, .050) : a < .80 ? vec3(.215, .180, .135) : a < .9 ? vec3(.10, .125, .085) : vec3(.30, .29, .27);
+          float lit = shade * mix(.50, 1.55, smoothstep(-.85, -.22, p.y)) * (1. - .45 * pow(min(abs(p.x) / .22, 1.), 2.));
+          room = mix(room, vec3(.040, .045, .062) * shade, cover(legs, aa));
+          room = mix(room, coat * lit, cover(torso, aa));
+          // An open collar, a strap or a scarf; an arm up to the bar, or a phone.
+          vec3 skin = mix(vec3(.40, .245, .165), vec3(.16, .085, .050), step(.82, c)) * shade;
+          room = mix(room, skin * .62, cover(rbox(p - vec2(0., -.235), vec2(.042, .05), .02), aa));
+          if (c < .35) room = mix(room, mix(coat.zyx, vec3(.16, .12, .09), .5) * 1.7 * lit, cover(rbox(p - vec2(0., -.262), vec2(.075, .030), .028), aa));
+          else if (c < .6) room = mix(room, coat * .45 * lit, cover(limb(p, vec2(-.13, -.30), vec2(.12, -.85), .016), aa));
+          if (up && t > .3 && t < .7) {
+            room = mix(room, coat * lit * 1.25, cover(limb(p, vec2(.17, -.36), vec2(.245, -.10), .046), aa));
+            room = mix(room, coat * lit * 1.35, cover(limb(p, vec2(.245, -.10), vec2(.20, .16), .036), aa));
+            room = mix(room, skin, cover(length(p - vec2(.20, .20)) - .040, aa));
+          } else if (a > .5) {
+            room = mix(room, coat * lit * 1.3, cover(limb(p, vec2(.15, -.62), vec2(.03, -.50), .040), aa));
+            room = mix(room, vec3(.55, .70, .95), cover(rbox(p - vec2(.02, -.44), vec2(.030, .055), .01), aa));
+          }
+          // Head in three-quarter view: face, ear, and hair short, long or under a cap.
+          vec2 q = p - vec2(.012, -.125);
+          float head = (length(q / vec2(.082, .112)) - 1.) * .09;
+          vec3 hair = (c > .9 ? vec3(.30, .28, .26) : c > .62 ? vec3(.12, .070, .035) : vec3(.030, .023, .019)) * shade * (1. + 1.3 * smoothstep(-.09, -.01, p.y));
+          if (a > .38 && a < .72) room = mix(room, hair, cover(rbox(q + vec2(.022, .055), vec2(.088, .165), .07), aa));
+          room = mix(room, skin * (1.12 - 3.2 * abs(q.x - .02)) * mix(.72, 1.1, smoothstep(-.11, .05, q.y)), cover(head, aa));
+          float crown = max((length((q + vec2(.018, -.012)) / vec2(.094, .114)) - 1.) * .1, min(-q.x + .0 - .3 * q.y - .012, .042 - q.y));
+          room = mix(room, c > .28 && c < .40 ? mix(coat, vec3(.10), .5) * 1.2 * shade : hair, cover(crown, aa));
+        }
         void main() {
           vec3 n = normalize(vN);
           float fx = fwidth(vL.x), fy = fwidth(vL.y);
@@ -69,36 +107,37 @@ export function buildVehicles(sim: Sim) {
             float tc = rd.y > .001 ? (2.86 - y) / rd.y : 1e3;
             vec3 hit = vL + rd * min(tz, tc);
             vec3 room;
-            if (tc < tz) room = vec3(1.) * mix(.55, 2.6, smoothstep(.16, .10, abs(abs(hit.z) - .45)) * step(.12, fract(hit.x / 1.8)));
+            float aa3 = max(fy, .004);
+            if (tc < tz) room = vec3(.62, .60, .56) * mix(.62, 3.6, smoothstep(.16 + fy, .10, abs(abs(hit.z) - .45)) * step(.12, fract(hit.x / 1.8)));
             else {
-              float wq = abs(fract(hit.x / 1.35) - .5) * 1.35;
-              float pane = smoothstep(.58, .55, wq) * smoothstep(1.45, 1.49, hit.y) * smoothstep(2.62, 2.58, hit.y);
-              room = mix(vec3(.80, .76, .68) * mix(.42, 1., smoothstep(.7, 2.7, hit.y)), vec3(.012, .016, .026), pane);
+              float wq = abs(fract(hit.x / 2.7) - .5) * 2.7;
+              float pane = cover(rbox(vec2(wq, hit.y - 2.03), vec2(1.24, .60), .09), aa3);
+              room = mix(vec3(.60, .56, .49) * mix(.30, .95, smoothstep(.7, 2.8, hit.y)), vec3(.016, .020, .032) + vec3(.10, .085, .06) * smoothstep(2.1, 2.65, hit.y) + vec3(.30, .19, .08) * smoothstep(.84, .95, noise(hit.xy * vec2(3.1, 4.3) + vP.x * .05)), pane);
             }
             for (int i = 2; i >= 0; i--) {
-              // Three rows, far to near: seats at the sides, people between.
+              // Three rows, far to near: seats along the sides, people standing between.
               float dep = .45 + .72 * float(i);
               vec3 q3 = vL + rd * (dep / max(abs(rd.z), .08));
-              float pit = i == 1 ? .74 : .98, c3 = floor(q3.x / pit), px3 = (fract(q3.x / pit) - .5) * pit;
+              bool mid = i == 1;
+              float pit = mid ? .83 : .92, c3 = floor(q3.x / pit), px3 = (fract(q3.x / pit) - .5) * pit;
               float h3_ = hash21(vec2(c3, float(i) + 3. + floor(vP.z)));
-              float shade = .55 + .25 * float(i);
-              if (i != 1) {
-                float seat = smoothstep(.02, -.02, max(abs(px3 + .12) - .24, abs(q3.y - 1.18) - .52));
-                room = mix(room, vec3(.040, .055, .090) * shade * (.7 + .5 * q3.y), seat);
+              float shade = .95 - .12 * float(i);
+              if (!mid) {
+                // A seat from the side: its back leans, with a grab handle on top.
+                vec2 sq = vec2(px3 + .27 + (q3.y - 1.2) * .10, q3.y);
+                room = mix(room, vec3(.050, .085, .150) * shade * mix(.55, 1.5, smoothstep(1., 1.75, q3.y)), cover(min(rbox(sq - vec2(0., 1.26), vec2(.052, .47), .05), rbox(vec2(px3 + .04, q3.y - 1.02), vec2(.24, .06), .05)), aa3));
+                room = mix(room, vec3(.80, .56, .07) * shade, cover(limb(sq, vec2(-.05, 1.755), vec2(.05, 1.755), .022), aa3));
+              } else {
+                float pole = abs(fract(q3.x / 2.49) - .5) * 2.49;
+                room = mix(room, vec3(.85, .60, .08) * mix(.6, 1.2, smoothstep(1., 2.7, q3.y)), max(cover(pole - .017, aa3), cover(abs(q3.y - 2.50) - .015, aa3)));
               }
-              if (h3_ < (i == 1 ? .30 : .52)) {
-                float top = (i == 1 ? 2.18 : 1.86) + (h3_ - .25) * .3;
-                vec2 hd = vec2(px3 * 1.12, q3.y - top + .13);
-                float body3 = max(abs(px3) - mix(.24, .15, smoothstep(top - .75, top - .27, q3.y)), q3.y - top + .30);
-                float who = max(smoothstep(.135, .115, length(hd)), smoothstep(.015, -.015, body3));
-                float c_ = fract(h3_ * 23.7);
-                vec3 coat = c_ < .4 ? vec3(.045, .045, .052) : c_ < .6 ? vec3(.075, .085, .115) : c_ < .75 ? vec3(.16, .055, .045) : c_ < .9 ? vec3(.19, .165, .13) : vec3(.10, .115, .085);
-                vec3 skin = vec3(.27, .165, .11);
-                room = mix(room, (q3.y > top - .27 ? (hd.y > .02 ? vec3(.05, .035, .025) : skin) : coat) * shade, who);
+              if (h3_ < (mid ? .42 : .58)) {
+                float h4 = fract(h3_ * 7.77 + c3 * .37);
+                person(room, vec2(px3 - (h4 - .5) * .16 + (mid ? 0. : .10), q3.y - (mid ? 2.24 + (h4 - .5) * .22 : 1.88 + (h4 - .5) * .14)), h4, mid, shade, aa3);
               }
             }
             vec3 lamp = mix(vec3(1., .88, .70), vec3(.9, .16, .08) * .28, 1. - uLit);
-            emit = lamp * win * mix(room * .78, vec3(.95), far) * mix(1., 1.6, far) * mix(.30, 1., uLit);
+            emit = lamp * win * mix(room * .86, vec3(.40, .37, .32) * (.55 + .9 * noise(vec2(x * 1.3 + floor(vP.z) * 7., .5))) * mix(.75, 1.15, smoothstep(1.4, 2.7, y)), far) * mix(.30, 1., uLit);
             body *= 1. - bellows * .8;
             body = mix(body, vec3(.02), win);
             // Door leaves: a dark frame and the gap between the two.

@@ -102,7 +102,7 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
   sky.renderOrder = -1;
   scene.add(sky);
 
-  scene.add(buildBridge());
+  scene.add(await buildBridge(breathe));
   await breathe();
   const city = await buildCity(breathe);
   scene.add(city.group);
@@ -117,7 +117,14 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
   await breathe();
   // Compiles off the main thread where the browser can.
   renderer.setRenderTarget(hdr);
-  await renderer.compileAsync(scene, camera);
+  // One material at a time, for the browsers that cannot.
+  const seen = new Set<unknown>();
+  const parts: Mesh[] = [];
+  scene.traverse((o) => { if (o instanceof Mesh && !seen.has(o.material)) { seen.add(o.material); parts.push(o); } });
+  for (const part of parts) {
+    await renderer.compileAsync(part, camera, scene);
+    await breathe();
+  }
 
   let current = SHOTS.wide;
   const eye = new Vector3();

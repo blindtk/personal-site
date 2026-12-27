@@ -60,7 +60,8 @@ export function groundHeight(x: number, z: number): number {
 class Builder {
   pos: number[] = [];
   nor: number[] = [];
-  /** Metres along and up the wall; floor count; kind (0 wall, 1 roof, 2 palace, 3 plain stone, 4 monastery). */
+  /** Metres along and up the wall; floor count; kind: 0 wall, 1 roof, 2 palace, 3 stone
+   * (3.3 with no windows), 4 monastery, 5 leaves, 6 quay, 7 gable, 8 opening, 9 rose window. */
   uv: number[] = [];
   /** Colour and a seed for the windows. */
   col: number[] = [];
@@ -299,12 +300,58 @@ export async function buildCity(breathe: () => Promise<unknown>): Promise<{ grou
   for (const dz of [-28.4, 28.4]) b.house(front - 0.3 + dz * 0.06, py, 108 + dz, 1.7, 1.6, 25.6, 0.06, pal, 0.4, { kind: 3, lamp: 1.06, roof: 0 });
   b.house(-240, py + 24.7, 108, 60, 42, 0.8, 0.06, pal, 0.5, { kind: 3, lamp: 0.75, roof: 0, base: 0 });
   for (let k = -9; k <= 9; k++) b.house(front - 0.1 + k * 3 * 0.06, py + 25.5, 108 + k * 3, 0.7, 0.7, k % 3 ? 1 : 2.1, 0.06, pal, 0.5, { kind: 3, lamp: 0.55, roof: 0, base: 0 });
-  // The cathedral: two square towers with small domes, and the nave.
+  // The cathedral: a front of granite between two square towers with domes,
+  // the rose window and the portal in it, battlements, and a lantern behind.
+  const dark = [0.020, 0.022, 0.028];
+  const pale = [0.68, 0.63, 0.53];
+  /** A flat arched shape on a wall that faces +x (0), +z (1) or −z (2). */
+  const panel = (x: number, y: number, z: number, side: number, w: number, h: number, kind: number, col: number[], round = false, lamp = 1.1) => {
+    const pts: number[][] = round ? [] : [[-w / 2, 0], [w / 2, 0]];
+    for (let k = 0; k < (round ? 24 : 9); k++) {
+      const a = round ? (k / 24) * Math.PI * 2 : (k / 8) * Math.PI;
+      pts.push([(Math.cos(a) * w) / 2, h - w / 2 + (Math.sin(a) * w) / 2]);
+    }
+    const q = pts.map(([a, v]) => (side === 0 ? [x, y + v, z - a] : side === 1 ? [x + a, y + v, z] : [x - a, y + v, z]));
+    b.poly(q, pts.map(([a, v]) => (round ? [a / (w / 2), (v - h + w / 2) / (w / 2)] : [a + 20, v])), kind, col, 0.3, [90, h, y, lamp]);
+  };
+  const sy = py + 4;
+  const plain = { kind: 3.3, lamp: 1.1, roof: 0 };
   for (const dz of [-8, 8]) {
-    b.house(-286, py + 4, 74 + dz, 7.5, 7.5, 34, 0, stone, 0.2, { kind: 3, lamp: 1.1, roof: 0 });
-    b.lathe(-286, py + 38, 74 + dz, [[3.6, 0], [3.5, 1.8], [2.6, 3.6], [0.9, 4.8], [0.5, 6.4], [0, 7]], 14, 3, stone, 0.3, 1.1);
+    const tz = 74 + dz;
+    b.house(-286, sy, tz, 7, 7, 33, 0, stone, 0.2, plain);
+    for (const ax of [-1, 1]) for (const az of [-1, 1]) {
+      b.house(-286 + ax * 3.3, sy, tz + az * 3.3, 1.3, 1.3, 32.6, 0, pale, 0.4, plain);
+      b.lathe(-286 + ax * 3.3, sy + 34.2, tz + az * 3.3, [[0.55, 0], [0.55, 1.3], [0.8, 1.5], [0.25, 2.4], [0, 3.6]], 6, 3.3, pale, 0.4, 0.9);
+    }
+    for (const at of [11.5, 22.5, 33]) b.house(-286, sy + at, tz, 8.7, 8.7, at > 30 ? 1.2 : 0.6, 0, pale, 0.5, { ...plain, base: 0 });
+    b.lathe(-286, sy + 34.2, tz, [[3.1, 0], [3.1, 1.4], [3.4, 1.6], [3.0, 2.6], [2.1, 4.3], [0.9, 5.4], [0.8, 6.9], [1.0, 7.1], [0.3, 8.0], [0, 10]], 16, 3.3, stone, 0.3, 1.1);
+    for (const [side, px, pz] of [[0, 3.56, 0], [1, 0, 3.56], [2, 0, -3.56]]) {
+      panel(-286 + px, sy + 24.6, tz + pz, side, 3.1, 6.7, 3.3, pale);
+      panel(-286 + px * 1.012, sy + 24.6, tz + pz * 1.012, side, 2.1, 6.0, 8, dark);
+      panel(-286 + px * 1.012, sy + 15, tz + pz * 1.012, side, 0.9, 3.6, 8, dark);
+      panel(-286 + px * 1.012, sy + 5, tz + pz * 1.012, side, 0.7, 2.8, 8, dark);
+    }
   }
-  b.house(-304, py + 4, 74, 23, 34, 22, 0, stone, 0.5, { kind: 3, lamp: 1.1, roof: 4 });
+  b.house(-286.5, sy, 74, 9.6, 5, 24, 0, stone, 0.6, plain);
+  b.house(-286.5, sy + 24, 74, 9.6, 5.6, 0.6, 0, pale, 0.5, { ...plain, base: 0 });
+  for (let k = -2; k <= 2; k++) b.house(-284.2, sy + 24.6, 74 + k * 1.95, 1.05, 0.7, 1.5, 0, stone, 0.5, { ...plain, base: 0 });
+  const fr = -283.95;
+  panel(fr, sy + 11.6, 74, 0, 7.0, 7.0, 3.3, pale, true, 1.5);
+  panel(fr + 0.06, sy + 12.3, 74, 0, 5.6, 5.6, 9, [1, 0.60, 0.26], true);
+  panel(fr + 0.05, sy, 74, 0, 5.4, 9.6, 3.3, pale, false, 1.5);
+  panel(fr + 0.12, sy, 74, 0, 3.0, 6.6, 8, dark);
+  for (const s of [-1, 1]) for (const o of [1.9, 2.5]) b.house(fr + 0.4, sy, 74 + s * o, 0.36, 0.5, 6.4, 0, pale, 0.4, plain);
+  // The nave, lower aisles and battlements all the way round.
+  b.house(-307, sy, 74, 15, 38, 21, 0, stone, 0.5, { kind: 3.3, lamp: 1.0, roof: 0 });
+  b.house(-307, sy, 74, 26, 34, 12, 0, stone, 0.5, { kind: 3.3, lamp: 1.0, roof: 0 });
+  for (const s of [-1, 1]) for (let k = 0; k < 12; k++) {
+    b.house(-291 - k * 3, sy + 21, 74 + s * 7.2, 0.6, 1.6, 1.4, 0, stone, 0.5, { ...plain, base: 0 });
+    b.house(-292 - k * 2.8, sy + 12, 74 + s * 12.7, 0.6, 1.5, 1.4, 0, stone, 0.5, { ...plain, base: 0 });
+    if (k % 3 === 1) panel(-291 - k * 3, sy + 14, 74 + s * 7.56, s > 0 ? 1 : 2, 1.2, 4.6, 8, dark);
+    if (k % 3 === 2) b.house(-292 - k * 2.8, sy, 74 + s * 13.4, 1.6, 1.4, 11, 0, pale, 0.5, plain);
+  }
+  b.lathe(-318, sy + 21, 74, [[5.2, 0], [5.2, 5], [5.7, 5.4], [4.9, 7.4], [3, 9.4], [1, 10.4], [0.9, 12.2], [0, 14]], 8, 3.3, stone, 0.3, 0.9);
+
   // Clérigos, the thin baroque tower on the skyline.
   const cy = groundHeight(-430, 262);
   b.lathe(-430, cy, 262, [[4.6, 0], [4.6, 34], [5.2, 34.6], [4.2, 36], [4.1, 50], [4.7, 50.7], [3.4, 52], [3.1, 62], [3.6, 62.6], [2.2, 64], [1.7, 69], [0.4, 73], [0, 76]], 8, 3, stone, 0.6, 1.5);
@@ -416,17 +463,36 @@ export async function buildCity(breathe: () => Promise<unknown>): Promise<{ grou
   return { group, cars: { mesh, update } };
 }
 
+/**
+ * The ground as it is drawn. Where it is steep, near the bridge, the rock is
+ * broken into beds with ledges between them, and each block of a bed stands
+ * out more or less than its neighbours.
+ */
+function rockAt(x: number, z: number, u: number): number[] {
+  const y = groundHeight(x, z);
+  const steep = sstep(0.55, 1.1, Math.abs(groundHeight(x + 2, z) - groundHeight(x - 2, z)) / 4) * (1 - sstep(20, 60, z)) * sstep(-330, -200, z) * sstep(QUAY + 1, QUAY + 5, y);
+  if (steep <= 0) return [x, y, z];
+  // The beds dip a little, and their height varies along the bank.
+  const bed = 5.2;
+  const v = (y + z * 0.09 + noise2(z * 0.05, x * 0.05) * 5) / bed;
+  const k = Math.floor(v);
+  const block = Math.floor(z / 6.5 + h2(k, 3) * 5);
+  const ledge = (sstep(0.12, 0.62, v - k) - (v - k)) * bed;
+  const out = (h2(k, block) - 0.35) * 3.2 + (noise2(z * 0.35, y * 0.35) - 0.5) * 1.4;
+  return [x - Math.sign(u) * out * steep, y + ledge * 0.75 * steep, z + (h2(block, k) - 0.5) * 1.2 * steep];
+}
+
 function terrain(): Mesh {
   // Finer near the bridge: rows and columns are not evenly spaced.
   const xs: number[] = [];
-  for (let u = -560; u <= 560;) { xs.push(u); u += Math.abs(Math.abs(u) - 120) < 60 ? 4 : 14; }
+  for (let u = -560; u <= 560;) { xs.push(u); u += Math.abs(Math.abs(u) - 130) < 36 ? 2 : Math.abs(Math.abs(u) - 120) < 60 ? 4 : 14; }
   const zs: number[] = [];
-  for (let z = 520; z >= -1100;) { zs.push(z); z -= z > -160 && z < 120 ? 5 : 15; }
+  for (let z = 520; z >= -1100;) { zs.push(z); z -= z > -130 && z < 62 ? 2.6 : z > -160 && z < 120 ? 5 : 15; }
   const pos: number[] = [];
   const idx: number[] = [];
   for (const z of zs) for (const u of xs) {
     const x = u + bend(z);
-    pos.push(x, groundHeight(x, z), z);
+    pos.push(...rockAt(x, z, u));
   }
   const W = xs.length;
   for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < W - 1; i++) {
@@ -445,6 +511,18 @@ function terrain(): Mesh {
       void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
       in vec3 vP; in vec3 vN; uniform vec3 uEye;
+      // Granite splits in blocks: which one (its tilt and its shade), and how
+      // far the nearest joint is. Between a square and a round cell.
+      vec4 blocks(vec2 p) {
+        vec2 i = floor(p), f = p - i, c = i; float a = 9., b = 9.;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec2 g = vec2(x, y), q = i + g;
+          vec2 r = abs(g + .5 + (vec2(hash21(q), hash21(q + 71.3)) - .5) * .9 - f);
+          float d = mix(length(r), max(r.x, r.y), .6);
+          if (d < a) { b = a; a = d; c = q; } else if (d < b) b = d;
+        }
+        return vec4(hash21(c + 3.) - .5, hash21(c + 9.) - .5, b - a, hash21(c + 27.));
+      }
       void main() {
         ABOVE_WATER
         vec3 n = normalize(vN); if (n.y < 0.) n = -n;
@@ -453,17 +531,31 @@ function terrain(): Mesh {
         // from the side it faces, so it does not smear along the slope.
         float f = fbm(vP.xz * .09);
         float w = n.z * n.z / (n.x * n.x + n.z * n.z + 1e-4);
-        const vec2 S = vec2(.22, .30);
-        vec2 e = vec2(.22, 0.);
-        vec2 za = vP.zy * S, xa = vP.xy * S + 31.;
-        // Ridged and in beds that dip towards the river: rock breaks, clouds do not.
-        #define RIDGE(q) (1. - abs(2. * fbm(q) - 1.)) * .78 + .22 * noise((q) * vec2(1.1, 3.1) + (q).x * .9)
-        float g = mix(RIDGE(za * 1.8), RIDGE(xa * 1.8), w);
-        float gu = mix(RIDGE((za + e * .5) * 1.8), RIDGE((xa + e * .5) * 1.8), w), gv = mix(RIDGE((za + e.yx * .5) * 1.8), RIDGE((xa + e.yx * .5) * 1.8), w);
-        n = normalize(n + (vec3(w, 0., 1. - w) * (g - gu) + vec3(0., 1., 0.) * (g - gv)) * 2.6 * fine * (1. - smoothstep(.72, .92, n.y)));
-        float rock = smoothstep(.90, .62, n.y + (f - .5) * .5);
-        float crack = smoothstep(.52, .30, g);
-        vec3 c = mix(vec3(.040, .050, .028) * (.25 + 1.5 * f * mix(1., 1.6 * noise(vP.xz * .9), fine)), vec3(.19, .16, .125) * (.15 + 1.15 * g * g) * (1. - .6 * crack * fine), rock);
+        vec3 side = normalize(vec3(-n.z, 0., n.x) + 1e-4), n0 = n;
+        float along = mix(vP.z, vP.x, smoothstep(.35, .65, w));
+        // Up the wall, or out along the slope where it leans: either way the
+        // pattern is never stretched.
+        vec2 q0 = vec2(along, vP.y * .85 + abs(vP.x) * .5 * (1. - smoothstep(.35, .65, w)) + along * .09);
+        q0 += (vec2(noise(q0 * .9), noise(q0 * .9 + 40.)) - .5) * .45;
+        float pxm = length(fwidth(vP));
+        vec4 big = blocks(q0 / vec2(4.6, 2.5)), sml = blocks(q0 / vec2(1.25, .72) + 13.);
+        float fb = clamp(1.5 - pxm / 1.6, 0., 1.), fs = clamp(1.5 - pxm / .5, 0., 1.);
+        float cliff = 1. - smoothstep(.72, .92, n0.y);
+        n = normalize(n + cliff * ((side * big.x + vec3(0., 1., 0.) * big.y) * .62 * fb + (side * sml.x + vec3(0., 1., 0.) * sml.y) * .42 * fs));
+        // The broken surface of each face.
+        float g0 = fbm(q0 * 1.9), g1 = fbm(q0 * 1.9 + vec2(.16, 0.)), g2 = fbm(q0 * 1.9 + vec2(0., .16));
+        n = normalize(n + cliff * fs * (side * (g0 - g1) + vec3(0., 1., 0.) * (g0 - g2)) * 2.6);
+        float rock = smoothstep(.90, .62, n0.y + (f - .5) * .5);
+        float joint = (1. - smoothstep(.0, .015 + .15 * smoothstep(.35, .65, g0), big.z)) * .42 * fb * smoothstep(.36, .56, g0);
+        joint = max(joint, (1. - smoothstep(.0, .02 + .12 * smoothstep(.4, .7, g1), sml.z)) * .22 * fs * smoothstep(.40, .58, g1));
+        vec3 stone_ = mix(vec3(.205, .176, .136), vec3(.170, .160, .142), big.w) * (.62 + .22 * mix(.5, big.w, fb) + .16 * mix(.5, sml.w, fs) + .55 * mix(.45, g0, fs));
+        // Water runs down it and leaves lichen; soil and grass stay on the ledges.
+        stone_ *= .62 + .5 * smoothstep(.25, .65, noise(vec2(along * .55, vP.y * .09)));
+        stone_ *= 1. - joint;
+        float scrub = noise(vP.xz * .9);
+        vec3 grass = vec3(.044, .047, .029) * (.3 + 1.5 * f * mix(1., 1.6 * scrub, fine));
+        float green = smoothstep(.50, .72, n0.y * .45 + n.y * .30 + .55 * fbm(q0 * .16 + 7.) + .12 * (g0 - .5)) * cliff;
+        vec3 c = mix(grass, mix(stone_, grass * .9, green), rock);
         float quay = smoothstep(7.4, 6.4, vP.y) * step(.8, n.y);
         vec2 sq = vP.xz / 1.1, sw = fwidth(sq);
         float slab = mix(1., .82 + .3 * hash21(floor(sq)) - .25 * max(smoothstep(.44 - sw.x, .5, abs(fract(sq.x) - .5)), smoothstep(.44 - sw.y, .5, abs(fract(sq.y) - .5))), clamp(1.3 - max(sw.x, sw.y) * 1.6, 0., 1.));
@@ -476,11 +568,11 @@ function terrain(): Mesh {
         float k = vP.z > 8. ? 17. : 27.;
         float pool = exp(-pow((fract((vP.z - (k > 20. ? -30. : 12.)) / k + .5) - .5) * k / 5.2, 2.));
         vec3 l = ${AMBER} * (.09 + .14 * pool) * exp(-max(vP.y - 6., 0.) / 7.) * mix(.45, 1., smoothstep(2., 6., vP.y));
-        // Floodlights at the foot of the monastery's rock and of the north cliff.
-        for (int i = 0; i < 4; i++) {
-          vec3 p = i == 0 ? vec3(128., 9., 22.) : i == 1 ? vec3(168., 40., 14.) : i == 2 ? vec3(-122., 9., 4.) : vec3(-128., 9., -46.);
-          vec3 v = p - vP; float r = length(v);
-          l += ${AMBER} * 2.6 * clamp(dot(n, v / r) * .8 + .2, 0., 1.) / (1. + r * r / 260.);
+        // Floodlights along both cliffs, each at the foot of the rock, raking it from below.
+        float bank = sign(vP.x);
+        if (vP.y > 5.) for (int i = 0; i < 4; i++) {
+          vec3 v = vec3(bank * 101., 7.5, 20. - 33. * float(i)) - vP; float r = length(v);
+          l += ${AMBER} * (i == 1 ? 1.15 : .85) * clamp(dot(n, v / r) * .72 + .24, 0., 1.) / (1. + r * r / 520.) * smoothstep(-280., -120., vP.z);
         }
         l += vec3(.020, .024, .032) + vec3(.022, .0125, .0055);
         // Between the houses of the old town: lanes, steps and yards, lit from them.
@@ -601,6 +693,14 @@ function facadeMaterial() {
         } else if (kind < 1.5) {
           float rows = mix(.5, fract(uv.x * 2.4), clamp(1.5 - fw.x * 5., 0., 1.));
           col *= (.62 + .55 * rows) * (.7 + .5 * noise(vP.xz * .7));
+        } else if (kind > 8.5) {
+          // The rose window: twelve petals of glass, lit from the nave.
+          float r = length(uv), a = atan(uv.y, uv.x);
+          float petal = smoothstep(.06, .12, abs(sin(a * 6.)) * r) * step(.30, r) * step(r, .80) + step(r, .22) + step(.86, r) * step(r, .97) * step(.25, abs(sin(a * 12.)));
+          emit = col * mix(vec3(.9, .8, .9), vec3(1.1, .9, .6), hash11(floor(a * 1.91) + 9.)) * clamp(petal, 0., 1.) * 1.1;
+          col = vec3(.35, .32, .27);
+        } else if (kind > 7.5) {
+          col *= .7 + .3 * uv.y / 6.;
         } else if (kind > 6.5) {
           col *= .78 + .3 * noise(uv * vec2(1.6, .9) + seed * 40.);
           col *= 1. - .85 * smoothstep(.34 + fw.x, .34 - fw.x, length(vec2(uv.x - vDim.x * .5, uv.y - vDim.y + 1.6)));
@@ -616,9 +716,12 @@ function facadeMaterial() {
         } else if (kind > 4.5) {
           // Leaves: an outline that is not a ball's, and light only on some.
           vec3 v = normalize(uEye - vP);
-          float leaf = noise(vP.xz * 2.6 + vP.y * 3.1);
-          if (abs(dot(n, v)) < .62 * leaf + .06) discard;
-          col *= .35 + 1.5 * leaf * leaf;
+          vec3 b3 = abs(n); b3 /= b3.x + b3.y + b3.z;
+          #define LEAF(s) (noise(vP.zy * s) * b3.x + noise(vP.xz * s + 7.) * b3.y + noise(vP.xy * s + 3.) * b3.z)
+          float leaf = LEAF(2.1), twig = mix(.5, LEAF(6.3), clamp(1.4 - length(fwidth(vP)) * 4., 0., 1.));
+          if (abs(dot(n, v)) < .50 * leaf + .42 * twig - .02) discard;
+          // Dark inside the crown, lighter on top and at the tips.
+          col *= (.25 + 1.3 * leaf * leaf) * (.45 + 1.1 * twig) * (.7 + .6 * clamp(n.y, 0., 1.));
         } else {
           col *= .66 + .6 * fbm(vec2(uv.x * .5, uv.y * .25) + seed * 9.);
           // Ashlar, while its blocks are large enough to be seen.
@@ -627,7 +730,7 @@ function facadeMaterial() {
           float mj = max(smoothstep(.46 - mw.x, .5, mf.x), smoothstep(.43 - mw.y, .5, mf.y));
           col *= mix(1., mix(.72, 1.18, hash21(floor(m) + seed)) * (1. - .38 * mj), clamp(1.3 - max(mw.x, mw.y) * 1.7, 0., 1.) * step(abs(n.y), .5));
           vec2 q = vec2(fract(uv.x / 5.) - .5, fract(uv.y / 9.) - .5) * vec2(5., 9.);
-          if (vDim.x < 40.) col *= 1. - .75 * box(q, vec2(.7, 1.9), fw + .02) * step(6., uv.y) * step(abs(n.y), .5);
+          if (vDim.x < 40. && kind < 3.1) col *= 1. - .75 * box(q, vec2(.7, 1.9), fw + .02) * step(6., uv.y) * step(abs(n.y), .5);
         }
         // Where a house meets the ground there is dirt and shadow.
         if (kind < .5) {

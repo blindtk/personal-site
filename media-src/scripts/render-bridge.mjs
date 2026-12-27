@@ -37,11 +37,15 @@ function finish(parts, length) {
   writeFileSync(at('out/bridge.txt'), Array.from({ length: parts }, (_, i) => `file 'bridge-${i + 1}.mkv'`).join('\n'));
   // The grain that hides banding on a canvas only costs bits in a file.
   const fade = `fade=t=in:d=0.8,fade=t=out:st=${length - 1.1}:d=1.1`;
-  ffmpeg(['-f', 'concat', '-safe', '0', '-i', at('out/bridge.txt'), '-an', '-vf', `${fade},hqdn3d=1.2:1.2:3:3,scale=1600:-2:flags=lanczos`,
-    '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '28', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+  const input = ['-f', 'concat', '-safe', '0', '-i', at('out/bridge.txt'), '-an', '-vf', `${fade},hqdn3d=1.2:1.2:3:3,scale=1600:-2:flags=lanczos`];
+  // AV1 for the browsers that play it (a third smaller and closer to the
+  // original, above all in the dark parts), H.264 for the rest.
+  ffmpeg([...input, '-c:v', 'libsvtav1', '-preset', '4', '-crf', '48', '-pix_fmt', 'yuv420p10le', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+    '-movflags', '+faststart', `${video}.av1.mp4`]);
+  ffmpeg([...input, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '29', '-aq-mode', '3', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-movflags', '+faststart', `${video}.mp4`]);
   ffmpeg(['-f', 'concat', '-safe', '0', '-i', at('out/bridge.txt'), '-ss', '25', '-frames:v', '1', '-vf', 'scale=1280:-2', '-c:v', 'libwebp', '-quality', '78', `${video}.webp`]);
-  for (const ext of ['mp4', 'webp']) console.log(`porto-bridge.${ext}: ${(statSync(`${video}.${ext}`).size / 1024).toFixed(0)} KB`);
+  for (const ext of ['av1.mp4', 'mp4', 'webp']) console.log(`porto-bridge.${ext}: ${(statSync(`${video}.${ext}`).size / 1024).toFixed(0)} KB`);
 }
 
 const LENGTH = Number(/LENGTH = (\d+)/.exec(readFileSync(at('films/porto-bridge/film.ts'), 'utf8'))[1]);

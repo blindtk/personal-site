@@ -20,7 +20,8 @@ const ribZ = (y: number) => 8 - 3.9 * Math.min(1, Math.max(0, (y - 8) / 47));
 type V3 = [number, number, number];
 interface Bar { a: V3; b: V3; w: number; h: number }
 
-export function buildBridge(): Group {
+/** Built in slices: `breathe` gives the page its turn between them. */
+export async function buildBridge(breathe: () => Promise<unknown>): Promise<Group> {
   const bars: Bar[] = [];
   const bar = (a: V3, b: V3, w: number, h = w) => { bars.push({ a, b, w, h }); };
   const cross = (a: V3, b: V3, c: V3, d: V3, w: number) => { bar(a, c, w); bar(b, d, w); };
@@ -93,6 +94,7 @@ export function buildBridge(): Group {
   }
   for (const z of [1.9, -1.9]) bar([from * P, 67.6, z], [to * P, 67.6, z], 0.06);
 
+  await breathe();
   // ---- Trestles: four tapered legs with X bracing.
   const trestle = (x: number, y0: number, y1: number, w0: number, w1: number, d0: number, d1: number, levels: number, leg = 0.5) => {
     const corner = (k: number, sx: number, sz: number): V3 => {
@@ -138,6 +140,7 @@ export function buildBridge(): Group {
     }
   }
 
+  await breathe();
   const group = new Group();
   const iron = new InstancedMesh(new BoxGeometry(1, 1, 1), ironMaterial(), bars.length);
   const m = new Matrix4();
@@ -166,6 +169,7 @@ export function buildBridge(): Group {
   iron.frustumCulled = false;
   group.add(iron);
 
+  await breathe();
   // ---- Decks (slabs) and masonry.
   const slab = new BoxGeometry(1, 1, 1);
   const ironSlab = ironMaterial(false);
@@ -190,7 +194,7 @@ export function buildBridge(): Group {
     // The base of the tall trestle, behind the pylons.
     box(s * 98.5, 14.5, 9.2, 8, 11, 5, stone);
     box(s * 98.5, 14.5, -9.2, 8, 11, 5, stone);
-    box(s * 98.5, 20.2, 0, 9, 0.8, 24, stone);
+    box(s * 97.8, 20.2, 0, 11, 0.8, 24, stone);
     for (const z of [8.6, -8.6]) {
       box(s * 89.5, 12.5, z, 5.6, 5, 5.4, stone);
       box(s * 89.5, 21, z, 4.3, 13, 4.1, stone);
@@ -221,6 +225,7 @@ export function buildBridge(): Group {
   group.add(lampMesh(lamps));
 
   // ---- The control network: the thing this story is about, drawn as light.
+  await breathe();
   group.add(networkMesh());
   return group;
 }
@@ -351,6 +356,8 @@ export function stoneMaterial() {
         // The upper abutments have theirs, on the ledge below the deck.
         vec3 d2 = vec3(sx * 131., 40., sign(vP.z) * 13.) - vP; float r2 = dot(d2, d2);
         l += ${AMBER} * .85 * clamp(dot(n, d2 / sqrt(r2)) * .7 + .3, 0., 1.) / (1. + r2 / 150.);
+        // Shadow under the deck, on the abutments in the rock.
+        if (abs(vP.x) > 125.) l *= mix(.45, 1., smoothstep(61., 52., vP.y));
         l *= bridgePower(vP.x, 3.);
         // The conduit's colour on the stone around it.
         l += vec3(1., .46, .07) * uShield * .5 * exp(-abs(abs(vP.x) - 97.) / 2.6) + vec3(1., .055, .045) * uThreat * smoothstep(.0, .3, uOff) * .10 * exp(-abs(vP.y - 10.6) / 3.);
