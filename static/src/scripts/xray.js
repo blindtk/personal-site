@@ -97,18 +97,33 @@ export function formatBytes(bytes, locale) {
   return `${nf(bytes < 10 * 1024 ? 1 : 0).format(bytes / 1024)} KB`;
 }
 
+/** Where a violation came from: a path on this site, another host, a scheme with no host, or ''. */
+function placeOf(source, origin) {
+  if (!source) return '';
+  try {
+    const url = new URL(source);
+    if (url.origin === origin) return url.pathname;
+    return /^https?:$/.test(url.protocol) ? url.host : url.protocol;
+  } catch {
+    return '';
+  }
+}
+
 /**
  * What the CSP blocked, one line per distinct case, most frequent first:
- * [{ directive, what, n }]. `what` is the keyword the browser gives ("inline",
- * "eval", "trusted-types-sink") or, for a URL, its host (scheme only when
- * there is no host) — never the full URL, which can carry a visitor's data.
+ * [{ directive, what, from, n }]. `what` is the keyword the browser gives
+ * ("inline", "eval", "trusted-types-sink"), with the policy's name when a
+ * script tried to create one, or, for a URL, its host (scheme only when there
+ * is no host) — never the full URL, which can carry a visitor's data.
  */
-export function summarizeBlocked(violations) {
+export function summarizeBlocked(violations, origin) {
   const seen = new Map();
   for (const v of Array.isArray(violations) ? violations : []) {
     const directive = String(v?.directive || '?');
     let what = String(v?.blocked || '?');
-    if (what.includes(':')) {
+    if (what === 'trusted-types-policy') {
+      if (v.sample) what += ` "${v.sample}"`;
+    } else if (what.includes(':')) {
       try {
         const url = new URL(what);
         what = url.host || url.protocol;
@@ -116,23 +131,39 @@ export function summarizeBlocked(violations) {
         what = '?';
       }
     }
-    const key = `${directive} ${what}`;
+    const from = placeOf(v?.source, origin);
+    const key = JSON.stringify([directive, what, from]);
     const hit = seen.get(key);
     if (hit) hit.n += 1;
-    else seen.set(key, { directive, what, n: 1 });
+    else seen.set(key, { directive, what, from, n: 1 });
   }
   return [...seen.values()].sort((a, b) => b.n - a.n);
 }
 
 /**
- * Who put the blocked inline script there. The site's own JavaScript is always
- * a file, so an inline script came from outside: 'cloudflare' when one of the
- * page's inline scripts loads from /cdn-cgi/ (its bot check), otherwise
- * 'unknown' (an extension, usually). null when no inline script was blocked.
+ * Who a blocked case belongs to, or null when it may be the site's own code
+ * (a bug here, shown in red). The site never runs inline scripts and never
+ * creates a Trusted Types policy, so those two came from outside.
  */
-export function inlineSource(blocked, inlineScripts) {
-  if (!blocked.some((b) => b.what === 'inline' && b.directive.startsWith('script-src'))) return null;
-  return inlineScripts.some((s) => s.includes('/cdn-cgi/')) ? 'cloudflare' : 'unknown';
+export function outsideSource({ directive, what, from }, inlineScripts) {
+  if (from.startsWith('/cdn-cgi/')) return 'cloudflare';
+  if (/extension:$|^webkit-masked-url:$/.test(from)) return 'extension';
+  if (/^\/(_astro|js)\//.test(from)) return null;
+  if (what === 'inline' && directive.startsWith('script-src')) {
+    return inlineScripts.some((s) => s.includes('/cdn-cgi/')) ? 'cloudflare' : 'unknown';
+  }
+  return what.startsWith('trusted-types-policy') ? 'unknown' : null;
+}
+
+/** Files Cloudflare added to the page: everything it serves is under /cdn-cgi/. */
+export function edgeFiles(entries, origin) {
+  const files = (Array.isArray(entries) ? entries : []).map((e) => placeOf(e?.name, origin));
+  return [...new Set(files.filter((p) => p.startsWith('/cdn-cgi/')))];
+}
+
+/** The names, never the values, in a document.cookie string. */
+export function cookieNames(cookie) {
+  return String(cookie ?? '').split(';').map((c) => c.split('=')[0].trim()).filter(Boolean);
 }
 
 const DATA_INITIATORS = new Set(['fetch', 'xmlhttprequest', 'beacon']);

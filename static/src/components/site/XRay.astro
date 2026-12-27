@@ -38,18 +38,18 @@ const contract = JSON.parse(
 >{x.toggle}</button>
 
 <script>
+  import type { Blocked } from './xray-panel';
   // CSP violation counter since this module ran; ReportingObserver with
   // buffered:true also catches the earlier ones (where it exists). The
   // panel reads both and shows the longer list.
-  type Blocked = { directive: string; blocked: string };
   const seen: Blocked[] = [];
-  document.addEventListener('securitypolicyviolation', (e) => { seen.push({ directive: e.effectiveDirective, blocked: e.blockedURI }); });
+  document.addEventListener('securitypolicyviolation', (e) => { seen.push({ directive: e.effectiveDirective, blocked: e.blockedURI, source: e.sourceFile, sample: e.sample }); });
   const reported: Blocked[] = [];
   try {
     const observer = new ReportingObserver((reports) => {
       for (const r of reports) {
-        const b = r.body as { effectiveDirective?: string; blockedURL?: string } | null;
-        reported.push({ directive: b?.effectiveDirective ?? '', blocked: b?.blockedURL ?? '' });
+        const b = r.body as { effectiveDirective?: string; blockedURL?: string; sourceFile?: string; sample?: string } | null;
+        reported.push({ directive: b?.effectiveDirective ?? '', blocked: b?.blockedURL ?? '', source: b?.sourceFile, sample: b?.sample });
       }
     }, { types: ['csp-violation'], buffered: true });
     observer.observe();

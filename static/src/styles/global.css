@@ -1142,6 +1142,11 @@ a.card:hover {
   gap: 0.6rem;
   margin-top: 1.1rem;
 }
+/* Phone: the three buttons share one line, so their text follows the width. */
+@media (max-width: 29.99rem) {
+  .hero-cta { flex-wrap: nowrap; gap: 0.4rem; }
+  .hero-cta .btn { flex: 1 1 auto; justify-content: center; padding-inline: 0.3rem; font-size: clamp(0.66rem, 3.05vw, 0.85rem); white-space: nowrap; }
+}
 
 /* Phone: the network gets its own band above the name, at full strength, and
    the thesis and the ways out come before the details. */

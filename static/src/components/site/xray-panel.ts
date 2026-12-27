@@ -5,10 +5,11 @@
 // click. Everything is built with createElement/textContent (Trusted Types
 // 'none'); positions through CSSOM (style.left/top/width/height), which the
 // CSP allows. No animation: turning it on and off is instant.
-import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, inlineSource } from '../../scripts/xray.js';
+import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, outsideSource, edgeFiles, cookieNames } from '../../scripts/xray.js';
 import { checkHeaders } from '../../scripts/request-path.js';
 
-interface Options { violations: () => { directive: string; blocked: string }[] }
+export interface Blocked { directive: string; blocked: string; source?: string; sample?: string }
+interface Options { violations: () => Blocked[] }
 
 export function createXRay(btn: HTMLButtonElement, opts: Options) {
   const S = JSON.parse(btn.dataset.strings ?? '{}');
@@ -88,20 +89,21 @@ export function createXRay(btn: HTMLButtonElement, opts: Options) {
     // Cloudflare's inline script is still in the page and no hash allows it.
     const recorded = opts.violations();
     const v = recorded.length ? recorded
-      : inline.filter((s) => s.includes('/cdn-cgi/')).map(() => ({ directive: 'script-src-elem', blocked: 'inline' }));
-    const blocked = summarizeBlocked(v);
-    // The "try to break this" demo injects inline scripts on purpose.
-    const source = document.getElementById('break-it') ? null
-      : inlineSource(blocked, inline);
-    // Amber when all of it is an inline script from outside: the CSP did its
-    // job. Red otherwise: it may be the site's own code.
-    const outside = source !== null && blocked.every((b) => b.what === 'inline' && b.directive.startsWith('script-src'));
-    const list = blocked.map((b) => `${b.directive} ← ${b.what}${b.n > 1 ? ` ×${b.n}` : ''}`).join(' · ');
+      : inline.filter((s) => s.includes('/cdn-cgi/')).map((): Blocked => ({ directive: 'script-src-elem', blocked: 'inline' }));
+    const blocked = summarizeBlocked(v, location.origin);
+    // The "try to break this" demo attacks the page on purpose.
+    const sources = document.getElementById('break-it') ? [] : blocked.map((b) => outsideSource(b, inline));
+    // Amber when all of it came from outside: the CSP did its job. Red
+    // otherwise: it may be the site's own code.
+    const outside = sources.length > 0 && sources.every(Boolean);
+    const list = blocked.map((b) => `${b.directive} ← ${b.what}${b.from ? ` ${fill(S.from, { file: b.from })}` : ''}${b.n > 1 ? ` ×${b.n}` : ''}`).join(' · ');
     const row = el('li', v.length ? (outside ? 'xray-warn' : 'xray-bad') : undefined, v.length ? fill(S.blocked, { n: v.length, list }) : S.blockedNone);
     facts.append(row);
-    if (source) facts.append(el('li', undefined, S.blockedBy[source]));
-    const cookies = document.cookie ? document.cookie.split(';').filter((c) => c.trim()).length : 0;
-    facts.append(el('li', undefined, cookies ? fill(S.cookiesSome, { n: cookies }) : S.cookiesNone));
+    for (const source of new Set(sources)) if (source) facts.append(el('li', undefined, S.blockedBy[source]));
+    const edge = edgeFiles(entries(), location.origin);
+    if (edge.length) facts.append(el('li', undefined, fill(S.edgeFiles, { list: edge.join(', ') })));
+    const names = cookieNames(document.cookie);
+    facts.append(el('li', undefined, names.length ? fill(S.cookiesSome, { n: names.length, names: names.join(', ') }) : S.cookiesNone));
     let keys: string[] = [];
     try {
       keys = [...Object.keys(localStorage), ...Object.keys(sessionStorage).map((k) => fill(S.sessionKey, { key: k }))];

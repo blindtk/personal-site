@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, inlineSource } from '../src/scripts/xray.js';
+import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, outsideSource, edgeFiles, cookieNames } from '../src/scripts/xray.js';
 
 const O = 'https://danielmala.co';
 // Entries like the ones the /este-site/ page produces (real names and types).
@@ -60,28 +60,47 @@ test('chunkBytes: a 304 counts the file size, not the few bytes that travelled',
 
 test('summarizeBlocked: groups repeats and never shows a full URL', () => {
   assert.deepEqual(summarizeBlocked([
-    { directive: 'script-src-elem', blocked: 'inline' },
-    { directive: 'connect-src', blocked: 'https://evil.example/c?email=a@b.pt' },
-    { directive: 'connect-src', blocked: 'https://evil.example/d' },
+    { directive: 'script-src-elem', blocked: 'inline', source: `${O}/` },
+    { directive: 'connect-src', blocked: 'https://evil.example/c?email=a@b.pt', source: 'https://cdn.example/x.js?u=1' },
+    { directive: 'connect-src', blocked: 'https://evil.example/d', source: 'https://cdn.example/y.js' },
     { directive: 'img-src', blocked: 'data:image/png;base64,AAAA' },
     { directive: 'img-src', blocked: 'https://' },
     null,
-  ]), [
-    { directive: 'connect-src', what: 'evil.example', n: 2 },
-    { directive: 'script-src-elem', what: 'inline', n: 1 },
-    { directive: 'img-src', what: 'data:', n: 1 },
-    { directive: 'img-src', what: '?', n: 1 },
-    { directive: '?', what: '?', n: 1 },
+  ], O), [
+    { directive: 'connect-src', what: 'evil.example', from: 'cdn.example', n: 2 },
+    { directive: 'script-src-elem', what: 'inline', from: '/', n: 1 },
+    { directive: 'img-src', what: 'data:', from: '', n: 1 },
+    { directive: 'img-src', what: '?', from: '', n: 1 },
+    { directive: '?', what: '?', from: '', n: 1 },
   ]);
-  assert.deepEqual(summarizeBlocked(undefined), []);
+  assert.deepEqual(summarizeBlocked(undefined, O), []);
 });
 
-test('inlineSource: names Cloudflare only when its script is on the page', () => {
-  const inline = [{ directive: 'script-src-elem', what: 'inline', n: 1 }];
-  assert.equal(inlineSource(inline, ["a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'"]), 'cloudflare');
-  assert.equal(inlineSource(inline, ['ext()']), 'unknown');
-  assert.equal(inlineSource([{ directive: 'style-src-elem', what: 'inline', n: 1 }], ['/cdn-cgi/']), null);
-  assert.equal(inlineSource([], ['/cdn-cgi/']), null);
+test('outsideSource: an outsider is named, and the site\'s own code is never excused', () => {
+  const who = (v, inline = []) => outsideSource(summarizeBlocked([v], O)[0], inline);
+  const policy = { directive: 'trusted-types', blocked: 'trusted-types-policy', sample: 'p' };
+  assert.equal(who({ ...policy, source: `${O}/cdn-cgi/challenge-platform/scripts/jsd/main.js` }), 'cloudflare');
+  assert.equal(who({ ...policy, source: 'webkit-masked-url://hidden/' }), 'extension');
+  assert.equal(who({ ...policy, source: 'chrome-extension://abc/content.js' }), 'extension');
+  assert.equal(who(policy), 'unknown');
+  assert.equal(who({ ...policy, source: `${O}/_astro/three.module.x.js` }), null);
+  const inline = { directive: 'script-src-elem', blocked: 'inline', source: `${O}/` };
+  assert.equal(who(inline, ["a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'"]), 'cloudflare');
+  assert.equal(who(inline, ['ext()']), 'unknown');
+  assert.equal(who({ directive: 'style-src-elem', blocked: 'inline' }, ['/cdn-cgi/']), null);
+});
+
+test('edgeFiles: only /cdn-cgi/ on this origin, once each and without the query', () => {
+  assert.deepEqual(edgeFiles([
+    ...entries,
+    { name: `${O}/cdn-cgi/rum?x=1` }, { name: `${O}/cdn-cgi/rum?x=2` },
+    { name: 'https://other.example/cdn-cgi/rum' }, null,
+  ], O), ['/cdn-cgi/rum']);
+});
+
+test('cookieNames: names only, never the values', () => {
+  assert.deepEqual(cookieNames('a=secret=1; flag; b='), ['a', 'flag', 'b']);
+  assert.deepEqual(cookieNames(''), []);
 });
 
 test('formatBytes: KB with one decimal below 10 KB, MB from 1 MiB', () => {
