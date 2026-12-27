@@ -328,6 +328,7 @@ export const ui = {
       blocked: 'bloqueado pela CSP nesta visita: {n} ({list})',
       blockedBy: {
         cloudflare: 'Foi o script com que o Cloudflare deteta bots. É o Cloudflare que o acrescenta à página, e a CSP travou-o.',
+        safari: 'É o próprio Safari que tenta fazer isto nas páginas que abre. Não é código do site.',
         extension: 'Foi uma extensão do teu browser, não o site. A CSP travou-a.',
         unknown: 'O código do site não faz isto, por isso veio de fora (por exemplo, do Cloudflare ou de uma extensão do browser). A CSP travou-o.',
       },
@@ -2076,6 +2077,7 @@ export const ui = {
       blocked: 'blocked by the CSP on this visit: {n} ({list})',
       blockedBy: {
         cloudflare: 'It was the script Cloudflare uses to detect bots. Cloudflare adds it to the page, and the CSP stopped it.',
+        safari: 'Safari itself tries this on the pages it opens. It is not the site\'s code.',
         extension: 'It was an extension in your browser, not the site. The CSP stopped it.',
         unknown: 'The site\'s code does not do this, so it came from outside (from Cloudflare or a browser extension, for example). The CSP stopped it.',
       },
