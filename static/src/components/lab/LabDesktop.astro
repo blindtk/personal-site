@@ -105,14 +105,6 @@ const windows = [
 
 <h1 class="visually-hidden">{lab.title}</h1>
 
-<div class="lab-mobile">
-  <div class="construction">
-    <strong>[ {lab.mobileTitle} ]</strong>
-  </div>
-  <p class="intro">{lab.mobileBody}</p>
-  <a class="btn" href={routes.tools[lang]}>{lab.mobileCta} →</a>
-</div>
-
 <div
   class="lab-desktop"
   id="lab-desktop"
@@ -472,7 +464,9 @@ const windows = [
   /* ---- small screens ---- */
   @media (max-width: 900px) {
     .lab-mobile { display: block; }
-    .lab-desktop { margin-top: 2rem; }
+    .lab-mobile { margin-top: 1.6rem; }
+    .term-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
+    .term-chips .btn { flex: none; min-height: 44px; }
     .lab-hint, .icons, .taskbar { display: none; }
     /* Only the terminal, in the page's flow: the class/id selectors beat the
        position and size a drag may have written before the screen shrank. */
@@ -497,7 +491,13 @@ const windows = [
   }
 </style>
 
+<div class="lab-mobile">
+  <p class="intro">{lab.mobileBody}</p>
+  <a class="btn ghost" href={routes.tools[lang]}>{lab.mobileCta} →</a>
+</div>
+
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { createTerminal, splitLinks } from '../../scripts/lab-terminal.js';
 
   const root = document.getElementById('lab-desktop');
@@ -588,6 +588,7 @@ const windows = [
             restack();
           } else {
             focusWin(win);
+            focusWinContent(win);
           }
           syncTaskbar();
         });
@@ -791,7 +792,7 @@ const windows = [
     // boot: terminal open
     openWin('terminal');
     void (async () => {
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (!reducedMotion.matches) {
         let typed = '';
         await new Promise((r) => { setTimeout(r, 500); });
         for (const ch of 'whoami') {

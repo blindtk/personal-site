@@ -39,8 +39,9 @@ const jsStrings = {
 
 <BaseLayout lang={lang} title={m.metaTitle} altUrl={routes.attackMap[other]} active="attackMap">
   <div class="page-head">
-    <h1>{m.title} <span class="badge amber am-badge">{m.serverBadge}</span></h1>
+    <h1>{m.title}</h1>
     <p class="intro">{m.intro}</p>
+    <p class="tool-group-badge badge g-server">{m.serverBadge}</p>
   </div>
 
   <div id="am-root" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
@@ -137,9 +138,10 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { formatNumber, formatPercent, firewallActionClass, isStale } from '../../scripts/observability.js';
   import { showMore } from '../site/show-more';
-  import type { GlobeData } from '../attack-map/globe-canvas';
+  import type { GlobeData, GlobeController } from '../attack-map/globe-canvas';
 
   type Pair = [string, string, number];
 
@@ -205,7 +207,7 @@ const jsStrings = {
   // One globe per tab. Only downloaded (import() → its own chunk, with the
   // geographic data) when the canvas appears: the hidden tab's doesn't
   // intersect the screen, so it only mounts (and only animates) when shown.
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = reducedMotion;
   function lazyGlobe(name: string, data: GlobeData) {
     const figure = document.querySelector<HTMLElement>(`[data-globe="${name}"]`)!;
     const canvas = figure.querySelector('canvas')!;
@@ -220,26 +222,28 @@ const jsStrings = {
       toggle.textContent = playing ? S.pause : S.play;
     };
     label();
+    // Works before the globe has loaded too: it then starts as chosen.
+    let globe: GlobeController | null = null;
+    toggle.addEventListener('click', () => {
+      playing = !playing;
+      globe?.setPlaying(playing);
+      label();
+    });
 
     const io = new IntersectionObserver(async ([entry]) => {
       if (!entry.isIntersecting) return;
       io.disconnect();
       const { mountGlobe } = await import('../attack-map/globe-canvas');
-      const globe = mountGlobe(canvas, data, { playing });
+      globe = mountGlobe(canvas, data, { playing });
       if (!globe) {
         canvas.hidden = true;
         toggle.hidden = true;
         return;
       }
-      toggle.addEventListener('click', () => {
-        playing = !playing;
-        globe.setPlaying(playing);
-        label();
-      });
       motion.addEventListener('change', () => {
         if (motion.matches && playing) {
           playing = false;
-          globe.setPlaying(false);
+          globe?.setPlaying(false);
           label();
         }
       });
@@ -322,12 +326,6 @@ const jsStrings = {
 </script>
 
 <style>
-  .am-badge {
-    vertical-align: middle;
-    font-size: 0.75rem;
-    letter-spacing: normal;
-    margin-left: 0.4rem;
-  }
   .am-scope { margin-top: 0; }
   .am-figure + .am-scope { margin-top: 1.2rem; }
   .is-empty .am-globe { opacity: 0.6; }

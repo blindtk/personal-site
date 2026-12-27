@@ -38,7 +38,7 @@ test('scopeBlips: the exact 30-day boundary — 30 is in, 30 plus one ms is not'
   const past = { ...item('CNCS', 0), url: 'https://example.org/z', date: new Date(now - 30 * day - 1) };
   const r = scopeBlips([at, past], sources, now);
   assert.equal(r.blips.length, 1);
-  assert.equal(r.blips[0].r, 0.95);
+  assert.ok(Math.abs(r.blips[0].r - 0.95) < 1e-12);
   assert.equal(r.older, 1);
 });
 

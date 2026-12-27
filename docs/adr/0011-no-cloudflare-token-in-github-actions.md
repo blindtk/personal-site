@@ -54,3 +54,7 @@ put`, see `dynamic/worker/README.md`).
   recorded fix — but it would reintroduce exactly the credential this ADR
   currently avoids having in GitHub Actions at all. That tension is the
   actual decision left open here, not an oversight.
+
+**Later note (2026-12-27):** `CLAUDE.md` no longer documents `wrangler deploy`
+as a way to test a branch: that is done with `--dry-run`, and only the repo
+owner deploys by hand.

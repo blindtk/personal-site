@@ -63,22 +63,13 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
     <p class="intro">{c.intro}</p>
   </div>
 
-  {SITE.credly && (
-    <Fragment>
-      <p class="intro">{c.verifyLead}</p>
-      <ul class="cert-links mono">
-        <li><a href={SITE.credly} rel="noopener">{c.verifyCta}</a></li>
-      </ul>
-    </Fragment>
-  )}
-
   <section aria-label={c.pathTitle} class="path">
     <div class="section-title"><h2>{c.pathTitle}</h2></div>
     <div class="path-years">
       {years.map((y) => (
         <div class="path-year">
           <div class="path-tiles">
-            {y.items.map((it) => <a href={`#${rowId.get(it)}`} class={`tile ${kindOf(it)}`} data-read={`${fmt(it.issued!)} · ${it.name} · ${it.issuer}`} aria-label={`${it.name}, ${fmt(it.issued!)}`}></a>)}
+            {y.items.map((it) => <a href={`#${rowId.get(it)}`} class={`tile ${kindOf(it)}${expired.includes(it) ? ' expired' : ''}`} data-read={`${fmt(it.issued!)} · ${it.name} · ${it.issuer}`} aria-label={`${it.name}, ${fmt(it.issued!)}`}></a>)}
           </div>
           <span class="mono">{y.year}</span>
         </div>
@@ -87,11 +78,21 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
     <p class="path-read mono" id="path-read" data-hint={c.pathHint} aria-hidden="true">{c.pathHint}</p>
     <p class="path-key note">
       <span><i class="tile linked" aria-hidden="true"></i>{c.pathLinked}</span>
+      {expired.length > 0 && <span><i class="tile linked expired" aria-hidden="true"></i>{c.pathExpired}</span>}
       <span><i class="tile plain" aria-hidden="true"></i>{c.pathPlain}</span>
       <span><i class="tile course" aria-hidden="true"></i>{c.pathCourse}</span>
       {undated > 0 && <span>{c.pathUndated.replace('{n}', String(undated))}</span>}
     </p>
   </section>
+
+  {SITE.credly && (
+    <Fragment>
+      <p class="intro">{c.verifyLead}</p>
+      <ul class="cert-links mono">
+        <li><a href={SITE.credly} rel="noopener">{c.verifyCta}</a></li>
+      </ul>
+    </Fragment>
+  )}
 
   {sections.map((g) => (
     <section aria-label={g.title} class={`certs-${g.key}`}>
@@ -131,6 +132,7 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   const read = document.getElementById('path-read')!;
   const say = (e: Event) => {
     const tile = (e.target as Element).closest<HTMLElement>('.path-tiles .tile');
@@ -141,7 +143,7 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
   for (const type of ['pointerover', 'focusin']) path.addEventListener(type, say);
   path.addEventListener('pointerleave', () => { read.textContent = read.dataset.hint!; read.classList.remove('on'); });
   // The tiles land in order, the way they were earned.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!reducedMotion.matches) {
     path.querySelectorAll('.tile').forEach((tile, i) => tile.animate(
       [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }],
       { duration: 480, delay: 150 + i * 55, easing: 'cubic-bezier(0.3, 1.4, 0.5, 1)', fill: 'backwards' },
@@ -155,6 +157,7 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
   .path-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 2.9rem)); justify-content: center; gap: 4px; margin-bottom: 0.5rem; transform: scaleY(-1); }
   .tile { display: block; aspect-ratio: 1; box-sizing: border-box; border-radius: 5px; border: 2px solid transparent; }
   .tile.linked { background: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .tile.expired { background: none; border: 2px dashed var(--accent); box-shadow: none; }
   .tile.plain { background: var(--accent-dim); border-color: var(--accent); }
   .tile.course { background: color-mix(in srgb, var(--accent-3) 22%, transparent); border-color: var(--accent-3); }
   a.tile:hover, a.tile:focus-visible { background: var(--text); border-color: var(--text); outline: none; }
@@ -163,7 +166,6 @@ const years = Array.from({ length: yearOf(dated.at(-1)!) - yearOf(dated[0]) + 1 
   .path-read.on { color: var(--text); }
   .path-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; }
   .path-key .tile { display: inline-block; width: 0.85rem; margin-right: 0.45rem; border-radius: 3px; vertical-align: -2px; box-shadow: none; }
-  .certs-table tr { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
   .certs-table tr:target td { background: var(--accent-dim); }
   .cert-links {
     list-style: none;

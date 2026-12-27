@@ -180,14 +180,16 @@ const jsStrings = {
   });
 
   checkBtn.addEventListener('click', async () => {
-    checkBtn.disabled = true;
+    // aria-disabled, not disabled: the button keeps the keyboard focus.
+    if (checkBtn.getAttribute('aria-disabled') === 'true') return;
+    checkBtn.setAttribute('aria-disabled', 'true');
     const prev = checkBtn.textContent;
     checkBtn.textContent = S.checking;
     try {
       await run();
     } finally {
       checkBtn.textContent = prev || S.check;
-      checkBtn.disabled = false;
+      checkBtn.removeAttribute('aria-disabled');
     }
   });
 
@@ -201,7 +203,7 @@ const jsStrings = {
   input.addEventListener('input', () => { log.hidden = true; });
 
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') checkBtn.click(); // no-op while disabled
+    if (e.key === 'Enter') checkBtn.click(); // no-op while checking
   });
 </script>
 

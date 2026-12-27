@@ -98,13 +98,14 @@ const displayUrl = (url: string) => url.replace('https://', '').replace(/^www\./
   </p>
 
   <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
     // The tram of the career line works this one too: it waits at Email and
     // goes to the contact under the pointer or the focus.
     const list = document.getElementById('contact-list');
     const tram = document.getElementById('contact-tram');
     if (list && tram) {
       const rows = [...list.querySelectorAll('tr')];
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const calm = reducedMotion;
       const goTo = (row: Element | null | undefined) => {
         const to = row ?? rows[0];
         const mid = (r: Element) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };

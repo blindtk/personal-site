@@ -166,6 +166,7 @@ const jsStrings = {
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { navPhases, coloFromRay, cacheState, checkHeaders, mirrorFacts } from '../../scripts/request-path.js';
   import type { PathAnimation } from './request-path-anim';
 
@@ -234,7 +235,7 @@ const jsStrings = {
     // a class changes (the list) and, on desktop with motion, the animated diagram.
     const steps = [...root.querySelectorAll<HTMLElement>('.rp-step')];
     const svg = root.querySelector<SVGSVGElement>('.rp-svg');
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     const wide = window.matchMedia('(min-width: 1100px)');
     let anim: PathAnimation | null = null;
     let current = -1;

@@ -261,7 +261,7 @@ import BootSequence from '../site/BootSequence.astro';
       </article>
       <article class="card">
         <h3><a href={routes.guide[lang]}>{pt.guideName}</a></h3>
-        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length))}</p>
+        <p>{pt.guideDesc.replace('{n}', String(GUIDES[lang].measures.length)).replace('{e}', String(GUIDES[lang].measures.filter((m) => m.level === 1).length))}</p>
         <ul>
           {playbooks.map((p) => <li><a href={`${routes.guide[lang]}#${p.id}`}><span class="mono bang" aria-hidden="true">!</span>{p.title}</a></li>)}
         </ul>
@@ -281,10 +281,11 @@ import BootSequence from '../site/BootSequence.astro';
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // The career line's tram: it runs once, when the line comes into view, and
   // stays at the last stop, the current one. Stops light up as it arrives.
   const line = document.getElementById('journey');
-  if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  if (line && !reducedMotion.matches && 'IntersectionObserver' in window) {
     const dots = [...line.querySelectorAll<HTMLElement>('.dot')];
     const io = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting || dots.length < 2) return;
@@ -343,7 +344,7 @@ import BootSequence from '../site/BootSequence.astro';
   const base = root.dataset.api ?? '';
   const locale = root.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB';
   const S = JSON.parse(root.dataset.strings ?? '{}');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = reducedMotion.matches;
   const fmt = new Intl.NumberFormat(locale);
 
   // Last deploy in relative time; without JS the build's ISO date stays.

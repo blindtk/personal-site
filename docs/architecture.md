@@ -43,7 +43,7 @@ flowchart TB
 
     laptop -->|push| gh
     gh -->|"npm ci --ignore-scripts,\nbuild, test, SAST"| gh
-    laptop -.->|"wrangler deploy\n(manual, only to test\na branch before merge —\nsee CLAUDE.md)"| worker
+    laptop -.->|"wrangler deploy\n(manual, repo owner only —\nsee CLAUDE.md)"| worker
     gh -.->|"Workers Builds: automatic\ndeploy on push to main"| worker
     gh -.->|"Pages: automatic deploy\non push to main"| pages
 ```
@@ -72,8 +72,8 @@ counts Web Vitals (`dynamic/worker/README.md`).
    Builds** (the same Git integration, configured separately in the
    Cloudflare dashboard — see `docs/cloudflare-deploy.md` §4). There's no
    manual step in the normal path; a secondary manual path exists
-   (`npx wrangler deploy` from the developer's laptop, documented in
-   `CLAUDE.md` as a way to test a branch before merging) that points at
+   (`npx wrangler deploy` from the repo owner's laptop; a branch is
+   checked with `--dry-run` instead, see `CLAUDE.md`) that points at
    the same production Worker. The risk associated with this boundary
    (absence of verifiable provenance and a reviewer gate between commit
    and deploy) is recorded and kept current only in

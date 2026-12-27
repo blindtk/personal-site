@@ -150,6 +150,7 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
   let height = 0;
   const v = new Vector3();
   function placeLabels() {
+    const placed: { el: HTMLElement; x: number; y: number; w: number; h: number }[] = [];
     for (const [id, el] of opts.labels) {
       const p = top.get(id);
       if (!p) continue;
@@ -157,8 +158,19 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
       // Kept inside the stage: on a phone the outer labels were cut in half.
       const half = el.offsetWidth / 2 + 2;
       const x = Math.min(width - half, Math.max(half, ((v.x + 1) / 2) * width));
-      el.style.transform = `translate(${x}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
+      placed.push({ el, x, y: ((1 - v.y) / 2) * height, w: half * 2, h: el.offsetHeight + 3 });
     }
+    // Two names on the same spot: the higher one moves up, clear of the other.
+    placed.sort((a, b) => b.y - a.y);
+    placed.forEach((l, i) => {
+      for (let moved = true; moved;) {
+        moved = false;
+        for (const o of placed.slice(0, i)) {
+          if (Math.abs(o.x - l.x) < (o.w + l.w) / 2 && l.y > o.y - o.h && l.y - l.h < o.y) { l.y = o.y - o.h; moved = true; }
+        }
+      }
+      l.el.style.transform = `translate(${l.x}px, ${Math.max(l.h, l.y)}px) translate(-50%, -100%)`;
+    });
   }
   function render() {
     renderer.render(scene, camera);
@@ -168,13 +180,13 @@ export function mountSiteMap(stage: HTMLElement, canvas: HTMLCanvasElement, opts
     // Hidden (the reader went back to the list): nothing to measure.
     if (canvas.hidden) return;
     width = stage.clientWidth;
-    height = Math.round(Math.min(Math.max(width * 0.62, 320), 560));
+    height = Math.round(Math.min(Math.max(width * 0.62, 380), 560));
     renderer.setSize(width, height, false);
     canvas.style.height = `${height}px`;
     const aspect = width / height;
     // Half-height of what's in view; on a narrow stage the width decides, or
     // the outermost objects (visitor, honeypot) fall outside it.
-    const view = Math.max(6.6, 9.4 / aspect);
+    const view = Math.max(6.6, (width < 640 ? 8.2 : 9.4) / aspect);
     camera.left = -view * aspect;
     camera.right = view * aspect;
     camera.top = view;

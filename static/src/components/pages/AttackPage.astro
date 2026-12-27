@@ -45,9 +45,22 @@ const anchorFor = (id: string): string | undefined => {
     <span role="listitem" class="atk-count">{counts}</span>
   </div>
 
+  <p class="note atk-hint">{a.hoverHint}</p>
+
+  {/* Phone: the whole matrix in one look, and the way into each tactic. */}
+  <div class="atk-strip" role="group" aria-label={a.stripLabel} hidden>
+    {attack.tactics.map((tactic, i) => (
+      <button type="button" data-tactic={tactic.id} aria-pressed="false" aria-label={`${tactic.name}: ${tactic.techniques.length}`}>
+        {tactic.techniques.map((tech) => <i class={`atk-sq ${tech.level}`}></i>)}
+        <span class="mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      </button>
+    ))}
+    <button type="button" class="atk-all mono" data-tactic="" aria-pressed="false">{a.stripAll}</button>
+  </div>
+
   <div class="atk">
     {attack.tactics.map((tactic) => (
-    <div class="atk-col">
+    <div class="atk-col" data-tactic={tactic.id}>
       <h2 class="atk-tactic">{tactic.name}</h2>
       {tactic.techniques.map((tech) => (
         <div id={anchorFor(tech.id)} class={`atk-cell ${tech.level}`} tabindex="-1">
@@ -58,6 +71,7 @@ const anchorFor = (id: string): string | undefined => {
           <span class="atk-tip" role="tooltip" id={`tip-${tactic.id}-${tech.id}`}>{tech.level === 'prod' ? a.coveredBy : a.practisedIn}: {tech.by[lang]}</span>
         </div>
       ))}
+      {tactic.techniques.length === 0 && <p class="note atk-none">{a.stripEmpty}</p>}
     </div>
     ))}
   </div>
@@ -78,4 +92,22 @@ const anchorFor = (id: string): string | undefined => {
       else delete matrix.dataset.show;
     });
   }
+
+  // The strip opens one tactic at a time. A link to a technique opens its own.
+  const strip = document.querySelector<HTMLElement>('.atk-strip')!;
+  const tabs = [...strip.querySelectorAll<HTMLButtonElement>('button')];
+  const cols = [...matrix.querySelectorAll<HTMLElement>('.atk-col')];
+  const open = (id: string) => {
+    for (const t of tabs) t.setAttribute('aria-pressed', String(t.dataset.tactic === id));
+    for (const c of cols) c.classList.toggle('shut', id !== '' && c.dataset.tactic !== id);
+  };
+  const linked = () => (location.hash ? document.getElementById(location.hash.slice(1))?.closest<HTMLElement>('.atk-col') : null);
+  strip.hidden = false;
+  strip.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLButtonElement>('button');
+    if (t) open(t.dataset.tactic!);
+  });
+  open((linked() ?? cols.reduce((a, b) => (b.querySelectorAll('.atk-cell').length > a.querySelectorAll('.atk-cell').length ? b : a))).dataset.tactic!);
+  if (linked()) document.getElementById(location.hash.slice(1))!.scrollIntoView();
+  window.addEventListener('hashchange', () => { const c = linked(); if (c) open(c.dataset.tactic!); });
 </script>

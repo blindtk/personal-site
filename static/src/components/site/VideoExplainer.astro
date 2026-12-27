@@ -60,8 +60,9 @@ const weight = v.weight.replace('{kb}', String(kb)).replace('{s}', String(second
 </figure>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // Only for the looping videos (data-loop): play when visible, stop outside.
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = reducedMotion;
   for (const fig of document.querySelectorAll<HTMLElement>('.vx[data-loop]')) {
     const video = fig.querySelector('video')!;
     let visible = false;

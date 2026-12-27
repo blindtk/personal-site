@@ -106,3 +106,9 @@ repository.
   sinks the CSP forbids, and only after a HEAD confirms the site's CSP is in
   force. Its one `innerHTML` carries a justified `nosemgrep` for the
   project's own rule.
+
+**Later note (2026-12-27):** decision 2 no longer applies. The site dropped
+GSAP (see the note in ADR 0026) and moves with CSS, WAAPI, SVG and canvas; the
+third-party library it serves is `three`, for the 3D scenes only. Every page
+also has a "stop animations" switch in the footer, next to the system's
+reduced-motion setting: `scripts/reduced-motion.js` answers for both.

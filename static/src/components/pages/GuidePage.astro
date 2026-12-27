@@ -79,7 +79,7 @@ const jsStrings = {
       <fieldset class="levels">
         <legend>{s.levelsLabel}</legend>
         {LEVELS.map((l) => (
-          <label class="filter-chip"><input type="radio" name="level" value={l} checked={l === 1} /> {levelName(l)}</label>
+          <label class="filter-chip"><input type="radio" name="level" value={l} checked={l === 1} /> {levelName(l)} · {guide.measures.filter((m) => m.level <= l).length}</label>
         ))}
       </fieldset>
       <p class="level-desc" id="plan-desc">{s.levelDesc[1]}</p>
@@ -157,6 +157,7 @@ const jsStrings = {
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { detectDevices, loadDone, parseDevices, progress, saveDone, showsStep } from '../../scripts/guide.js';
   import { setupWalk } from '../guide/walk';
   import { hashDetails, onHashLink, openForPrint, reveal } from './disclosure';
@@ -169,7 +170,7 @@ const jsStrings = {
   const ticks = [...document.querySelectorAll<HTMLInputElement>('.tick input')];
   const levels = [...root.querySelectorAll<HTMLInputElement>('input[name="level"]')];
   const tiles = [...root.querySelectorAll<HTMLElement>('.tile')];
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = reducedMotion;
   let storage: Storage | null = null;
   let kept = true; // false once a save fails: from then on only this page knows the progress
   try { storage = window.localStorage; } catch { /* blocked: the plan works, it just isn't kept */ }
@@ -247,6 +248,8 @@ const jsStrings = {
       : p.minutesLeft > 0 ? `${status}, ${S.timeLeft.replace('{time}', time(p.minutesLeft))}` : status;
     const next = plan.find((m) => m.id === p.next);
     $('plan-next').hidden = !next;
+    // Its last measure done, the button goes: the focus moves to the result.
+    $('plan-status').tabIndex = -1;
     $('walk-start').hidden = !next;
     if (next) $('walk-start').dataset.walk = next.id;
     if (next) {

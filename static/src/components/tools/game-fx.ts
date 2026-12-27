@@ -1,11 +1,28 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
+import { reducedMotion } from '../../scripts/reduced-motion.js';
 
 // Motion shared by the two games. Everything here is decoration on top of a
 // result already written on the page: with reduced motion nothing runs, and
 // no caller waits for an animation to finish.
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = reducedMotion;
+
+/**
+ * The screen just changed under the pointer: the second half of a double
+ * click must not press whatever took the button's place. Keyboard clicks
+ * (detail 0) are deliberate and go through.
+ */
+export function ignoreDoubleClick(ms = 400) {
+  const stop = (e: MouseEvent) => {
+    if (e.detail === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  document.addEventListener('click', stop, true);
+  setTimeout(() => document.removeEventListener('click', stop, true), ms);
+}
+
 
 export const still = () => calm.matches;
 

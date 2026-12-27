@@ -100,13 +100,14 @@ const k = (hits: number[]) => (hits.length ? hits.join(' ') : undefined);
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { scoreSteps } from '../../scripts/scorer-demo.js';
 
   const root = document.getElementById('scorer');
   if (root) {
     const demo = JSON.parse(root.dataset.demo ?? '{}');
     const S = JSON.parse(root.dataset.strings ?? '{}');
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const still = reducedMotion;
     const panels = [...root.querySelectorAll<HTMLElement>('[data-sc-panel]')];
     const picks = [...root.querySelectorAll<HTMLButtonElement>('[data-sc-pick]')];
     root.querySelector<HTMLElement>('.sc-pick')!.hidden = false;

@@ -10,7 +10,31 @@
 // between being just below the screen and entering it.
 (() => {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (still.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
+
+  // ---- "Stop animations" (footer): one switch for the whole site, kept for
+  // the next page. The class does the CSS (global.css), the event tells the
+  // scripts (scripts/reduced-motion.js).
+  const html = document.documentElement;
+  const button = document.getElementById('still-toggle');
+  const stopped = () => still.matches || html.classList.contains('still');
+  const apply = () => {
+    if (!button) return;
+    button.hidden = still.matches; // the system already said it
+    button.textContent = html.classList.contains('still') ? button.dataset.resume : button.dataset.stop;
+  };
+  try { html.classList.toggle('still', localStorage.getItem('still') === '1'); } catch { /* storage blocked */ }
+  apply();
+  still.addEventListener('change', apply);
+  button?.addEventListener('click', () => {
+    const on = html.classList.toggle('still');
+    try { if (on) localStorage.setItem('still', '1'); else localStorage.removeItem('still'); } catch { /* this page only */ }
+    apply();
+    document.dispatchEvent(new Event('stillchange'));
+    // The drawing loops wake up on the event they already listen to.
+    if (!on) document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+  if (stopped() || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
   const BLOCKS = [
     'main > section > .section-title', 'main .prose-section', 'main .scene-lead', 'main .scene-box',
@@ -69,7 +93,9 @@
 
   const all_ = () => document.querySelectorAll('.rv').forEach((el) => el.classList.remove('rv'));
   window.addEventListener('beforeprint', () => { near.disconnect(); enter.disconnect(); all_(); });
-  still.addEventListener('change', () => { near.disconnect(); enter.disconnect(); all_(); });
+  const end = () => { near.disconnect(); enter.disconnect(); all_(); };
+  still.addEventListener('change', end);
+  document.addEventListener('stillchange', end);
   // Keyboard focus never lands on something that cannot be seen.
   document.addEventListener('focusin', (e) => {
     const el = blocks.find((b) => b.contains(e.target));

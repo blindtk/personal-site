@@ -40,8 +40,6 @@ const strings = {
   legendStopped: m.legendStopped,
   legendStoppedLapse: m.legendStoppedLapse,
   legendStoppedBatch: m.legendStoppedBatch,
-  view3d: m.view3d,
-  viewList: m.viewList,
   workerOk: m.workerOk,
   workerDown: m.workerDown,
   loading3d: m.loading3d,
@@ -53,12 +51,17 @@ const strings = {
   <div class="section-title"><h2 id="h-map">{m.title}</h2></div>
   <p class="arch-body">{m.intro}</p>
 
+  <p class="sm-switch" data-sm-switch hidden>
+    <button type="button" class="btn ghost small" data-sm-view="list" aria-pressed="true">{m.viewList}</button>
+    <button type="button" class="btn ghost small" data-sm-view="3d" aria-pressed="false">{m.view3d}</button>
+    <span class="mono" data-sm-msg role="status"></span>
+  </p>
   <div class="sm-stage" data-vt="site-map" data-xray="siteMap" data-xray-chunk="site-map-scene,three.module">
     <canvas class="sm-canvas" role="img" aria-label={m.sceneLabel} hidden></canvas>
     <span class="sm-zone mono" data-node="__zone" aria-hidden="true" hidden>{m.zone}</span>
     <ul class="sm-list">
       {nodes.map((n) => (
-        <li>
+        <li class={`n-${n.id}`}>
           {n.href ? (
             <a class="sm-node" data-node={n.id} href={n.href}><b class="mono">{n.name}</b><span class="sm-desc">{n.desc}</span></a>
           ) : (
@@ -79,10 +82,10 @@ const strings = {
     <li data-stopped hidden><i class="sm-sw red" aria-hidden="true"></i><span></span></li>
     <li><i class="sm-sw dashed" aria-hidden="true"></i>{m.legendRead}</li>
   </ul>
-  <button type="button" class="btn ghost small sm-3d" data-sm-3d hidden>{m.view3d}</button>
 </section>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { fetchJsonOnce } from '../../scripts/fetch-once.js';
   import { firewallStopped, pulseCadence } from '../../scripts/home-proof.js';
   import type { SiteMapScene } from './site-map-scene';
@@ -94,8 +97,10 @@ const strings = {
     const api = root.dataset.api ?? '';
     const stage = root.querySelector<HTMLElement>('.sm-stage')!;
     const canvas = stage.querySelector('canvas')!;
-    const btn = root.querySelector<HTMLButtonElement>('[data-sm-3d]')!;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const views = root.querySelector<HTMLElement>('[data-sm-switch]')!;
+    const [asList, as3d] = views.querySelectorAll<HTMLButtonElement>('button');
+    const msg = views.querySelector<HTMLElement>('[data-sm-msg]')!;
+    const still = reducedMotion;
     const wide = window.matchMedia('(min-width: 900px)');
     const hasGl = 'WebGLRenderingContext' in window;
     let scene: SiteMapScene | null = null;
@@ -130,14 +135,17 @@ const strings = {
       stage.classList.toggle('is-3d', three);
       root!.querySelector<HTMLElement>('.sm-zone')!.hidden = !three;
       root!.querySelector<HTMLElement>('.sm-rot')!.hidden = !(three && scene);
-      btn.textContent = three ? S.viewList : S.view3d;
+      asList.setAttribute('aria-pressed', String(!three));
+      as3d.setAttribute('aria-pressed', String(three));
       // The loop stops while the canvas is hidden; this starts it again.
       if (three) scene?.setCadence(cadence);
     }
 
+    let loading = false;
     async function mount() {
-      btn.disabled = true;
-      btn.textContent = S.loading3d;
+      if (loading) return;
+      loading = true;
+      msg.textContent = S.loading3d;
       try {
         const { mountSiteMap } = await import('./site-map-scene');
         const labels = new Map<string, HTMLElement>();
@@ -150,20 +158,28 @@ const strings = {
         for (const b of stage.querySelectorAll<HTMLButtonElement>('[data-rot]')) {
           b.addEventListener('click', () => scene?.rotate(Number(b.dataset.rot) as 1 | -1));
         }
-        // In 3D only the names show: the way back to the list, with each
-        // component's description, has to stay in reach.
-        btn.disabled = false;
-        btn.hidden = false;
         show(true);
-        btn.addEventListener('click', () => show(!stage.classList.contains('is-3d')));
+        msg.textContent = '';
       } catch {
         show(false);
-        btn.hidden = false;
-        btn.textContent = S.no3d;
+        as3d.hidden = true;
+        msg.textContent = S.no3d;
+      } finally {
+        loading = false;
       }
     }
 
+    // The switch stays above the map, so it never moves; the list and the
+    // scene have different heights, so what was picked comes into view.
+    const pick = async (three: boolean) => {
+      if (three && !scene) await mount(); else show(three);
+      if (views.getBoundingClientRect().top < 0) views.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
+    };
+    asList.addEventListener('click', () => { void pick(false); });
+    as3d.addEventListener('click', () => { void pick(true); });
+
     if (hasGl) {
+      views.hidden = false;
       if (wide.matches) {
         // Wide screen: the 3D map is the page's goal — it loads when the
         // section nears, with no click.
@@ -173,9 +189,6 @@ const strings = {
           mount();
         }, { rootMargin: '300px 0px' });
         io.observe(stage);
-      } else {
-        btn.hidden = false;
-        btn.addEventListener('click', mount, { once: true });
       }
     }
   }
@@ -274,8 +287,7 @@ const strings = {
     display: flex;
     gap: 0.4rem;
   }
-  .sm-rot[hidden],
-  .sm-3d[hidden] {
+  .sm-rot[hidden] {
     display: none;
   }
   .sm-legend {
@@ -326,8 +338,32 @@ const strings = {
   @media (min-width: 1100px) {
     #site-map > .sm-stage { grid-column: 1 / -1; }
   }
-  .sm-3d {
-    justify-self: start;
-    margin-top: 0.7rem;
+  .sm-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.9rem 0 0; }
+  .sm-switch[hidden] { display: none; }
+  .sm-switch .btn { min-height: 44px; }
+  .sm-switch .btn[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+  .sm-switch .mono { font-size: 0.78rem; color: var(--muted); }
+
+  /* Phone: the request's route, top to bottom on one rail, then what the
+     Worker reads, as chips. The descriptions stay for screen readers. */
+  @media (max-width: 40rem) {
+    .sm-stage:not(.is-3d) .sm-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.9rem 0.4rem; position: relative; }
+    .sm-stage:not(.is-3d) li { grid-column: span 2; position: relative; }
+    .sm-stage:not(.is-3d) .sm-node { padding: 0.5rem 0.6rem; min-height: 44px; font-size: 0.85rem; border-style: dashed; background: var(--bg); }
+    .sm-stage:not(.is-3d) .sm-node b { color: var(--text); font-weight: 400; overflow-wrap: anywhere; }
+    .sm-stage:not(.is-3d) .sm-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sm-stage:not(.is-3d) :is(.n-visitor, .n-waf) { grid-column: 1 / -1; }
+    .sm-stage:not(.is-3d) :is(.n-pages, .n-worker) { grid-column: span 3; }
+    .sm-stage:not(.is-3d) :is(.n-visitor, .n-waf, .n-pages, .n-worker) .sm-node { border-style: solid; background: var(--bg-raise); }
+    .sm-stage:not(.is-3d) :is(.n-visitor, .n-waf, .n-pages, .n-worker) .sm-node b { color: var(--accent); font-weight: 600; }
+    .sm-stage:not(.is-3d) :is(.n-visitor, .n-waf) .sm-desc { position: static; width: auto; height: auto; clip-path: none; }
+    .sm-stage:not(.is-3d) .n-waf .sm-node { border-color: var(--accent-2); }
+    .sm-stage:not(.is-3d) .n-waf .sm-node b { color: var(--accent-2); }
+    .sm-stage:not(.is-3d) :is(.n-visitor, .n-waf)::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 0.9rem; background: linear-gradient(var(--accent), var(--accent)) center / 2px 100%; }
+    .sm-stage:not(.is-3d) .n-visitor::before { content: ''; position: absolute; z-index: 1; left: calc(50% - 3px); top: 100%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sm-stage:not(.is-3d) .n-visitor::before { animation: sm-drop 2.4s ease-in infinite; }
+    }
   }
+  @keyframes sm-drop { 0% { opacity: 1; transform: translateY(-4px); } 35% { opacity: 1; transform: translateY(12px); } 45%, 100% { opacity: 0; transform: translateY(14px); } }
 </style>

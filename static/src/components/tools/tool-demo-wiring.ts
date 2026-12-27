@@ -3,11 +3,12 @@
 // Each tile runs its demo once: when it scrolls into view, one after the
 // other, or straight away on hover or focus. The module with the tools' logic is only
 // downloaded on the first demo.
+import { reducedMotion } from '../../scripts/reduced-motion.js';
 export function wireToolDemos(root: HTMLElement | null) {
   if (!root) return;
   const words = JSON.parse(root.dataset.words ?? '{}');
   const csp = root.dataset.csp ?? '';
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const still = reducedMotion;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
   const done = new Set<string>();
   async function run(tile: HTMLElement) {

@@ -77,9 +77,10 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
 </BaseLayout>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // Prose highlights sweep in once, when they come into view.
   const prose = document.querySelector<HTMLElement>('.about-prose');
-  if (prose && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  if (prose && !reducedMotion.matches) {
     prose.classList.add('anim');
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -197,7 +198,6 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
   }
   .award-card img.middle { object-position: center 45%; }
   /* Reached from the career line: below the sticky nav, with a ring. */
-  .award-card { scroll-margin-top: calc(var(--nav-h) + 1rem); }
   .award-card:focus { outline: none; }
   .award-card:target { outline: 2px solid var(--accent-2); outline-offset: 2px; }
   .award-card figcaption {

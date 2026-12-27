@@ -42,6 +42,15 @@ const jsStrings = s;
     </div>
   </div>
 
+  <figure class="mirror-portrait" id="mirror-portrait" hidden>
+    <svg viewBox="0 0 160 160" aria-hidden="true"></svg>
+    <figcaption>
+      <strong class="mono">{s.portraitTitle}</strong>
+      <span id="mirror-portrait-text" role="status">{s.portraitText}</span>
+      <button type="button" class="btn ghost small" id="mirror-portrait-try">{s.portraitTry}</button>
+    </figcaption>
+  </figure>
+
   <div class="mirror-cross" id="mirror-cross" hidden>
     <b class="mono">⇄ {s.crossLabel}</b>
     <p id="mirror-cross-text"></p>
@@ -52,6 +61,7 @@ const jsStrings = s;
 
 <script>
   import { crossCheck } from '../../scripts/cross-check.js';
+  import { bitsOf, changedBits } from '../../scripts/hash-bits.js';
 
   const root = document.getElementById('mirror')!;
   const base = root.dataset.api ?? '';
@@ -135,6 +145,41 @@ const jsStrings = s;
     row(localEl, S.lDnt, dnt ? S.dntOn : gpc ? S.dntGpc : S.dntUnset, dnt || gpc ? '' : 'dim');
   }
 
+  // ---- the silhouette: the same local values as a 16×16 picture ----
+  async function portrait() {
+    const figure = document.getElementById('mirror-portrait')!;
+    const text = document.getElementById('mirror-portrait-text')!;
+    const btn = document.getElementById('mirror-portrait-try')!;
+    const values = [...localEl.querySelectorAll('.v')].map((v) => v.textContent ?? '');
+    const digest = async (list: string[]) => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(list.join('\n')));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    };
+    const mine = await digest(values);
+    // Row 1 is the time zone.
+    const other = await digest(values.map((v, i) => (i === 1 ? `Pacific/Auckland${v}` : v)));
+    const cells = Array.from({ length: 256 }, (_, i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      for (const [k, v] of [['x', (i % 16) * 10 + 1], ['y', Math.floor(i / 16) * 10 + 1], ['width', 8], ['height', 8], ['rx', 1.5]]) c.setAttribute(String(k), String(v));
+      return c;
+    });
+    const moved = new Set(changedBits(mine, other));
+    let changed = false;
+    const draw = () => {
+      const bits = bitsOf(changed ? other : mine);
+      cells.forEach((c, i) => c.setAttribute('class', `${bits[i] ? 'one' : ''}${changed && moved.has(i) ? ' moved' : ''}`));
+    };
+    btn.addEventListener('click', () => {
+      changed = !changed;
+      draw();
+      text.textContent = changed ? S.portraitMoved.replace('{n}', String(moved.size)) : S.portraitText;
+      btn.textContent = changed ? S.portraitBack : S.portraitTry;
+    });
+    draw();
+    figure.querySelector('svg')!.append(...cells);
+    figure.hidden = false;
+  }
+
   // ---- server panel: via the Worker (/api/mirror) ----
   function renderServer(d: any) {
     serverEl.replaceChildren();
@@ -169,6 +214,7 @@ const jsStrings = s;
         .replace('{tz}', tz);
     }
 
+    if (document.activeElement === statusEl) { serverEl.tabIndex = -1; serverEl.hidden = false; serverEl.focus(); }
     statusEl.hidden = true;
     document.getElementById('mirror-log-server')!.hidden = false;
     serverEl.hidden = false;
@@ -198,7 +244,21 @@ const jsStrings = s;
     retryBtn.hidden = false;
   }
 
-  retryBtn.addEventListener('click', loadServer);
+  statusEl.tabIndex = -1;
+  retryBtn.addEventListener('click', () => { statusEl.focus(); void loadServer(); });
   renderLocal();
+  portrait().catch(() => { /* no WebCrypto: the list says it all */ });
   loadServer();
 </script>
+
+<style>
+  .mirror-portrait { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin: 1.2rem 0; }
+  .mirror-portrait[hidden] { display: none; }
+  .mirror-portrait svg { flex: 0 1 13rem; width: 13rem; height: auto; }
+  .mirror-portrait :global(rect) { fill: var(--bg-raise-2); transition: fill 0.35s ease; }
+  .mirror-portrait :global(rect.one) { fill: var(--accent); }
+  .mirror-portrait :global(rect.moved) { stroke: var(--accent-2); stroke-width: 1.5; }
+  .mirror-portrait :global(rect.one.moved) { fill: var(--accent-2); }
+  .mirror-portrait figcaption { flex: 1 1 14rem; display: grid; justify-items: start; gap: 0.6rem; color: var(--muted); }
+  .mirror-portrait strong { color: var(--text); }
+</style>

@@ -41,12 +41,13 @@ const s = t(lang).home.scene;
   <p class="scene-wait mono" aria-hidden="true"><span class="n">0</span> {s.waiting}</p>
   <div class="scene-ctl" hidden>
     <button type="button" class="btn scene-attack" id="bridge-attack">{s.attack}</button>
-    <button type="button" class="btn ghost small scene-pause" id="bridge-pause" aria-pressed="false" aria-label={s.pause}><span class="ico" aria-hidden="true"></span></button>
+    <button type="button" class="btn ghost small scene-pause" id="bridge-pause" aria-label={s.pause}><span class="ico" aria-hidden="true"></span></button>
   </div>
 </div>
 </div>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import type { BridgeScene } from './bridge-scene';
   import { INCIDENT } from '../../scripts/bridge-sim.js';
   import { createGovernor } from '../../scripts/frame-governor.js';
@@ -62,7 +63,7 @@ const s = t(lang).home.scene;
   const attack = document.getElementById('bridge-attack') as HTMLButtonElement;
   const pause = document.getElementById('bridge-pause') as HTMLButtonElement;
   const gates = [...root.querySelectorAll<HTMLElement>('.scene-gate')];
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = reducedMotion;
   const narrow = window.matchMedia('(max-width: 47.99rem)');
   const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
   const fmt = new Intl.NumberFormat(hud.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB');
@@ -178,7 +179,7 @@ const s = t(lang).home.scene;
     });
     const toggle = () => {
       paused = !paused;
-      pause.setAttribute('aria-pressed', String(paused));
+      pause.classList.toggle('is-paused', paused);
       pause.setAttribute('aria-label', paused ? S.play : S.pause);
       sync();
     };

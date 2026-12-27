@@ -90,6 +90,7 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
 </figure>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   // The packets (SMIL) only move with the constellation on screen and the tab visible.
   const svg = document.querySelector<SVGSVGElement>('#constellation .cx-svg');
 
@@ -119,10 +120,27 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
   }
   if (svg && 'pauseAnimations' in svg) {
     let onScreen = false;
-    const sync = () => (onScreen && !document.hidden ? svg.unpauseAnimations() : svg.pauseAnimations());
+    const sync = () => (onScreen && !document.hidden && !reducedMotion.matches ? svg.unpauseAnimations() : svg.pauseAnimations());
     svg.pauseAnimations();
     new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(svg);
     document.addEventListener('visibilitychange', sync);
+    reducedMotion.addEventListener('change', sync);
+
+    // Phone: the links are told one at a time, each with its line lit.
+    const list = document.querySelector<HTMLElement>('.cx-list')!;
+    const phone = window.matchMedia('(max-width: 639px)');
+    const lines = svg.querySelectorAll('.cx-edge');
+    let at = -1;
+    const tell = () => {
+      const on = phone.matches && !reducedMotion.matches;
+      list.classList.toggle('one', on);
+      if (on && (!onScreen || document.hidden)) return;
+      at = on ? (at + 1) % lines.length : -1;
+      [...list.children].forEach((li, i) => li.classList.toggle('now', i === at));
+      lines.forEach((l, i) => { l.classList.toggle('lit', i === at); l.classList.toggle('off', on && i !== at); });
+    };
+    tell();
+    setInterval(tell, 3200);
   }
 </script>
 
@@ -230,6 +248,9 @@ const edges = graph.edges.map((e, i) => ({ ...e, i, ...edgePath(byId[e.from], by
     font-size: 0.78rem;
     color: var(--muted);
   }
+  .cx-list.one { display: grid; color: var(--text); }
+  .cx-list.one li { grid-area: 1 / 1; opacity: 0; transition: opacity 0.3s ease; }
+  .cx-list.one li.now { opacity: 1; }
   @media (min-width: 640px) {
     .cx-list {
       position: absolute;

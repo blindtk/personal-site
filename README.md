@@ -59,7 +59,7 @@ That scale is deliberate; see
 | **Tool micro-demos and request counter** — tools grouped by where they run (browser only, with the server, games); each tile runs its real logic on a known vector (RFC 1321, HIBP prefix, this site's CSP…); each tool page counts the requests that could carry your data, live | `/ferramentas/` | No |
 | **Sweeping radar** — the Radar feed on a radar: a sector per source, distance = age, hover to read, click to open | `/radar/` | `/api/radar` |
 | **Project constellation** — how the projects really connect (documented flows only), drawn on scroll | `/projetos/` | No |
-| **Star galaxy** — the 751-repo catalog as clusters, each star sized by its GitHub stars (log scale, with a legend); zoom into one to filter the list | `/links/` | No |
+| **Star galaxy** — the GitHub-stars catalog as clusters, each star sized by its GitHub stars (log scale, with a legend); zoom into one to filter the list | `/links/` | No |
 | **Live category scorer** — three real stars scored by star-organizer's real rules (topic 3, keyword 2, language 1, threshold 2), point by point | `/projetos/star-organizer/` | No |
 | **Shell session → ATT&CK** — an example honeypot session typed out, each command tagged with its technique and lighting its tactic | `/projetos/threat-intel/` | No |
 | **CSP budget** — the real CSP growing one SHA-256 hash per inline block until it passes Cloudflare Pages' 2000-character line limit | `/este-site/` | No |
@@ -70,7 +70,7 @@ That scale is deliberate; see
 | **Protection guide** — what to do on the phone, at the bank and at home for people living in Portugal, with a test for each measure, and steps for when it has already happened; progress stays in the browser | `/guia/` | No |
 | **CV** — one A4 page, on the site and as a PDF (dark or light) rendered from that same page; the page stops offering a PDF that no longer matches its content (`static/scripts/gen-cv-pdf.mjs`) | `/cv/` | No |
 | **MITRE ATT&CK heatmap** | `/attack/` | No |
-| **Lab** — a terminal and the site's tools in windows | `/lab/` | No |
+| **Lab** — a terminal and four of the site's tools in windows | `/lab/` | No |
 
 Every page also exists in English under `/en/`. The tools that use the
 Worker carry a "requires server" badge, and Worker-backed panels show a
@@ -80,7 +80,7 @@ no IP address anywhere — see its
 
 ## Why so much for a personal site?
 
-Nearly two hundred automated tests, more than a dozen CI workflows, and a
+More than six hundred automated tests, more than a dozen CI workflows, and a
 growing set of ADRs are disproportionate for what a personal site does —
 unless the disproportion *is* the point. This repository exists to
 demonstrate security-engineering practice at a scale where the controls

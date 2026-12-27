@@ -22,7 +22,7 @@ const NAMES = {
   'T1110.004': 'Credential Stuffing',
   'T1140': 'Deobfuscate/Decode Files or Information',
   'T1210': 'Exploitation of Remote Services',
-  'T1222.002': 'Linux and Mac File and Directory Permissions Modification',
+  'T1222.002': 'Linux and Mac Permissions',
   'T1489': 'Service Stop',
   'T1496': 'Resource Hijacking',
   'T1552.001': 'Credentials In Files',

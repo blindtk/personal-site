@@ -3,7 +3,8 @@
 
 // Sweeping radar (/radar/) — pure logic, no DOM. Places each Radar item
 // (normalizeRadar) on a disc: one sector per source, the distance from the
-// centre is the age (the centre is now) and the angle inside the sector is
+// centre is the age (the centre is now, on a square-root scale: most items
+// are days old, not weeks) and the angle inside the sector is
 // stable (hash of the link), so the same alert stays in the same spot
 // between visits.
 
@@ -17,6 +18,11 @@ export function hashUnit(s) {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return h / 2 ** 32;
+}
+
+/** Distance from the centre, on the unit disc, of an item `ageDays` old. */
+export function ageRadius(ageDays, days = 30) {
+  return 0.1 + 0.85 * Math.sqrt(ageDays / days);
 }
 
 /**
@@ -45,7 +51,7 @@ export function scopeBlips(items, sources, now, { days = 30 } = {}) {
     if (i === undefined || !Number.isFinite(t)) continue;
     const ageDays = Math.max(0, (now - t) / DAY);
     if (ageDays > days) { older += 1; continue; }
-    const r = 0.1 + 0.85 * (ageDays / days);
+    const r = ageRadius(ageDays, days);
     const angle = sectors[i].start + (0.1 + 0.8 * hashUnit(`${item.url}|${item.title}`)) * width;
     blips.push({ x: r * Math.sin(angle), y: -r * Math.cos(angle), r, angle, ageDays, item });
   }

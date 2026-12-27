@@ -93,6 +93,7 @@ const jsStrings = {
 </div>
 
 <script>
+  import { reducedMotion } from '../../scripts/reduced-motion.js';
   import { parseExif, isJpeg, gpsToDecimal, formatDecimal, formatExposure, ORIENTATION_LABELS } from '../../scripts/exif.js';
 
   const DEMO_URL = '/ferramentas/exif-demo.jpg';
@@ -158,7 +159,7 @@ const jsStrings = {
     const land = css.getPropertyValue('--faint');
     const pin = css.getPropertyValue('--accent-2');
     const dots = landDots(geo);
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = reducedMotion.matches;
     const t0 = performance.now();
     // Inhabited latitudes only: the poles would take a quarter of the picture.
     // A photo from further out stretches it to fit.
@@ -275,6 +276,12 @@ const jsStrings = {
       const bytes = new Uint8Array(await blob.arrayBuffer());
       if (!isJpeg(bytes)) { fail(S.notJpeg); return; }
       const url = URL.createObjectURL(blob);
+      // No metadata in a file that does not even open is not «normal».
+      if (!parseExif(bytes)) {
+        const probe = new Image();
+        probe.src = url;
+        await probe.decode();
+      }
       render(name, bytes, url);
     } catch {
       fail(S.invalidFile);
@@ -435,7 +442,7 @@ const jsStrings = {
     border: 1px solid var(--accent-2);
     border-left-width: 3px;
     border-radius: var(--radius);
-    background: rgba(240, 180, 92, 0.07);
+    background: color-mix(in srgb, var(--accent-2) 7%, transparent);
     padding: 0.9rem 1.1rem;
     margin-top: 1.2rem;
     color: var(--accent-2);
