@@ -14,6 +14,17 @@ export function shuffle(items, rng = Math.random) {
   return a;
 }
 
+/** Correct answers in a row: the one running now, and the longest. */
+export function streaks(results) {
+  let now = 0;
+  let best = 0;
+  for (const ok of results) {
+    now = ok ? now + 1 : 0;
+    best = Math.max(best, now);
+  }
+  return { now, best };
+}
+
 /** Only accepts a decimal integer 0..max; any junk in localStorage becomes null. */
 export function parseBest(raw, max = Number.MAX_SAFE_INTEGER) {
   if (typeof raw !== 'string' || !/^\d{1,9}$/.test(raw)) return null;

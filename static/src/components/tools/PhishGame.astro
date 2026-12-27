@@ -30,24 +30,31 @@ const jsStrings = { ...s, scenarios };
       <span id="ph-lives"></span>
       <span id="ph-level"></span>
       <span id="ph-score"></span>
+      <span class="game-streak" id="ph-streak"></span>
       <span id="ph-count"></span>
     </div>
     <div class="ph-timer" id="ph-timer">
       <div class="meter" aria-hidden="true"><div class="fill" id="ph-meter"></div></div>
       <span class="note" id="ph-seconds"></span>
     </div>
-    <div id="ph-card" tabindex="-1"></div>
+    <div class="ph-table">
+      <div id="ph-card" tabindex="-1"></div>
+      <span class="ph-stamp ph-stamp-bad" id="ph-stamp-phishing" aria-hidden="true">{s.phish}</span>
+      <span class="ph-stamp" id="ph-stamp-legit" aria-hidden="true">{s.legit}</span>
+    </div>
     <div class="btn-row ph-answers">
-      <button type="button" class="btn" id="ph-btn-phishing">1 · {s.phish}</button>
-      <button type="button" class="btn ghost" id="ph-btn-legit">2 · {s.legit}</button>
+      <button type="button" class="btn ghost" id="ph-btn-phishing">← {s.phish}</button>
+      <button type="button" class="btn ghost" id="ph-btn-legit">{s.legit} →</button>
     </div>
     <div id="ph-feedback" aria-live="polite"></div>
   </section>
 
   <section id="ph-end" hidden>
-    <h2 id="ph-end-title"></h2>
+    <h2 id="ph-end-title" tabindex="-1"></h2>
     <p class="game-final" id="ph-end-score"></p>
+    <p class="game-track" id="ph-run" aria-hidden="true"></p>
     <p id="ph-end-hits"></p>
+    <p id="ph-end-fooled" hidden></p>
     <p class="note" id="ph-end-best"></p>
     <h2>{s.rulesTitle}</h2>
     <ol class="game-rules">
@@ -60,14 +67,15 @@ const jsStrings = { ...s, scenarios };
 </div>
 
 <script>
-  import { createGame, fromText, locate, segments, LIVES } from '../../scripts/phish-game.js';
-  import { loadBest, saveBest } from '../../scripts/game-kit.js';
+  import { createGame, fromText, locate, segments, missedKinds, LIVES, GAME_LENGTH } from '../../scripts/phish-game.js';
+  import { loadBest, saveBest, streaks } from '../../scripts/game-kit.js';
+  import { fx, shake, pop, countUp, still } from './game-fx';
 
   const root = document.getElementById('ph-tool')!;
   const S = JSON.parse(root.dataset.strings!);
   const $ = (id: string) => document.getElementById(id)!;
 
-  const BEST_KEY = 'phish-best';
+  const BEST_KEY = 'phish-best-15'; // a game used to be the whole deck: not comparable
   let storage: Storage | null = null;
   try { storage = window.localStorage; } catch { /* blocked: no persistent record */ }
 
@@ -83,6 +91,8 @@ const jsStrings = { ...s, scenarios };
   let timed = true;
   let timer = 0;
   let current: any = null;
+  let run: boolean[] = [];
+  let fooledBy: any[] = [];
 
   function refreshBest() {
     const best = loadBest(storage, BEST_KEY);
@@ -107,6 +117,7 @@ const jsStrings = { ...s, scenarios };
         const sig = sc.signals[seg.signal];
         const mark = el('mark', `ph-sig ph-${sig.tone}`);
         mark.dataset.kind = sig.kind;
+        mark.dataset.n = String(seg.signal);
         mark.append(seg.text);
         mark.append(el('sup', 'ph-n', String(seg.signal + 1)));
         parent.append(mark);
@@ -145,7 +156,13 @@ const jsStrings = { ...s, scenarios };
 
   function renderStatus() {
     const st = game!.state;
-    $('ph-lives').textContent = `${S.lives}: ${'♥'.repeat(st.lives)}${'·'.repeat(LIVES - st.lives)}`;
+    $('ph-lives').replaceChildren(
+      `${S.lives}: `,
+      ...Array.from({ length: LIVES }, (_, i) => el('span', i < st.lives ? 'ph-life' : 'ph-life gone', '♥')),
+    );
+    $('ph-lives').setAttribute('aria-label', `${S.lives}: ${st.lives}`);
+    const { now } = streaks(run);
+    $('ph-streak').textContent = now > 1 ? S.streak.replace('{n}', now) : '';
     $('ph-level').textContent = `${S.level}: ${game!.level()}`;
     $('ph-score').textContent = `${S.score}: ${st.score}`;
     $('ph-count').textContent = `${S.progress} ${st.number}`;
@@ -158,10 +175,12 @@ const jsStrings = { ...s, scenarios };
     const meter = $('ph-meter');
     meter.style.width = `${(left / game!.limitMs()) * 100}%`;
     meter.style.backgroundColor = left < 4000 ? 'var(--danger)' : left < 8000 ? 'var(--accent-2)' : 'var(--accent)';
+    $('ph-timer').classList.toggle('urgent', left < 4000);
     $('ph-seconds').textContent = `${S.timeLeft}: ${Math.ceil(left / 1000)} s`;
   }
 
   function setAnswers(on: boolean) {
+    if (on) for (const b of root.querySelectorAll<HTMLElement>('.ph-answers .btn')) delete b.dataset.mine;
     for (const id of ['ph-btn-phishing', 'ph-btn-legit']) ($(id) as HTMLButtonElement).disabled = !on;
   }
 
@@ -170,6 +189,10 @@ const jsStrings = { ...s, scenarios };
     current = game!.next();
     if (!current) { finish(); return; }
     renderCard(current, false);
+    lean(0);
+    $('ph-play').classList.add('asking');
+    // It arrives the way a message does.
+    fx($('ph-card'), [{ opacity: 0, transform: 'translateY(-28px) scale(0.97)' }, {}], { duration: 360 });
     renderStatus();
     renderTimer();
     setAnswers(true);
@@ -187,10 +210,15 @@ const jsStrings = { ...s, scenarios };
 
   function feedback(r: any) {
     window.clearInterval(timer);
+    run.push(r.correct);
+    if (!r.correct) fooledBy.push(r.scenario);
     setAnswers(false);
     renderCard(r.scenario, true);
     renderStatus();
     show('ph-timer', false);
+    $('ph-play').classList.remove('asking');
+    lean(0);
+    stampDown(r);
     const box = el('div', `ph-result ${r.correct ? 'ph-good' : 'ph-miss'}`);
     const headline = r.correct
       ? S.resultCorrect.replace('{n}', r.points)
@@ -217,14 +245,92 @@ const jsStrings = { ...s, scenarios };
     nextRow.append(next);
     box.append(nextRow);
     $('ph-feedback').replaceChildren(box);
+    // The signs light up in the message in the order the list explains them.
+    r.scenario.signals.forEach((_: any, i: number) => {
+      const at = 420 + i * 260;
+      const mark = root.querySelector(`.ph-sig[data-n="${i}"]`);
+      fx(mark, [{ backgroundColor: 'transparent', textDecorationColor: 'transparent' }, {}], { duration: 300, delay: at });
+      fx(list.children[i], [{ opacity: 0, transform: 'translateX(-10px)' }, {}], { duration: 300, delay: at });
+      list.children[i].addEventListener('pointerenter', () => mark?.classList.add('lit'));
+      list.children[i].addEventListener('pointerleave', () => mark?.classList.remove('lit'));
+    });
+    if (r.leveledUp && !r.over) pop($('ph-level'), 300);
     next.focus({ preventScroll: true });
-    // Verdict first; focusing «Next» used to scroll past the explanation.
-    box.scrollIntoView({ block: box.getBoundingClientRect().height > window.innerHeight * 0.6 ? 'start' : 'nearest' });
+    // Verdict first; focusing «Next» used to scroll past the explanation. The
+    // page only leaves the message once every sign in it has lit up.
+    const follow = () => {
+      const tall = box.getBoundingClientRect().height > window.innerHeight * 0.6;
+      if (box.isConnected) box.scrollIntoView({ block: tall ? 'start' : 'nearest', behavior: still() ? 'instant' : 'smooth' });
+    };
+    if (still()) follow();
+    else window.setTimeout(follow, 720 + r.scenario.signals.length * 260);
   }
+
+  // ---------- Dragging the message ----------
+  const card = $('ph-card');
+  const stamps = { phishing: $('ph-stamp-phishing'), legit: $('ph-stamp-legit') };
+  const reach = () => Math.min(150, card.offsetWidth * 0.32);
+  let drag: { id: number; x: number; dx: number } | null = null;
+
+  function lean(dx: number) {
+    card.style.transform = dx ? `translateX(${dx}px) rotate(${dx / 40}deg)` : '';
+    const p = Math.min(1, Math.abs(dx) / reach());
+    stamps.phishing.style.opacity = dx < 0 ? String(p) : '0';
+    stamps.legit.style.opacity = dx > 0 ? String(p) : '0';
+  }
+
+  /** The player's own answer lands on the card like a rubber stamp. */
+  function stampDown(r: any) {
+    const mine = r.timedOut ? null : r.correct === (r.scenario.verdict === 'phishing') ? 'phishing' : 'legit';
+    if (mine) {
+      fx(
+        stamps[mine],
+        [
+          { opacity: 0, transform: 'rotate(-12deg) scale(2.2)' },
+          { opacity: 1, transform: 'rotate(-12deg) scale(1)', offset: 0.18 },
+          { opacity: 1, transform: 'rotate(-12deg) scale(1)', offset: 0.75 },
+          { opacity: 0, transform: 'rotate(-12deg) scale(1)' },
+        ],
+        { duration: 1100, fill: 'none' },
+      );
+    }
+    if (!r.correct) {
+      shake(card, 180);
+      const lost = root.querySelectorAll('.ph-life')[r.lives];
+      fx(lost, [{ color: 'var(--danger)', transform: 'scale(1.9)' }, {}], { duration: 600, delay: 180 });
+    } else if (streaks(run).now > 1) pop($('ph-streak'), 180);
+  }
+
+  card.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || !e.isPrimary || game?.state.phase !== 'question') return;
+    drag = { id: e.pointerId, x: e.clientX, dx: 0 };
+  });
+  card.addEventListener('pointermove', (e) => {
+    if (drag?.id !== e.pointerId || game?.state.phase !== 'question') return;
+    drag.dx = e.clientX - drag.x;
+    if (Math.abs(drag.dx) > 6 && !card.hasPointerCapture(e.pointerId)) card.setPointerCapture(e.pointerId);
+    lean(drag.dx);
+  });
+  const release = (e: PointerEvent, cancelled: boolean) => {
+    if (drag?.id !== e.pointerId) return;
+    const { dx } = drag;
+    drag = null;
+    // Time may have run out with the card still in hand.
+    if (game?.state.phase !== 'question') return;
+    if (!cancelled && Math.abs(dx) >= reach()) answer(dx < 0 ? 'phishing' : 'legit');
+    else {
+      lean(0);
+      fx(card, [{ transform: `translateX(${dx}px) rotate(${dx / 40}deg)` }, { transform: 'none' }], { duration: 260 });
+    }
+  };
+  card.addEventListener('pointerup', (e) => release(e, false));
+  card.addEventListener('pointercancel', (e) => release(e, true));
 
   function answer(verdict: 'phishing' | 'legit') {
     const r = game?.answer(verdict);
-    if (r) feedback(r);
+    if (!r) return;
+    $(`ph-btn-${verdict}`).dataset.mine = String(r.correct);
+    feedback(r);
   }
 
   function finish() {
@@ -232,9 +338,17 @@ const jsStrings = { ...s, scenarios };
     show('ph-play', false);
     show('ph-end', true);
     $('ph-end').scrollIntoView({ block: 'nearest' });
+    const kinds = missedKinds(fooledBy).slice(0, 3);
+    $('ph-end-fooled').hidden = kinds.length === 0;
+    $('ph-end-fooled').textContent = `${S.fooledBy}: ${kinds.map((k) => `${S.kinds[k.kind]} (${k.count})`).join(', ')}.`;
     $('ph-end-title').textContent = st.over === 'deck' ? S.endDeck : S.endLives;
-    $('ph-end-score').textContent = `${S.finalScore}: ${st.score}`;
-    $('ph-end-hits').textContent = `${S.hits}: ${st.correct}/${st.answered}`;
+    countUp(st.score, (n) => {
+      $('ph-end-score').textContent = `${S.finalScore}: ${n}`;
+    });
+    $('ph-run').replaceChildren(...run.map((ok) => el('span', ok ? 'ok' : 'ko', ok ? '✓' : '✗')));
+    Array.from($('ph-run').children).forEach((c, i) => pop(c, 150 + i * 50));
+    $('ph-end-hits').textContent = `${S.hits}: ${st.correct}/${st.answered} · ${S.bestStreak}: ${streaks(run).best}`;
+    $('ph-end-title').focus({ preventScroll: true });
     // With no time limit there's no speed bonus, so it doesn't compete.
     const saved = timed
       ? saveBest(storage, BEST_KEY, st.score)
@@ -244,8 +358,10 @@ const jsStrings = { ...s, scenarios };
   }
 
   function start() {
+    run = [];
+    fooledBy = [];
     timed = !($('ph-untimed') as HTMLInputElement).checked;
-    game = createGame({ scenarios: S.scenarios, timed });
+    game = createGame({ scenarios: S.scenarios, timed, count: GAME_LENGTH });
     show('ph-intro', false);
     show('ph-end', false);
     show('ph-play', true);
@@ -263,8 +379,14 @@ const jsStrings = { ...s, scenarios };
   $('ph-btn-legit').addEventListener('click', () => answer('legit'));
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || $('ph-play').hidden) return;
-    if (e.key === '1') answer('phishing');
-    else if (e.key === '2') answer('legit');
+    if (game?.state.phase !== 'question') return;
+    const pick = { 1: 'phishing', ArrowLeft: 'phishing', 2: 'legit', ArrowRight: 'legit' }[e.key];
+    if (!pick) return;
+    e.preventDefault();
+    answer(pick as 'phishing' | 'legit');
   });
+  // Enter held down must not answer, nor skip the explanation.
+  $('ph-play').addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); });
+  document.addEventListener('visibilitychange', () => (document.hidden ? game?.pause() : game?.resume()));
   refreshBest();
 </script>

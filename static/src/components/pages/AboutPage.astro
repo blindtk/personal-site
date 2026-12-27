@@ -13,7 +13,6 @@ import about from '../../../../content/about.json';
 import { aboutIssues, awardId } from '../../scripts/about.js';
 import AboutHero from '../about/AboutHero.astro';
 import CareerLine from '../about/CareerLine.astro';
-import VideoExplainer from '../site/VideoExplainer.astro';
 import DefenseRings from '../about/DefenseRings.astro';
 import FrameworkDepth from '../about/FrameworkDepth.astro';
 
@@ -43,14 +42,6 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
     <Content />
   </article>
   <CareerLine lang={lang} />
-  <section aria-labelledby="h-film">
-    <div class="section-title">
-      <h2 id="h-film">{dict.video.bridgeTitle}</h2>
-    </div>
-    <VideoExplainer lang={lang} name="porto-bridge" label={dict.video.bridgeLabel} caption={dict.video.bridgeCaption} />
-  </section>
-  <DefenseRings lang={lang} />
-  <FrameworkDepth lang={lang} />
 
   <section aria-labelledby="h-awards">
     <div class="section-title">
@@ -80,6 +71,9 @@ const items = (awards.items as Award[]).slice().sort((x, y) => y.year - x.year);
       ))}
     </div>
   </section>
+
+  <DefenseRings lang={lang} />
+  <FrameworkDepth lang={lang} />
 </BaseLayout>
 
 <script>

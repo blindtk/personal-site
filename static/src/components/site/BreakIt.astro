@@ -35,6 +35,7 @@ const strings = {
   <div class="bk" hidden>
     <p class="bk-actions">
       <button type="button" class="btn small" data-bk-all>{ev.breakAll}</button>
+      <span class="bk-score mono" data-bk-score aria-hidden="true"><b>0</b>/{attacks.length}</span>
       <span class="bk-sum mono" data-bk-sum aria-live="polite"></span>
     </p>
     <p class="note bk-off" data-bk-off hidden>{ev.breakDisabled}</p>
@@ -191,8 +192,13 @@ const strings = {
       if (!still.matches) {
         res.animate([{ opacity: 0, transform: 'translateX(-4px)' }, { opacity: 1, transform: 'none' }],
           { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+        row.animate([{ backgroundColor: c.blocked ? 'var(--accent-dim)' : 'color-mix(in srgb, var(--danger) 25%, transparent)' }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
       }
       const blocked = [...results.values()].filter(Boolean).length;
+      const score = root!.querySelector<HTMLElement>('[data-bk-score]')!;
+      score.firstElementChild!.textContent = String(blocked);
+      score.classList.toggle('bad', blocked < results.size);
+      score.classList.add('on');
       sum.textContent = S.summary
         .replace('{blocked}', String(blocked)).replace('{total}', String(results.size))
         .replace('{ran}', String(results.size - blocked));
@@ -227,6 +233,11 @@ const strings = {
     flex-wrap: wrap;
     margin: 0.6rem 0;
   }
+  .bk-score { font-size: 1.3rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bk-score b { font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1; color: var(--faint); transition: color 0.3s ease; }
+  .bk-score.on b { color: var(--accent); }
+  .bk-score.bad b { color: var(--danger); }
+  .bk-table :is(th, td) { vertical-align: middle; }
   .bk-sum {
     font-size: 0.82rem;
     color: var(--accent);

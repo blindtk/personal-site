@@ -26,6 +26,12 @@ const ORDER = {
   alpha: (a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
 };
 
+/** Does a repository answer a search? Every word has to be there, in any order and with or without accents. */
+export function repoMatcher(query) {
+  const words = foldText(query).split(/\s+/).filter(Boolean);
+  return (repo) => { const text = haystack(repo); return words.every((w) => text.includes(w)); };
+}
+
 /**
  * @param {{ name: string, repos: object[] }[]} categories
  * @param {{ query?: string, cat?: string, sort?: 'stars' | 'alpha', expanded?: Set<string> }} [state]
@@ -33,16 +39,16 @@ const ORDER = {
  *   `remaining` is what "see all" would add. A search shows every match.
  */
 export function viewCatalog(categories, { query = '', cat = '*', sort = 'stars', expanded = new Set() } = {}) {
-  // Every word has to be there, in any order and with or without accents.
-  const words = foldText(query).split(/\s+/).filter(Boolean);
+  const answers = repoMatcher(query);
+  const searching = query.trim() !== '';
   let total = 0;
   const sections = categories.map((c) => {
     const slug = catSlug(c.name);
     const matches = cat === '*' || cat === slug
-      ? c.repos.filter((r) => { const text = haystack(r); return words.every((w) => text.includes(w)); }).sort(ORDER[sort])
+      ? c.repos.filter(answers).sort(ORDER[sort])
       : [];
     total += matches.length;
-    const shown = words.length > 0 || expanded.has(slug) ? matches : matches.slice(0, CAP);
+    const shown = searching || expanded.has(slug) ? matches : matches.slice(0, CAP);
     return { slug, matched: matches.length, remaining: matches.length - shown.length, shown };
   });
   return { total, sections };

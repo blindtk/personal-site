@@ -15,6 +15,7 @@ import {
   nonAsciiChars,
   buildRound,
   pickRounds,
+  byDifficulty,
   rate,
 } from '../src/scripts/link-game.js';
 import { ui } from '../src/i18n/ui.ts';
@@ -359,4 +360,13 @@ test('ui: PT and EN have text for every trick and the same keys', () => {
   }
   assert.deepEqual(keys(ui.en.tools['link-game']), keys(ui.pt.tools['link-game']));
   assert.deepEqual(keys(ui.en.tools['link-game'].tricks), keys(ui.pt.tools['link-game'].tricks));
+});
+
+test('byDifficulty: the obvious tricks first, the invisible ones last', () => {
+  const round = (id, ...tricks) => ({ id, options: ['legit', ...tricks].map((trick) => ({ trick })) });
+  const rounds = [round('c', 'homograph', 'userinfo'), round('a', 'ip', 'http'), round('b', 'tld', 'typosquat')];
+  assert.deepEqual(byDifficulty(rounds).map((r) => r.id), ['a', 'b', 'c']);
+  assert.equal(rounds[0].id, 'c', 'the original order is left alone');
+  // A trick the order doesn't know would sort as easier than an IP.
+  for (const trick of TRICKS.filter((x) => x !== 'ip')) assert.equal(byDifficulty([round('x', trick), round('ip', 'ip')])[0].id, 'ip', trick);
 });

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// The home hero's scene: Porto's Luís I bridge at night. Everything is
+// The home's bridge scene: Porto's Luís I bridge at night. Everything is
 // geometry and shaders made here — no model, texture or font is downloaded —
 // so the CSP stays as it is (docs/adr/0025, docs/adr/0027).
 //
-// Lazily imported by HeroScene.astro. The page drives it with frame(dt);
+// Lazily imported by BridgeBox.astro. The page drives it with frame(dt);
 // media-src/ drives the same scene, with its own camera, to make the film.
 import { HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, RGBAFormat, Scene, SphereGeometry, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { createBridgeSim } from '../../scripts/bridge-sim.js';
@@ -29,9 +29,9 @@ export interface Shot {
   pos: [number, number];
 }
 
-/** The hero's two framings. The posters in public/img/ are these at t = 0. */
+/** The two framings of the box. The posters in public/img/ are these at t = 0. */
 export const SHOTS: Record<'wide' | 'tall', Shot> = {
-  wide: { eye: [70, 11, 292], look: [-20, 24, 0], fov: 60, shift: [0.10, -0.20], ref: 16 / 9, pos: [1, 1] },
+  wide: { eye: [66, 21, 236], look: [-7, 30, 0], fov: 61, ref: 16 / 9, pos: [0.5, 0.5] },
   tall: { eye: [40, 11, 300], look: [-2, 24, 0], fov: 46, shift: [0, -0.05], ref: 1, pos: [0.5, 0.5] },
 };
 
@@ -42,8 +42,6 @@ export interface BridgeScene {
   /** −1…1 on both axes: a small move of the camera, for the pointer. */
   lean(x: number, y: number): void;
   shot(s: Shot): void;
-  /** Seconds between two passes of the amber light; null: none. */
-  probe(period: number | null): void;
   /** Where a point of the scene falls on the canvas, in CSS pixels. */
   project(x: number, y: number, z: number): { x: number; y: number };
   dispose(): void;
@@ -131,8 +129,6 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
   const look = new Vector3();
   let leanX = 0, leanY = 0, wantX = 0, wantY = 0;
   let cssW = 1, cssH = 1, width = 1, height = 1;
-  let period: number | null = null;
-  let probeT = 0;
 
   function place() {
     eye.set(...current.eye);
@@ -189,10 +185,6 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
     shared.uOn.value = on;
     shared.uThreat.value = threat;
     shared.uShield.value = shield;
-    if (period !== null) {
-      probeT = (probeT + h) % period;
-      netUniforms.uProbe.value = [212 - probeT * 60, probeT * 60 < 440 ? 1 : 0, 0, 0];
-    } else netUniforms.uProbe.value = [0, 0, 0, 0];
     place();
     vehicles.update(h, eye, has);
     city.cars.update(sim.time);
@@ -232,7 +224,6 @@ export async function createBridgeScene(canvas: HTMLCanvasElement): Promise<Brid
     },
     lean(x, y) { wantX = x; wantY = y; },
     shot(s) { current = s; },
-    probe(p) { if (p !== period) { period = p; probeT = 0; } },
     project(x, y, z) {
       v.set(x, y, z).project(camera);
       return { x: (v.x * 0.5 + 0.5) * cssW, y: (0.5 - v.y * 0.5) * cssH };

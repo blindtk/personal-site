@@ -16,14 +16,17 @@ export function normalizePath(path) {
     .replace(/(index)?\.html?$/, '').replace(/\/+$/, '').replace(/\/{2,}/g, '/');
 }
 
-/** Levenshtein distance: single-character insertions, deletions and replacements. */
+/** Edit distance: insertions, deletions, replacements and two neighbours swapped (hahses) count 1. */
 export function editDistance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  let above = row;
   for (let i = 1; i <= a.length; i += 1) {
     const next = [i];
     for (let j = 1; j <= b.length; j += 1) {
       next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], above[j - 2] + 1);
     }
+    above = row;
     row = next;
   }
   return row[b.length];

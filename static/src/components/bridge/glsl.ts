@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// GLSL shared by every material of the hero scene (GLSL ES 3.00). Everything
+// GLSL shared by every material of the bridge scene (GLSL ES 3.00). Everything
 // is linear HDR: lamps are tens of times brighter than walls, and the last
 // pass (post.ts) brings it down to the screen.
 import { GLSL3, ShaderMaterial, Vector3, type IUniform, type ShaderMaterialParameters } from 'three';

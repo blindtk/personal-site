@@ -1,0 +1,142 @@
+---
+// SPDX-FileCopyrightText: Copyright the personal-site contributors
+// SPDX-License-Identifier: MIT
+/**
+ * The site's signature motif: a network in metro-map style (edges at
+ * 45°/90°, nodes at the junctions), behind the home hero. An echo of a career
+ * in transport networks and critical infrastructure.
+ *
+ * - Without JavaScript or with reduced motion it is a still drawing.
+ * - With it, packets travel the lines and the nodes answer as they pass, and
+ *   the lines light up near the pointer.
+ * - The amber line comes in from outside and ends at the gate. With firewall
+ *   data (HomePage → `hero:firewall`), an amber packet is stopped there at
+ *   the firewall's real rhythm; without it, none is shown.
+ *
+ * Decorative (aria-hidden). Styles in global.css (.net-bg). Colours and
+ * animation go through CSSOM/WAAPI: the CSP allows no inline styles.
+ */
+type P = [number, number];
+const LINES: { cls?: string; packets?: boolean; at: P[] }[] = [
+  { at: [[-10, 150], [160, 150], [300, 290], [300, 520], [200, 620], [200, 650]], packets: true },
+  { at: [[540, -10], [540, 100], [660, 220], [660, 520], [790, 650]] },
+  { at: [[1010, 560], [920, 560], [760, 400], [760, 100], [870, -10]], packets: true },
+  { at: [[-10, 580], [140, 580], [300, 420]] },
+  { at: [[540, 310], [540, 400]] },
+  { at: [[660, 310], [540, 310]] },
+  { cls: 'accent', at: [[-10, 430], [180, 430], [300, 310], [540, 310], [660, 190], [1010, 190]], packets: true },
+  { cls: 'accent', at: [[420, 650], [420, 520], [540, 400], [760, 400], [860, 300], [860, -10]], packets: true },
+  { cls: 'amber', at: [[1010, 90], [930, 90], [780, 240], [780, 310], [660, 310]] },
+];
+const path = (p: P[]) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
+const inside = ([x, y]: P) => x > 0 && x < 1000 && y > 0 && y < 640;
+const LIVE = ['540,310', '420,520', '860,300', '300,310'];
+const GATE = '660,310';
+const nodes = [...new Set(LINES.flatMap((l) => l.at.filter(inside).map(String)))].filter((n) => n !== GATE);
+const xy = (n: string) => n.split(',').map(Number);
+---
+
+<div class="net-bg" id="hero-net" aria-hidden="true" data-vt="site-map" data-xray="topology">
+  <svg viewBox="0 0 1000 640" preserveAspectRatio="xMaxYMid slice" focusable="false">
+    {LINES.map((l) => <path class:list={['edge', l.cls]} d={path(l.at)} />)}
+    <g class="lit">{LINES.map((l) => <path class:list={['edge', l.cls]} d={path(l.at)} />)}</g>
+    <g class="packets">{LINES.filter((l) => l.packets).map((l) => <path class="packet" d={path(l.at)} data-at={JSON.stringify(l.at)} />)}<path class="packet amber" d={path(LINES.at(-1)!.at)} data-at={JSON.stringify(LINES.at(-1)!.at)} /></g>
+    {nodes.map((n) => { const [x, y] = xy(n); return <circle class:list={['node', { live: LIVE.includes(n) }]} cx={x} cy={y} r={LIVE.includes(n) ? 6 : 5} data-n={n} />; })}
+    <g class="gate"><rect x="650" y="300" width="20" height="20" rx="3" /><rect class="core" x="656" y="306" width="8" height="8" rx="1" /><circle class="burst" cx="660" cy="310" r="12" /></g>
+    {/* The Cloudflare data centre that served this visit, e.g. LIS (written by the verified boot). */}
+    <text class="net-label" id="net-edge-label" x="676" y="337"></text>
+  </svg>
+</div>
+
+<script>
+  type P = [number, number];
+  const net = document.getElementById('hero-net');
+  const hero = net?.parentElement;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (net && hero && !still.matches) {
+    const nodes = new Map([...net.querySelectorAll<SVGElement>('.node')].map((n) => [n.dataset.n, n]));
+    const packets = [...net.querySelectorAll<SVGPathElement>('.packet')].map((el) => {
+      const at = JSON.parse(el.dataset.at ?? '[]') as P[];
+      let length = 0;
+      const stops = at.map((p, i) => {
+        if (i) length += Math.hypot(p[0] - at[i - 1][0], p[1] - at[i - 1][1]);
+        return { d: length, node: nodes.get(String(p)) };
+      });
+      return { el, length, stops, amber: el.classList.contains('amber') };
+    });
+    const TAIL = 46;
+    const SPEED = 210; // units of the drawing per second
+    const running = new Set<Animation>();
+    const play = (el: Element, frames: Keyframe[], o: KeyframeAnimationOptions) => {
+      const a = el.animate(frames, o);
+      running.add(a);
+      a.onfinish = a.oncancel = () => running.delete(a);
+      return a;
+    };
+    const ping = (el: Element | null | undefined, delay: number) => el && play(el, [
+      { scale: 1, filter: 'none' },
+      { scale: 1.55, filter: 'drop-shadow(0 0 7px currentColor)', offset: 0.18 },
+      { scale: 1, filter: 'none' },
+    ], { duration: 900, delay, easing: 'ease-out' });
+
+    /** One packet along a line, either way; the nodes answer when it passes. */
+    function send({ el, length, stops, amber }: (typeof packets)[number], back = false) {
+      el.style.strokeDasharray = `${TAIL} ${length + TAIL}`;
+      const end = amber ? TAIL - length : -length;
+      const ms = ((length + (amber ? 0 : TAIL)) / SPEED) * 1000;
+      const from = { strokeDashoffset: `${back ? end : TAIL}`, opacity: 1 };
+      const to = { strokeDashoffset: `${back ? TAIL : end}`, opacity: 1 };
+      play(el, [from, to], { duration: ms });
+      for (const s of stops) ping(s.node, ((back ? length - s.d : s.d) / SPEED) * 1000);
+      if (!amber) return;
+      // Stopped: the gate closes on it.
+      play(net!.querySelector('.burst')!, [{ scale: 0.8, opacity: 0.95 }, { scale: 3.4, opacity: 0 }], { duration: 850, delay: ms, easing: 'ease-out' });
+      play(net!.querySelector('.core')!, [{ fill: 'var(--accent-2)' }, { fill: 'var(--accent)' }], { duration: 1100, delay: ms });
+    }
+
+    const green = packets.filter((p) => !p.amber);
+    const gate = packets.find((p) => p.amber)!;
+    let on = false;
+    let next = 0;
+    let turn = 0;
+    let period: number | null = null;
+    let nextAmber = 0;
+    const tick = () => {
+      const now = performance.now();
+      if (now >= next) {
+        send(green[turn % green.length], turn % 3 === 1);
+        turn += 1;
+        next = now + 1500 + Math.random() * 1100;
+      }
+      if (period !== null && now >= nextAmber) { send(gate); nextAmber = Math.max(nextAmber + period * 1000, now); }
+    };
+    let timer = 0;
+    let seen = false;
+    const sync = () => {
+      const want = seen && !document.hidden && !still.matches;
+      if (want === on) return;
+      on = want;
+      window.clearInterval(timer);
+      if (on) { nextAmber = Math.max(nextAmber, performance.now()); timer = window.setInterval(tick, 100); } else running.forEach((a) => a.cancel());
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(net);
+    document.addEventListener('visibilitychange', sync);
+    still.addEventListener('change', sync);
+    document.addEventListener('hero:firewall', (e) => { period = (e as CustomEvent<number | null>).detail; nextAmber = performance.now() + 600; });
+
+    // ---- The lines light up near the pointer (a mouse, not a finger).
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const svg = net.querySelector('svg')!;
+      const lit = net.querySelector<SVGElement>('.lit')!;
+      hero.addEventListener('pointermove', (e) => {
+        const m = svg.getScreenCTM();
+        if (!m) return;
+        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+        lit.style.setProperty('--nx', `${p.x.toFixed(0)}px`);
+        lit.style.setProperty('--ny', `${p.y.toFixed(0)}px`);
+        lit.classList.add('on');
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => lit.classList.remove('on'));
+    }
+  }
+</script>

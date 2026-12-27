@@ -32,10 +32,10 @@ const displayUrl = (url: string) => url.replace('https://', '').replace(/^www\./
   </div>
 
   <div class="table-scroll">
-    <table class="result-table wrap-normal contact-list">
+    <table class="result-table wrap-normal contact-list" id="contact-list">
       <tbody>
         <tr>
-          <th>{c.emailLabel}</th>
+          <th>{c.emailLabel}<span class="contact-tram" id="contact-tram" aria-hidden="true"></span></th>
           <td><a id="email-link" class="mono" data-u={rev(emailUser)} data-d={rev(emailDomain)}>{emailObfuscated}</a>{' '}<button type="button" class="btn ghost small" id="email-copy" data-done={c.copied} data-failed={c.copyFailed} hidden>{c.copyEmail}</button><span class="visually-hidden" id="email-copy-status" role="status"></span></td>
         </tr>
         {SITE.github && (
@@ -98,6 +98,29 @@ const displayUrl = (url: string) => url.replace('https://', '').replace(/^www\./
   </p>
 
   <script>
+    // The tram of the career line works this one too: it waits at Email and
+    // goes to the contact under the pointer or the focus.
+    const list = document.getElementById('contact-list');
+    const tram = document.getElementById('contact-tram');
+    if (list && tram) {
+      const rows = [...list.querySelectorAll('tr')];
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const goTo = (row: Element | null | undefined) => {
+        const to = row ?? rows[0];
+        const mid = (r: Element) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+        const stop = `translateY(${(mid(to) - mid(rows[0])).toFixed(1)}px)`;
+        const from = getComputedStyle(tram).transform;
+        tram.getAnimations().forEach((a) => a.cancel());
+        tram.style.transform = stop;
+        if (!calm.matches) tram.animate([{ transform: from === 'none' ? 'translateY(0)' : from }, { transform: stop }], { duration: 520, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' });
+      };
+      const rowOf = (e: Event) => (e.target as Element).closest('tr');
+      for (const r of rows) r.addEventListener('pointerenter', () => goTo(r));
+      list.addEventListener('pointerleave', () => goTo(list.contains(document.activeElement) ? document.activeElement!.closest('tr') : null));
+      list.addEventListener('focusin', (e) => goTo(rowOf(e)));
+      list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget as Node | null)) goTo(null); });
+    }
+
     // Assembles the mailto from the halves reversed in the data-attributes —
     // the full address only exists in the DOM after JS runs.
     const el = document.getElementById('email-link') as HTMLAnchorElement | null;

@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MIT
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeroScene from '../hero/HeroScene.astro';
+import NetworkTopology from '../NetworkTopology.astro';
+import BridgeBox from '../bridge/BridgeBox.astro';
 import { API_BASE, SITE, type Lang } from '../../config';
 import { t } from '../../i18n/ui';
 import { routes, blogPostUrl, toolUrl, projectUrl } from '../../i18n/routes';
@@ -89,34 +90,28 @@ import BootSequence from '../site/BootSequence.astro';
 >
   <BootSequence lang={lang} />
   <section class="panel identity" aria-label={dict.home.identity}>
-    <HeroScene lang={lang}>
-    <div class="container hero-text">
-      <div class="phead">
-        <span>{dict.home.location}</span><span class="net-edge mono" id="net-edge-label"></span>
-      </div>
-      <h1>{SITE.name}</h1>
-      <p class="role">{SITE.role[lang]}</p>
-      <p class="sum">{dict.home.bio}</p>
-      <div class="hero-cta">
-        <a class="btn" href={routes.cloudflare[lang]}>{dict.home.ctaLive} →</a>
-        <a class="btn ghost" href={routes.about[lang]}>{dict.home.ctaAbout}</a>
-        <a class="btn ghost" href={routes.cv[lang]}>{dict.home.ctaCv}</a>
-      </div>
+    <NetworkTopology />
+    <div class="phead">
+      <span>{dict.home.location}</span>
     </div>
-    </HeroScene>
-  </section>
-
-  <div class="hero-specs">
+    <h1>{SITE.name}</h1>
+    <p class="role">{SITE.role[lang]}</p>
+    <p class="sum">{dict.home.bio}</p>
+    <div class="meta-row">
+      {dict.home.meta.map((item) => <span>{item}</span>)}
+    </div>
+    <div class="chip-row">
+      {dict.home.chips.map((chip) => <span class="chip">{chip}</span>)}
+    </div>
+    <p class="stack-line">{dict.home.stack}</p>
+    <p class="stack-line">{dict.home.frameworksLabel} {dict.home.frameworks}</p>
     <p class="thesis">{dict.home.thesis}</p>
-    <div>
-      <div class="chip-row">
-        {dict.home.chips.map((chip) => <span class="chip">{chip}</span>)}
-      </div>
-      <p class="stack-line">{dict.home.meta.join(' · ')}</p>
-      <p class="stack-line">{dict.home.stack}</p>
-      <p class="stack-line">{dict.home.frameworksLabel} {dict.home.frameworks}</p>
+    <div class="hero-cta">
+      <a class="btn" href={routes.cloudflare[lang]}>{dict.home.ctaLive} →</a>
+      <a class="btn ghost" href={routes.about[lang]}>{dict.home.ctaAbout}</a>
+      <a class="btn ghost" href={routes.cv[lang]}>{dict.home.ctaCv}</a>
     </div>
-  </div>
+  </section>
 
   {/* <aside> and not <section>: stays out of the sections' 01/02/03 numbering. */}
   <aside
@@ -176,6 +171,15 @@ import BootSequence from '../site/BootSequence.astro';
       ))}
     </ol>
     <AlsoLinks items={[also.certs, also.attack]} />
+  </section>
+
+  {/* What the journey has in common, told by the bridge that carries both. */}
+  <section aria-labelledby="h-bridge">
+    <div class="section-title">
+      <h2 id="h-bridge">{dict.home.scene.title}</h2>
+    </div>
+    <p class="scene-lead">{dict.home.scene.lead}</p>
+    <BridgeBox lang={lang} />
   </section>
 
   {posts.length > 0 && (
@@ -291,8 +295,14 @@ import BootSequence from '../site/BootSequence.astro';
       // First, not last: the last stop is styled as the last child.
       line.prepend(tram);
       const at = () => {
-        const o = line.getBoundingClientRect();
-        return dots.map((d) => { const r = d.getBoundingClientRect(); return { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top }; });
+        // Layout positions: the stops may still be sliding in, which a
+        // client rect would count.
+        return dots.map((d) => {
+          let x = d.offsetWidth / 2;
+          let y = d.offsetHeight / 2;
+          for (let n: HTMLElement | null = d; n && n !== line; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
+          return { x, y };
+        });
       };
       const p = at();
       // Along the line, past the stop, so the station stays visible.
@@ -373,18 +383,16 @@ import BootSequence from '../site/BootSequence.astro';
     }
   }
 
-  // The amber light on the hero's bridge follows the firewall's real rhythm,
-  // with the scale stated in text. Without data there is no light, and
-  // without the live scene (HeroScene) the text only gives the rate.
-  let cadence: ReturnType<typeof pulseCadence> = null;
-  let live = false;
-  function tunePulse() {
-    const c = cadence;
+  // The amber packets stopped at the hero's gate (NetworkTopology) follow the
+  // firewall's real rhythm, with the scale stated in text. Without data there
+  // are none: no meaning is given to a motion that has none.
+  function tunePulse(stopped: number | null) {
+    const c = pulseCadence(stopped);
     const legend = document.getElementById('proof-pulse');
     if (!c || !legend) return;
     const num = (v: number, digits = 0) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(v);
     const text: string = c.periodSec === null ? S.pulseNone
-      : !live ? S.pulseStill
+      : still ? S.pulseStill
         : c.speedup > 1 ? S.pulseTimelapse
           : c.eventsPerPulse === 1 ? S.pulseRealtimeOne : S.pulseRealtime;
     legend.textContent = text
@@ -392,11 +400,10 @@ import BootSequence from '../site/BootSequence.astro';
       .replace('{n}', num(c.eventsPerPulse ?? 0))
       .replace('{f}', num(c.speedup ?? 0));
     legend.hidden = false;
-    document.dispatchEvent(new CustomEvent('bridge:probe', { detail: c.periodSec }));
+    document.dispatchEvent(new CustomEvent('hero:firewall', { detail: c.periodSec }));
   }
-  document.addEventListener('bridge:live', (e) => { live = (e as CustomEvent<boolean>).detail; tunePulse(); });
 
-  fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then((stopped) => { cadence = pulseCadence(stopped); tunePulse(); });
+  fill('/api/threat-intel', firewallStopped, 'proof-fw', { one: S.firewallLiveOne, other: S.firewallLive }).then(tunePulse);
   fill('/api/ct', unexpectedCerts, 'proof-ct', { one: S.ctLiveOne, other: S.ctLive }, true);
 </script>
 
@@ -405,11 +412,15 @@ import BootSequence from '../site/BootSequence.astro';
   @media (min-width: 960px) {
     .home-tools .rows-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  /* Phone: all the tools in one column, so the micro-demos stay on the Tools
-     index and each tile keeps its name, description and badge. */
+  /* Phone: all the tools in one column, so the micro-demos and the descriptions
+     stay on the Tools index and each tile keeps its name and badge. */
   @media (max-width: 639px) {
     .home-tools { gap: 0.5rem; }
-    .home-tools :global(.demo) { display: none; }
+    .home-tools :global(:is(.demo, .desc)) { display: none; }
+    .home-tools :global(a) { align-items: center; grid-template: auto / 1.6rem minmax(0, 1fr) auto; min-height: 56px; padding-block: 0.6rem; }
+    .home-tools :global(.glyph) { grid-area: 1 / 1; margin: 0; }
+    .home-tools :global(.name) { grid-area: 1 / 2; }
+    .home-tools :global(.kind) { grid-area: 1 / 3; align-self: center; margin: 0; font-size: 0.68rem; white-space: nowrap; }
   }
   .pt-cards .card { display: flex; flex-direction: column; }
   .pt-cards h3 a { display: block; margin-block: -0.75rem; padding-block: 0.75rem; color: var(--text); }

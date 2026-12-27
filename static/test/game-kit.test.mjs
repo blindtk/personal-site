@@ -3,13 +3,19 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shuffle, parseBest, loadBest, saveBest } from '../src/scripts/game-kit.js';
+import { shuffle, streaks, parseBest, loadBest, saveBest } from '../src/scripts/game-kit.js';
 
 test('shuffle: is a permutation, leaves the original untouched and uses the rng', () => {
   const src = [1, 2, 3, 4, 5];
   assert.deepEqual([...shuffle(src, () => 0.999999)].sort(), src);
   assert.deepEqual(src, [1, 2, 3, 4, 5]);
   assert.notDeepEqual(shuffle(src, () => 0), src);
+});
+
+test('streaks: a miss ends the running streak but not the best one', () => {
+  assert.deepEqual(streaks([]), { now: 0, best: 0 });
+  assert.deepEqual(streaks([true, true, true, false, true]), { now: 1, best: 3 });
+  assert.deepEqual(streaks([true, false]), { now: 0, best: 1 });
 });
 
 test('parseBest: only accepts an integer 0..max; junk in localStorage becomes null', () => {

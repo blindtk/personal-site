@@ -259,7 +259,7 @@ img {
   .brand .live-dot { animation: none; }
   html { scroll-behavior: auto; }
 }
-/* NOTE: the reduced-motion overrides for the hero and .map-svg live at the
+/* NOTE: the reduced-motion overrides for the bridge and .map-svg live at the
    end of the file (see "reduced-motion — late overrides"), after the base
    rules they cancel — with equal specificity, the last one in the cascade
    wins. */
@@ -335,9 +335,11 @@ img {
 }
 .nav-group summary::after {
   content: '▾';
-  margin-left: 0.45em;
-  font-size: 0.7em;
+  display: inline-block;
+  margin-left: 0.35em;
+  transition: transform 0.18s;
 }
+.nav-group details[open] summary::after { transform: rotate(180deg); }
 .nav-group summary:hover {
   color: var(--text);
   background: var(--bg-raise-2);
@@ -365,6 +367,7 @@ img {
 }
 .nav-group .sub-links a {
   display: block;
+  white-space: nowrap;
   font-family: var(--mono);
   font-size: 0.85rem;
   color: var(--muted);
@@ -514,6 +517,8 @@ main.container {
   margin-block: -0.75rem;
 }
 .section-title .more:hover { color: var(--accent); }
+
+@media (max-width: 22rem) { .section-title { flex-wrap: wrap; } }
 
 /* Home: numbered sections (01, 02…) instead of the generic '//' — gives
    rhythm and reads like an index. The counter starts at the hero and counts
@@ -870,57 +875,98 @@ a.card:hover {
   color: var(--accent);
 }
 
-/* Hero scene (hero/HeroScene.astro): the bridge fills the first screen from
-   edge to edge. The text sits on the sky; a veil on its side keeps it
-   readable over the town, and the bottom melts into the page. */
+/* The hero: the network (NetworkTopology.astro) lives on the right and fades
+   before it reaches the text. No card: the name is the protagonist. */
 .panel.identity {
   position: relative;
+  margin-top: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  padding: clamp(1.8rem, 4.4vw, 3.2rem) 0 clamp(1.6rem, 3.4vw, 2.4rem);
+  background: transparent;
+}
+.panel.identity > :not(.net-bg) {
+  position: relative;
+  z-index: 1;
+}
+.net-bg {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  left: 46%;
+  /* Out to the edge of the window, short of it by more than a scrollbar. */
+  right: calc(-1 * max(0px, (100vw - var(--container)) / 2 - 0.5rem));
+  pointer-events: none;
+  /* A fine grid under the network, and nothing with a hard edge. */
+  background: radial-gradient(circle at center, var(--border-strong) 1px, transparent 1.5px) 0 0 / 28px 28px, radial-gradient(ellipse 55% 55% at 45% 48%, var(--accent-dim), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 42%, #000 80%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent 6%, #000 42%, #000 80%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 82%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.net-bg svg { width: 100%; height: 100%; display: block; }
+.net-bg .edge { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.net-bg .edge.accent { stroke: color-mix(in srgb, var(--accent) 42%, var(--bg)); }
+.net-bg .edge.amber { stroke: color-mix(in srgb, var(--accent-2) 34%, var(--bg)); }
+.net-bg .lit {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  -webkit-mask-image: radial-gradient(circle 190px at var(--nx, 0) var(--ny, 0), #000, transparent);
+  mask-image: radial-gradient(circle 190px at var(--nx, 0) var(--ny, 0), #000, transparent);
+}
+.net-bg .lit.on { opacity: 1; }
+.net-bg .lit .edge { stroke: var(--accent); stroke-width: 2; }
+.net-bg .lit .edge.amber { stroke: var(--accent-2); }
+.net-bg :is(.node, .burst) { transform-box: fill-box; transform-origin: center; }
+.net-bg .node { fill: var(--bg-raise); stroke: var(--faint); stroke-width: 1.5; color: var(--accent); }
+.net-bg .node.live { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 45%, var(--bg)); }
+.net-bg .packet {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px var(--accent));
+}
+.net-bg .packet.amber { stroke: var(--accent-2); filter: drop-shadow(0 0 5px var(--accent-2)); }
+.net-bg .gate rect { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+.net-bg .gate .core { fill: var(--accent); stroke: none; }
+.net-bg .burst { fill: none; stroke: var(--accent-2); stroke-width: 2; opacity: 0; }
+.net-bg .net-label { fill: var(--accent); font-family: var(--mono); font-size: 15px; }
+@media (max-width: 75rem) { .net-bg { left: 54%; } }
+/* A phone: the text takes the width, so the network is only a band on top. */
+@media (max-width: 48rem) {
+  .net-bg {
+    left: 0;
+    bottom: auto;
+    height: 17rem;
+    opacity: 0.55;
+    -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 75%), linear-gradient(180deg, #000 40%, transparent);
+    mask-image: linear-gradient(90deg, transparent 20%, #000 75%), linear-gradient(180deg, #000 40%, transparent);
+  }
+}
+
+/* The bridge (bridge/BridgeBox.astro): a scene in a box as wide as the
+   text, with what the simulation says over the river. */
+.scene-lead { max-width: 62ch; margin: 0 0 1.4rem; font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; }
+.scene-box {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  /* The full width of the window, out of the container. */
-  width: 100vw;
-  margin: 0 calc(50% - 50vw);
-  min-height: clamp(36rem, calc(100svh - 3.45rem), 62rem);
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  background: transparent;
-  isolation: isolate;
-}
-/* The window's width includes the scrollbar; without this it would scroll sideways. */
-main:has(> .identity) { overflow-x: clip; max-width: none; padding: 0; }
-main:has(> .identity) > :not(.identity, .boot) {
-  width: min(100% - 2.2rem, var(--container) - 2.2rem);
-  margin-inline: auto;
-}
-.scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  justify-content: flex-end;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   overflow: hidden;
   background: var(--bg);
-  -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
-  mask-image: linear-gradient(180deg, #000 82%, transparent);
 }
-.scene :is(.scene-still, .scene-live) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 100% 100%;
-}
+.scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.scene :is(.scene-still, .scene-live) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.scene::after { content: ''; position: absolute; inset: 62% 0 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 88%, transparent) 78%); }
 .scene-live { opacity: 0; transition: opacity 0.9s ease; }
 .scene.is-live .scene-live { opacity: 1; }
-.scene::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 82%, transparent) 12%, color-mix(in srgb, var(--bg) 46%, transparent) 40%, transparent 60%);
-  -webkit-mask-image: linear-gradient(180deg, #000 48%, transparent 78%);
-  mask-image: linear-gradient(180deg, #000 48%, transparent 78%);
-}
 /* The two ends of the isolated segment, named at its piers. */
 .scene-gate {
   position: absolute;
@@ -946,16 +992,10 @@ main:has(> .identity) > :not(.identity, .boot) {
 .scene-gate + .scene-gate::before { left: auto; right: 0; }
 .scene-gate.on { opacity: 1; }
 
-.hero-text { width: 100%; padding-top: clamp(1.4rem, 5.5svh, 4rem); }
-.identity .phead { justify-content: flex-start; }
-.net-edge { color: var(--accent); }
-
 /* What the simulation says, over the river. */
 .scene-hud {
   width: 100%;
-  max-width: var(--container);
-  margin: auto auto 0;
-  padding: 2rem 1.1rem 1.6rem;
+  padding: 1.2rem 1.4rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: end;
@@ -982,42 +1022,24 @@ main:has(> .identity) > :not(.identity, .boot) {
   color: var(--accent-2);
 }
 .scene-ctl .scene-attack:hover { background: var(--accent-2); color: #14100a; }
-.scene-ctl .scene-attack:disabled { opacity: 1; cursor: default; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--muted); border-color: var(--border-strong); }
+.scene-ctl .scene-attack[aria-disabled='true'] { opacity: 1; cursor: default; background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--muted); border-color: var(--border-strong); }
 /* While it runs, the button's edge is its clock. */
-.scene-attack::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent-2); scale: 0 1; transform-origin: 0 50%; }
-.scene-attack:disabled::after { animation: scene-clock var(--incident, 16s) linear both; }
-@keyframes scene-clock { to { scale: 1 1; } }
+.scene-attack::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: var(--accent-2); scale: var(--ran, 0) 1; transform-origin: 0 50%; }
 .scene-ctl .scene-attack { min-height: 48px; min-width: 13rem; font-size: 0.95rem; justify-content: center; text-align: center; }
 .scene-ctl .scene-pause { display: grid; place-content: center; min-width: 48px; padding-inline: 0.8rem; background: color-mix(in srgb, var(--bg) 72%, transparent); border-color: var(--border-strong); color: var(--muted); }
 .scene-pause .ico { display: block; width: 0.7rem; height: 0.8rem; border: solid currentColor; border-width: 0 0.22rem; }
 .scene-pause[aria-pressed='true'] .ico { width: 0; border-width: 0.4rem 0 0.4rem 0.7rem; border-color: transparent transparent transparent currentColor; }
 
-.hero-specs { display: grid; gap: 1.2rem 3rem; padding: 0.4rem 0 2rem; border-bottom: 1px solid var(--border); }
-.hero-specs .thesis { margin: 0; max-width: 40ch; font-family: var(--mono); font-size: clamp(0.95rem, 1.6vw, 1.1rem); line-height: 1.6; color: var(--accent); text-wrap: pretty; }
-.hero-specs .chip-row { margin-top: 0; }
-@media (min-width: 60rem) { .hero-specs { grid-template-columns: 1fr 1.35fr; align-items: center; } }
-
-/* A short window: the text stays above the deck. */
-@media (min-width: 48rem) and (max-height: 50rem) {
-  .hero-text { padding-top: 1rem; }
-  .panel.identity h1 { font-size: 3.4rem; }
-  .panel.identity .sum { font-size: 1rem; margin-top: 0.9rem; }
-}
-
-/* A phone: the scene is a square at the top and the text starts on its water. */
+/* A phone: the picture on top, the words and the button under it. */
 @media (max-width: 47.99rem) {
-  .panel.identity { min-height: 0; }
-  .scene { inset: 0 0 auto; height: min(100vw, 26rem); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 97%); mask-image: linear-gradient(180deg, #000 60%, transparent 97%); }
-  .scene :is(.scene-still, .scene-live) { object-position: 50% 50%; }
+  .scene-box { aspect-ratio: auto; }
+  .scene { position: relative; inset: auto; aspect-ratio: 1; z-index: 0; }
   .scene::after { display: none; }
-  .hero-text { order: 2; padding-top: 0.6rem; }
-  .scene-hud { order: 1; margin: 0; min-height: min(100vw, 26rem); padding-top: 0; padding-bottom: 0.6rem; grid-template-columns: minmax(0, 1fr) auto; align-content: end; }
-  .scene-log { grid-column: 1 / -1; font-size: 0.8rem; }
-  .scene-hud:not([data-state='still'], [data-state='normal']) .scene-line { font-size: 0.9rem; }
-  .scene-hud { column-gap: 0.6rem; }
+  .scene-hud { grid-template-columns: minmax(0, 1fr) auto; padding: 0.9rem 1rem 1rem; }
+  .scene-log { grid-column: 1 / -1; min-height: 5.8rem; justify-content: flex-start; }
   .scene-gate { font-size: 0.75rem; margin-top: -1.6rem; }
   .scene-wait { order: 3; white-space: normal; max-width: 7rem; font-size: 0.75rem; line-height: 1.3; }
-  .scene-ctl .scene-attack { min-width: 0; padding-inline: 0.75rem; font-size: 0.8rem; }
+  .scene-ctl .scene-attack { min-width: 0; padding-inline: 0.9rem; font-size: 0.85rem; }
 }
 
 .identity h1 {
@@ -1055,6 +1077,16 @@ main:has(> .identity) > :not(.identity, .boot) {
   margin: 1.4rem 0 0;
   text-wrap: pretty;
 }
+.identity .meta-row {
+  display: flex;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 1.1rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -1083,7 +1115,17 @@ main:has(> .identity) > :not(.identity, .boot) {
   line-height: 1.6;
 }
 
-/* The hero's ways out: the live proof, the career path, the CV. */
+/* Hero thesis + CTAs: the sentence that says why it's worth going on, and
+   the two ways out (the live proof, the career path). */
+.identity .thesis {
+  margin: 1.5rem 0 0;
+  max-width: 54ch;
+  font-family: var(--mono);
+  font-size: clamp(0.9rem, 1.5vw, 1rem);
+  line-height: 1.6;
+  color: var(--accent);
+  text-wrap: pretty;
+}
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
@@ -1614,6 +1656,21 @@ input[type='file']::file-selector-button:hover {
 .contact-list tr:hover { background: linear-gradient(90deg, var(--accent-dim), transparent 75%); }
 main .contact-list td a { display: inline-block; padding-block: 0.65rem; margin-block: -0.65rem; text-decoration: none; }
 .contact-list .btn { vertical-align: middle; }
+.contact-tram {
+  position: absolute;
+  z-index: 2;
+  left: calc(0.7rem + 2px);
+  top: calc(50% - 17px);
+  width: 14px;
+  height: 34px;
+  border-radius: 5px 5px 3px 3px;
+  background:
+    repeating-linear-gradient(transparent 0 4px, var(--accent-2) 4px 6px) 3px 6px / 8px 22px no-repeat,
+    linear-gradient(#ffeecb, #ffeecb) 3px 6px / 8px 22px no-repeat,
+    var(--accent-2);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-2) 60%, transparent);
+  pointer-events: none;
+}
 .contact-list td a::after {
   content: '→';
   display: inline-block;
@@ -2505,7 +2562,15 @@ main > section > p:not([class]), main > p:not([class]) {
   border: 1px solid var(--border-strong);
 }
 .atk-legend .sw.prod { background: var(--accent-dim); border-color: var(--accent); }
-.atk-legend .sw.exp { background: rgba(120, 200, 90, 0.12); border-color: #5f9e46; }
+.atk-legend .sw.exp { background: transparent; border: 1px dashed var(--muted); }
+.atk-legend button { min-height: 44px; padding: 0 0.8rem; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.atk-legend button:disabled { cursor: default; padding: 0; }
+.atk-legend button:enabled { border-color: var(--border); }
+.atk-legend button:hover:enabled { border-color: var(--border-strong); color: var(--text); }
+.atk-legend button[aria-pressed='true']:enabled:enabled { border-color: var(--accent); color: var(--text); }
+.atk-cell { transition: opacity 0.25s ease; }
+.atk[data-show='prod'] .atk-cell.exp, .atk[data-show='exp'] .atk-cell.prod { opacity: 0.4; }
+.atk[data-show] .atk-cell:is(:hover, :focus-within) { opacity: 1; }
 /* --muted, not --faint: it's the real count of covered techniques. */
 .atk-legend .atk-count { margin-left: auto; color: var(--muted); }
 
@@ -2571,9 +2636,9 @@ main > section > p:not([class]), main > p:not([class]) {
   color: var(--accent);
 }
 .atk-cell.exp {
-  border-color: #5f9e46;
-  background: rgba(120, 200, 90, 0.08);
-  color: #9fd48a;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--muted);
 }
 .atk-cell:focus { outline: none; }
 /* Deep link (/attack#<id>): highlights the anchor's target technique. */
@@ -2775,6 +2840,24 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .result-table td .tok-bad { color: var(--danger); font-weight: 600; }
 .result-table td .tok-warn { color: var(--accent-2); }
+.csp-fixer {
+  font: inherit;
+  padding: 0.05rem 0.35rem;
+  min-height: 24px;
+  background: none;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.csp-fixer:hover { background: var(--bg-raise-2); }
+.csp-fixer.tok-bad:hover, .csp-fixer.tok-warn:hover { text-decoration: line-through; }
+.csp-fixer.tok-add { color: var(--accent); }
+.mirror-cross { margin-top: 0.9rem; padding: 1rem 1.2rem; border: 1px solid var(--accent-2); border-left-width: 4px; border-radius: 8px; background: var(--bg-raise); }
+.mirror-cross b { color: var(--accent-2); font-size: 0.85rem; }
+.mirror-cross p { margin: 0.4rem 0 0; font-size: 1.05rem; line-height: 1.6; }
+.mirror-cross[data-verdict='agree'] { border-color: var(--accent); }
+.mirror-cross[data-verdict='agree'] b { color: var(--accent); }
 /* --muted, not --faint: it's a real finding (a missing CSP directive), and
    the tool's job is to show it legibly. */
 .result-table td .tok-miss { color: var(--muted); font-style: italic; }
@@ -2891,6 +2974,12 @@ main > section > p:not([class]), main > p:not([class]) {
   .fold > summary::after { content: none; }
 }
 
+/* Below that width a prose heading is a section heading like the others. */
+@media (max-width: 1099px) {
+  main:not(.wide) > article.prose > h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; line-height: 1.5; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  main:not(.wide) > article.prose > h2::before { content: '// '; color: var(--faint); font-family: var(--mono); font-size: 0.75rem; }
+}
+
 /* ---------- Two columns on desktop (reading pages) ----------
    The section heading in a column on the left, content on the right: the
    page is filled edge to edge and the text keeps a readable measure (~95
@@ -2949,7 +3038,12 @@ main > section > p:not([class]), main > p:not([class]) {
     text-transform: uppercase;
     letter-spacing: 0.12em;
     line-height: 1.5;
+    position: relative;
+    padding-left: 1.7em;
+    text-indent: -1.7em;
   }
+  /* The rule goes on across the gap between the columns. */
+  main:not(.wide) > article.prose > h2::after { content: ''; position: absolute; top: -1px; left: 100%; width: 2.75rem; border-top: 1px solid var(--border); }
   main:not(.wide) > article.prose > h2::before {
     content: '// ';
     font-size: 0.75rem;
@@ -2971,7 +3065,7 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 
 /* ---------- reduced-motion — late overrides ----------
-   At the end on purpose: the hero's base rules are declared after the
+   At the end on purpose: the scene's base rules are declared after the
    reduced-motion block at the top, so the override has to come after them
    to win the cascade (equal specificity). */
 @media (prefers-reduced-motion: reduce) {
@@ -3010,6 +3104,13 @@ main > section > p:not([class]), main > p:not([class]) {
   color: var(--accent);
   margin: 0.2rem 0 0.4rem;
 }
+.game-streak { color: var(--accent-2); font-weight: 700; }
+/* One cell per answer: how each went, and where the player is. */
+.game-track { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.2rem 0 1rem; font-family: var(--mono); }
+.game-track span { display: grid; place-items: center; flex: 0 1 1.9rem; min-width: 1.35rem; height: 1.9rem; border-radius: 4px; border: 1px solid var(--border); font-size: 0.85rem; }
+.game-track .now { border-color: var(--accent-2); box-shadow: inset 0 -3px 0 var(--accent-2); }
+.game-track .ok { color: var(--accent); background: var(--accent-dim); border-color: transparent; }
+.game-track .ko { color: var(--danger); border-color: var(--danger); }
 .game-rules { padding-left: 1.2rem; }
 .game-rules li { margin-bottom: 0.6rem; }
 
@@ -3025,6 +3126,8 @@ main > section > p:not([class]), main > p:not([class]) {
   gap: 0.6rem;
 }
 .lg-opt {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 1.9rem minmax(0, 1fr);
   gap: 0.7rem;
@@ -3058,11 +3161,29 @@ main > section > p:not([class]), main > p:not([class]) {
   border-radius: 4px;
 }
 .lg-body { display: grid; gap: 0.3rem; min-width: 0; }
-.lg-url {
-  font-size: 0.86rem;
+.lg-beam {
+  position: absolute;
+  left: 0;
+  width: 2px;
+  background: var(--danger);
+  box-shadow: 0 0 12px 2px var(--danger);
+  pointer-events: none;
+}
+.lg-beam.good { background: var(--accent); box-shadow: 0 0 12px 2px var(--accent); }
+.lg-body .lg-url {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: clamp(0.86rem, 2.2vw, 1rem);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+/* Answered: the domain, and everything that only dresses it. */
+.lg-body .lg-url.read { color: var(--muted); }
+.lg-domain { background: none; color: var(--danger); font-weight: 700; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+.lg-domain.good { color: var(--accent); }
 .lg-tag,
 .lg-dest {
   font-family: var(--mono);
@@ -3081,7 +3202,33 @@ main > section > p:not([class]), main > p:not([class]) {
 .ph-timer .meter { flex: 1; margin-top: 0; }
 .ph-timer .fill { width: 100%; transition: none; }
 .ph-timer .note { margin: 0; }
-#ph-card { outline: none; }
+#ph-card { outline: none; position: relative; z-index: 1; }
+.ph-timer.urgent .note { color: var(--danger); font-weight: 700; }
+.ph-timer.urgent .meter { animation: ph-urgent 0.5s ease-in-out infinite alternate; }
+@keyframes ph-urgent { to { box-shadow: 0 0 14px var(--danger); } }
+.ph-life { color: var(--danger); display: inline-block; }
+.ph-life.gone { color: var(--border-strong); }
+/* The message is dragged to one side or the other; the page still scrolls. */
+.ph-table { position: relative; max-width: 38rem; }
+.asking #ph-card { cursor: grab; touch-action: pan-y; user-select: none; }
+.asking #ph-card:active { cursor: grabbing; }
+.ph-stamp {
+  position: absolute;
+  z-index: 2;
+  top: 38%;
+  left: 1.2rem;
+  padding: 0.2rem 0.7rem;
+  border: 3px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  font: 700 clamp(1.3rem, 5vw, 1.9rem) var(--mono);
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.ph-stamp-bad { left: auto; right: 1.2rem; color: var(--danger); border-color: var(--danger); }
 .ph-msg {
   background: var(--bg);
   border: 1px solid var(--border-strong);
@@ -3113,11 +3260,17 @@ main > section > p:not([class]), main > p:not([class]) {
 }
 .ph-body p:last-child { margin-bottom: 0; }
 .ph-attach .ph-value { font-family: var(--mono); font-size: 0.85rem; }
-.ph-answers { margin-top: 1rem; }
+.ph-answers { margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; max-width: 38rem; }
+.ph-answers .btn { min-height: 52px; justify-content: center; text-align: center; }
 .ph-answers .btn:disabled { opacity: 0.45; cursor: default; }
+.ph-answers .btn[data-mine] { opacity: 1; color: var(--danger); border-color: var(--danger); }
+.ph-answers .btn[data-mine='true'] { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+/* Asked once before the game starts; a touch screen has no such keys. */
+@media (pointer: coarse) { .keys-hint { display: none; } }
 .ph-sig { color: inherit; border-radius: 3px; padding: 0 0.15em; }
 .ph-sig.ph-bad { background: rgba(242, 109, 109, 0.22); text-decoration: underline wavy var(--danger); text-underline-offset: 3px; }
 .ph-sig.ph-ok { background: var(--accent-dim); text-decoration: underline var(--accent); text-underline-offset: 3px; }
+.ph-sig.lit { outline: 2px solid currentColor; outline-offset: 2px; }
 .ph-n { font-family: var(--mono); font-size: 0.65em; margin-left: 0.15em; }
 .ph-result { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 1rem; margin-top: 1.2rem; }
 .ph-result.ph-miss { border-left-color: var(--danger); }
@@ -3204,7 +3357,7 @@ main > section > p:not([class]), main > p:not([class]) {
     view-transition-name: site-nav;
   }
   /* Continuity between pages: a project's or tool's title in the list
-     turns into its page title, and the hero scene into This site's live map.
+     turns into its page title, and the hero map into This site's live map.
      Each element carries data-vt="<name>" (the CSP doesn't allow
      style="view-transition-name: …"); the list of names here must cover
      every project and tool — test/view-transitions.test.mjs checks it.

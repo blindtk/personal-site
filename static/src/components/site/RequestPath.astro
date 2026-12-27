@@ -224,6 +224,7 @@ const jsStrings = {
         set('workerColo', facts.colo ?? S.unknown);
       } catch {
         set('rtt', S.workerDown);
+        root!.querySelector('[data-live="rtt"]')!.classList.add('down');
         set('workerTls', S.unknown);
         set('workerColo', S.unknown);
       }
@@ -361,6 +362,7 @@ const jsStrings = {
     color: var(--accent);
     font-family: var(--mono);
   }
+  .rp-facts dd.down { color: var(--accent-2); }
   .rp-facts dd.rp-missing {
     color: var(--accent-2);
   }

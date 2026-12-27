@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// The home hero's bridge — pure logic, no DOM and no WebGL: where the trains
+// The home's bridge — pure logic, no DOM and no WebGL: where the trains
 // and the cars are, and what a simulated attack does to them. The drawing
-// (components/hero/) only reads this state, so the same steps give the same
-// picture on the page, in the film (media-src/) and in the tests.
+// (components/bridge/) only reads this state, so the same steps give the same
+// picture on the page, in the posters (media-src/) and in the tests.
 //
 // Units: metres and seconds. x runs along the bridge, from Porto (negative)
 // to Gaia (positive); 0 is the crown of the arch.

@@ -55,27 +55,39 @@ export function intToBinary(n, prefix) {
   return { network: grouped.slice(0, Math.max(sep, 0)), hosts: grouped.slice(Math.max(sep, 0)) };
 }
 
+/** [first address, prefix, i18n key]: the IANA IPv4 special-purpose registry (RFC 6890). */
+const RANGES = /** @type {const} */ ([
+  [0x00000000, 8, 'thisNetwork'],
+  [0x0a000000, 8, 'private'],
+  [0x64400000, 10, 'cgnat'],
+  [0x7f000000, 8, 'loopback'],
+  [0xa9fe0000, 16, 'linkLocal'],
+  [0xac100000, 12, 'private'],
+  [0xc0000200, 24, 'documentation'], // RFC 5737, with the two below
+  [0xc0a80000, 16, 'private'],
+  [0xc6120000, 15, 'benchmark'],
+  [0xc6336400, 24, 'documentation'],
+  [0xcb007100, 24, 'documentation'],
+  [0xe0000000, 4, 'multicast'],
+  [0xf0000000, 4, 'reserved'],
+]);
+
+/** The addresses of a block that share its first `prefix` bits, as one number. */
+const head = (ip, prefix) => Math.floor(ip / 2 ** (32 - prefix));
+
 /**
- * Classifies the address (private, public, loopback, …) using i18n keys.
- * Ranges: the IANA IPv4 special-purpose registry (RFC 6890).
- * @returns {'loopback' | 'private' | 'linkLocal' | 'cgnat' | 'multicast' | 'thisNetwork' | 'documentation' | 'benchmark' | 'reserved' | 'public'}
+ * Classifies a block (one address by default) using i18n keys. A block that
+ * is wider than a special range it contains is 'mixed': 10.0.0.0/7 isn't
+ * private, although 10.0.0.0 is.
+ * @returns {'mixed' | 'loopback' | 'private' | 'linkLocal' | 'cgnat' | 'multicast' | 'thisNetwork' | 'documentation' | 'benchmark' | 'reserved' | 'public'}
  */
-export function classify(ip) {
-  const a = ip >>> 24;
-  const b = (ip >>> 16) & 255;
-  if (a === 0) return 'thisNetwork';
-  if (a === 127) return 'loopback';
-  if (a === 10) return 'private';
-  if (a === 172 && b >= 16 && b <= 31) return 'private';
-  if (a === 192 && b === 168) return 'private';
-  if (a === 169 && b === 254) return 'linkLocal';
-  if (a === 100 && b >= 64 && b <= 127) return 'cgnat';
-  if (a >= 224 && a <= 239) return 'multicast';
-  if (a >= 240) return 'reserved';
-  if (a === 198 && (b === 18 || b === 19)) return 'benchmark';
-  // 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 (RFC 5737)
-  if ([0xc00002, 0xc63364, 0xcb0071].includes(ip >>> 8)) return 'documentation';
-  return 'public';
+export function classify(ip, prefix = 32) {
+  const range = RANGES.find(([base, p]) => {
+    const common = Math.min(p, prefix);
+    return head(base, common) === head(ip, common);
+  });
+  if (!range) return 'public';
+  return prefix >= range[1] ? range[2] : 'mixed';
 }
 
 export function calcSubnet(input) {
@@ -108,7 +120,7 @@ export function calcSubnet(input) {
   return {
     ip, prefix, mask, wildcard, network, broadcast,
     hosts, firstHost, lastHost,
-    kind: classify(ip),
+    kind: classify(ip, prefix),
     special,
     binary: intToBinary(ip, prefix),
   };

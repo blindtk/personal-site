@@ -36,6 +36,18 @@ test('classify: known RFC 1918/3927/6598/5771 ranges and public', () => {
   assert.equal(classify(parseCidr('8.8.8.8/32').ip), 'public');
 });
 
+test('classify: a block wider than a special range is mixed, not the range of its first address', () => {
+  const kind = (cidr) => calcSubnet(cidr).kind;
+  assert.equal(kind('10.0.0.0/8'), 'private');
+  assert.equal(kind('10.0.0.0/7'), 'mixed'); // also covers 11.0.0.0/8, public
+  assert.equal(kind('0.0.0.0/0'), 'mixed');
+  assert.equal(kind('172.16.0.0/12'), 'private');
+  assert.equal(kind('172.0.0.0/8'), 'mixed'); // contains 172.16.0.0/12, starts outside it
+  assert.equal(kind('240.0.0.0/4'), 'reserved');
+  assert.equal(kind('224.0.0.0/3'), 'mixed'); // multicast and reserved
+  assert.equal(kind('8.0.0.0/7'), 'public'); // 8 and 9: stops right before 10.0.0.0/8
+});
+
 test('calcSubnet: /24 — network, broadcast and standard host count', () => {
   const r = calcSubnet('192.168.1.10/24');
   assert.equal(intToIp(r.network), '192.168.1.0');

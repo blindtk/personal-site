@@ -287,6 +287,18 @@ export function buildRound(scenario, rng = Math.random) {
   };
 }
 
+// How hard each trick is to see: an IP jumps out, a Cyrillic «а» does not.
+const HARDNESS = ['ip', 'http', 'shortener', 'path', 'tld', 'typosquat', 'subdomain', 'userinfo', 'homograph'];
+
+/** Rounds from the easiest to the hardest, by the average of their tricks. */
+export function byDifficulty(rounds) {
+  const weigh = (r) => {
+    const w = r.options.filter((o) => o.trick !== 'legit').map((o) => HARDNESS.indexOf(o.trick));
+    return w.reduce((a, b) => a + b, 0) / w.length;
+  };
+  return [...rounds].sort((a, b) => weigh(a) - weigh(b));
+}
+
 /** `count` distinct scenarios, drawn at random, each already turned into a round. */
 export function pickRounds(scenarios, count = ROUNDS, rng = Math.random) {
   if (count > scenarios.length) {

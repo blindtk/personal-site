@@ -78,6 +78,26 @@ export function parseCsp(text) {
   return { order, map, count: order.length };
 }
 
+const write = (map) => [...map.values()].map((d) => [d.name, ...d.tokens].join(' ')).join('; ');
+
+/** The policy without one value of one directive. Emptied, it says 'none', which is what empty means. */
+export function withoutToken(text, name, token) {
+  const { map } = parseCsp(splitPolicies(text).policies[0]);
+  const dir = map.get(name);
+  if (dir) {
+    dir.tokens = dir.tokens.filter((t) => t !== token);
+    if (dir.tokens.length === 0) dir.tokens = ["'none'"];
+  }
+  return write(map);
+}
+
+/** The policy with a directive it doesn't have yet; one that is there is left alone. */
+export function withDirective(text, name, value) {
+  const { map } = parseCsp(splitPolicies(text).policies[0]);
+  if (!map.has(name)) map.set(name, { name, tokens: [value] });
+  return write(map);
+}
+
 /**
  * What people really paste → the policies in it. Accepts the bare value, the
  * whole header line («Content-Security-Policy: …», one or several, as copied

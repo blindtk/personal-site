@@ -30,7 +30,9 @@ const num = new Intl.NumberFormat(locale);
 
 const label = (dict: Record<string, string>, id: string) => dict[id] ?? id;
 const months = perMonth(incidents, year, reviewed);
-const monthMax = Math.max(...months.map((m) => m.count));
+// One square per case, stacked by month. Not by day: half of the dates are
+// when the attack was made known, not when it happened.
+const wall = new Map(months.map((m) => [m.month, incidents.filter((it) => it.date.startsWith(m.month)).toReversed()]));
 const bars = [
   { key: 'type', title: s.byType, dict: s.types as Record<string, string>, rows: countBy(incidents, 'type') },
   { key: 'sector', title: s.bySector, dict: s.sectors as Record<string, string>, rows: countBy(incidents, 'sector') },
@@ -79,14 +81,27 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     <div class="filters">
       <div class="months" role="group" aria-label={s.byMonth}>
         {months.map((m) => (
+          <div class="tower">
+          <div class="wall" aria-hidden="true">
+            {wall.get(m.month)!.map((it) => (
+              <a href={`#${it.id}`} tabindex="-1" class:list={['sq', { red: it.data === 'exposed', amber: it.status === 'ongoing' }]} data-case={it.id}
+                data-read={`${dayMonth(it.date).replace('.', '')} · ${it.entity[lang]} · ${label(s.types, it.type)}`}></a>
+            ))}
+          </div>
           <button type="button" class="month" data-key="month" data-value={m.month} data-label={monthName(`${m.month}-01`)} aria-pressed="false" aria-label={`${monthName(`${m.month}-01`)}: ${m.count}`} disabled>
             <span class="v">{m.count}</span>
-            {/* Size through SVG attributes: the CSP blocks style="". */}
-            <svg class="col" height={Math.round((m.count / monthMax) * 72)} aria-hidden="true"></svg>
             <span class="k">{monthShort(`${m.month}-01`).replace('.', '')}</span>
           </button>
+          </div>
         ))}
       </div>
+      <p class="wall-read mono" id="inc-read" data-hint={s.wallHint} aria-hidden="true">{s.wallHint}</p>
+      <p class="wall-key note">
+        <span><i class="sq red" aria-hidden="true"></i>{s.statExposed}</span>
+        <span><i class="sq amber" aria-hidden="true"></i>{s.statOngoing}</span>
+        <span><i class="sq" aria-hidden="true"></i>{s.wallOther}</span>
+        <span>{s.wallCaveat}</span>
+      </p>
       <details class="fold" id="inc-charts">
         <summary><span class="fold-head">{s.chartsTitle}</span></summary>
         <div class="charts">
@@ -175,8 +190,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     <div class="section-title"><h2 id="h-lessons">{s.lessonsTitle}</h2></div>
     <p class="lead">{s.lessonsIntro}</p>
     <div class="folds">
-      {lessons.map((l) => (
-        <details class="fold">
+      {lessons.map((l, i) => (
+        <details class="fold" open={i === 0}>
           <summary><h3 class="fold-head">{l.title[lang]}</h3></summary>
           <div class="fold-body">
             <p>{l.text[lang]}</p>
@@ -246,6 +261,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     },
   }));
 
+  const squares = new Map([...list.querySelectorAll<HTMLElement>('.wall .sq')].map((a) => [a.dataset.case!, a]));
+
   type Filter = ReturnType<typeof parseFilter>;
   let filter: Filter = parseFilter(location.search);
 
@@ -255,6 +272,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     for (const { el, item } of cases) {
       const on = matches(item, filter);
       el.hidden = !on;
+      squares.get(el.querySelector('details')!.id)?.classList.toggle('off', !on);
       if (on) shown++;
     }
     const query = filterQuery(filter);
@@ -286,7 +304,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   // at the top can share a key with a chart; it has no bar.
   const all = cases.map((c) => c.item);
   const charts = ['month', 'type', 'sector'].map((key) => {
-    const bars = buttons.filter((b) => b.dataset.key === key && b.querySelector('svg')).map((el) => ({ el, n: el.querySelector('.v')!, svg: el.querySelector('svg')! }));
+    const bars = buttons.filter((b) => b.dataset.key === key && b.querySelector('.v')).map((el) => ({ el, n: el.querySelector('.v')!, svg: el.querySelector('svg') }));
     return { key, bars, max: Math.max(...bars.map((b) => Number(b.n.textContent))) };
   });
   function drawBars() {
@@ -294,10 +312,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
       facet(all, filter, key, bars.map((b) => b.el.dataset.value!)).forEach((count: number, i: number) => {
         const { el, n, svg } = bars[i];
         n.textContent = String(count);
-        if (key === 'month') {
-          svg.setAttribute('height', String(Math.round((count / max) * 72)));
-          el.setAttribute('aria-label', `${el.dataset.label}: ${count}`);
-        } else svg.setAttribute('width', `${Math.round((count / max) * 100)}%`);
+        if (key === 'month') el.setAttribute('aria-label', `${el.dataset.label}: ${count}`);
+        else svg!.setAttribute('width', `${Math.round((count / max) * 100)}%`);
       });
     }
   }
@@ -333,8 +349,8 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     // Not the search box: on a phone it would bring up the keyboard.
     $('inc-count').focus({ preventScroll: true });
   });
-  // Room to spare on a wide screen: the type and sector bars come open.
-  if (matchMedia('(min-width: 60rem)').matches) $<HTMLDetailsElement>('inc-charts').open = true;
+  // The type and sector bars come open only when one of them is in use.
+  if (filter.type || filter.sector) $<HTMLDetailsElement>('inc-charts').open = true;
   onHashLink(openTarget);
   // Back and Forward change the address only: the filter goes with it.
   window.addEventListener('popstate', () => {
@@ -346,6 +362,27 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     openTarget();
   });
   openForPrint();
+
+  // The wall: read a square under the pointer, and see the year pile up once.
+  const reading = $('inc-read');
+  const wallEl = list.querySelector<HTMLElement>('.months')!;
+  wallEl.addEventListener('pointerover', (e) => {
+    const sq = (e.target as Element).closest<HTMLElement>('.sq');
+    reading.textContent = sq?.dataset.read ?? reading.dataset.hint!;
+    reading.classList.toggle('on', !!sq);
+  });
+  wallEl.addEventListener('pointerleave', () => { reading.textContent = reading.dataset.hint!; reading.classList.remove('on'); });
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const order = [...squares.values()];
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      order.forEach((sq, i) => sq.animate(
+        [{ opacity: 0, transform: 'translateY(60px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 420, delay: i * 24, easing: 'cubic-bezier(0.3, 0.9, 0.3, 1)', fill: 'backwards' },
+      ));
+    }, { threshold: 0.3 }).observe(wallEl);
+  }
 
   $('inc-search').hidden = false;
   q.value = filter.q;
@@ -367,13 +404,34 @@ const jsStrings = { many: s.countMany, of: s.countOf };
   button.stat:not(:disabled):hover { border-color: var(--border-strong); background: var(--bg-raise-2); }
 
   .filters { margin-bottom: 1rem; }
-  .months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: end; margin-bottom: 0.8rem; }
+  .months { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: stretch; margin-bottom: 0.4rem; }
   .month, .row { background: none; border: 0; border-radius: 6px; }
   .month:not(:disabled):hover, .row:not(:disabled):hover { background: var(--bg-raise-2); }
-  .month { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 0.3rem; min-height: 118px; padding: 0.3rem 0; }
+  .tower { position: relative; display: flex; flex-direction: column; justify-content: end; height: 100%; border-radius: 6px; }
+  /* Upside down, so the rows fill from the ground up. */
+  .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1.35rem)); justify-content: center; transform: scaleY(-1); }
+  .wall .sq { padding: 1.5px; aspect-ratio: 1; }
+  .sq::before { content: ''; display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 3px; background: var(--faint); }
+  .sq.red::before { background: var(--danger); }
+  .sq.amber::before { border: 3px solid var(--accent-2); }
+  .wall .sq { transition: opacity 0.25s; }
+  .wall .sq.off { opacity: 0.14; }
+  @media (hover: hover) { .wall .sq:hover::before { background: var(--text); } }
+  .wall-read { min-height: 1.6em; margin: 0.4rem 0; font-size: 0.85rem; color: var(--muted); }
+  .wall-read.on { color: var(--text); }
+  .wall-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0 0 0.8rem; }
+  .wall-key .sq { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.45rem; vertical-align: -1px; }
+  /* A square is smaller than a fingertip: there the whole month is the target. */
+  @media (hover: none), (max-width: 40rem) {
+    .wall .sq { pointer-events: none; padding: 0.75px; }
+    .sq::before { border-radius: 2px; }
+    .sq.amber::before { border-width: 2px; }
+    .month::after { content: ''; position: absolute; inset: 0; }
+    .wall-read { display: none; }
+  }
+  .month { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 0.3rem; min-height: 48px; padding: 0.3rem 0; }
   .month .v, .row .v { font-family: var(--mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
   .month .k { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-  .col { width: min(24px, 70%); background: var(--accent); border-radius: 4px 4px 0 0; }
 
   .charts { display: grid; gap: 1.2rem 2rem; padding: 0.4rem 0.5rem 1rem; }
   @media (min-width: 760px) { .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
@@ -386,7 +444,6 @@ const jsStrings = { many: s.countMany, of: s.countOf };
 
   /* One selected bar keeps the colour and the others step back; the pressed
      one is also outlined, so the state isn't carried by colour alone. */
-  .months:has([aria-pressed='true']) [aria-pressed='false'] svg,
   .rows:has([aria-pressed='true']) [aria-pressed='false'] svg { background: var(--faint); }
   [aria-pressed='true'] { background: var(--accent-dim); outline: 1px solid var(--accent); outline-offset: -1px; }
   [aria-pressed='true']:focus-visible { outline-width: 2px; outline-offset: 2px; }
@@ -438,6 +495,7 @@ const jsStrings = { many: s.countMany, of: s.countOf };
     /* A month is longer than a page: only the cases stay whole. */
     .month-group { break-inside: auto; }
     /* The bars are backgrounds, which browsers leave out by default. */
-    .col, .row svg { print-color-adjust: exact; }
+    .sq::before, .row svg { print-color-adjust: exact; }
+    .wall-read { display: none; }
   }
 </style>

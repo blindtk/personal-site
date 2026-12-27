@@ -21,7 +21,7 @@ instalei firewalls e fiz testes de intrusão internos, à procura das
 vulnerabilidades antes de alguém as explorar. É essa forma de pensar que levo
 hoje para o trabalho defensivo. Também a treino fora do trabalho: fiz o curso
 SEC504 da SANS, acompanho os summits de DFIR e ransomware da SANS e já ganhei quatro
-CTFs, o primeiro em Lisboa, em 2022. As fotos estão no fim desta página.
+CTFs, o primeiro em Lisboa, em 2022. As fotos estão mais abaixo.
 
 Gosto de construir as ferramentas que uso. Quase todas as deste site correm no browser, e
 em casa tenho um homelab, segmentado por função, onde experimento

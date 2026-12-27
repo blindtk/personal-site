@@ -2,19 +2,20 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 /**
- * The home hero's scene: Porto's Luís I bridge at night, metro above and
- * road below, with a button that simulates an attack on it. It shows what
- * the bio says: "a failure isn't just an alert: it's a stopped system".
+ * Porto's Luís I bridge at night, metro above and road below, with a button
+ * that simulates an attack on the network that controls it. It shows what the
+ * bio says: "a failure isn't just an alert: it's a stopped system".
  *
  * - The picture (public/img/bridge-*.webp) is the scene's first frame, so
  *   the canvas can fade in over it without a jump. Whoever asks for reduced
  *   motion or less data, has no JavaScript or has no real GPU keeps it.
- * - The scene (three.js, ~150 KB) is only downloaded once the page is idle,
- *   stops when off screen or in a hidden tab, and lowers its own resolution
- *   on a slow machine (scripts/frame-governor.js).
+ * - The scene (three.js, ~150 KB) is only downloaded when the box gets near
+ *   the screen, stops when off screen or in a hidden tab, and lowers its own
+ *   resolution on a slow machine (scripts/frame-governor.js).
+ * - The attack runs once by itself after a few seconds in view: a visitor
+ *   who does not know there is a story should still see it.
  * - The simulation is scripts/bridge-sim.js; its words are here, in HTML.
- * Styles in global.css ("Hero scene"): the first paint waits for no extra
- * sheet.
+ * Styles in global.css ("The bridge").
  */
 import type { Lang } from '../../config';
 import { t } from '../../i18n/ui';
@@ -24,26 +25,25 @@ const { lang } = Astro.props;
 const s = t(lang).home.scene;
 ---
 
-<div class="scene" id="hero-scene" data-vt="site-map" data-xray="heroScene" data-xray-chunk="bridge-scene,three.module" aria-hidden="true">
+<div class="scene-box" id="bridge" data-xray="bridge" data-xray-chunk="bridge-scene,three.module">
+<div class="scene" id="bridge-scene" aria-hidden="true">
   <picture>
     <source media="(max-width: 47.99rem)" srcset="/img/bridge-tall.webp" width="900" height="900" />
-    <img class="scene-still" src="/img/bridge-wide.webp" width="1920" height="1080" alt="" decoding="async" />
+    <img class="scene-still" src="/img/bridge-wide.webp" width="1920" height="1080" alt="" loading="lazy" decoding="async" />
   </picture>
   <canvas class="scene-live"></canvas>
   <span class="scene-gate mono" data-gate="-97">{s.gate}</span>
   <span class="scene-gate mono" data-gate="97">{s.gate}</span>
 </div>
 
-{/* The hero's own text goes here: read before the simulation. */}
-<slot />
-
-<div class="scene-hud" id="hero-hud" data-lang={lang} data-strings={JSON.stringify(s)} data-state="still">
-  <p class="scene-log mono" role="status"><span class="scene-clock" aria-hidden="true"></span><span class="scene-line">{s.caption}</span></p>
+<div class="scene-hud" id="bridge-hud" data-lang={lang} data-strings={JSON.stringify(s)} data-state="still">
+  <p class="scene-log mono" aria-live="off"><span class="scene-clock" aria-hidden="true"></span><span class="scene-line">{s.caption}</span></p>
   <p class="scene-wait mono" aria-hidden="true"><span class="n">0</span> {s.waiting}</p>
   <div class="scene-ctl" hidden>
-    <button type="button" class="btn scene-attack" id="hero-attack">{s.attack}</button>
-    <button type="button" class="btn ghost small scene-pause" id="hero-pause" aria-pressed="false" aria-label={s.pause}><span class="ico" aria-hidden="true"></span></button>
+    <button type="button" class="btn scene-attack" id="bridge-attack">{s.attack}</button>
+    <button type="button" class="btn ghost small scene-pause" id="bridge-pause" aria-pressed="false" aria-label={s.pause}><span class="ico" aria-hidden="true"></span></button>
   </div>
+</div>
 </div>
 
 <script>
@@ -51,16 +51,16 @@ const s = t(lang).home.scene;
   import { INCIDENT } from '../../scripts/bridge-sim.js';
   import { createGovernor } from '../../scripts/frame-governor.js';
 
-  const root = document.getElementById('hero-scene')!;
+  const root = document.getElementById('bridge-scene')!;
   const canvas = root.querySelector('canvas')!;
-  const hud = document.getElementById('hero-hud')!;
+  const hud = document.getElementById('bridge-hud')!;
   const S = JSON.parse(hud.dataset.strings ?? '{}');
   const ctl = hud.querySelector<HTMLElement>('.scene-ctl')!;
   const line = hud.querySelector<HTMLElement>('.scene-line')!;
   const clock = hud.querySelector<HTMLElement>('.scene-clock')!;
   const count = hud.querySelector<HTMLElement>('.scene-wait .n')!;
-  const attack = document.getElementById('hero-attack') as HTMLButtonElement;
-  const pause = document.getElementById('hero-pause') as HTMLButtonElement;
+  const attack = document.getElementById('bridge-attack') as HTMLButtonElement;
+  const pause = document.getElementById('bridge-pause') as HTMLButtonElement;
   const gates = [...root.querySelectorAll<HTMLElement>('.scene-gate')];
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = window.matchMedia('(max-width: 47.99rem)');
@@ -68,9 +68,12 @@ const s = t(lang).home.scene;
   const fmt = new Intl.NumberFormat(hud.dataset.lang === 'pt' ? 'pt-PT' : 'en-GB');
 
   if (!calm.matches && !saving) {
-    const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void live(), { timeout: 2500 }) : setTimeout(() => void live(), 400));
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      void live();
+    }, { rootMargin: '700px 0px' });
+    near.observe(root);
   }
 
   async function live() {
@@ -128,7 +131,6 @@ const s = t(lang).home.scene;
       ctl.hidden = true;
       line.textContent = S.caption;
       clock.textContent = '';
-      document.dispatchEvent(new CustomEvent('bridge:live', { detail: false }));
       setTimeout(() => it.dispose(), 1200);
     }
 
@@ -142,11 +144,13 @@ const s = t(lang).home.scene;
         said = state.phase;
         hud.dataset.state = said;
         line.textContent = said === 'normal' ? (waiting > -1 ? S.after : S.caption) : S.log[said];
-        attack.disabled = said !== 'normal';
+        // Not `disabled`: that would drop the keyboard's focus on the page.
+        attack.setAttribute('aria-disabled', String(said !== 'normal'));
         attack.textContent = said === 'normal' && waiting > -1 ? S.again : said === 'normal' ? S.attack : S.running;
         if (said === 'normal') clock.textContent = '';
         for (const g of gates) g.classList.toggle('on', said === 'isolate' || said === 'restore');
       }
+      attack.style.setProperty('--ran', String(said === 'normal' || t === null ? 0 : Math.min(1, t / INCIDENT.end)));
       if (t !== null) {
         const c = `T+${t.toFixed(1).padStart(4, '0')}s`;
         if (clock.textContent !== c) clock.textContent = c;
@@ -160,7 +164,10 @@ const s = t(lang).home.scene;
       }
     }
     attack.addEventListener('click', () => {
+      if (attack.getAttribute('aria-disabled') === 'true') return;
       if (paused) toggle();
+      // Who asked for it hears it told; the first, unasked run is silent.
+      line.parentElement!.setAttribute('aria-live', 'polite');
       it.sim.attack();
     });
     const toggle = () => {
@@ -181,22 +188,27 @@ const s = t(lang).home.scene;
 
     new ResizeObserver(fit).observe(root);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(root);
+    let wait = 0;
+    const alone = new IntersectionObserver(([e]) => {
+      window.clearInterval(wait);
+      if (it.sim.incident !== null || waiting > -1 || dead) alone.disconnect();
+      else if (e.isIntersecting) wait = window.setInterval(() => {
+        if (paused || document.hidden) return;
+        window.clearInterval(wait);
+        if (it.sim.incident === null) it.sim.attack();
+        alone.disconnect();
+      }, 3200);
+    }, { threshold: 0.75 });
+    alone.observe(root);
     document.addEventListener('visibilitychange', sync);
     calm.addEventListener('change', () => { if (calm.matches) stop(); });
     canvas.addEventListener('webglcontextlost', stop);
-
-    // The firewall's rhythm (HomePage): one amber light per pass.
-    const probe = (e: Event) => it.probe((e as CustomEvent<number | null>).detail);
-    document.addEventListener('bridge:probe', probe);
 
     fit();
     it.frame(0);
     root.classList.add('is-live');
     ctl.hidden = false;
     hud.dataset.state = 'normal';
-    document.dispatchEvent(new CustomEvent('bridge:live', { detail: true }));
     sync();
   }
-  // INCIDENT is the length of the bar on the button.
-  hud.style.setProperty('--incident', `${INCIDENT.end}s`);
 </script>

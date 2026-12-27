@@ -50,13 +50,13 @@ function* oneTwoFive() {
   }
 }
 
-/** Period of the hero's amber light, in seconds: readable between these limits. */
+/** Period of the hero's amber pulse, in seconds: readable between these limits. */
 export const PULSE_MIN_S = 3;
 export const PULSE_MAX_S = 15;
 
 /**
  * Requests stopped in 7 days (`firewallStopped`) → cadence of the hero's
- * amber light (HeroScene), so that the motion follows the firewall's
+ * amber trace (NetworkTopology), so that the motion follows the firewall's
  * real rhythm:
  *
  * - `perHour`: hourly average over the window (total / 168).

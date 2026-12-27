@@ -13,7 +13,7 @@
   if (still.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
 
   const BLOCKS = [
-    'main > section > .section-title', 'main .prose-section', 'main .hero-specs > *',
+    'main > section > .section-title', 'main .prose-section', 'main .scene-lead', 'main .scene-box',
     'main .grid > *', 'main .proj-index > li', 'main .tool-tiles > a', 'main .also > li',
     'main .proof-cell', 'main .stats > *', 'main .journey > .stop > span', 'main .facts > *',
     'main table tbody > tr', 'main .widget',
@@ -31,6 +31,8 @@
   const show = (el, delay) => {
     near.unobserve(el);
     enter.unobserve(el);
+    // Reached in one jump, it was never hidden: hiding it now would be a flash.
+    if (!el.classList.contains('rv')) return;
     el.classList.remove('rv');
     el.animate(
       [{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }],

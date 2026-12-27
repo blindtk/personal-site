@@ -89,7 +89,7 @@ const jsStrings = {
     </div>
   </div>
 
-  <p class="note">🛰️ {s.note}</p>
+  <p class="note">{s.note}</p>
 </BaseLayout>
 
 <style>
@@ -99,6 +99,26 @@ const jsStrings = {
     vertical-align: middle;
     margin-left: 0.4rem;
   }
+  /* No data: the empty scope stays on, behind the message. */
+  #radar-fallback:not([hidden]) {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    min-height: 19rem;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  #radar-fallback::before, #radar-fallback::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 32rem; height: 32rem; margin: -16rem; border-radius: 50%; }
+  /* The words over the rings and the sweep. */
+  #radar-fallback { text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 14px var(--bg); }
+  #radar-fallback::before { background: repeating-radial-gradient(circle, transparent 0 3.9rem, var(--border-strong) 3.9rem 4rem); opacity: 0.6; }
+  #radar-fallback::after { background: conic-gradient(from 0deg, transparent 75%, color-mix(in srgb, var(--accent) 32%, transparent)); }
+  @media (prefers-reduced-motion: no-preference) {
+    #radar-fallback::after { animation: rs-turn 7s linear infinite; }
+  }
+  @keyframes rs-turn { to { rotate: 1turn; } }
   .rs[hidden] { display: none; }
   .rs {
     position: relative;
@@ -266,10 +286,14 @@ const jsStrings = {
   }
 
   const retryEl = document.getElementById('radar-retry') as HTMLButtonElement;
+  let retried = false;
   retryEl.addEventListener('click', () => {
     retryEl.hidden = true;
+    retried = true;
     fallbackEl.hidden = true;
     statusEl.hidden = false;
+    statusEl.tabIndex = -1;
+    statusEl.focus({ preventScroll: true }); // the button hid itself
     load();
   });
 
@@ -354,6 +378,14 @@ const jsStrings = {
       const alerts = doc.items.filter((i) => i.type === 'alert' && Date.now() - i.date.getTime() <= 30 * 86_400_000).length;
       const news = doc.items.filter((i) => i.type === 'news' && Date.now() - i.date.getTime() <= 30 * 86_400_000).length;
       fig.querySelector('canvas')!.setAttribute('aria-label', S.scopeLabel.replace('{alerts}', String(alerts)).replace('{news}', String(news)));
+      // The list and the scope are the same items: a tab, or a headline under
+      // the pointer or the focus, shows up on both.
+      const urlOf = (e: Event) => (e.target as Element).closest('.radar-item')?.querySelector('a')?.href ?? null;
+      for (const ev of ['pointerover', 'focusin']) bodyEl.addEventListener(ev, (e) => { if (!fig.contains(e.target as Node)) shown.highlight(urlOf(e)); });
+      const tabs = bodyEl.querySelector('[role="tablist"]')!;
+      const sync = () => shown.setType(tabs.querySelector<HTMLElement>('[aria-selected="true"]')?.dataset.tab ?? 'all');
+      new MutationObserver(sync).observe(tabs, { subtree: true, attributeFilter: ['aria-selected'] });
+      sync();
       const older = doc.items.length - shown.count;
       if (older > 0) fig.querySelector('[data-older]')!.textContent = S.scopeOlder.replace('{n}', String(older));
     } catch {
@@ -371,6 +403,7 @@ const jsStrings = {
     } catch {
       showFallback(S.unavailable);
       retryEl.hidden = false;
+      if (retried && document.activeElement === document.body) retryEl.focus({ preventScroll: true });
       return;
     }
     if (doc.generated) {

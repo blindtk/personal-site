@@ -40,8 +40,8 @@ const anchorFor = (id: string): string | undefined => {
   </div>
 
   <div class="atk-legend" role="list">
-    <span role="listitem"><i class="sw prod" aria-hidden="true"></i>{a.legendProd}</span>
-    <span role="listitem"><i class="sw exp" aria-hidden="true"></i>{a.legendExp}</span>
+    <span role="listitem"><button type="button" data-only="prod" aria-pressed="false" disabled><i class="sw prod" aria-hidden="true"></i>{a.legendProd}</button></span>
+    <span role="listitem"><button type="button" data-only="exp" aria-pressed="false" disabled><i class="sw exp" aria-hidden="true"></i>{a.legendExp}</button></span>
     <span role="listitem" class="atk-count">{counts}</span>
   </div>
 
@@ -64,3 +64,18 @@ const anchorFor = (id: string): string | undefined => {
 
   <p class="note"><a href={routes.attackMap[lang]}>{a.seeMap}</a></p>
 </BaseLayout>
+
+<script>
+  // The legend filters: one level stays lit, the other steps back.
+  const matrix = document.querySelector<HTMLElement>('.atk')!;
+  const only = [...document.querySelectorAll<HTMLButtonElement>('[data-only]')];
+  for (const b of only) {
+    b.disabled = false;
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      for (const o of only) o.setAttribute('aria-pressed', String(o === b && on));
+      if (on) matrix.dataset.show = b.dataset.only;
+      else delete matrix.dataset.show;
+    });
+  }
+</script>

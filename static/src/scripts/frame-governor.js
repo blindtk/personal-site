@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright the personal-site contributors
 // SPDX-License-Identifier: MIT
 
-// Keeps the hero's scene within what the visitor's machine can draw — pure
+// Keeps the bridge scene within what the visitor's machine can draw — pure
 // logic, no DOM. It looks at the time between frames in blocks and answers
 // what to do: nothing, draw fewer pixels, or give up and leave the picture.
 

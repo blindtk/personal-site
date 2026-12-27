@@ -35,6 +35,8 @@ const jsStrings = {
   tlPeak: s.tlPeak,
   tlLast: s.tlLast,
   tiDailyTitle: s.tiDailyTitle,
+  tiDailyAll: s.tiDailyAll,
+  tiDailyPick: s.tiDailyPick,
   tiDailyBlocked: s.tiDailyBlocked,
   tiDailyChallenged: s.tiDailyChallenged,
   tiDailyAllowed: s.tiDailyAllowed,
@@ -50,6 +52,12 @@ const jsStrings = {
   <div id="cf-root" data-api={API_BASE} data-lang={lang} data-strings={JSON.stringify(jsStrings)}>
     <p class="hp-loading" id="cf-loading" role="status">{s.loading}</p>
     <noscript><p class="hp-fallback">{s.needsJs}</p></noscript>
+    {/* With the Worker down: what can still be checked without it. */}
+    <div class="cf-down" id="cf-down" hidden>
+      <button type="button" class="btn ghost" id="cf-retry">{dict.radar.retry}</button>
+      <a class="btn ghost" href={routes.evidence[lang]}>{dict.evidence.title} →</a>
+      <a class="btn ghost" href={routes.siteOverview[lang]}>{s.overviewTitle} →</a>
+    </div>
     <div id="cf-body" hidden>
       <div class="metric-grid">
         <div class="stat amber"><div class="n" id="cf-threats">—</div><div class="l">{s.cardThreats}</div></div>
@@ -65,12 +73,12 @@ const jsStrings = {
         <Widget title={s.tiDailyTitle} level={2} tone="warn" meta={s.windowNote}>
           <div id="cf-daily"><Skeleton block /></div>
         </Widget>
-        <Widget title={s.tiFirewallAction} level={2} tone="warn" meta={s.windowNote}><div id="cf-fwaction"><Skeleton rows={4} /></div></Widget>
-      </div>
-      <div class="widget-grid an-mt">
-        <Widget title={s.tlThreats} level={2} tone="warn" meta={s.windowNote} class="wide-widget">
-          <div class="spark warn" id="cf-tl-threats"><Skeleton block /></div>
-        </Widget>
+        <div class="cf-stack">
+          <Widget title={s.tiFirewallAction} level={2} tone="warn" meta={s.windowNote}><div id="cf-fwaction"><Skeleton rows={4} /></div></Widget>
+          <Widget title={s.tlThreats} level={2} tone="warn" meta={s.windowNote}>
+            <div class="spark warn" id="cf-tl-threats"><Skeleton block /></div>
+          </Widget>
+        </div>
       </div>
       <div class="widget-grid an-mt">
         <Widget title={s.wTopCountries} level={2} tone="warn" meta={s.windowNote}>
@@ -267,7 +275,7 @@ const jsStrings = {
   // ---------- Mitigation per day + firewall per action/origin (/api/threat-intel) ----------
   const dayFmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
 
-  function renderDailyBars(daily: any[]) {
+  function renderDailyBars(daily: any[], onDay: (day: any | null) => void) {
     const host = document.getElementById('cf-daily');
     if (!host) return;
     host.replaceChildren();
@@ -314,6 +322,12 @@ const jsStrings = {
       const x = ML + i * slot + (slot - barW) / 2;
       const cx = x + barW / 2;
       const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('class', 'daily-day');
+      // The whole column answers the pointer, not just the bar.
+      const hit = document.createElementNS(SVG_NS, 'rect');
+      for (const [k, v] of Object.entries({ x: ML + i * slot, y: 0, width: slot, height: H })) hit.setAttribute(k, String(v));
+      hit.setAttribute('class', 'daily-hit');
+      g.append(hit);
       const title = document.createElementNS(SVG_NS, 'title');
       title.textContent = `${r.date} · ${S.tiDailyBlocked}: ${formatNumber(r.blocked, locale)} · `
         + `${S.tiDailyChallenged}: ${formatNumber(r.challenged, locale)} · `
@@ -362,15 +376,17 @@ const jsStrings = {
 
     const legend = document.createElement('div');
     legend.className = 'chart-legend mono';
-    const totals = rows.reduce(
+    const week = rows.reduce(
       (acc, r) => ({ blocked: acc.blocked + r.blocked, challenged: acc.challenged + r.challenged, allowed: acc.allowed + r.allowed }),
       { blocked: 0, challenged: 0, allowed: 0 },
     );
+    const drawLegend = (totals: { blocked: number; challenged: number; allowed: number }) => {
     const swatches: [string, string, number][] = [
       ['blocked', S.tiDailyBlocked, totals.blocked],
       ['challenged', S.tiDailyChallenged, totals.challenged],
       ['allowed', S.tiDailyAllowed, totals.allowed],
     ];
+    legend.replaceChildren();
     for (const [cls, label, count] of swatches) {
       const span = document.createElement('span');
       const dot = document.createElement('i');
@@ -378,7 +394,43 @@ const jsStrings = {
       span.append(dot, document.createTextNode(`${label} · ${formatNumber(count, locale)}`));
       legend.append(span);
     }
+    };
+    drawLegend(week);
     host.append(legend);
+
+    // One day at a time: a button per day (keyboard, touch), and the column
+    // itself under the pointer. Leaving the chart goes back to the day chosen.
+    const groups = [...svg.querySelectorAll('.daily-day')];
+    const picks = document.createElement('div');
+    picks.className = 'cf-days';
+    picks.setAttribute('role', 'group');
+    picks.setAttribute('aria-label', S.tiDailyPick);
+    let chosen = -1;
+    const showDay = (i: number) => {
+      groups.forEach((g, k) => g.classList.toggle('off', i >= 0 && k !== i));
+      drawLegend(i < 0 ? week : rows[i]);
+      onDay(i < 0 ? null : daily[i]);
+    };
+    const choose = (i: number) => {
+      chosen = i === chosen ? -1 : i;
+      [...picks.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k - 1 === chosen)));
+      showDay(chosen);
+    };
+    [-1, ...rows.keys()].forEach((i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ghost small';
+      b.textContent = i < 0 ? S.tiDailyAll : dayFmt.format(new Date(`${rows[i].date}T00:00:00Z`));
+      b.setAttribute('aria-pressed', String(i < 0));
+      b.addEventListener('click', () => { if (i !== chosen) choose(i); });
+      picks.append(b);
+    });
+    groups.forEach((g, i) => {
+      g.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') showDay(i); });
+      g.addEventListener('click', () => choose(i));
+    });
+    svg.addEventListener('pointerleave', () => showDay(chosen));
+    host.append(picks);
     const note = document.createElement('p');
     note.className = 'note cf-daily-note';
     note.textContent = S.dailyNote;
@@ -396,11 +448,11 @@ const jsStrings = {
       if (!res.ok || !ctype.includes('application/json')) throw new Error('no api');
       const d = await res.json();
       const fw = d.firewall7d ?? {};
-      renderDailyBars(Array.isArray(fw.daily) ? fw.daily : []);
+      const drawActions = (list: any[]) =>
       // Tone per action CLASS, not amber for everything.
-      renderBars(
+        renderBars(
         'cf-fwaction',
-        (fw.byAction ?? []).map((r: any) => ({
+        list.map((r: any) => ({
           // Cloudflare's own name for the action, plus what it means: the bar's
           // colour alone didn't say it.
           label: `${r.key} · ${CLASS_LABEL[firewallActionClass(r.key)]}`,
@@ -408,6 +460,13 @@ const jsStrings = {
           tone: firewallActionTone(r.key),
         })),
         S.firewallEmpty,
+      );
+      const week = fw.byAction ?? [];
+      drawActions(week);
+      renderDailyBars(Array.isArray(fw.daily) ? fw.daily : [], (day) =>
+        drawActions(day
+          ? Object.entries(day.byAction ?? {}).map(([key, count]) => ({ key, count: Number(count) || 0 })).filter((r) => r.count > 0).sort((a, b) => b.count - a.count)
+          : week),
       );
       return true;
     } catch {
@@ -430,6 +489,8 @@ const jsStrings = {
     if (oks.some(Boolean)) return;
     status.className = 'hp-fallback';
     status.textContent = S.unavailable;
+    document.getElementById('cf-down')!.hidden = false;
+    document.getElementById('cf-retry')!.addEventListener('click', () => window.location.reload());
   });
 </script>
 
@@ -442,7 +503,15 @@ const jsStrings = {
   /* viewBox units: at the widget's desktop width these are ~12px. */
   #cf-daily :global(.chart-lbl),
   #cf-daily :global(.chart-val) { font-size: 10.5px; }
-  .wide-widget { grid-column: 1 / -1; }
+  #cf-daily :global(.daily-hit) { fill: transparent; cursor: pointer; }
+  #cf-daily :global(.daily-day) { transition: opacity 0.18s; }
+  #cf-daily :global(.daily-day.off) { opacity: 0.28; }
+  #cf-daily :global(.cf-days) { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
+  #cf-daily :global(.cf-days [aria-pressed='true']) { background: var(--accent-dim); border-color: var(--accent); }
+  .cf-stack { display: grid; gap: 0.8rem; align-content: start; }
+  #cf-body :global(.metric-grid .n) { font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; }
+  .cf-down { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1rem; }
+  .cf-down[hidden] { display: none; }
   /* Alone in its row: two columns, or each bar is 1200px long.
      :global because the script creates the list. */
   @media (min-width: 760px) {

@@ -10,8 +10,8 @@
  *   1. No JS: the explanation in text (the article above) and a note.
  *   2. With JS: two native radio groups and the result in text
  *      (aria-live) — the whole demonstration, without 3D.
- *   3. Opt-in: "View in 3D" downloads three.js (import()) and shows the
- *      scene (homelab-scene.ts). Without WebGL, layer 2 stays.
+ *   3. On a wide screen three.js downloads (import()) when the section is
+ *      near; on a small one, on "View in 3D". It shows the scene (homelab-scene.ts). Without WebGL, layer 2 stays.
  * The decision is pure and tested: src/scripts/homelab-flow.js.
  */
 import { t } from '../../i18n/ui';
@@ -111,7 +111,9 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
     if (!('WebGLRenderingContext' in window)) {
       btn3d.hidden = true;
     } else {
-      btn3d.addEventListener('click', async () => {
+      const open3d = async (asked: boolean) => {
+        if (btn3d.disabled || scene) return;
+        const hadFocus = document.activeElement === btn3d;
         btn3d.disabled = true;
         btn3d.textContent = S.loading3d;
         try {
@@ -130,14 +132,26 @@ const reasons = Object.fromEntries(policy.rules.map((r, i) => [i, r.reason[lang]
           btn3d.hidden = true;
           update();
           // The button that had the focus is gone.
-          stage.querySelector<HTMLButtonElement>('[data-rot]')?.focus({ preventScroll: true });
+          if (asked || hadFocus) stage.querySelector<HTMLButtonElement>('[data-rot]')?.focus({ preventScroll: true });
         } catch {
           // The download failed (offline, blocked): it can be tried again.
           stage.hidden = true;
           btn3d.disabled = false;
           btn3d.textContent = S.fail3d;
         }
-      });
+      };
+      btn3d.addEventListener('click', () => open3d(true));
+      // A wide screen with motion allowed gets it as the section nears; a
+      // phone, or whoever saves data, asks for it.
+      const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (window.matchMedia('(min-width: 900px)').matches && !still.matches && !saving) {
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          void open3d(false);
+        }, { rootMargin: '300px 0px' });
+        io.observe(root);
+      }
       for (const b of stage.querySelectorAll<HTMLButtonElement>('[data-rot]')) {
         b.addEventListener('click', () => scene?.rotate(Number(b.dataset.rot) as 1 | -1));
       }

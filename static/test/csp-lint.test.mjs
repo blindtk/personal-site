@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseCsp, splitPolicies, analyzeCsp, gradeFor, gradeTone } from '../src/scripts/csp-lint.js';
+import { parseCsp, splitPolicies, analyzeCsp, gradeFor, gradeTone, withoutToken, withDirective } from '../src/scripts/csp-lint.js';
 
 const ids = (r) => r.findings.map((f) => f.id);
 const has = (r, id) => ids(r).includes(id);
@@ -225,4 +225,17 @@ test('ui: every finding the analyser can return has a message in both languages'
   const used = [...src.matchAll(/add\([^']*(?:'(?:bad|warn|ok|info)'[^']*)+'([a-z-]+)'/g)].map((m) => m[1]);
   assert.ok(used.length > 25);
   for (const lang of ['pt', 'en']) for (const id of used) assert.ok(ui[lang].tools.csp.findings[id], `${lang}: ${id}`);
+});
+
+test('withoutToken: takes out one value; a directive left empty says none', () => {
+  const csp = "script-src 'self' 'unsafe-inline'; img-src *";
+  assert.equal(withoutToken(csp, 'script-src', "'unsafe-inline'"), "script-src 'self'; img-src *");
+  assert.equal(withoutToken(csp, 'img-src', '*'), "script-src 'self' 'unsafe-inline'; img-src 'none'");
+  assert.equal(withoutToken(csp, 'font-src', '*'), csp, 'no such directive');
+});
+
+test('withDirective: adds what is missing, never replaces, and reads a pasted header', () => {
+  assert.equal(withDirective("script-src 'self'", 'base-uri', "'none'"), "script-src 'self'; base-uri 'none'");
+  assert.equal(withDirective("base-uri 'self'", 'base-uri', "'none'"), "base-uri 'self'");
+  assert.equal(withDirective("Content-Security-Policy: script-src 'self'", 'base-uri', "'none'"), "script-src 'self'; base-uri 'none'");
 });

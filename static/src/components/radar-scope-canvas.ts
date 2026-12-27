@@ -10,7 +10,7 @@
 import { scopeBlips, nearestBlip } from '../scripts/radar-scope.js';
 
 type Item = { title: string; url: string; date: Date; source: string; type: 'alert' | 'news' };
-type Source = { name: string; type: 'alert' | 'news' };
+type Source = { name: string; type: 'alert' | 'news'; ok?: boolean };
 
 const TAU = Math.PI * 2;
 const PERIOD = 6000;
@@ -66,11 +66,14 @@ export function mountScope(
       bctx.stroke();
       // Source name outside the disc, centred on the middle of the sector
       // and always inside the canvas (long names on the sides got cut off).
+      // A source that is down looks like a quiet one: its name says which.
+      const down = data.sources.some((x) => x.name === s.name && x.ok === false);
+      const name = down ? `▲ ${s.name}` : s.name;
       const mid = (s.start + s.end) / 2;
-      bctx.fillStyle = s.type === 'alert' ? color.alert : color.news;
+      bctx.fillStyle = down ? color.label : s.type === 'alert' ? color.alert : color.news;
       bctx.font = '12px ui-monospace, monospace';
       bctx.textBaseline = 'middle';
-      const w = bctx.measureText(s.name).width;
+      const w = bctx.measureText(name).width;
       const lx = c + (R + 16) * Math.sin(mid) - w / 2;
       const ly = c - (R + 16) * Math.cos(mid);
       const tx = Math.min(Math.max(2, lx), size - w - 2);
@@ -78,8 +81,8 @@ export function mountScope(
       // Outlined in the background: on a phone the side names cross the rim.
       bctx.lineWidth = 4;
       bctx.strokeStyle = color.bg;
-      bctx.strokeText(s.name, tx, ty);
-      bctx.fillText(s.name, tx, ty);
+      bctx.strokeText(name, tx, ty);
+      bctx.fillText(name, tx, ty);
       bctx.lineWidth = 1;
       bctx.textBaseline = 'alphabetic';
     }
@@ -88,6 +91,7 @@ export function mountScope(
   const px = (b: { x: number; y: number }) => [size / 2 + b.x * R, size / 2 + b.y * R];
   let sweep = 0;
   let hover: Blip | null = null;
+  let only = 'all'; // the tab open below: the other dots step back
 
   function draw() {
     ctx!.setTransform(1, 0, 0, 1, 0, 0);
@@ -118,11 +122,19 @@ export function mountScope(
       const behind = (((sweep - b.angle) % TAU) + TAU) % TAU;
       const glow = moving ? Math.max(0, 1 - behind / (TAU * 0.7)) : 1;
       const [x, y] = px(b);
-      ctx!.globalAlpha = 0.3 + 0.7 * glow;
+      const out = only !== 'all' && b.item.type !== only;
+      ctx!.globalAlpha = out ? 0.08 : b === hover ? 1 : 0.3 + 0.7 * glow;
       ctx!.fillStyle = b.item.type === 'alert' ? color.alert : color.news;
       ctx!.beginPath();
       ctx!.arc(x, y, b === hover ? 5.5 : 3.5, 0, TAU);
       ctx!.fill();
+      if (b === hover) {
+        ctx!.beginPath();
+        ctx!.arc(x, y, 13, 0, TAU);
+        ctx!.strokeStyle = ctx!.fillStyle;
+        ctx!.lineWidth = 2;
+        ctx!.stroke();
+      }
     }
     ctx!.globalAlpha = 1;
   }
@@ -164,7 +176,7 @@ export function mountScope(
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left - size / 2) / R;
     const y = (e.clientY - rect.top - size / 2) / R;
-    return nearestBlip(blips, x, y, max / R) as Blip | null;
+    return nearestBlip(only === 'all' ? blips : blips.filter((b) => b.item.type === only), x, y, max / R) as Blip | null;
   }
   function read(b: Blip | null) {
     if (b !== hover) { hover = b; if (!running()) draw(); }
@@ -172,8 +184,9 @@ export function mountScope(
     tip.textContent = `${b.item.title} — ${b.item.source} · ${opts.fmtDate(b.item.date)}`;
     tip.hidden = false;
     const [x, y] = px(b);
-    tip.style.left = `${Math.min(Math.max(8, x - 120), size - 248)}px`;
-    tip.style.top = `${y + 12}px`;
+    // The canvas is centred in a wider figure, which is what the tip measures from.
+    tip.style.left = `${canvas.offsetLeft + Math.min(Math.max(8, x - 120), size - 248)}px`;
+    tip.style.top = `${canvas.offsetTop + (y > size / 2 ? y - tip.offsetHeight - 16 : y + 16)}px`;
   }
   let touch = false;
   let tapped: Blip | null = null;
@@ -197,5 +210,13 @@ export function mountScope(
   });
 
   resize();
-  return { count: blips.length };
+  return {
+    count: blips.length,
+    setType(type: string) { only = type; read(null); if (!running()) draw(); },
+    /** Rings the dot of a headline of the list; null clears it. */
+    highlight(url: string | null) {
+      hover = url === null ? null : (blips.find((b) => b.item.url === url) ?? null);
+      if (!running()) draw();
+    },
+  };
 }

@@ -68,7 +68,8 @@ repository.
   with no decoders. The first use is the Homelab project's "Try the rule"
   scene (`src/components/homelab/`). It uses `three`: boxes and lines, flat
   colours from the CSS variables and no lights. It is loaded with `import()`
-  only when the visitor clicks "View in 3D" (~131 KB gz). The explanation
+  (~131 KB gz) when the section is near on a wide screen, and only when the
+  visitor asks ("View in 3D") on a small one. The explanation
   itself (pick two segments, read what the firewall does) is plain HTML and
   JS and works without WebGL.
 - **`three` is 0.x, and every minor can break the API.** Renovate gets a

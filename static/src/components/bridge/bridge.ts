@@ -424,7 +424,7 @@ function networkMesh(): Mesh {
     depthWrite: false,
     // The end of a segment is drawn from the other side: both faces count.
     side: 2,
-    uniforms: { uAspect: netUniforms.uAspect, uProbe: netUniforms.uProbe },
+    uniforms: { uAspect: netUniforms.uAspect },
     vertexShader: /* glsl */ `
       in vec3 aOther; in float aSide; out vec3 vP; out float vAcross; uniform float uAspect;
       void main() {
@@ -441,7 +441,7 @@ function networkMesh(): Mesh {
         gl_Position = a;
       }`,
     fragmentShader: /* glsl */ `
-      in vec3 vP; in float vAcross; uniform vec4 uProbe;
+      in vec3 vP; in float vAcross;
       float comet(float d, float len) { return d > 0. ? exp(-d / len) : exp(d / .8); }
       void main() {
         float x = vP.x, up = step(20., vP.y);
@@ -468,8 +468,6 @@ function networkMesh(): Mesh {
         c += green * 9. * exp(-abs(x - heal) / 5.) * step(.001, uOn) * step(uOn, .96);
         // The cut: two amber gates that close the segment.
         c += amber * uShield * 5. * (exp(-abs(x - 97.) / 2.2) + exp(-abs(x + 97.) / 2.2));
-        // One pass = the firewall's real rhythm (uProbe: x, on/off).
-        c += amber * uProbe.y * 9. * up * comet(x - uProbe.x, 9.) * (1. - uThreat);
         float t2 = vAcross * vAcross;
         c *= exp(-t2 * 11.) * 1.25 + .16 * exp(-t2 * 2.6) * (1. - t2);
         float a = clamp(max(c.r, max(c.g, c.b)) * 2., 0., 1.);
@@ -481,4 +479,4 @@ function networkMesh(): Mesh {
   return m;
 }
 
-export const netUniforms = { uAspect: { value: 1 }, uProbe: { value: [0, 0, 0, 0] } };
+export const netUniforms = { uAspect: { value: 1 } };
