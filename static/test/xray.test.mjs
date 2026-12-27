@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeResources, chunkBytes, formatBytes } from '../src/scripts/xray.js';
+import { summarizeResources, chunkBytes, formatBytes, summarizeBlocked, inlineSource } from '../src/scripts/xray.js';
 
 const O = 'https://danielmala.co';
 // Entries like the ones the /este-site/ page produces (real names and types).
@@ -44,6 +44,44 @@ test('chunkBytes: matches the chunk name before the hash, not a loose prefix', (
   assert.equal(chunkBytes(entries, ['site-map-scene', 'three']), null);
   assert.equal(chunkBytes(entries, ['/video/ci-pipeline.mp4']), 111400);
   assert.equal(chunkBytes(entries, ['/video/ci-pipeline']), null);
+});
+
+test('summarizeResources: a modulepreload is JS and an icon is an image, though both report "link"', () => {
+  const r = summarizeResources([
+    { entryType: 'resource', name: `${O}/_astro/three.module.BRW3EwmM.js`, initiatorType: 'link', transferSize: 600000 },
+    { entryType: 'resource', name: `${O}/favicon.svg`, initiatorType: 'link', transferSize: 500 },
+  ], O);
+  assert.deepEqual([r.byType.js, r.byType.img, r.byType.css], [600000, 500, 0]);
+});
+
+test('chunkBytes: a 304 counts the file size, not the few bytes that travelled', () => {
+  assert.equal(chunkBytes([{ name: `${O}/_astro/three.module.x.js`, transferSize: 300, encodedBodySize: 150000 }], ['three.module']), 150000);
+});
+
+test('summarizeBlocked: groups repeats and never shows a full URL', () => {
+  assert.deepEqual(summarizeBlocked([
+    { directive: 'script-src-elem', blocked: 'inline' },
+    { directive: 'connect-src', blocked: 'https://evil.example/c?email=a@b.pt' },
+    { directive: 'connect-src', blocked: 'https://evil.example/d' },
+    { directive: 'img-src', blocked: 'data:image/png;base64,AAAA' },
+    { directive: 'img-src', blocked: 'https://' },
+    null,
+  ]), [
+    { directive: 'connect-src', what: 'evil.example', n: 2 },
+    { directive: 'script-src-elem', what: 'inline', n: 1 },
+    { directive: 'img-src', what: 'data:', n: 1 },
+    { directive: 'img-src', what: '?', n: 1 },
+    { directive: '?', what: '?', n: 1 },
+  ]);
+  assert.deepEqual(summarizeBlocked(undefined), []);
+});
+
+test('inlineSource: names Cloudflare only when its script is on the page', () => {
+  const inline = [{ directive: 'script-src-elem', what: 'inline', n: 1 }];
+  assert.equal(inlineSource(inline, ["a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'"]), 'cloudflare');
+  assert.equal(inlineSource(inline, ['ext()']), 'unknown');
+  assert.equal(inlineSource([{ directive: 'style-src-elem', what: 'inline', n: 1 }], ['/cdn-cgi/']), null);
+  assert.equal(inlineSource([], ['/cdn-cgi/']), null);
 });
 
 test('formatBytes: KB with one decimal below 10 KB, MB from 1 MiB', () => {

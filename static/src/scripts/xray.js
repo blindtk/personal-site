@@ -10,6 +10,15 @@ const TYPE = {
   track: 'media', fetch: 'data', xmlhttprequest: 'data', beacon: 'data', font: 'font',
 };
 
+/** <link rel=modulepreload> also reports initiatorType "link": the extension decides. */
+function typeOf(e, url) {
+  if (e.initiatorType === 'link') {
+    if (/\.m?js$/.test(url.pathname)) return 'js';
+    if (/\.(svg|png|ico|webp|avif|jpe?g)$/.test(url.pathname)) return 'img';
+  }
+  return TYPE[e.initiatorType] ?? 'other';
+}
+
 /** An entry's bytes: those transferred, or the body if it came from cache. */
 function bytesOf(e) {
   const t = Number(e.transferSize);
@@ -41,7 +50,7 @@ export function summarizeResources(entries, origin) {
       continue;
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
-    const type = e.entryType === 'navigation' ? 'doc' : TYPE[e.initiatorType] ?? 'other';
+    const type = e.entryType === 'navigation' ? 'doc' : typeOf(e, url);
     const b = bytesOf(e);
     count += 1;
     bytes += b.bytes;
@@ -58,7 +67,9 @@ export function summarizeResources(entries, origin) {
  * before the hash: "request-path-anim" matches
  * /_astro/request-path-anim.CyDGbwz7.js; a path starting with "/" matches
  * the exact pathname, e.g. "/video/ci-pipeline.mp4"). null if none was
- * loaded — that's how the panel tells "loaded" from "not yet".
+ * loaded — that's how the panel tells "loaded" from "not yet". The file's
+ * own size, not the transfer: a 304 moves a few hundred bytes, but the
+ * component still weighs what it weighs. 0 when the browser gives no size.
  */
 export function chunkBytes(entries, names) {
   let found = false;
@@ -74,7 +85,7 @@ export function chunkBytes(entries, names) {
     const hit = names.some((n) => (n.startsWith('/') ? path === n : file.startsWith(`${n}.`)));
     if (!hit) continue;
     found = true;
-    total += bytesOf(e).bytes;
+    total += Math.max(Number(e.encodedBodySize) || 0, Number(e.transferSize) || 0);
   }
   return found ? total : null;
 }
@@ -84,6 +95,44 @@ export function formatBytes(bytes, locale) {
   const nf = (d) => new Intl.NumberFormat(locale, { maximumFractionDigits: d });
   if (bytes >= 1024 * 1024) return `${nf(1).format(bytes / 1024 / 1024)} MB`;
   return `${nf(bytes < 10 * 1024 ? 1 : 0).format(bytes / 1024)} KB`;
+}
+
+/**
+ * What the CSP blocked, one line per distinct case, most frequent first:
+ * [{ directive, what, n }]. `what` is the keyword the browser gives ("inline",
+ * "eval", "trusted-types-sink") or, for a URL, its host (scheme only when
+ * there is no host) — never the full URL, which can carry a visitor's data.
+ */
+export function summarizeBlocked(violations) {
+  const seen = new Map();
+  for (const v of Array.isArray(violations) ? violations : []) {
+    const directive = String(v?.directive || '?');
+    let what = String(v?.blocked || '?');
+    if (what.includes(':')) {
+      try {
+        const url = new URL(what);
+        what = url.host || url.protocol;
+      } catch {
+        what = '?';
+      }
+    }
+    const key = `${directive} ${what}`;
+    const hit = seen.get(key);
+    if (hit) hit.n += 1;
+    else seen.set(key, { directive, what, n: 1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n);
+}
+
+/**
+ * Who put the blocked inline script there. The site's own JavaScript is always
+ * a file, so an inline script came from outside: 'cloudflare' when one of the
+ * page's inline scripts loads from /cdn-cgi/ (its bot check), otherwise
+ * 'unknown' (an extension, usually). null when no inline script was blocked.
+ */
+export function inlineSource(blocked, inlineScripts) {
+  if (!blocked.some((b) => b.what === 'inline' && b.directive.startsWith('script-src'))) return null;
+  return inlineScripts.some((s) => s.includes('/cdn-cgi/')) ? 'cloudflare' : 'unknown';
 }
 
 const DATA_INITIATORS = new Set(['fetch', 'xmlhttprequest', 'beacon']);

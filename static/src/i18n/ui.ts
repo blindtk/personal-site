@@ -324,7 +324,12 @@ export const ui = {
       thirdSome: 'terceiros: {list}',
       csp: 'cabeçalhos do contrato: {present}/{total}',
       cspNa: 'cabeçalhos: não foi possível verificar',
-      violations: 'violações de CSP nesta visita: {n}',
+      blockedNone: 'bloqueado pela CSP nesta visita: nada',
+      blocked: 'bloqueado pela CSP nesta visita: {n} ({list})',
+      blockedBy: {
+        cloudflare: 'Foi o script com que o Cloudflare deteta bots. O Cloudflare acrescenta-o à página e a CSP não o deixa correr.',
+        unknown: 'O JavaScript do site vem todo em ficheiros, por isso este script veio de fora (por exemplo, de uma extensão do browser). A CSP não o deixou correr.',
+      },
       cookiesNone: 'cookies: nenhum',
       cookiesSome: 'cookies: {n}',
       storage: 'armazenamento local: {keys}',
@@ -333,6 +338,7 @@ export const ui = {
       fonts: 'fontes descarregadas: nenhuma (fontes do sistema)',
       components: 'Componentes nesta página',
       loaded: 'carregado · {kb}',
+      loadedCache: 'carregado da cache',
       notLoaded: 'ainda não carregado: só quando é preciso',
       noJs: 'sem JavaScript',
       notes: {
@@ -2065,7 +2071,12 @@ export const ui = {
       thirdSome: 'third parties: {list}',
       csp: 'contract headers: {present}/{total}',
       cspNa: 'headers: could not check',
-      violations: 'CSP violations on this visit: {n}',
+      blockedNone: 'blocked by the CSP on this visit: nothing',
+      blocked: 'blocked by the CSP on this visit: {n} ({list})',
+      blockedBy: {
+        cloudflare: 'It was the script Cloudflare uses to detect bots. Cloudflare adds it to the page and the CSP does not let it run.',
+        unknown: 'All of the site\'s JavaScript comes in files, so this script came from outside (a browser extension, for example). The CSP did not let it run.',
+      },
       cookiesNone: 'cookies: none',
       cookiesSome: 'cookies: {n}',
       storage: 'local storage: {keys}',
@@ -2074,6 +2085,7 @@ export const ui = {
       fonts: 'downloaded fonts: none (system fonts)',
       components: 'Components on this page',
       loaded: 'loaded · {kb}',
+      loadedCache: 'loaded from cache',
       notLoaded: 'not loaded yet: only when needed',
       noJs: 'no JavaScript',
       notes: {

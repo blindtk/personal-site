@@ -2809,6 +2809,11 @@ main > section > p:not([class]), main > p:not([class]) {
   border-top: 1px solid var(--border);
 }
 .footer-name { color: var(--text); }
+/* Phone: the name and the role each on a line of their own, never split. */
+@media (max-width: 47.99rem) {
+  .footer-name .sep { display: none; }
+  .footer-role { display: block; white-space: nowrap; }
+}
 @media (min-width: 48rem) {
   .footer-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .footer-groups a { min-height: 1.9rem; }

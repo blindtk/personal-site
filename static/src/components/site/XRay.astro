@@ -40,15 +40,21 @@ const contract = JSON.parse(
 <script>
   // CSP violation counter since this module ran; ReportingObserver with
   // buffered:true also catches the earlier ones (where it exists). The
-  // panel reads both and shows the larger.
-  const violations = { events: 0 };
-  document.addEventListener('securitypolicyviolation', () => { violations.events += 1; });
-  let observer: ReportingObserver | null = null;
+  // panel reads both and shows the longer list.
+  type Blocked = { directive: string; blocked: string };
+  const seen: Blocked[] = [];
+  document.addEventListener('securitypolicyviolation', (e) => { seen.push({ directive: e.effectiveDirective, blocked: e.blockedURI }); });
+  const reported: Blocked[] = [];
   try {
-    observer = new ReportingObserver(() => {}, { types: ['csp-violation'], buffered: true });
+    const observer = new ReportingObserver((reports) => {
+      for (const r of reports) {
+        const b = r.body as { effectiveDirective?: string; blockedURL?: string } | null;
+        reported.push({ directive: b?.effectiveDirective ?? '', blocked: b?.blockedURL ?? '' });
+      }
+    }, { types: ['csp-violation'], buffered: true });
     observer.observe();
   } catch {
-    observer = null;
+    // Not supported: the events alone.
   }
 
   const btn = document.getElementById('xray-toggle') as HTMLButtonElement | null;
@@ -58,7 +64,7 @@ const contract = JSON.parse(
       if (!panel) {
         const { createXRay } = await import('./xray-panel');
         panel = createXRay(btn, {
-          violations: () => Math.max(violations.events, observer ? observer.takeRecords().length : 0),
+          violations: () => (reported.length > seen.length ? reported : seen),
         });
       }
       panel.toggle();
@@ -157,6 +163,9 @@ const contract = JSON.parse(
   }
   :global(.xray-panel .xray-bad) {
     color: var(--danger);
+  }
+  :global(.xray-panel .xray-warn) {
+    color: var(--accent-2);
   }
   :global(.xray-panel .xray-close) {
     position: absolute;
