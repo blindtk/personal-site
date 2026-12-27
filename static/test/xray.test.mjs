@@ -83,6 +83,9 @@ test('outsideSource: an outsider is named, and the site\'s own code is never exc
   assert.equal(who({ ...policy, source: 'webkit-masked-url://hidden/' }), 'extension');
   assert.equal(who({ ...policy, source: 'chrome-extension://abc/content.js' }), 'extension');
   assert.equal(who(policy), 'unknown');
+  // As an iPhone reported it on the Home.
+  assert.equal(who({ ...policy, sample: 'decodeHTMLEntitiesPolicy', source: `${O}/` }), 'safari');
+  assert.equal(who({ ...policy, sample: 'decodeHTMLEntitiesPolicy', source: `${O}/_astro/x.js` }), null);
   assert.equal(who({ ...policy, source: `${O}/_astro/three.module.x.js` }), null);
   const inline = { directive: 'script-src-elem', blocked: 'inline', source: `${O}/` };
   assert.equal(who(inline, ["a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js'"]), 'cloudflare');

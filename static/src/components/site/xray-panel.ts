@@ -93,11 +93,12 @@ export function createXRay(btn: HTMLButtonElement, opts: Options) {
     const blocked = summarizeBlocked(v, location.origin);
     // The "try to break this" demo attacks the page on purpose.
     const sources = document.getElementById('break-it') ? [] : blocked.map((b) => outsideSource(b, inline));
-    // Amber when all of it came from outside: the CSP did its job. Red
-    // otherwise: it may be the site's own code.
-    const outside = sources.length > 0 && sources.every(Boolean);
+    // Red when it may be the site's own code, amber when all of it came from
+    // outside, no colour when it was only Safari: that is every visit there.
+    const tone = !v.length || (sources.length > 0 && sources.every((s) => s === 'safari')) ? undefined
+      : sources.length > 0 && sources.every(Boolean) ? 'xray-warn' : 'xray-bad';
     const list = blocked.map((b) => `${b.directive} ← ${b.what}${b.from ? ` ${fill(S.from, { file: b.from })}` : ''}${b.n > 1 ? ` ×${b.n}` : ''}`).join(' · ');
-    const row = el('li', v.length ? (outside ? 'xray-warn' : 'xray-bad') : undefined, v.length ? fill(S.blocked, { n: v.length, list }) : S.blockedNone);
+    const row = el('li', tone, v.length ? fill(S.blocked, { n: v.length, list }) : S.blockedNone);
     facts.append(row);
     for (const source of new Set(sources)) if (source) facts.append(el('li', undefined, S.blockedBy[source]));
     const edge = edgeFiles(entries(), location.origin);

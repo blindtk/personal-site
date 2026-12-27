@@ -152,6 +152,9 @@ export function outsideSource({ directive, what, from }, inlineScripts) {
   if (what === 'inline' && directive.startsWith('script-src')) {
     return inlineScripts.some((s) => s.includes('/cdn-cgi/')) ? 'cloudflare' : 'unknown';
   }
+  // Safari itself tries to create this one in the pages it shows. Not in the
+  // open WebKit source; other sites that enforce Trusted Types report it too.
+  if (what === 'trusted-types-policy "decodeHTMLEntitiesPolicy"') return 'safari';
   return what.startsWith('trusted-types-policy') ? 'unknown' : null;
 }
 
