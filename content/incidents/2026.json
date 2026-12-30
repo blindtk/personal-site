@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "reviewed": "2026-12-24",
+  "reviewed": "2026-12-30",
   "stats": [
     {
       "id": "cncs-2026",
@@ -241,6 +241,38 @@
   ],
   "incidents": [
     {
+      "id": "credito-y-caucion",
+      "date": "2026-12-28",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Crédito y Caución (seguro de créditos)",
+        "en": "Crédito y Caución (credit insurer)"
+      },
+      "sector": "finance",
+      "type": "unspecified",
+      "status": "ongoing",
+      "data": "not-found",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "A seguradora detetou, a 28 de dezembro, um incidente que afeta sistemas em Espanha e em Portugal. As medidas de contenção perturbam algumas aplicações, que estão a ser recuperadas aos poucos. Até ao dia 29 não tinha encontrado sinais de acesso a informação de clientes; a investigação continua.",
+        "en": "On 28 December the insurer detected an incident affecting systems in Spain and Portugal. Containment measures are disrupting some applications, which are being recovered gradually. As of the 29th it had found no sign of access to customer information; the investigation continues."
+      },
+      "advice": {
+        "pt": "Se és cliente ou mediador, confirma com a seguradora os novos prazos de comunicação: a empresa disse que os vai adaptar nestes dias.",
+        "en": "If you are a customer or broker, check the new reporting deadlines with the insurer: it said it will adapt them over these days."
+      },
+      "sources": [
+        {
+          "name": "Forbes España (Europa Press)",
+          "url": "https://forbes.es/ultima-hora/1098247/credito-y-caucion-sufre-un-incidente-de-ciberseguridad-que-afecta-a-sus-sistemas-en-espana-y-portugal/"
+        },
+        {
+          "name": "Demócrata",
+          "url": "https://democrata.es/pt/economia/credito-y-caucion-registra-um-ciberincidente-nos-sistemas-da-espanha-e-de-portugal"
+        }
+      ]
+    },
+    {
       "id": "credibom",
       "date": "2026-12-24",
       "dateKind": "disclosed",
@@ -273,6 +305,34 @@
       ]
     },
     {
+      "id": "cinel-portal-formacao",
+      "date": "2026-12-23",
+      "dateKind": "disclosed",
+      "entity": {
+        "pt": "CINEL (portal de formação)",
+        "en": "CINEL training centre (course portal)"
+      },
+      "sector": "education",
+      "type": "data-breach",
+      "status": "investigating",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Terceiros exploraram uma falha no portal de formação e copiaram dados e documentos digitalizados de formandos. Segundo o CINEL, podem incluir o documento de identificação, NIF, NISS, IBAN e morada. O servidor foi desligado e o portal está a passar para outro. A autoridade de proteção de dados e a PJ foram informadas.",
+        "en": "Outsiders exploited a flaw in the course portal and copied trainees’ data and scanned documents. CINEL says these may include ID document, tax and social security numbers, IBAN and address. The server was taken offline and the portal is being set up on a new one. The data protection authority and the police were told."
+      },
+      "advice": {
+        "pt": "Vigia os movimentos da conta cujo IBAN deste ao CINEL e, se usavas a palavra-passe do portal noutros sites, muda-a já.",
+        "en": "Watch the account whose IBAN you gave CINEL and, if you used the portal password on other sites, change it now."
+      },
+      "sources": [
+        {
+          "name": "CINEL",
+          "url": "https://w3.cinel.pt/incidente-de-seguranca/"
+        }
+      ]
+    },
+    {
       "id": "endesa-portugal",
       "date": "2026-12-23",
       "dateKind": "disclosed",
@@ -286,8 +346,8 @@
       "data": "not-found",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "Um incidente de cibersegurança num fornecedor levou a Endesa a suspender a plataforma My Endesa, por «precaução e segurança». A análise feita até 23 de dezembro não detetou acessos a dados de clientes, segundo a empresa. No dia 24, o site mantinha o aviso, que abrange também o formulário de contratação.",
-        "en": "A cybersecurity incident at a supplier led Endesa to suspend its My Endesa platform, citing “precaution and security”. Checks up to 23 December had found no access to customer data, the company says. On the 24th the notice was still on its website and also covered the sign-up form."
+        "pt": "Um incidente de cibersegurança num fornecedor levou a Endesa a suspender a plataforma My Endesa, por «precaução e segurança». A análise feita até 23 de dezembro não detetou acessos a dados de clientes, segundo a empresa. A 30 de dezembro, o site continuava a dar a área de cliente como indisponível.",
+        "en": "A cybersecurity incident at a supplier led Endesa to suspend its My Endesa platform, citing “precaution and security”. Checks up to 23 December had found no access to customer data, the company says. On 30 December its website still listed the customer area as unavailable."
       },
       "advice": {
         "pt": "Acompanha a reposição em endesa.pt e não entres na tua conta por ligações recebidas em SMS ou email.",
@@ -313,6 +373,42 @@
       ]
     },
     {
+      "id": "irn-automovel-online",
+      "date": "2026-12-22",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "IRN (Automóvel Online)",
+        "en": "IRN registry institute (Automóvel Online)"
+      },
+      "sector": "public-admin",
+      "type": "data-breach",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "O IRN detetou, a 22 de dezembro, a emissão e descarga automáticas e não autorizadas de certidões do registo automóvel, com o nome e a morada dos proprietários. Não incluem telefones, emails nem dados bancários. O instituto cancelou os códigos, bloqueou a conta usada e avisou a autoridade de proteção de dados (CNPD).",
+        "en": "On 22 December the IRN detected the automated, unauthorised issuing and download of vehicle registry certificates, which show owners’ names and addresses. They hold no phone numbers, emails or bank details. It cancelled the codes, blocked the account used and told the data protection authority."
+      },
+      "advice": {
+        "pt": "Desconfia de contactos inesperados sobre o teu carro ou encargos sobre ele, sobretudo se pedirem pagamentos. Confirma nos canais oficiais.",
+        "en": "Be wary of unexpected contacts about your car or charges on it, especially if they ask for payment. Check through official channels."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/28/falha-de-seguranca-no-automovel-online-expoe-dados-de-proprietarios-de-veiculos/"
+        },
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/12/28/incidente-de-seguranca-na-plataforma-automovel-online-deu-acesso-a-nomes-e-moradas-de-condutores/"
+        },
+        {
+          "name": "Jornal Económico",
+          "url": "https://jornaleconomico.sapo.pt/noticias/plataforma-automovel-online-alvo-de-incidente-de-seguranca-com-acesso-a-certidoes-de-registo/"
+        }
+      ]
+    },
+    {
       "id": "caixas-agricolas-mafra-bombarral",
       "date": "2026-12-21",
       "dateKind": "disclosed",
@@ -326,12 +422,12 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "As duas caixas detetaram ataques dirigidos à sua infraestrutura e suspenderam o homebanking por prevenção; não indicam se houve intrusão. A 24 de dezembro, Mafra já o tinha reposto para particulares, mas não para empresas. No Bombarral continuava suspenso.",
-        "en": "Both banks detected attacks aimed at their infrastructure and suspended online banking as a precaution; they do not say whether anyone got in. By 24 December, Mafra had restored it for individuals but not for businesses. In Bombarral it was still suspended."
+        "pt": "As duas caixas detetaram ataques dirigidos à sua infraestrutura e suspenderam o homebanking por prevenção; não indicam se houve intrusão. O do Bombarral já voltou, com possíveis dificuldades pontuais. O de Mafra tinha regressado só para particulares, mas na madrugada de 30 de dezembro a página indicava manutenção.",
+        "en": "Both banks detected attacks aimed at their infrastructure and suspended online banking as a precaution; they do not say whether anyone got in. Bombarral’s is back, with occasional problems possible. Mafra’s had returned for individuals only, but in the early hours of 30 December its page showed a maintenance notice."
       },
       "advice": {
-        "pt": "A caixa de Mafra lembra que nunca pede palavras-passe, códigos de acesso ou dados de cartões por SMS, email ou telefone.",
-        "en": "The Mafra bank reminds customers that it never asks for passwords, access codes or card details by text, email or phone."
+        "pt": "A caixa do Bombarral recomenda que mudes o PIN de consulta e movimentos no próximo acesso. A de Mafra lembra que nunca pede códigos por SMS, email ou telefone.",
+        "en": "The Bombarral bank recommends changing your online banking PIN the next time you sign in. The Mafra bank says it never asks for codes by text, email or phone."
       },
       "sources": [
         {
@@ -339,8 +435,8 @@
           "url": "https://net.ccammafra.pt/"
         },
         {
-          "name": "Caixa Agrícola do Bombarral, homebanking",
-          "url": "https://ccambonline.ccambombarral.pt/"
+          "name": "Caixa Agrícola do Bombarral",
+          "url": "https://ccambombarral.pt/comunicados/indisponibilidade-temporaria-do-servico-de-homebanking/"
         },
         {
           "name": "ZAP",
@@ -557,6 +653,38 @@
       ]
     },
     {
+      "id": "impress-clinicas-dentarias",
+      "date": "2026-12-16",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Impress (clínicas dentárias)",
+        "en": "Impress (dental clinics)"
+      },
+      "sector": "health",
+      "type": "intrusion",
+      "status": "unknown",
+      "data": "unknown",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Numa mensagem aos utentes, a rede contou que houve um acesso não autorizado a uma ferramenta interna de relatórios, que bloqueou. Diz que foram afetados dados de contacto básicos e que não encontrou acesso a registos clínicos, fotografias, palavras-passe ou dados de pagamento.",
+        "en": "In a message to patients, the chain said there had been unauthorised access to an internal reporting tool, which it blocked. It says basic contact data was affected and that it found no access to clinical records, photographs, passwords or payment data."
+      },
+      "advice": {
+        "pt": "A Impress pede cuidado com emails falsos em seu nome. Não abras ligações nem anexos: liga para a tua clínica.",
+        "en": "Impress warns of fake emails in its name. Do not open links or attachments: call your clinic."
+      },
+      "sources": [
+        {
+          "name": "Observador",
+          "url": "https://observador.pt/2026/12/29/rede-de-clinicas-dentarias-alvo-de-ciberataque-dados-dos-utentes-nao-foram-afetados/"
+        },
+        {
+          "name": "TugaTech",
+          "url": "https://tugatech.com.pt/t96404-ciberataque-as-clinicas-dentarias-impress-afeta-dados-de-contacto-basicos"
+        }
+      ]
+    },
+    {
       "id": "cemah",
       "date": "2026-12-16",
       "dateKind": "disclosed",
@@ -734,8 +862,8 @@
       "data": "unknown",
       "confirmedBy": "entity",
       "summary": {
-        "pt": "O banco confirmou um incidente entre 11 e 12 de dezembro e fechou os canais digitais por segurança. Afirma que os clientes não sofreram prejuízos. A 24 de dezembro, o site ainda os indicava como estando em manutenção.",
-        "en": "The bank confirmed an incident between 11 and 12 December that affected its digital channels, which were suspended for security. It says customers suffered no loss. On 24 December its website still listed them as under maintenance."
+        "pt": "O banco confirmou um incidente entre 11 e 12 de dezembro e fechou os canais digitais por segurança. Afirma que os clientes não sofreram prejuízos. A 30 de dezembro, o site ainda os indicava como estando em manutenção.",
+        "en": "The bank confirmed an incident between 11 and 12 December that affected its digital channels, which were suspended for security. It says customers suffered no loss. On 30 December its website still listed them as under maintenance."
       },
       "advice": {
         "pt": "O banco recomenda que mudes a palavra-passe dos canais digitais logo que voltem a funcionar.",
@@ -929,6 +1057,42 @@
         {
           "name": "Jornal de Notícias",
           "url": "https://www.jn.pt/justica/artigo/site-do-ministerio-da-justica-alvo-de-ataque-informatico/18156624"
+        }
+      ]
+    },
+    {
+      "id": "repsol-eletricidade-gas",
+      "date": "2026-12-07",
+      "dateKind": "incident",
+      "entity": {
+        "pt": "Repsol (eletricidade e gás)",
+        "en": "Repsol (electricity and gas)"
+      },
+      "sector": "energy-water",
+      "type": "supply-chain",
+      "status": "unknown",
+      "data": "exposed",
+      "confirmedBy": "entity",
+      "summary": {
+        "pt": "Alguém entrou numa plataforma externa, gerida por um prestador de serviços, e extraiu nomes, telefones, emails e NIF de clientes e potenciais clientes. A Repsol não identificou dados bancários entre os afetados. Diz ter avisado as pessoas em causa, a autoridade de proteção de dados e a de cibersegurança.",
+        "en": "Someone got into an external platform run by a service provider and extracted names, phone numbers, emails and tax numbers of customers and potential customers. Repsol identified no bank details among the data. It says it told those affected and the data protection and cybersecurity authorities."
+      },
+      "advice": {
+        "pt": "Mesmo sem contrato, podes estar na lista se pediste uma proposta. Desconfia de quem use o teu NIF para falar de faturas ou contratos.",
+        "en": "Even without a contract, you may be on the list if you asked for a quote. Be wary of anyone using your tax number to discuss bills or contracts."
+      },
+      "sources": [
+        {
+          "name": "ECO",
+          "url": "https://eco.sapo.pt/2026/12/29/repsol-confirma-acesso-nao-autorizado-a-dados-pessoais-de-clientes-de-eletricidade-e-gas/"
+        },
+        {
+          "name": "Jornal Económico",
+          "url": "https://jornaleconomico.sapo.pt/noticias/repsol-confirma-acesso-nao-autorizado-a-dados-pessoais-de-clientes-de-eletricidade-e-gas/"
+        },
+        {
+          "name": "Pplware",
+          "url": "https://pplware.sapo.pt/informacao/repsol-sofre-incidente-de-ciberseguranca-dados-pessoais-de-clientes-expostos/"
         }
       ]
     },
