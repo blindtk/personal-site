@@ -11,6 +11,6 @@
   "devDependencies": {
     "gsap": "3.15.1",
     "hyperframes": "0.10.76",
-    "puppeteer-core": "25.19.0"
+    "puppeteer-core": "26.3.0"
   }
 }
