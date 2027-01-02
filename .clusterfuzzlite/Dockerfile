@@ -3,7 +3,7 @@
 # rebuild could change the fuzzer's behaviour with no change in this repo).
 # Renovate tracks the digest from here (dockerfile manager, included in
 # config:recommended).
-FROM gcr.io/oss-fuzz-base/base-builder-javascript@sha256:cdf6ee33dd590903eb6e223c8541b509a8ad38725cbf874e14d99ae8500e64b7
+FROM gcr.io/oss-fuzz-base/base-builder-javascript@sha256:3443aa739eabcc8e47fdd7634090a0451e73b8e2adfb45fd3b7614013e051a73
 
 # Only copy what the harnesses need (lib/ with the pure functions to fuzz,
 # and the harnesses themselves) — not the whole monorepo. The relative
